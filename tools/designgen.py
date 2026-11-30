@@ -227,11 +227,29 @@ def d16(c):  # robot
     c.rect(14.6, 15.6, 17.4, 17.4, 'h')
 
 
+def d17(c):  # HERO: design 05 body, rounded shoulders, big spiky manga hair
+    body(c, cloth='p', pants='@', belt=None, sleeve='p')
+    # hair silhouette: one zig-zag outline, big spikes up and out, short points at the nape
+    c.poly([(10.6, 12.6), (6.5, 11.8), (9.6, 9.6), (3.8, 6.8), (9.4, 5.8), (5.6, 1.2),
+            (11.6, 3.4), (12.2, -1.0), (14.6, 2.4), (17.0, -1.8), (18.4, 2.4), (22.6, -0.6),
+            (21.8, 3.6), (27.2, 2.0), (22.8, 6.2), (28.4, 8.0), (22.8, 9.2), (26.0, 12.4),
+            (21.4, 11.6), (21.0, 12.8), (19.4, 12.2), (18.0, 13.2), (16.6, 12.2), (15.2, 13.2),
+            (13.8, 12.2), (12.4, 13.0)], 'o')
+    # grooves between the main locks
+    c.line([(14.4, 7.4), (11.8, 2.6)], 0.4, 'p')
+    c.line([(17.8, 6.8), (20.6, 1.8)], 0.4, 'p')
+    c.line([(12.6, 8.8), (7.8, 6.4)], 0.4, 'p')
+    c.line([(19.6, 8.6), (24.6, 7.4)], 0.4, 'p')
+    c.g[13][10] = ' '                                   # shave one corner off each shoulder
+    c.g[13][21] = ' '
+
+
 DESIGNS = [
     ('01-SPIKY-SCARF', d01), ('02-PONYTAIL', d02), ('03-HOOD', d03), ('04-PLUMED-HELM', d04),
     ('05-BACKWARD-CAP', d05), ('06-BANDANA', d06), ('07-LONG-HAIR', d07), ('08-MOHAWK', d08),
     ('09-HORNS', d09), ('10-WIZARD-HAT', d10), ('11-BUN-BACKSWORD', d11), ('12-TWIN-TAILS', d12),
     ('13-LONG-CAPE', d13), ('14-SAMURAI', d14), ('15-BACKPACK', d15), ('16-ROBOT', d16),
+    ('17-HERO', d17),
 ]
 
 

@@ -561,3 +561,38 @@
             mmmm
             mmmm
 =END
+
+=FRAME 17-HERO 32 32
+            o   oo   o
+            oo ooo  po
+       oo  poooooooopo    o
+       ooooopoooooopoooooo
+        oooopoooooopooooo
+         oooopoooopooooo
+     ooppoooopoooooooooo
+     ooooppooopooooooopppoo
+       ooooppoooooopppoooo
+         oooooooooooooo
+        oooooooooooooooo
+       oooooooooooooooooo
+          ooo ooooo o
+           pppppppppp
+          pppppppppppp
+          ppppppppppppp
+         pppppppppppppp
+         pp pppppppp pp
+         pp pppppppp  pp
+         ppppppppppp  pp
+          pppppppppp  pp
+            @@@  @@@  po
+            @@@  @@@  oo
+            @@@  @@
+            @@@  hh
+            @@@ hhhh
+            @@@ hhhh
+            @@@  hh
+            @@@
+            hhhh
+            hhhh
+            hhhh
+=END
