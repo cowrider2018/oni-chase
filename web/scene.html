@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<div id="info">SCENE PROTOTYPE &middot; 30&deg; camera &middot; stone road, grass, lamps, trees &middot; 12 fps</div>
+<div id="info">SCENE PROTOTYPE &middot; 15&deg; camera &middot; road grid &middot; &larr; &rarr; / A D to turn &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="err"></div>
 <script src="scene.js"></script>
@@ -41,6 +41,13 @@
   }
   addEventListener('resize', fit);
 
+  // Held turn keys: arrow keys or A / D.
+  const KEY = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+  const keys = new Set();
+  addEventListener('keydown', (e) => { if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); } });
+  addEventListener('keyup', (e) => { if (KEY[e.code]) keys.delete(KEY[e.code]); });
+  addEventListener('blur', () => keys.clear());
+
   function draw(rows) {
     ctx.clearRect(0, 0, scene.width * cell, scene.height * cell);
     for (let y = 0; y < rows.length; y++) {
@@ -59,8 +66,10 @@
     .then((txt) => {
       scene = Scene.create(txt);
       fit();
-      let f = 0;
-      setInterval(() => draw(scene.frame(f++ / FPS)), 1000 / FPS);
+      setInterval(() => {
+        scene.update(1 / FPS, (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0));
+        draw(scene.render());
+      }, 1000 / FPS);
     })
     .catch((e) => { document.getElementById('err').textContent = String(e.message || e); });
 </script>

@@ -1,7 +1,8 @@
 /*
- * Scene prototype: a stone-paved road through grass, seen from a camera
- * pitched 30 degrees down, with billboard props (street lamps, trees, bushes)
- * that always show the same face to the camera, and the hero running.
+ * Scene prototype: a grid of stone-paved roads through grass, seen from a
+ * camera pitched 15 degrees down that follows the hero and turns with them,
+ * with billboard props (street lamps, trees, bushes) that always show the
+ * same face to the camera.
  *
  * Everything is computed as a grid of darkness values 0..6, shown with the
  * six shade chars. The maths is kept to plain arithmetic so it can be ported
@@ -51,43 +52,54 @@
   }
 
   // ---------- world ----------
-  const ROAD = 2.4;          // half width of the road, metres
+  // Roads run along x and along z every BLOCK metres and cross at intersections.
+  const BLOCK = 26;
+  const ROAD = 2.4;          // half width of a road, metres
   const CURB = 0.28;         // curb band at each road edge
-  const BRICK_W = 0.5, BRICK_L = 0.25, MORTAR = 0.05;
+  const BRICK_W = 1.0, BRICK_L = 0.5, MORTAR = 0.1;
+
+  function offRoad(v) {      // distance from v to the nearest road centre line
+    return Math.abs(v - Math.round(v / BLOCK) * BLOCK);
+  }
 
   // Ground materials. Values >= LINE are joints: they claim a cell at low
   // coverage while they are big enough on screen to be drawn as lines.
   const LINE = 4;
+  function bricks(across, along) {
+    // Running bond, long side across the road.
+    const j = Math.floor(along / BRICK_L);
+    const xo = across + (j & 1 ? BRICK_W / 2 : 0);
+    const i = Math.floor(xo / BRICK_W);
+    if (xo - i * BRICK_W < MORTAR || along - j * BRICK_L < MORTAR) return 4;
+    return hash(i, j, 1) < 0.85 ? 0 : 1;
+  }
+  function curb(along) {
+    const k = Math.floor(along / 0.7);
+    return along - k * 0.7 < 0.07 ? 6 : 2;
+  }
   function groundDark(x, z) {
-    const ax = Math.abs(x);
-    if (ax < ROAD - CURB) {
-      // Running bond, long side across the road.
-      const j = Math.floor(z / BRICK_L);
-      const xo = x + (j & 1 ? BRICK_W / 2 : 0);
-      const i = Math.floor(xo / BRICK_W);
-      const fx = xo - i * BRICK_W, fz = z - j * BRICK_L;
-      if (fx < MORTAR || fz < MORTAR) return 4;
-      return hash(i, j, 1) < 0.85 ? 0 : 1;
-    }
-    if (ax < ROAD) {
-      const k = Math.floor(z / 0.7);
-      return z - k * 0.7 < 0.07 ? 6 : 2;
-    }
+    const dx = offRoad(x), dz = offRoad(z);
+    // Roads along z, and intersections, use the same bond.
+    if (dx < ROAD - CURB || (dx < ROAD && dz < ROAD)) return bricks(x, z);
+    if (dz < ROAD - CURB) return bricks(z, x);
+    if (dx < ROAD) return curb(z);
+    if (dz < ROAD) return curb(x);
     // Grass: an even field of dots with tufts scattered on a jittered grid.
     const gi = Math.floor(x / 0.6), gj = Math.floor(z / 0.6);
     if (hash(gi, gj, 2) < 0.45) {
       const tx = (gi + 0.2 + hash(gi, gj, 3) * 0.6) * 0.6, tz = (gj + 0.2 + hash(gi, gj, 4) * 0.6) * 0.6;
-      const dx = (x - tx) / 0.13, dz = (z - tz) / 0.2;
-      if (dx * dx + dz * dz < 1) return 2;
+      const ux = (x - tx) / 0.13, uz = (z - tz) / 0.13;
+      if (ux * ux + uz * uz < 1) return 2;
     }
     return 1;
   }
 
   // Flat tone of each material once its pattern is too small to draw:
   // pale road, curb lines, dotted grass.
-  function groundFar(x) {
-    const ax = Math.abs(x);
-    return ax < ROAD - CURB ? 0 : ax < ROAD ? 3 : 1;
+  function groundFar(x, z) {
+    const dx = offRoad(x), dz = offRoad(z);
+    if (dx < ROAD - CURB || dz < ROAD - CURB || (dx < ROAD && dz < ROAD)) return 0;
+    return dx < ROAD || dz < ROAD ? 3 : 1;
   }
 
   // Billboard props: primitives in metres, x right, y up from the base point.
@@ -132,6 +144,7 @@
       { ell: [0.25, 0.4, 0.3, 0.22], dark: leafy(3, 0, 0.3) },
     ],
   };
+  const PROP_SCALE = 0.5;   // every prop is drawn at half its modelled size
 
   function inPrim(p, x, y) {
     if (p.rect) { const [a, b, c, d] = p.rect; return x >= a && x < c && y >= b && y < d; }
@@ -152,41 +165,57 @@
   }
   for (const k in PROPS) PROPS[k].bounds = primBounds(PROPS[k]);
 
-  // Props are laid out in fixed slots along the road, so they stay put as the camera moves.
-  const LAMP_GAP = 12, TREE_GAP = 3.2;
-  function propsBetween(z0, z1) {
+  // Props sit in fixed world slots, so they stay put as the camera moves.
+  // Lamps line both sides of every road; trees and bushes fill the blocks.
+  const LAMP_GAP = 13, TREE_CELL = 2.2;
+  function propsNear(cx, cz, r) {
     const out = [];
-    for (let k = Math.ceil(z0 / LAMP_GAP); k * LAMP_GAP < z1; k++) {
-      for (const s of [-1, 1]) out.push({ kind: 'lamp', x: s * (ROAD + 0.45), z: k * LAMP_GAP, scale: 1 });
+    const edge = ROAD + 0.35;
+    for (let i = Math.ceil((cx - r) / BLOCK); i * BLOCK <= cx + r; i++) {      // roads along z
+      for (let k = Math.ceil((cz - r) / LAMP_GAP); k * LAMP_GAP <= cz + r; k++) {
+        const z = k * LAMP_GAP;
+        if (offRoad(z) < ROAD + 1) continue;
+        for (const s of [-1, 1]) out.push({ kind: 'lamp', x: i * BLOCK + s * edge, z, scale: 1 });
+      }
     }
-    for (let k = Math.ceil(z0 / TREE_GAP); k * TREE_GAP < z1; k++) {
-      for (const s of [-1, 1]) {
-        const r = hash(k, s, 11);
-        if (r < 0.2) continue;
-        const z = k * TREE_GAP + (hash(k, s, 12) - 0.5) * 1.6;
-        if (Math.abs(z - Math.round(z / LAMP_GAP) * LAMP_GAP) < 1.2 && hash(k, s, 15) < 0.8) continue;
-        const kind = r < 0.35 ? 'bush' : r < 0.72 ? 'tree' : 'pine';
-        const near = kind === 'bush' ? 0.9 : 1.6;
-        const x = s * (ROAD + near + hash(k, s, 13) * 4.5);
-        out.push({ kind, x, z, scale: 0.8 + hash(k, s, 14) * 0.45 });
+    for (let i = Math.ceil((cz - r) / BLOCK); i * BLOCK <= cz + r; i++) {      // roads along x
+      for (let k = Math.ceil((cx - r) / LAMP_GAP); k * LAMP_GAP <= cx + r; k++) {
+        const x = k * LAMP_GAP;
+        if (offRoad(x) < ROAD + 1) continue;
+        for (const s of [-1, 1]) out.push({ kind: 'lamp', x, z: i * BLOCK + s * edge, scale: 1 });
+      }
+    }
+    for (let i = Math.floor((cx - r) / TREE_CELL); i * TREE_CELL <= cx + r; i++) {
+      for (let j = Math.floor((cz - r) / TREE_CELL); j * TREE_CELL <= cz + r; j++) {
+        const h = hash(i, j, 11);
+        if (h > 0.3) continue;
+        const x = (i + 0.15 + hash(i, j, 12) * 0.7) * TREE_CELL;
+        const z = (j + 0.15 + hash(i, j, 13) * 0.7) * TREE_CELL;
+        if (offRoad(x) < ROAD + 0.7 || offRoad(z) < ROAD + 0.7) continue;
+        const kind = h < 0.08 ? 'bush' : h < 0.2 ? 'tree' : 'pine';
+        out.push({ kind, x, z, scale: 0.8 + hash(i, j, 14) * 0.45 });
       }
     }
     return out;
   }
 
   // ---------- camera and frame ----------
+  // The hero runs on (x, z) with a heading (radians, 0 = +z, positive turns
+  // right). The camera sits behind and above the hero and looks along the heading.
   function create(animTxt, opts = {}) {
     const W = opts.width || 120, H = opts.height || 80;
     const F = opts.focal || 56;                  // cells per unit of ray slope
-    const PITCH = (opts.pitch ?? 30) * Math.PI / 180;
+    const PITCH = (opts.pitch ?? 15) * Math.PI / 180;
     const SPEED = opts.speed ?? 5;               // metres per second
+    const TURN = (opts.turnRate ?? 75) * Math.PI / 180;   // radians per second
     const FAR = opts.far || 90;
     const SS = 3;                                // supersamples per cell edge
     const sinP = Math.sin(PITCH), cosP = Math.cos(PITCH);
     const cx = W / 2, cy = H / 2;
 
     const anim = parseAnim(animTxt);
-    const run = takeFrames(anim, 'RUN');
+    const takes = { run: takeFrames(anim, 'RUN'), left: takeFrames(anim, 'TURN-L'), right: takeFrames(anim, 'TURN-R') };
+    const run = takes.run;
     const hw = run[0].w, hh = run[0].h;
     // Hero anchor: lowest occupied row (feet) and horizontal centre of the RUN take.
     let foot = 0, minX = hw, maxX = 0;
@@ -205,15 +234,31 @@
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
     const dark = new Int8Array(W * H);
+    const state = { x: 0, z: 6, heading: 0, t: 0, turn: 0 };
 
-    function project(x, y, z, camZ) {           // world -> screen col, row, depth
-      const rz = z - camZ, ry = y - camH;
-      const d = rz * cosP - ry * sinP;
-      const up = ry * cosP + rz * sinP;
-      return { sx: cx + F * x / d, sy: cy - F * up / d, d };
+    // Advance dt seconds; turn is -1 (left), 0, or 1 (right). The hero always runs.
+    function update(dt, turn) {
+      state.turn = turn;
+      state.heading += turn * TURN * dt;
+      state.x += Math.sin(state.heading) * SPEED * dt;
+      state.z += Math.cos(state.heading) * SPEED * dt;
+      state.t += dt;
     }
 
-    function drawGround(camZ) {
+    function camera() {
+      const fx = Math.sin(state.heading), fz = Math.cos(state.heading);
+      return { x: state.x - fx * heroAhead, z: state.z - fz * heroAhead, fx, fz, rx: fz, rz: -fx };
+    }
+
+    function project(c, x, y, z) {               // world -> screen col, row, depth
+      const wx = x - c.x, wz = z - c.z;
+      const lx = wx * c.rx + wz * c.rz, lz = wx * c.fx + wz * c.fz, ry = y - camH;
+      const d = lz * cosP - ry * sinP;
+      const up = ry * cosP + lz * sinP;
+      return { sx: cx + F * lx / d, sy: cy - F * up / d, d };
+    }
+
+    function drawGround(c) {
       for (let row = 0; row < H; row++) {
         // Depth change across this row tells whether joints are still big enough to draw.
         const vTop = (row - cy) / F, vBot = (row + 1 - cy) / F;
@@ -228,9 +273,10 @@
               n++;
               if (den <= 0) { sky++; continue; }
               const t = camH / den;
-              const u = (col + (b + 0.5) / SS - cx) / F;
-              const z = camZ + t * (cosP - v * sinP);
-              const g = sharp ? groundDark(t * u, z) : groundFar(t * u);
+              const lx = t * (col + (b + 0.5) / SS - cx) / F;
+              const lz = t * (cosP - v * sinP);
+              const x = c.x + lx * c.rx + lz * c.fx, z = c.z + lx * c.rz + lz * c.fz;
+              const g = sharp ? groundDark(x, z) : groundFar(x, z);
               s += g;
               if (g >= LINE) { lines++; lineDark = Math.max(lineDark, g); }
             }
@@ -272,7 +318,7 @@
       const w = right - left, h = bottom - top;
       if (w <= 0 || h <= 0 || right < 0 || left >= W || bottom < 0 || top >= H) return;
       const cells = new Int8Array(w * h);
-      const fade = d > 45 ? 2 : d > 25 ? 1 : 0;
+      const fade = d > 40 ? 2 : d > 20 ? 1 : 0;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         let cover = 0, thin = 0;
         const hits = new Int8Array(8);
@@ -294,17 +340,21 @@
       stamp(cells, left, top, w, h);
     }
 
-    function frame(t) {
-      const camZ = t * SPEED;
-      drawGround(camZ);
-      const heroZ = camZ + heroAhead;
-      const items = propsBetween(camZ + 0.5, camZ + FAR).map((p) => ({ ...p, ...project(p.x, 0, p.z, camZ) }));
-      items.push({ kind: 'hero', z: heroZ, d: dHero });
+    function render() {
+      const c = camera();
+      drawGround(c);
+      const items = [];
+      for (const p of propsNear(c.x, c.z, FAR)) {
+        const q = project(c, p.x, 0, p.z);
+        if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
+      }
+      items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
-      const hf = run[Math.floor(t * 12) % run.length];
+      const take = state.turn < 0 ? takes.left : state.turn > 0 ? takes.right : takes.run;
+      const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
-        else if (it.d > 0.6) rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
+        else rasterProp(PROPS[it.kind], it.scale * PROP_SCALE, it.sx, it.sy, it.d);
       }
       return toRows();
     }
@@ -313,7 +363,7 @@
     function gallery(d) {
       dark.fill(0);
       const kinds = Object.keys(PROPS);
-      kinds.forEach((k, i) => rasterProp(PROPS[k], 1, (i + 0.5) * W / kinds.length, H - 2, d));
+      kinds.forEach((k, i) => rasterProp(PROPS[k], PROP_SCALE, (i + 0.5) * W / kinds.length, H - 2, d));
       return toRows();
     }
     function toRows() {
@@ -326,7 +376,7 @@
       return rows;
     }
 
-    return { width: W, height: H, frame, gallery, camHeight: camH };
+    return { width: W, height: H, state, update, render, gallery, camHeight: camH };
   }
 
   return { create, SHADES, PROPS };
