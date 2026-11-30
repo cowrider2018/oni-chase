@@ -54,36 +54,70 @@
   }
 
   // ---------- world ----------
-  // One winding road. Its centre line is x = roadX(z); the forest on both
-  // sides cannot be entered.
+  // The road lies on a grid: straight stretches along the axes, joined by
+  // bends that turn it 90 degrees along an arc and straighten it onto the next
+  // axis. It never heads back (-z), so it cannot cross itself. The forest on
+  // both sides cannot be entered.
   const ROAD = 2.6;          // half width of the road, metres
   const FOREST = 20;         // forest depth on each side (rows further back stay hidden)
   // Road texture: dashes across the road every DASH_GAP metres along it,
   // DASH_ON long with DASH_OFF gaps, each row offset by half a period.
   const DASH_GAP = 1.0, DASH_W = 0.12, DASH_ON = 1.0, DASH_OFF = 0.6;
+  const GRID = 10;           // metres; every corner of the road lies on this grid
+  const BEND_R = GRID;       // radius of every bend
+  const STRAIGHT = [3, 8];   // straight lengths between bends, in grid units
 
-  function roadX(z) { return 9 * Math.sin(z / 37) + 5 * Math.sin(z / 17 + 1.3); }
-  function roadSlope(z) { return 9 / 37 * Math.cos(z / 37) + 5 / 17 * Math.cos(z / 17 + 1.3); }
+  // Pieces in order along the road; s0 is the distance along it at the start.
+  // Directions: 0 +z, 1 +x, 2 -z, 3 -x (each a quarter turn to the right).
+  const DX = [0, 1, 0, -1], DZ = [1, 0, -1, 0];
+  const PIECES = [];
+  (function layRoad() {
+    let x = 0, z = -4 * GRID, dir = 0, s = 0;
+    for (let k = 0; k < 400; k++) {
+      const len = k === 0 ? 10 * GRID
+        : GRID * (STRAIGHT[0] + Math.floor(hash(k, 0, 21) * (STRAIGHT[1] - STRAIGHT[0] + 1)));
+      PIECES.push({ x0: x, z0: z, dir, len, s0: s,
+        box: [Math.min(x, x + DX[dir] * len), Math.min(z, z + DZ[dir] * len), Math.max(x, x + DX[dir] * len), Math.max(z, z + DZ[dir] * len)] });
+      x += DX[dir] * len; z += DZ[dir] * len; s += len;
+      // Heading +z the bend goes either way; heading +x or -x it turns back to +z.
+      const turn = dir === 0 ? (hash(k, 0, 22) < 0.5 ? -1 : 1) : dir === 1 ? -1 : 1;
+      const nd = (dir + turn + 4) % 4;
+      // The centre lies on the turning side: right of direction d is (DZ[d], -DX[d]).
+      const cx = x + turn * DZ[dir] * BEND_R, cz = z - turn * DX[dir] * BEND_R;
+      const ex = cx - turn * DZ[nd] * BEND_R, ez = cz + turn * DX[nd] * BEND_R;
+      PIECES.push({ cx, cz, turn, e0: [x - cx, z - cz], e1: [ex - cx, ez - cz], s0: s,
+        box: [cx - BEND_R, cz - BEND_R, cx + BEND_R, cz + BEND_R] });
+      x = ex; z = ez; dir = nd; s += BEND_R * Math.PI / 2;
+    }
+  })();
 
-  // Arc length along the centre line, tabulated every half metre.
-  const ARC_STEP = 0.5, ARC_SPAN = 40000;
-  const arcTable = new Float64Array(2 * ARC_SPAN + 1);
-  for (let k = 1; k <= ARC_SPAN; k++) {
-    const za = (k - 0.5) * ARC_STEP, zb = -(k - 0.5) * ARC_STEP;
-    arcTable[ARC_SPAN + k] = arcTable[ARC_SPAN + k - 1] + ARC_STEP * Math.hypot(1, roadSlope(za));
-    arcTable[ARC_SPAN - k] = arcTable[ARC_SPAN - k + 1] - ARC_STEP * Math.hypot(1, roadSlope(zb));
+  function piecesNear(x, z, r) {
+    return PIECES.filter((p) => x > p.box[0] - r && x < p.box[2] + r && z > p.box[1] - r && z < p.box[3] + r);
   }
-  function arc(z) {
-    const f = Math.max(-ARC_SPAN, Math.min(ARC_SPAN - 1, z / ARC_STEP));
-    const k = Math.floor(f);
-    return arcTable[ARC_SPAN + k] + (f - k) * (arcTable[ARC_SPAN + k + 1] - arcTable[ARC_SPAN + k]);
-  }
+  let active = piecesNear(0, 0, 200);
 
-  // Road coordinates of a ground point (first order about the centre line):
-  // u across the road (+ to the right going +z), v along it.
-  function roadUV(x, z) {
-    const m = roadSlope(z), n = Math.hypot(1, m), dx = x - roadX(z);
-    return { u: dx / n, v: arc(z) + dx * m / n };
+  // Road coordinates of a ground point: u across the road (+ to the right of
+  // the direction of travel), v the distance along it. The nearest piece wins.
+  function roadUV(x, z, pieces = active) {
+    let bu = Infinity, bv = 0;
+    for (const p of pieces) {
+      let u, v;
+      if (p.e0) {
+        const wx = x - p.cx, wz = z - p.cz;
+        const a = wx * p.e0[0] + wz * p.e0[1], b = wx * p.e1[0] + wz * p.e1[1];
+        if (a < 0 || b < 0) continue;            // outside the bend's quarter: the straights cover it
+        u = -p.turn * (Math.hypot(wx, wz) - BEND_R);
+        v = p.s0 + BEND_R * Math.atan2(b, a);
+      } else {
+        const dx = DX[p.dir], dz = DZ[p.dir], wx = x - p.x0, wz = z - p.z0;
+        const t = wx * dx + wz * dz, side = wx * dz - wz * dx;
+        const tc = Math.max(0, Math.min(p.len, t));
+        u = t === tc ? side : (side < 0 ? -1 : 1) * Math.hypot(side, t - tc);
+        v = p.s0 + tc;
+      }
+      if (Math.abs(u) < Math.abs(bu)) { bu = u; bv = v; }
+    }
+    return { u: bu, v: bv };
   }
 
   // Ground materials. Values >= LINE are joints: they claim a cell at low
@@ -243,7 +277,7 @@
 
     const dark = new Int8Array(W * H);
     // Start on the centre line, facing along the road.
-    const state = { x: roadX(6), z: 6, heading: Math.atan(roadSlope(6)), t: 0, move: 0, turn: 0, take: 'idle' };
+    const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0, take: 'idle' };
     const KEEP_OUT = ROAD - 0.35;                // the hero's feet stay on the paving
 
     function takeFor(move, turn) {
@@ -264,11 +298,11 @@
       state.turn = turn;
       state.heading += turn * TURN * dt;
       const v = move > 0 ? SPEED : move < 0 ? -BACK : 0;
+      const px = state.x, pz = state.z;
       state.x += Math.sin(state.heading) * v * dt;
       state.z += Math.cos(state.heading) * v * dt;
-      // The forest cannot be entered: push the hero back onto the road.
-      const { u } = roadUV(state.x, state.z);
-      if (Math.abs(u) > KEEP_OUT) state.x = roadX(state.z) + Math.sign(u) * KEEP_OUT * Math.hypot(1, roadSlope(state.z));
+      // The forest cannot be entered: a step that would leave the road is undone.
+      if (Math.abs(roadUV(state.x, state.z, piecesNear(state.x, state.z, ROAD + 1)).u) > KEEP_OUT) { state.x = px; state.z = pz; }
       state.t += dt;
     }
 
@@ -376,6 +410,7 @@
       const c = camera();
       drawGround(c);
       const items = [];
+      active = piecesNear(c.x, c.z, FAR + ROAD + FOREST);
       for (const p of propsNear(c.x, c.z, FAR)) {
         const q = project(c, p.x, 0, p.z);
         if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
@@ -408,7 +443,7 @@
       return rows;
     }
 
-    return { width: W, height: H, state, update, render, gallery, camHeight: camH, roadX };
+    return { width: W, height: H, state, update, render, gallery, camHeight: camH, roadUV };
   }
 
   return { create, SHADES, PROPS };
