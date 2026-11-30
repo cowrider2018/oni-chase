@@ -54,20 +54,19 @@
   }
 
   // ---------- world ----------
-  // The road lies on a grid: straight stretches along the axes, joined by
-  // bends that turn it 90 degrees along an arc and straighten it onto the next
-  // axis. It never heads back (-z), so it cannot cross itself. The forest on
-  // both sides cannot be entered.
+  // The road lies on a grid: straight stretches along the axes that meet at
+  // right-angle corners. It never heads back (-z), so it cannot cross itself.
+  // The forest on both sides cannot be entered.
   const ROAD = 2.6;          // half width of the road, metres
   const FOREST = 20;         // forest depth on each side (rows further back stay hidden)
   // Road texture: dashes across the road every DASH_GAP metres along it,
   // DASH_ON long with DASH_OFF gaps, each row offset by half a period.
   const DASH_GAP = 1.0, DASH_W = 0.12, DASH_ON = 1.0, DASH_OFF = 0.6;
   const GRID = 10;           // metres; every corner of the road lies on this grid
-  const BEND_R = GRID;       // radius of every bend
-  const STRAIGHT = [3, 8];   // straight lengths between bends, in grid units
+  const STRAIGHT = [3, 8];   // straight lengths between corners, in grid units
 
-  // Pieces in order along the road; s0 is the distance along it at the start.
+  // Straights in order along the road, from (x0, z0) for len metres; s0 is
+  // the distance along the road at the start.
   // Directions: 0 +z, 1 +x, 2 -z, 3 -x (each a quarter turn to the right).
   const DX = [0, 1, 0, -1], DZ = [1, 0, -1, 0];
   const PIECES = [];
@@ -76,18 +75,13 @@
     for (let k = 0; k < 400; k++) {
       const len = k === 0 ? 10 * GRID
         : GRID * (STRAIGHT[0] + Math.floor(hash(k, 0, 21) * (STRAIGHT[1] - STRAIGHT[0] + 1)));
+      const x1 = x + DX[dir] * len, z1 = z + DZ[dir] * len;
       PIECES.push({ x0: x, z0: z, dir, len, s0: s,
-        box: [Math.min(x, x + DX[dir] * len), Math.min(z, z + DZ[dir] * len), Math.max(x, x + DX[dir] * len), Math.max(z, z + DZ[dir] * len)] });
-      x += DX[dir] * len; z += DZ[dir] * len; s += len;
-      // Heading +z the bend goes either way; heading +x or -x it turns back to +z.
+        box: [Math.min(x, x1) - ROAD, Math.min(z, z1) - ROAD, Math.max(x, x1) + ROAD, Math.max(z, z1) + ROAD] });
+      x = x1; z = z1; s += len;
+      // Heading +z the corner goes either way; heading +x or -x it turns back to +z.
       const turn = dir === 0 ? (hash(k, 0, 22) < 0.5 ? -1 : 1) : dir === 1 ? -1 : 1;
-      const nd = (dir + turn + 4) % 4;
-      // The centre lies on the turning side: right of direction d is (DZ[d], -DX[d]).
-      const cx = x + turn * DZ[dir] * BEND_R, cz = z - turn * DX[dir] * BEND_R;
-      const ex = cx - turn * DZ[nd] * BEND_R, ez = cz + turn * DX[nd] * BEND_R;
-      PIECES.push({ cx, cz, turn, e0: [x - cx, z - cz], e1: [ex - cx, ez - cz], s0: s,
-        box: [cx - BEND_R, cz - BEND_R, cx + BEND_R, cz + BEND_R] });
-      x = ex; z = ez; dir = nd; s += BEND_R * Math.PI / 2;
+      dir = (dir + turn + 4) % 4;
     }
   })();
 
@@ -97,25 +91,18 @@
   let active = piecesNear(0, 0, 200);
 
   // Road coordinates of a ground point: u across the road (+ to the right of
-  // the direction of travel), v the distance along it. The nearest piece wins.
+  // the direction of travel), v the distance along it. The nearest straight
+  // wins. Each straight runs ROAD past its ends, so two straights overlap in a
+  // square at every corner.
   function roadUV(x, z, pieces = active) {
     let bu = Infinity, bv = 0;
     for (const p of pieces) {
-      let u, v;
-      if (p.e0) {
-        const wx = x - p.cx, wz = z - p.cz;
-        const a = wx * p.e0[0] + wz * p.e0[1], b = wx * p.e1[0] + wz * p.e1[1];
-        if (a < 0 || b < 0) continue;            // outside the bend's quarter: the straights cover it
-        u = -p.turn * (Math.hypot(wx, wz) - BEND_R);
-        v = p.s0 + BEND_R * Math.atan2(b, a);
-      } else {
-        const dx = DX[p.dir], dz = DZ[p.dir], wx = x - p.x0, wz = z - p.z0;
-        const t = wx * dx + wz * dz, side = wx * dz - wz * dx;
-        const tc = Math.max(0, Math.min(p.len, t));
-        u = t === tc ? side : (side < 0 ? -1 : 1) * Math.hypot(side, t - tc);
-        v = p.s0 + tc;
-      }
-      if (Math.abs(u) < Math.abs(bu)) { bu = u; bv = v; }
+      const dx = DX[p.dir], dz = DZ[p.dir], wx = x - p.x0, wz = z - p.z0;
+      const t = wx * dx + wz * dz, side = wx * dz - wz * dx;
+      const tc = Math.max(-ROAD, Math.min(p.len + ROAD, t));
+      // Square ends: past the end, a point is at least ROAD plus its overshoot away.
+      const u = t === tc ? side : (side < 0 ? -1 : 1) * Math.max(Math.abs(side), ROAD + Math.abs(t - tc));
+      if (Math.abs(u) < Math.abs(bu)) { bu = u; bv = p.s0 + Math.max(0, Math.min(p.len, t)); }
     }
     return { u: bu, v: bv };
   }
