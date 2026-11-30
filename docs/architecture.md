@@ -90,7 +90,7 @@
 ## 美術管線
 
 - 主角動作在 `art/anim.txt`：`IDLE` `RUN` `GUARD` `TURN-L` `TURN-R` `SLASH-H` `SLASH-V`（每組 12 格），`CHARGE-H` `CHARGE-V`（每組 24 格）。做法見 [silhouette-to-text.md](silhouette-to-text.md)。
-- `tools/sil2art.py`：Blender 剪影 PNG（`art/ref/anim/`，不進 git）依材質色盤轉成字元。主角要能放進 40×25 的畫面：取樣格子寬高 1:1.2，主角高 13 格（從畫布底部算到所有動作裡最高點）。
+- `tools/sil2art.py`：Blender 剪影 PNG（`art/ref/anim/`，不進 git）依材質色盤轉成字元。40×25 畫面用的主角在 `art/hero40.txt`：取樣格子寬高 1:1.2（每格 21.0×25.2 px），`RUN` 整組動作的範圍（含刀尖）剛好 13 格高，主角約 11 格寬。所有動作共用 27×19 的畫布，跳躍和揮刀可以超出 13 格。舊的方格版 `art/anim.txt` 留給 JS 場景原型用。
 - 字元圖檔案格式：`=FRAME 名稱 寬 高`、`=MIRROR`（左右鏡像）、`=FADE`（特效淡一階）、`=SEQ`（播放序列）。
 - 6 階深淺，由深到淺：`@ # * + : .`。
 - `tools/img2art.py`：參考圖轉字元圖。

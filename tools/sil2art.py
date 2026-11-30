@@ -7,16 +7,20 @@ colour inside it picks the shade.
 
 - Each flat colour is a material; PALETTE maps it to a shade char by nearest
   colour, so a part keeps its shade in every frame and take.
-- One cell size per view: the RUN take's silhouettes, cropped to a square, make
-  N x N cells. Every take of that view uses the same cell size and grid origin,
-  and one canvas big enough for all of them, so switching takes never rescales
-  or shifts the character, and a swinging sword is never cut off.
+- One cell size per sheet, set by the first take (RUN). Every take of that
+  sheet uses the same cell size and grid origin, and one canvas big enough for
+  all of them, so switching takes never rescales or shifts the character, and
+  a swinging sword is never cut off.
+- Square sheets crop RUN to a square of N x N cells. Text-mode sheets make RUN
+  exactly ROWS cells tall with cells ASPECT times taller than wide, matching
+  the 40x25 text screen (about 1:1.2 on a 4:3 monitor).
 
 Usage: python tools/sil2art.py [N]
 Writes art/anim.txt (back view: RUN, TURN-L, TURN-R, SLASH-H, SLASH-V, and the
 24-frame charged CHARGE-H, CHARGE-V, then the standing IDLE and the
-backstepping GUARD) and
-art/anim_side.txt (side view RUN, kept for later). Frames are named TAKE-01 ...
+backstepping GUARD), art/hero40.txt (the same takes for the 40x25 screen, RUN
+13 cells tall) and art/anim_side.txt (side view RUN, kept for later).
+Frames are named TAKE-01 ...
 """
 import pathlib
 import sys
@@ -29,9 +33,13 @@ from img2art import FIGURE_SHARE  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'art' / 'ref' / 'anim'
-SHEETS = {  # output file -> (view, takes); the first take sets the cell size
-    'anim.txt': ('back', ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V', 'IDLE', 'GUARD']),
-    'anim_side.txt': ('side', ['RUN']),
+BACK_TAKES = ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V', 'IDLE', 'GUARD']
+# output file -> (view, takes, text mode (rows, aspect) or None for square cells);
+# the first take sets the cell size
+SHEETS = {
+    'anim.txt': ('back', BACK_TAKES, None),
+    'hero40.txt': ('back', BACK_TAKES, (13, 1.2)),
+    'anim_side.txt': ('side', ['RUN'], None),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
@@ -72,19 +80,30 @@ def bbox(masks):
     return ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 
 
-def grid_for(takes, n):
-    """Cell size from the first take's square crop; canvas covering every take."""
+def grid_for(takes, n, text):
+    """Cell size from the first take; canvas covering every take.
+
+    Square: the first take cropped to a square of n x n cells. Text mode
+    (rows, aspect): the first take is exactly `rows` cells tall, cells are
+    `aspect` times taller than wide, and its centre sits on a cell centre.
+    """
     y0, y1, x0, x1 = bbox([m for _, m in takes[0][1]])
-    side = max(y1 - y0, x1 - x0)
-    cell = side / n
-    top, left = (y0 + y1) / 2 - side / 2, (x0 + x1) / 2 - side / 2
+    if text:
+        rows, aspect = text
+        ch = (y1 - y0) / rows
+        cw = ch / aspect
+        top, left = y0, (x0 + x1) / 2 - cw / 2
+    else:
+        side = max(y1 - y0, x1 - x0)
+        ch = cw = side / n
+        top, left = (y0 + y1) / 2 - side / 2, (x0 + x1) / 2 - side / 2
     a0, a1, b0, b1 = bbox([m for _, frames in takes for _, m in frames])
-    gy0, gx0 = int(np.floor((a0 - top) / cell)), int(np.floor((b0 - left) / cell))
-    gy1, gx1 = int(np.ceil((a1 - top) / cell)), int(np.ceil((b1 - left) / cell))
-    return cell, top + gy0 * cell, left + gx0 * cell, gx1 - gx0, gy1 - gy0
+    gy0, gx0 = int(np.floor((a0 - top) / ch + 1e-6)), int(np.floor((b0 - left) / cw + 1e-6))
+    gy1, gx1 = int(np.ceil((a1 - top) / ch - 1e-6)), int(np.ceil((b1 - left) / cw - 1e-6))
+    return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0
 
 
-def cells(rgb, mask, cell, top, left, w, h):
+def cells(rgb, mask, cw, ch, top, left, w, h):
     ih, iw = mask.shape
     labels = np.full((ih, iw), -1)
     labels[mask] = np.argmin(((rgb[mask][:, None, :] - COLOURS[None]) ** 2).sum(-1), axis=1)
@@ -92,8 +111,8 @@ def cells(rgb, mask, cell, top, left, w, h):
     for gy in range(h):
         row = ''
         for gx in range(w):
-            ya, yb = int(round(top + gy * cell)), int(round(top + (gy + 1) * cell))
-            xa, xb = int(round(left + gx * cell)), int(round(left + (gx + 1) * cell))
+            ya, yb = int(round(top + gy * ch)), int(round(top + (gy + 1) * ch))
+            xa, xb = int(round(left + gx * cw)), int(round(left + (gx + 1) * cw))
             ya, yb, xa, xb = max(ya, 0), min(yb, ih), max(xa, 0), min(xb, iw)
             block = labels[ya:yb, xa:xb].ravel() if yb > ya and xb > xa else np.array([-1])
             on = block[block >= 0]
@@ -111,15 +130,20 @@ def cells(rgb, mask, cell, top, left, w, h):
 
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 32
-    sheets = {out: (view, [(t, load(t, view)) for t in takes]) for out, (view, takes) in SHEETS.items()}
-    for out, (view, takes) in sheets.items():
-        cell, top, left, w, h = grid_for(takes, n)
+    cache = {}
+    for out, (view, names, text) in SHEETS.items():
+        for t in names:
+            if (t, view) not in cache:
+                cache[t, view] = load(t, view)
+        takes = [(t, cache[t, view]) for t in names]
+        cw, ch, top, left, w, h = grid_for(takes, n, text)
+        size = f'{cw:.1f} x {ch:.1f} px per cell, {names[0]} {text[0]} cells tall' if text else f'{cw:.1f} px per cell'
         lines = [f'; GENERATED by tools/sil2art.py from art/ref/anim/*_{view}_*.png',
-                 f'; {view} view, 12 fps, {cell:.1f} px per cell', '']
+                 f'; {view} view, 12 fps, {size}', '']
         for take, frames in takes:
             for k, (rgb, mask) in enumerate(frames, 1):
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
-                lines += cells(rgb, mask, cell, top, left, w, h) + ['=END', '']
+                lines += cells(rgb, mask, cw, ch, top, left, w, h) + ['=END', '']
         path = ROOT / 'art' / out
         path.write_text('\n'.join(lines), encoding='utf-8')
         print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')
