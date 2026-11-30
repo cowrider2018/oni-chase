@@ -2206,18 +2206,18 @@
 
 =FRAME CHARGE-H-02 53 44
                      m
-                    lml
-                  lllllll
+                    lml  p
+                  lllllllp
                 llllllllll
                lllllllllllll
              lllllllllllllllll
            llllllllllllllllllll
           lllllllllllllllllllllll
-                 l@@@@@@@llll
-                 o@@@@@@@@
-                 m@@@@@@@@
-                 oo@@oo@@p
-              hhhhohmooomp
+                 l@@@@@@@lpll
+                 o@@@@@@@@p
+                 m@@@@@@@@p
+                 oo@@oo@@op
+              hhhhohmooom p
               hhhhhhhmhmhhhhh
              oooohhhhmmhhhhhhh
              ooooohhhmhmhhhhhh
@@ -2226,7 +2226,7 @@
             oooommmmmmmmmmmmooo
             oooom@hhm@@@@@@mooo
             oooom@@h@@@@@@@@oo
-            oo oo@@@@@@@@@@@o
+            oo oo@@@@@@@@@@@
             ooooo@@@@@@@oo@@
              ooo@@@@@@@oooo@
                 @@@@@@@mmmm@
@@ -2244,21 +2244,21 @@
                     m
                    llll
                  lllllll
-               lllllllllll
-             lllllllllllllll
-            lllllllllllllllll
-         plllllllllllllllllllll
-         lpplllll@@@@@@@@lllllll
-          ppp   m@@@@@@@@
-           ppp  m@@@@@@@@
-            ppp mo@@@@@@@
-             ppphoooooooo
-              hhhhhhmmhmhhh
+               lllllllllll     pp
+             lllllllllllllll  ppp
+            lllllllllllllllll pp
+          llllllllllllllllllllpp
+         llllllll@@@@@@@@lllpppl
+                m@@@@@@@@  ppp
+                m@@@@@@@@ ppp
+                mo@@@@@@@ ppp
+               hhooooooooppp
+              hhhhhhmmhmppp
              hooohhhhhmhhhhhh
              ooooohhhmhmhhhhh
              ooooohhhhhhmhhhh
              oooohhhmhmmmmhhh
-             oooommmhhmmmmmo
+             oooommmhhmmmmmm
              oooo@@hh@@@@@@m
              oooo@@@@@@@@@@
              ooooo@@@@@@@@@
@@ -2275,21 +2275,18 @@
 =END
 
 =FRAME CHARGE-H-04 53 44
-                       p
-                      pp
-                      pp
-                   lmppp
-                 llllpp
-               llllllppll
+                   lm
+                 llllll
+               llllllllll
              lllllllllllll
            lllllllllllllllll
-          lllllll@@@lllllllll
+          lllllll@@@@llllllll
          llllllll@@@@@@@lllllll
           llllllo@@@@@@@lllllll
                 o@@@@@@@@llll
-                oo@@@@@@
-              hhhhoomooo
-              hooohhhmmmh
+                oo@@@@@@o
+              hhhhoomoooo
+              hooohhhmmmo
               ooooohhhmmhh
               ooooohhmhhmhh
               ooooohhmhhmhh
@@ -2310,29 +2307,28 @@
 =END
 
 =FRAME CHARGE-H-05 53 44
-                              p
-                    m        ppp
-                  llll      ppp
-                llllllll   ppp
-              llllllllllllppp
-            lllllllllllllppp
+                    m
+                  llll
+                llllllll
+              lllllllllll
+            lllllllllllllll
           llllllll@llllllllll
-         llllllll@@@@@ppplllll
-         lllllllo@@@@@pplllllll
-            llllo@@@@@@@lllllll
-                oo@@@@@@@l
-              hhhhoomoo@
-              hooohhhmom
-              hoooohhhmmhh
+         llllllll@@@@@@@llllll
+         lllllllo@@@@@@@lllllll
+            llllo@@@@@@@@llllll
+                oo@@@@@@o@m
+              hhhhoomoo@o@
+              hooohhhmomooo
+              hoooohhhmmho
               hoooohhmhmhh
               hoooohhmhhmh
                oooooohhmmmm
                moooooo@@@@m
                mooooo@@@@@@
                mmoooo@@@@@@
-                m@oo@@@@@@@
-                @@@@@@@@@@@
-               @@@@@@@@@@@@@
+               pm@oo@@@@@@@
+              pp@@@@@@@@@@@
+              p@@@@@@@@@@@@@
                @@@@@@@@@@@@@
                @@@@@@@@@oo@@
                @@@@@@@@oooo@
@@ -2343,28 +2339,27 @@
 =END
 
 =FRAME CHARGE-H-06 53 44
-                              ppp
-                   ll        ppp
-                lllllll     ppp
-              lllllllllll  ppp
-            lllllllllllllpppp
-           lllllllllllllllpp
-         llllllll@@@@@pppplll
-         lllllllo@@@@@pppllllll
+                   ll
+                lllllll
+              lllllllllll
+            llllllllllllll
+           lllllllllllllllll
+         llllllll@@@@@@@lllll
+         lllllllo@@@@@@@lllllll
           llllllo@@@@@@@lllllll
-              llo@@@@@@@lllll
-               hhoo@@@@@
-              hooohhmmoo
-              hoooohhhmmh
+              llo@@@@@@@omlll
+               hhoo@@@@@@@
+              hooohhmmoooo
+              hoooohhhmmoo
               hoooohhmhmhh
               hooooohmhhmh
                oooooohhmmmm
                hoooooo@@@@m
                mooooo@@@@@@
                mmoooo@@@@@@
-               mm@oo@@@@@@@
-                @@@@@@@@@@@
-               @@@@@@@@@@@@@
+               pm@oo@@@@@@@
+              pp@@@@@@@@@@@
+             ppp@@@@@@@@@@@@
                @@@@@@@@@@@@@
                @@@@@@@@@oo@@
                @@@@@@@@oooo@
@@ -2375,28 +2370,28 @@
 =END
 
 =FRAME CHARGE-H-07 53 44
-                   mm           pp
-                 lllll        pppp
-               lllllllll     ppp
-             llllllllllll   ppp
-           lllllllllllllllpppp
-         llllllll@@@@@@lpplp
-        llllllllo@@@@@@pppllll
-         lllllllo@@@@@@ppllllll
+                   mm
+                 lllll
+               lllllllll
+             llllllllllll
+           llllllllllllllll
+         llllllll@@@@@@lllll
+        llllllllo@@@@@@@llllll
+         lllllllo@@@@@@@lllllll
           llllllo@@@@@@@lllllll
-              lhoo@@@@@@llll
-              hhoooomoo@
-              hoooohhmom
-              hooooohhmmh
+              lhoo@@@@@@omll
+              hhoooomoo@@o
+              hoooohhmomoo
+              hooooohhmmoo
               hooooohmhmmh
               hhooooohhmmm
                hoooooommmmm
                mmooooo@@@@m
                mmoooo@@@@@@
-               mm@ooo@@@@@@
-               m@@@@@@@@@@@
-                @@@@@@@@@@@@
-               @@@@@@@@@@@@@
+              ppm@ooo@@@@@@
+              pp@@@@@@@@@@@
+             pp @@@@@@@@@@@@
+            pp @@@@@@@@@@@@@
                @@@@@@@@@oo@@
                @@@@@@@@oooo@
                @@@@@@@@oooo@
@@ -2406,28 +2401,28 @@
 =END
 
 =FRAME CHARGE-H-08 53 44
-                   mm             pp
-                 lllll          pppp
-               lllllllll      pppp
-             llllllllllll    pppp
-          lllllll@@@@llllllpppp
-         lllllll@@@@@@@lppppp
-        llllllllo@@@@@@pppplll
-         lllllllo@@@@@@ppllllll
+                   mm
+                 lllll
+               lllllllll
+             llllllllllll
+          lllllll@@@@llllll
+         lllllll@@@@@@@llllll
+        llllllllo@@@@@@@llllll
+         lllllllo@@@@@@@lllllll
           lllllmo@@@@@@@llllll
-              lhhoo@@@@@llll
-              hoooohmmoo
-              hooooohhmm
-              hooooohhmmh
+              lhhoo@@@@@@@ll
+              hoooohmmoooo
+              hooooohhmooo
+              hooooohhmmo
               hhooooohhhm
               hhhooooommmmm
                hmooooo@@@@m
                mmooooo@@@@@
-               mm@@oo@@@@@@
-               m@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@oo@@
+              ppm@@oo@@@@@@
+             ppp@@@@@@@@@@@
+            ppp @@@@@@@@@@@@
+           ppp  @@@@@@@@@@@@
+           pp   @@@@@@@@oo@@
                @@@@@@@@oooo@
                @@@@@@@@oooo@
                 @@@@@@@@@@@@
@@ -2437,27 +2432,27 @@
 
 =FRAME CHARGE-H-09 53 44
                   lll
-                llllll            ppp
-              llllllllll        pppp
-           lllllllllllllll   ppppp
-         lllllll@@@@@@@lllllpppp
-        llllllll@@@@@@@lpppplp
-        llllllll@@@@@@@pppppll
-         llllllm@@@@@@o@plllll
-          lllllhoo@@@@o@llllll
-              hoooommo@llll
-              hooooohmm
-              hooooohhmm
+                llllll
+              llllllllll
+           lllllllllllllll
+         lllllll@@@@@@@lllll
+        llllllll@@@@@@@llllll
+        llllllll@@@@@@@@llllll
+         llllllm@@@@@@@@llllll
+          lllllhoo@@@@@@llllll
+              hoooommo@o@@l
+              hooooohmmoo
+              hooooohhmoo
               hhooooohhhm
               hhhooooommmm
               mhhoooooo@@@m
                mmmoooo@@@@m
-               mm@@ooo@@@@@
-               mm@@@@@@@@@@
-               m@@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@oo@@
-                @@@@@@@oooo@
+              pmm@@ooo@@@@@
+             pppm@@@@@@@@@@
+            pppm@@@@@@@@@@@@
+           ppp  @@@@@@@@@@@@
+          ppp   @@@@@@@@oo@@
+          pp    @@@@@@@oooo@
                 @@@@@@@oooo@
                 @@@@@@@@@@@@
                 @@@@@@@@@@@@
@@ -2466,27 +2461,27 @@
 
 =FRAME CHARGE-H-10 53 44
                   lm
-                llllll              p
-              llllllllll         ppppp
-            lllllllllllll      ppppp
-         lllllll@@@@@@@llll ppppp
-        llllllll@@@@@@@llpppppp
-        llllllll@@@@@@@lppppll
-        lllllllm@@@@@@omppllll
-         llllllhh@@@@@olllllll
-            llhhooomm@@lllll
-              hooooohmol
-              hooooohhm
-              hhooooohhm
+                llllll
+              llllllllll
+            lllllllllllll
+         lllllll@@@@@@@llll
+        llllllll@@@@@@@llllll
+        llllllll@@@@@@@lllllll
+        lllllllm@@@@@@@@llllll
+         llllllhh@@@@@@@llllll
+            llhhooomm@@@@lll
+              hooooohmooo
+              hooooohhmoo
+              hhooooohhmo
               hhhoooooommm
               hhhoooooo@@mm
                mmmoooo@@@@m
-               mm@@ooo@@@@@
-               mm@@@@@@@@@@
-               m@@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@oo@@
-                @@@@@@@oooo@
+              pmm@@ooo@@@@@
+             pppm@@@@@@@@@@
+            pppm@@@@@@@@@@@@
+           ppp  @@@@@@@@@@@@
+          ppp   @@@@@@@@oo@@
+          pp    @@@@@@@oooo@
                 @@@@@@@oooo@
                 @@@@@@@@@@@@
                 @@@@@@@@@@@@
@@ -2494,28 +2489,28 @@
 =END
 
 =FRAME CHARGE-H-11 53 44
-                   mm p
-                 llllpp
-               llllllppl
-             lllllllppplll
-          lllllll@@lpplllll
-         llllllll@@@pp@@lllll
-        llllllllo@@pp@@@llllll
-         lllllllo@@pp@@@lllllll
-           lllllo@ppp@@@lllllll
-               hhhpp@@@@llll
-              hooohmmmoo
-              hoooohhhmm
-              hoooohhhmmh
+                   mm
+                 lllll
+               lllllllll
+             lllllllllllll
+          lllllll@@llllllll
+         llllllll@@@@@@@lllll
+        llllllllo@@@@@@@llllll
+         lllllllo@@@@@@@lllllll
+           lllllo@@@@@@@lllllll
+               hhho@@@@@@lll
+              hooohhmmoo@
+              hoooohhhmmoo
+              hoooohhhmmo
               ooooohhhhmm
                oooohhhhmmm
                ooooohh@@@@m
                ooooo@@@@@@@
                ooooo@@@@@@@
                mooo@@@@@@@@
-               m@@@@@@@@@@@
-               @@@@@@@@@@@@@
-               @@@@@@@@@@@@@
+              pp@@@@@@@@@@@
+              pp@@@@@@@@@@@@
+             pp@@@@@@@@@@@@@
                @@@@@@@@@oo@@
                @@@@@@@@oooo@
                @@@@@@@@ommo@
@@ -2539,8 +2534,8 @@
                 mo@@@@@@@llllll
                 hoo@@@@@@
                hhhhommooo
-              oooohhhhmom
-             ooooohhhhmmh
+              oooohhhhmomo
+             ooooohhhhmmoo
             oooooohhhhmhmh
             ooooohhhhhhmhh
             ooooohmmmhhmmmm
@@ -2548,11 +2543,11 @@
            ooooom@@@@@@@@@@m
            oooooo@@@@@@@@@@
             oooo@@@@@@@@@@@
-            pp @@@@@@@@@@@@
-           pp  @@@@@@@@@@@@@
-          p    @@@@@@@@@@@@@
-        pp     @@@@@@@@@@@@@
-       pp      @@@@@@@@@oo@@@
+             o @@@@@@@@@@@@
+               @@@@@@@@@@@@@
+               @@@@@@@@@@@@@
+               @@@@@@@@@@@@@
+               @@@@@@@@@oo@@@
                @@mmmo@@oooo@@
                @@mmmmm@mmmm@
                 @mmmmm@mmmm@
@@ -2580,14 +2575,14 @@
                   @@@@@@@@o
                   o@@@@@@@m
                   oooooooomhh
-              hhhhhhmhhmhhhhhhoo
-            oohhhhhhhmmhhhhhhhhoo
-          ooooohhhhhmhhmhhhhhhhoo
-         oooooohhhhhmhhhhhhhhhooop
-         oooooohhhhmhhhhmhhhh ooppp
-        ooooo   mmmhhmmmmmmm     pppp
-        oooo    m@@h@@@@@@@m      ppppp
-       ooooo    m@@@@@@@@@@m         ppp
+              hhhhhhmhhmhhhhhh
+            oohhhhhhhmmhhhhhhhh
+          ooooohhhhhmhhmhhhhhhh
+         oooooohhhhhmhhhhhhhhho
+         oooooohhhhmhhhhmhhhhoo
+        ooooo   mmmhhmmmmmmoooo
+        oooo    m@@h@@@@@@@moo
+       ooooo    m@@@@@@@@@@mo
        ooooo    m@@@@@@@@@@m
         oooo    @@@@@@@@@@@
                 @@@@@@@@@@@@
@@ -3043,30 +3038,30 @@
 
 =FRAME CHARGE-V-02 53 44
                      m
-                    lml
-                   llllll
-                 llllllllll
-                lllllllllllll
-              llllllllllllllllp
-            llllllllllllllllllll
+                    llll
+                  llllllll   p
+                 llllllllll  p
+               llllllllllllllp
+              lllllllllllllllll
+            lllllllllllllllllllll
            llllllllllllllllllllll
-            lllllllll@@@@ll   p
-                 o@@@@@@@@m   p
-                  @@@@@@@@    p
-                  o@@@@@oo    p
-               hh omooomoo    p
-              hhhhhhmhhhhhhhhhp
-             hhhhhhhhmmhhhhhhhp
-             ooohhhhmhmhhhhhhhh
-             oooohhmhhhmhhhhhhoo
-            oooomhhmhhhmmhhhooooo
+              lllll@@@@@@@l  p
+                 o@@@@@@@@m  p
+                  @@@@@@@o   p
+                  oooooooo   p
+               hh omooomhh  hp
+              hhhhhhmhmhhhhhhp
+             ohhhhhhhmmhhhhhhh
+             ooohhhhmhhmhhhhhhh
+            ooooohhmhhhmhhhhhooo
+            oooomhhmhhhmmhhoooooo
            ooooommmmmmmmmmmmooooo
-           ooooom@hm@@@@@@@mooooo
-            oooom@h@@@@@@@@moooo
-            oo oo@@@@@@@@@@@ o@
-            ooooo@@@@@@@oo@@
-            oooo@@@@@@@oooo@
-              o @@@@@@@mmmm@
+           ooooom@hm@@@@@@@moooo
+            ooooo@@@@@@@@@@m @o
+            ooooo@@@@@@@@@@@ m
+            oooo@@@@@@@@oo@@
+             ooo@@@@@@@oooo@
+                @@@@@@@mmmm@
                 @@@@@@@mmmm@@
                 @@@@@@@mmmm@
                @@@@@@@@@@@@@
@@ -3078,279 +3073,288 @@
 =END
 
 =FRAME CHARGE-V-03 53 44
-                    m
-                   lml
-                  lllllll
-                 llllllllll
-                llllllllllllll
+                              p
+                              p
+                    ml        p
+                  lllllll     p
+                 llllllllll   p
+                lllllllllllll p
                lllllllllllllllll
-             llllllllllllllllllp
-            llllllll@@@@@lll   p
-           llllll@@@@@@@@m     p
-          lll    @@@@@@@@o     p
-                 @@@@@@@oo     p
-                  @@oomooo h   p
-                  oohmhhhhhhhh p
-               hhhhmmhhhhhhhhh pp
-              hhhhhmhmhhhhhhhoopo
-              hhhhhhhhmhhhhhoooooo
-              hhhhmhhhmmmhhhoooooo
-             ooommmmmmmmmmmm ooooo
-             ooom@h@@@@@@@@m  oo@oo
-            oooom@@@@@@@@@@m  oo@o
-            ooooo@@@@@@@@@@@    m
+             lllllllllllllllllll
+            llllllllllllll   pp
+           lllllll@@@@@@@m   p
+                 @@@@@@@@o   p
+                 @@@@@@@oo   p
+                  @@@ooooo   p
+                  oooomhhhhhhp
+               hhhhmhmhhhhhhhhm
+              hhhhhhmhhhhhhhhhoo
+              hhhhhmhhhhhhhhhhoo
+              hhhhmhhhmhhhhhhooo
+             oohhhmmmmmmmmhooooo
+             ooommmmmmmm@mmmoooo
+            oooom@h@@@@@@@@m
+            oooom@@@@@@@@@@m
              oooo@@@@@@@@@@@
-             oooo@@@@@@@@@@@
+              ooo@@@@@@@@@@@
+              ooo@@@@@@@@@@@
               oo@@@@@@@ooo@@@
-              oo@@@@@@@oooo@@
-               @@@oo@@@mmmm@@
+               @@@@@@@@oooo@@
+               @@@@@@@@mmmm@@
                 @oooo@@mmmm@
                 @oooo@@@@@@@
-                 m@@@@  @
-                    @
+                 mm@@@  @
+
 
 =END
 
 =FRAME CHARGE-V-04 53 44
-                   m   pp
-                  lllll p
-                 llllllllll
-                llllllllllllll
-               lllllllllllllllll
-              llllllll@@lllllll
-             lllll@@@@@@lllpl
-            lllll@@@@@@@oll p
-           llllll@@@@@@@om  pp
-          lllllll@@@@@@oomhh p
-          llllll @@@@mooohhhhoooo
-                 oooohhhhhhhhhoooo
-                  mmmhhhhhhhhhoooo
-                 hhmmhhhhhhhhooooo
-               hhhmhhmhhhhhhhooo@@
-               hhhmmmmmmmmhh
-              hhmmmm@@@@@@mm
-               hm@@@@@@@@@@m
+                   mll
+                  lllllll
+                 lllllllllll
+                lllllllllllllllp
+               lllllllllllllllpp
+              lllllllllllllompp
+             llllll@@@@@olompp
+           llllll@@@@@@@omommmo
+          lllllll@@@@@@@omoooo
+          lll    @@@@@@oohhoooo
+                 @@@oooohhhhhoo
+                  ooohhhhhhhho
+                  mmmhhhhhhhho
+               hhhhmmhhhhhhhh
+               hhhmhhmhhhhhh
+              hhhhmhhmmmmhhh
+              hhmmmmmmmmmmmm
+              oomm@@@@@@@@@m
               oom@@@@@@@@@@m
-              oom@@@@@@@@@@@
+              ooo@@@@@@@@@@m
               ooo@@@@@@@@@@@
-              oo@@@@@@@@@@@@
-               o@@@@@@@@@@@@@
-                o@@@@@@ooo@@@
-                oo@@@@@oooo@@
-                 oo@@@@ommo@@
-                 mmm@@@@@@@@
-                    @@ @@@@@
+               oo@@@@@@@@@@@
+                @@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+                @@@@@@@ooo@@@
+                 oo@@@@oooo@@
+                 oooo@@ommo@@
+                 mmmm@@@@@@@
+                       @@@@
 
 =END
 
 =FRAME CHARGE-V-05 53 44
-                    pp
-                  ml pp
-                 llllllll
-                llllllllllllll
-               lllllllllllllllll
-               lllllll@llplllll
-              lllll@@@@@llplll
-             llll@@@@@@@mlpp
-            lllll@@@@@@@ol pp
-           llllll@@@@@@oomhhmmoo
-          lllllll@@@@@ooohhhhoooo
-          llllll @@oomhhhhhhhhoooo
-                  oomhhhhhhhhhooo
-                  hmmhhhhhhhhooo@
-                hhmhhhhhhhhhh
-               hhmmhmmmmmmhh
-               hhhmmm@@@@@mm
-               hmh@@@@@@@@@m
+                   m
+                  llllll
+                 llllllllll
+                lllllllllllllll
+               lllllllllllllloll
+              llllllllllllomppl
+             llllll@@@@@olompppp
+            lllll@@@@@@@o ooopppp
+           llllll@@@@@@@omoooo
+          lllllll@@@@@@oohhhoo
+                 @@@omoohhhhho
+                  ooohhhhhhhh
+                  mhmhhhhhhhh
+                hhhmmhhhhhhh
+               hhhmhhhhhhhhh
+               hhhhhhmhhhhhh
+               hhmmmmmmmmmmm
+               omh@@@@@@@@mm
                om@@@@@@@@@@m
                om@@@@@@@@@@m
                oo@@@@@@@@@@@
                oo@@@@@@@@@@@
-               o@@@@@@@@@@@@@
+                @@@@@@@@@@@@@
+                @@@@@@@@@@@@@
                 @@@@@@@@oo@@@
-                 @@@@@@oooo@@
                  o@@@@@oooo@@
-                 mm@@@@@@@@@@
-                   @@@ @@@@@
+                 ooo@@@oooo@@
+                 mmmm@@@@@@@@
+                       @@@@@
 
 =END
 
 =FRAME CHARGE-V-06 53 44
-                 pp
-                  pp
-                  mpp
-                 lllllll
-                 llllllllllll
-                lllllllllllllll
-               lllllll@lpllllll
-              lllll@@@@lppllll
-             llll@@@@@@ollpll
-            llll@@@@@@@@ollmmoo
-           lllll@@@@@@@oohhhoooo
-          lllllll@@@@@ooohhhhooo
-          lllllll@@@mmhhhhhhhooo
-          llll   ooomhhhhhhhhoo@m
-                  mmhhhhhhhhho
-                 hmhmhhhhhhh
-                hmhhmmmmmmhh
-               hhhmmmmm@@mmm
-               hmh@@@@@@@@mm
-               hm@@@@@@@@@@m
+                   m
+                  lllll
+                 lllllllll
+                llllllllllllll
+               lllllllllllllllll
+              llllllllllllompml
+             lllllll@@@@llompp
+            lllll@@@@@@@oloopppp
+           llllll@@@@@@@oooooppp
+          lllllll@@@@@@oohhooo
+          lllll  @@@@@oohhhhoo
+                 @@oomhhhhhhh
+                  oomhhhhhhhh
+                  mmhhhhhhhh
+                hhmhmhhhhhhh
+               hhhhhmhhhhhhh
+               hhmmmmmmmmmmm
+               hmhmm@@@@@@mm
+               omh@@@@@@@@@m
                om@@@@@@@@@@m
                oo@@@@@@@@@@@
-               oo@@@@@@@@@@@
-                o@@@@@@@@@@@@
-                @@@@@@@@oo@@@
-                 @@@@@@oooo@@
-                 @@@@@@oooo@@
-                 mm@@@@@@@@@@
-                   @@@ @@@@@
+                o@@@@@@@@@@@
+                @@@@@@@@@@@@@
+                @@@@@@@@@@@@@
+                 @@@@@@@oo@@@
+                 o@@@@@oooo@@
+                 oo@@@@oooo@@
+                 mmmm@@@@@@@@
+                     @ @@@@@
 
 =END
 
 =FRAME CHARGE-V-07 53 44
-             pp
-               pp
-                pmm
+                  mm
+                  lllllll
                  llllllllllll
-                lllllllllllllll
-               lllllllpllllllll
-              lllll@@@ppplloll
-             llll@@@@@@opmoooo
-             lll@@@@@@@omooooo
-            llll@@@@@@@oohhoooo
-           lllll@@@@@@oohhhhooo
-          llllll@@@@@ohhhhhhho
-          lllllll@@omhhhhhhhh
-          llllll oomhhhhhhhh
+                llllllllllllolll
+               lllllllllloommol
+              llllll@@@ollmmpo
+             llll@@@@@@olooopp
+            llll@@@@@@@@oooopp
+           llllll@@@@@@ohhooopp
+          lllllll@@@@@oohhhho p
+          llllll @@@moohhhhh
+                  oomhhhhhhh
                   mmhhhhhhhh
-                 hmhmhhhhhhm
-                hhmmmmmmmmmm
-                hhmm@@@@@@mm
+                  mmhhhhhhhh
+                hhmhhhhhhhhm
+                hhhhmmmmmmhm
+                hmmmmmm@@mmm
                 mh@@@@@@@@@m
-                m@@@@@@@@@@m
-                m@@@@@@@@@@@
-                o@@@@@@@@@@@
+                mh@@@@@@@@@m
+                @@@@@@@@@@@@
+                 @@@@@@@@@@@
+                @@@@@@@@@@@@@
                  @@@@@@@@@@@@
-                @@@@@@@@oo@@@
-                 @@@@@@oooo@@
-                 @@@@@@oooo@@
-                 m@@@@@@@@@@@
-                  @@@@o@@@@@
-                   @    @
+                 @@@@@@@oo@@@
+                 o@@@@@oooo@@
+                 oo@@@@oooo@@
+                 mmm@@@@@@@@@
+                    @@ @@@@@
+
 =END
 
 =FRAME CHARGE-V-08 53 44
-        pp
-         ppp
-           ppp   mllllllllll
-              ppllllllllllllll
-               lllllllllllllll
-               llll@@@looollll
-              lll@@@@@ooooool
-             lll@@@@@@@oooooo
-            llll@@@@@@@ohhooo
-            llll@@@@@@ohhhhh
-           lllll@@@@@oohhhhh
-          llllll@@@@mhhhhhhh
-          lllllll@omhhhhhhh
-          lllllllomhhhhhhhh
+                  mlll
+                 lllllllllooo
+                lllllllllllllll
+               llllllllllommoll
+              lllllll@@llompml
+              llll@@@@@olompo
+             lll@@@@@@@omoopp
+            llll@@@@@@@ohooop
+           lllll@@@@@@ohhhhopp
+          lllllll@@@@oohhhhhpp
+          llllll @@omhhhhhhh p
+                  omhhhhhhh
+                  mhhhhhhhhm
                   mmhhhhhhhm
-                mmhmmmmmmmhm
-                hhmmm@@@@@mm
+                 hhmhhhhhhhm
+                mmmmmmmmmmmm
+                mhmm@@@@@@mm
                 mh@@@@@@@@@m
-                mh@@@@@@@@@m
-                m@@@@@@@@@@@
+                m@@@@@@@@@@m
+                 @@@@@@@@@@@
                  @@@@@@@@@@@
                  @@@@@@@@@@@@
                  @@@@@@@oo@@@
-                 @@@@@@oooo@@
-                 @@@@@@oooo@@
-                 m@@@@m@@@@@@
-                 @@@@ m@@@@@
-                  @@    @@
+                 o@@@@@oooo@@
+                 oo@@@@oooo@@
+                 mmm@@@@@@@@@
+                    @@ @@@@@
+
 =END
 
 =FRAME CHARGE-V-09 53 44
-      pp                  ll
-       pppp     mlllllllllllll
-          pppp  llllllllllllll
-              pplll@@ooollllll
-              lll@@@@@oooolll
-             lll@@@@@@oooooll
-             lll@@@@@@@hhool
-            llll@@@@@@hhhhh
-           lllll@@@@@ohhhhh
-          llllll@@@@mhhhhhh
-          lllllll@@mhhhhhhh
-          lllllll@ohhhhhhhh
-          llllllllmhhhhhhhhm
-                m hmhmmmmmhm
-                hmmmmm@@@mmm
-                hhm@@@@@@@mm
+                  m
+                 llllllllooo
+                lllllllllllllll
+                lllllllllomooll
+               llllll@@lommmol
+              llll@@@@ooloppo
+             lll@@@@@@@oooppo
+            llll@@@@@@@oooopo
+           lllll@@@@@@ohhhopp
+           lllll@@@@@ohhhhhpp
+          lllllll@@@mhhhhhh p
+          lllll  @omhhhhhhh p
+                  mhhhhhhhh
+                  mhhhhhhhhm
+                  mmhhhhhhhm
+                 mhmmmmmmmmm
+                mmmmmm@@@mmm
+                hh@@@@@@@@@m
                 mh@@@@@@@@@m
-                m@@@@@@@@@@m
-                m@@@@@@@@@@@
+                @@@@@@@@@@@@
+                 @@@@@@@@@@@
                  @@@@@@@@@@@@
                  @@@@@@@oo@@@
-                 @@@@@@oooo@@
-                 @@@@@@oooo@@
-                 @@@@@m@@@@@@
-                 @@@@ m@@@@@
-                  @@    @@
+                 o@@@@@oooo@@
+                 o@@@@@oooo@@
+                 mm@@@@@@@@@@
+                   @@@ @@@@@
+                        @
 =END
 
 =FRAME CHARGE-V-10 53 44
-     pppp       mlllllllllllll
-        ppppp   llllllllllllll
-            pppplllloooollllll
-              llll@@@ooooollll
-              ll@@@@@@oooolll
-             lll@@@@@@oooool
-            llll@@@@@@hhhhh
-           lllll@@@@@ohhhhh
-           lllll@@@@ohhhhhh
-          lllllll@@mhhhhhhh
-          lllllll@ohhhhhhhh
-          llllllllmhhhhhhhh
-                  mhhhhmhhhm
-                hmmmmmmmmmmm
-                hmmm@@@@@@mm
+                  m
+                 mllllll ooo
+                 llllllllllllll
+                lllllllllooooll
+               lllllll@lommmoll
+              lllll@@@olompmol
+             llll@@@@@@oooppo
+            llll@@@@@@@oooppo
+            llll@@@@@@@hhhop
+           lllll@@@@@@hhhhhp
+          lllllll@@@mohhhhhpp
+          llllll @omhhhhhhhpp
+                  ohhhhhhhh p
+                  mhhhhhhhh
+                  mhhhhhhhhm
+                 mhmhhhmhhh
+                 mmmmmmmmmmm
+                hmm@@@@@@@mm
                 mh@@@@@@@@@m
-                m@@@@@@@@@@m
                 m@@@@@@@@@@@
+                 @@@@@@@@@@@o
                  @@@@@@@@@@@@
                  @@@@@@@@@@@@
-                 @@@@@@ooo@@@
-                 @@@@@@oooo@@
-                 mm@@@@mmmm@@
-                 @@@@@m@@@@@
-                  @@@  @@@@
+                 o@@@@@ooo@@@
+                 oo@@@@oooo@@
+                 mmmm@@mmmm@@
+                   @@@@@@@@@
+                    @  @@@@
 
 =END
 
 =FRAME CHARGE-V-11 53 44
-                   m
-                  mllll
-                 llllllllll
-                 llllllllllllll
-    pppp        llllllllllllllll
-    pppppppppppplllllllllllllll
-             pplllllloooolll
-             lllll@@@ooooo
-            lllll@@@@@oooo
-           llllll@@@@@hhho
-          llllll @@@@@hhhh
-                 @@omhhhhh
-                  omhhhhhhm
-                  mhhhhhhhm
-                  mhhhhhhhh
-                  mhhhhhhhh
-                 mmhhhhhhhmo
-                 mmmmmmmmmmmo
-                mmmmmmm@@mmmoo
-                hh@@@@@@@@@mo
-                hh@@@@@@@@@o
+                   mm
+                  llllll
+                 llllllllool
+                lllllllloooolll
+               lllllllllllllllll
+              llllllllllllmol
+             lllllllll@oommo
+            llllll@@@@@oompoo
+           llllll@@@@@@ooopo
+           lll   @@@@@@hhopo
+                 @@@@@hhhhp
+                  @omhhhhhp
+                  omhhhhhhp
+                  mhhhhhhhp
+                  mhhhhhhhp
+                  mhhhhhhhpoo
+                 mmhhhhhhhpooo
+                mmmmhmmmmmmmoo
+                mmmmmmmmmmmmo
+                hh@@@@@@@@@m
+                hh@@@@@@@@@@
                  @@@@@@@@@@@
                  @@@@@@@@@@@@
                 @@@@@@@@@@@@@
@@ -3358,7 +3362,7 @@
                 @ooo@@@ooo@@@
                 @oooo@@oooo@@
                  mmmm@@mmmm@@
-                 mm@@@mmmmm@@
+                 mmm@@mmmmm@@
                  mmm@ mmm@@@
                        mmm
 
@@ -3372,24 +3376,24 @@
                     mm
                    llllll
                   lllllllll
-                 lllllllllllll
-                lllllllllllllllll
-               llllllllllllllllll
-          ppppplllllllllllllll
-   ppppppppppppllllllllllll
-   ppppppp llllllllllooooo
-           lll   @@@@ooooo
-                  @@@@oooo
-                  @oohhhhh
-                  mmhhhhhhooo
-                  mhhhhhhhmooo
-                  mhhhhhhhmooo
-                  mhhhhhhhmooo
-                 mmhhhhhhhmoo
-                 mmhhhhhhhmm
-                mmmmhhmmmmmm
-                mmmmmmmmmmmm
-                hh@@@@@@@@@
+                 llllllllmllll
+                llllllllooollllll
+               llllllllloooolllll
+             llllllllllllollll
+            lllllllllllllllo
+           llllllllll@@ommmo
+           lll   @@@@@@oopoo
+                  @@@@@hopo
+                  @ooohhhpo
+                  mmhhhhhpooo
+                  mhhhhhhpmooo
+                  mhhhhhhpmooo
+                  mhhhhhhpmooo
+                 mmhhhhhhpmoo
+                 mmhhhhhhpmm
+                mmmmhhmmmpmm
+                mmmmmmmmmpmm
+                hh@@@@@@@p@
                 hh@@@@@@@@@@
                 h@@@@@@@@@@@
                  @@@@@@@@@@@@
@@ -3417,24 +3421,24 @@
                    llllll
                   llllllllll
                  lllllllllllll
-                lllllllllllllllll
-              lllllllllllllllllll
-             lllllllllllllllllll
-          pppplllllllllllllll
-     ppppppppplllllllllloo
-  ppppppppp  lll l@@oooooo
-  pp              @@@ooooo
-                  ooohhhhhooo
-                  mmhhhhhhoooo
-                  mhhhhhhhmoooo
-                  mhhhhhhhmooo
-                  mhhhhhhhmooo
-                 mmhhhhhhhmo
-                mmmhhhhhhhmm
-                mmmhhhhhhhm
-                mmmmmmmmmmmm
-                hh@@@@@@@@@
-                hh@@@@@@@@@@
+                llllllllooollllll
+              llllllllloooollllll
+             lllllllllllooolllll
+            lllllllllllllllll
+           lllllllllllllmmmo
+             lll l@@@@@oopoo
+                  @@@@@oopo
+                  oooohhhpooo
+                  mmhhhhhpoooo
+                  mhhhhhhpmoooo
+                  mhhhhhhpmooo
+                  mhhhhhhpmooo
+                 mmhhhhhhpmo
+                mmmhhhhhhpmm
+                mmmhhhhhhpm
+                mmmmmmmmmpmm
+                hh@@@@@@@p@
+                hh@@@@@@@p@@
                mh@@@@@@@@@@@
                  @@@@@@@@@@@@
                 @@@@@@@@@@@@@
@@ -3463,24 +3467,24 @@
                   llllllllll
                  lllllllllllll
                llllllllllllllllll
-              llolllllllllllllllll
-             llllllllllllllllllll
-           llplllllllllllllllll
-          pppplllllllllllll
-       pppppplllll@loooooo
-    ppppppp       @@oooooooooo
-  pppppp           oohhhhoooooo
-  p               mmhhhhhhooooo
-                  mhhhhhhhmoooo
-                  mhhhhhhhmooo
-                  mhhhhhhhmoo
-                 mmhhhhhhhm
-                mmmhhhhhhhmm
-                mmmhhhhhhhmm
-                mmmmmmmmmmmm
-                 h@@@@@@@@@
-                hh@@@@@@@@@@
-               mh@@@@@@@@@@@
+              llllllllloooolllllll
+             lllllllllloooollllll
+           lllllllllllllooollll
+           llllllllllllllllo
+              llll@@@@@ommoo
+                  @@@@@oopoooo
+                   oo@hhppooooo
+                  mmhhhhppooooo
+                  mhhhhhppmoooo
+                  mhhhhhppmooo
+                  mhhhhhppmoo
+                 mmhhhhhppm
+                mmmhhhhhppmm
+                mmmhhhhhppmm
+                mmmmmmmmppmm
+                 h@@@@@@pp@
+                hh@@@@@@pp@@
+               mh@@@@@@@@p@@
                 @@@@@@@@@@@@@
                 @@@@@@@@@@@@@
                @@@@@@@@@@@@@@
@@ -3504,25 +3508,26 @@
 =END
 
 =FRAME CHARGE-V-15 53 44
-                       p
-                       p
-                    mml p
-                   lllllp
-                 llllllllll
+                         pp
+                         pp
+                         pp
+                    mml  pp
+                   llllll p
+                 lllllllllp
                 lllllllllllll
               lllllllllllllllll
              lllllllllllllllllll
-            llllllllllllllllllll
-           llllllm@@@@@@@@ p
-                 o@@@@@@@@ p
-                 m@@@@@@@o  p
-                  o@oooooo  p
-               hh omohmmhhhhhhoo
-             hhhhhhhmmhhhhhhhhooo
-            oohhhhhhmhmhhhhhhhhoo
-          oooohhhhhmhhhmhhhhhhoo
-         oooooohhhhmhhhmhhhhhho
-         oooooohmmmhmmmmmmmm
+            llllllllllllllplllll
+           llllllm@@@@@@@@p
+                 o@@@@@@@@p
+                 m@@@@@@@op
+                  o@oooooop
+               hh omohmmhhhhh
+             hhhhhhhmmhhhhhhhh
+            oohhhhhhmhmhhhhhhh
+          oooohhhhhmhhhmhhhhhho
+         oooooohhhhmhhhmhhhhhoo
+         oooooohmmmhmmmmmmmooo
          ooooo  mmhh@@@@@@mm
         ooooo   m@@@@@@@@@@m
         ooooo   m@@@@@@@@@@m
