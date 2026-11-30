@@ -1,5 +1,5 @@
 /*
- * Scene prototype: a grid of stone-paved roads through grass, seen from a
+ * Scene prototype: a winding stone-paved road through a forest, seen from a
  * camera pitched 15 degrees down that follows the hero and turns with them,
  * with billboard props (street lamps, trees, bushes) that always show the
  * same face to the camera.
@@ -52,14 +52,36 @@
   }
 
   // ---------- world ----------
-  // Roads run along x and along z every BLOCK metres and cross at intersections.
-  const BLOCK = 26;
-  const ROAD = 2.4;          // half width of a road, metres
+  // One winding road. Its centre line is x = roadX(z); the forest on both
+  // sides cannot be entered.
+  const ROAD = 2.6;          // half width of the road, metres
   const CURB = 0.28;         // curb band at each road edge
+  const VERGE = 1.4;         // grass between the curb and the first trees
+  const FOREST = 20;         // forest depth on each side (rows further back stay hidden)
   const BRICK_W = 1.0, BRICK_L = 0.5, MORTAR = 0.1;
 
-  function offRoad(v) {      // distance from v to the nearest road centre line
-    return Math.abs(v - Math.round(v / BLOCK) * BLOCK);
+  function roadX(z) { return 9 * Math.sin(z / 37) + 5 * Math.sin(z / 17 + 1.3); }
+  function roadSlope(z) { return 9 / 37 * Math.cos(z / 37) + 5 / 17 * Math.cos(z / 17 + 1.3); }
+
+  // Arc length along the centre line, tabulated every half metre.
+  const ARC_STEP = 0.5, ARC_SPAN = 40000;
+  const arcTable = new Float64Array(2 * ARC_SPAN + 1);
+  for (let k = 1; k <= ARC_SPAN; k++) {
+    const za = (k - 0.5) * ARC_STEP, zb = -(k - 0.5) * ARC_STEP;
+    arcTable[ARC_SPAN + k] = arcTable[ARC_SPAN + k - 1] + ARC_STEP * Math.hypot(1, roadSlope(za));
+    arcTable[ARC_SPAN - k] = arcTable[ARC_SPAN - k + 1] - ARC_STEP * Math.hypot(1, roadSlope(zb));
+  }
+  function arc(z) {
+    const f = Math.max(-ARC_SPAN, Math.min(ARC_SPAN - 1, z / ARC_STEP));
+    const k = Math.floor(f);
+    return arcTable[ARC_SPAN + k] + (f - k) * (arcTable[ARC_SPAN + k + 1] - arcTable[ARC_SPAN + k]);
+  }
+
+  // Road coordinates of a ground point (first order about the centre line):
+  // u across the road (+ to the right going +z), v along it.
+  function roadUV(x, z) {
+    const m = roadSlope(z), n = Math.hypot(1, m), dx = x - roadX(z);
+    return { u: dx / n, v: arc(z) + dx * m / n };
   }
 
   // Ground materials. Values >= LINE are joints: they claim a cell at low
@@ -73,33 +95,30 @@
     if (xo - i * BRICK_W < MORTAR || along - j * BRICK_L < MORTAR) return 4;
     return hash(i, j, 1) < 0.85 ? 0 : 1;
   }
-  function curb(along) {
-    const k = Math.floor(along / 0.7);
-    return along - k * 0.7 < 0.07 ? 6 : 2;
-  }
   function groundDark(x, z) {
-    const dx = offRoad(x), dz = offRoad(z);
-    // Roads along z, and intersections, use the same bond.
-    if (dx < ROAD - CURB || (dx < ROAD && dz < ROAD)) return bricks(x, z);
-    if (dz < ROAD - CURB) return bricks(z, x);
-    if (dx < ROAD) return curb(z);
-    if (dz < ROAD) return curb(x);
-    // Grass: an even field of dots with tufts scattered on a jittered grid.
+    const { u, v } = roadUV(x, z);
+    const au = Math.abs(u);
+    if (au < ROAD - CURB) return bricks(u, v);
+    if (au < ROAD) {
+      const k = Math.floor(v / 0.7);
+      return v - k * 0.7 < 0.07 ? 6 : 2;
+    }
+    // Verge grass, then a darker forest floor; both with tufts on a jittered grid.
+    const floor = au < ROAD + VERGE ? 1 : 2;
     const gi = Math.floor(x / 0.6), gj = Math.floor(z / 0.6);
     if (hash(gi, gj, 2) < 0.45) {
       const tx = (gi + 0.2 + hash(gi, gj, 3) * 0.6) * 0.6, tz = (gj + 0.2 + hash(gi, gj, 4) * 0.6) * 0.6;
       const ux = (x - tx) / 0.13, uz = (z - tz) / 0.13;
-      if (ux * ux + uz * uz < 1) return 2;
+      if (ux * ux + uz * uz < 1) return floor + 1;
     }
-    return 1;
+    return floor;
   }
 
   // Flat tone of each material once its pattern is too small to draw:
   // pale road, curb lines, dotted grass.
   function groundFar(x, z) {
-    const dx = offRoad(x), dz = offRoad(z);
-    if (dx < ROAD - CURB || dz < ROAD - CURB || (dx < ROAD && dz < ROAD)) return 0;
-    return dx < ROAD || dz < ROAD ? 3 : 1;
+    const au = Math.abs(roadUV(x, z).u);
+    return au < ROAD - CURB ? 0 : au < ROAD ? 3 : au < ROAD + VERGE ? 1 : 2;
   }
 
   // Billboard props: primitives in metres, x right, y up from the base point.
@@ -166,34 +185,30 @@
   for (const k in PROPS) PROPS[k].bounds = primBounds(PROPS[k]);
 
   // Props sit in fixed world slots, so they stay put as the camera moves.
-  // Lamps line both sides of every road; trees and bushes fill the blocks.
-  const LAMP_GAP = 13, TREE_CELL = 2.2;
+  // Lamps line both road edges; the forest fills both sides past the verge.
+  const LAMP_GAP = 13, TREE_CELL = 1.3;
   function propsNear(cx, cz, r) {
     const out = [];
-    const edge = ROAD + 0.35;
-    for (let i = Math.ceil((cx - r) / BLOCK); i * BLOCK <= cx + r; i++) {      // roads along z
-      for (let k = Math.ceil((cz - r) / LAMP_GAP); k * LAMP_GAP <= cz + r; k++) {
-        const z = k * LAMP_GAP;
-        if (offRoad(z) < ROAD + 1) continue;
-        for (const s of [-1, 1]) out.push({ kind: 'lamp', x: i * BLOCK + s * edge, z, scale: 1 });
-      }
-    }
-    for (let i = Math.ceil((cz - r) / BLOCK); i * BLOCK <= cz + r; i++) {      // roads along x
-      for (let k = Math.ceil((cx - r) / LAMP_GAP); k * LAMP_GAP <= cx + r; k++) {
-        const x = k * LAMP_GAP;
-        if (offRoad(x) < ROAD + 1) continue;
-        for (const s of [-1, 1]) out.push({ kind: 'lamp', x, z: i * BLOCK + s * edge, scale: 1 });
+    for (let k = Math.ceil((cz - r) / LAMP_GAP); k * LAMP_GAP <= cz + r; k++) {
+      const z = k * LAMP_GAP, n = Math.hypot(1, roadSlope(z));
+      for (const s of [-1, 1]) {
+        const off = s * (ROAD + 0.35);
+        out.push({ kind: 'lamp', x: roadX(z) + off * n, z, scale: 1 });   // u = off
       }
     }
     for (let i = Math.floor((cx - r) / TREE_CELL); i * TREE_CELL <= cx + r; i++) {
       for (let j = Math.floor((cz - r) / TREE_CELL); j * TREE_CELL <= cz + r; j++) {
+        const x = (i + 0.1 + hash(i, j, 12) * 0.8) * TREE_CELL;
+        const z = (j + 0.1 + hash(i, j, 13) * 0.8) * TREE_CELL;
+        const au = Math.abs(roadUV(x, z).u);
+        if (au < ROAD + VERGE || au > ROAD + VERGE + FOREST) continue;
         const h = hash(i, j, 11);
-        if (h > 0.3) continue;
-        const x = (i + 0.15 + hash(i, j, 12) * 0.7) * TREE_CELL;
-        const z = (j + 0.15 + hash(i, j, 13) * 0.7) * TREE_CELL;
-        if (offRoad(x) < ROAD + 0.7 || offRoad(z) < ROAD + 0.7) continue;
-        const kind = h < 0.08 ? 'bush' : h < 0.2 ? 'tree' : 'pine';
-        out.push({ kind, x, z, scale: 0.8 + hash(i, j, 14) * 0.45 });
+        // The first rows of the forest edge are dense; deeper in, gaps open up.
+        if (h > (au < ROAD + VERGE + 4 ? 0.9 : 0.65)) continue;
+        // Forest trees grow past the half-size decorations: about 1.5 to 2.4 m.
+        const kind = h < 0.08 ? 'bush' : h < 0.45 ? 'pine' : 'tree';
+        const scale = kind === 'bush' ? 1 + hash(i, j, 14) * 0.5 : 1.3 + hash(i, j, 14) * 0.7;
+        out.push({ kind, x, z, scale });
       }
     }
     return out;
@@ -243,7 +258,9 @@
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
     const dark = new Int8Array(W * H);
-    const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0, take: 'idle' };
+    // Start on the centre line, facing along the road.
+    const state = { x: roadX(6), z: 6, heading: Math.atan(roadSlope(6)), t: 0, move: 0, turn: 0, take: 'idle' };
+    const KEEP_OUT = ROAD - 0.35;                // the hero's feet stay on the paving
 
     function takeFor(move, turn) {
       if (move < 0) return 'guard';
@@ -265,6 +282,9 @@
       const v = move > 0 ? SPEED : move < 0 ? -BACK : 0;
       state.x += Math.sin(state.heading) * v * dt;
       state.z += Math.cos(state.heading) * v * dt;
+      // The forest cannot be entered: push the hero back onto the road.
+      const { u } = roadUV(state.x, state.z);
+      if (Math.abs(u) > KEEP_OUT) state.x = roadX(state.z) + Math.sign(u) * KEEP_OUT * Math.hypot(1, roadSlope(state.z));
       state.t += dt;
     }
 
@@ -333,6 +353,7 @@
       }
     }
 
+    const hits = new Int8Array(8);
     function rasterProp(prims, scale, px, py, d) {
       const s = F / d * scale;                   // cells per prop metre
       const b = prims.bounds;
@@ -342,20 +363,23 @@
       if (w <= 0 || h <= 0 || right < 0 || left >= W || bottom < 0 || top >= H) return;
       const cells = new Int8Array(w * h);
       const fade = d > 40 ? 2 : d > 20 ? 1 : 0;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      // Fewer samples once a prop is small on screen; the last primitive drawn wins.
+      const ss = s < 6 ? 1 : s < 14 ? 2 : SS;
+      const y0 = Math.max(0, -top), y1 = Math.min(h, H - top), x0 = Math.max(0, -left), x1 = Math.min(w, W - left);
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         let cover = 0, thin = 0;
-        const hits = new Int8Array(8);
-        for (let a = 0; a < SS; a++) for (let c = 0; c < SS; c++) {
-          const lx = (left + x + (c + 0.5) / SS - px) / s;
-          const ly = (py - (top + y + (a + 0.5) / SS)) / s;
+        hits.fill(0);
+        for (let a = 0; a < ss; a++) for (let c = 0; c < ss; c++) {
+          const lx = (left + x + (c + 0.5) / ss - px) / s;
+          const ly = (py - (top + y + (a + 0.5) / ss)) / s;
           let hit = null;
-          for (const p of prims) if (inPrim(p, lx, ly)) hit = p;
+          for (let k = prims.length - 1; k >= 0; k--) if (inPrim(prims[k], lx, ly)) { hit = prims[k]; break; }
           if (!hit) continue;
           cover++;
           if (hit.thin) thin++;
           hits[typeof hit.dark === 'function' ? hit.dark(lx, ly) : hit.dark]++;
         }
-        if (cover < 0.4 * SS * SS && !(thin && thin === cover)) continue;
+        if (cover < 0.4 * ss * ss && !(thin && thin === cover)) continue;
         let best = 1;
         for (let k = 1; k < 8; k++) if (hits[k] > hits[best]) best = k;
         cells[y * w + x] = best === LIT ? LIT : Math.max(1, best - (best > 2 ? fade : 0));
@@ -399,7 +423,7 @@
       return rows;
     }
 
-    return { width: W, height: H, state, update, render, gallery, camHeight: camH };
+    return { width: W, height: H, state, update, render, gallery, camHeight: camH, roadX };
   }
 
   return { create, SHADES, PROPS };
