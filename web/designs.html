@@ -5,31 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Character Design Sheet</title>
 <style>
-  :root {
-    --paper: #d8d1aa; --ink1: #2c2b1a; --ink2: #47452a; --ink3: #5c5935;
-    --ink4: #6f6b42; --ink5: #8a8558; --ink6: #a29d72;
-  }
+  :root { --paper: #d8d1aa; --ink2: #47452a; --ink4: #6f6b42; --ink5: #8a8558; }
   html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink2); }
   body { display: flex; flex-direction: column; align-items: center; font: 700 14px Consolas, "Courier New", monospace; }
   h1 { font-size: 16px; margin: 18px 0 4px; letter-spacing: .1em; }
   p { margin: 0 0 14px; color: var(--ink5); }
   #sheet { display: grid; grid-template-columns: repeat(4, auto); gap: 14px 26px; }
   .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .cell pre { margin: 0; font-family: Consolas, "Courier New", monospace; font-weight: 700; }
-  .cell .name { font-size: 12px; color: var(--ink4); }
-  .stage { border-bottom: 2px dotted var(--ink5); padding: 0 6px; }
-  .c1 { color: var(--ink1); } .c2 { color: var(--ink2); } .c3 { color: var(--ink3); }
-  .c4 { color: var(--ink4); } .c5 { color: var(--ink5); } .c6 { color: var(--ink6); }
+  .cell canvas { border-bottom: 2px dotted var(--ink5); }
+  .name { font-size: 12px; color: var(--ink4); }
 </style>
 </head>
 <body>
 <h1>CHARACTER DESIGN SHEET</h1>
-<p>back view &middot; running &middot; 8 x 8 max &middot; pick one number</p>
+<p>back view &middot; running &middot; 32 x 32 cells at quarter-size characters &middot; pick one number</p>
 <div id="sheet"></div>
 <script>
-  const CELL = 22;
-  const SHOW = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.', ' ': ' ' };
-  const CLASS = { '@': 'c1', '#': 'c2', '*': 'c3', '+': 'c4', ':': 'c5', '.': 'c6' };
+  const CELL = 6;   // css px per character cell (a quarter of the old 22-24 px cells)
+  const SHOW = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
+  const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
 
   function parse(txt) {
     const lines = txt.split(/\r?\n/), out = [];
@@ -38,44 +32,58 @@
       if (!m) continue;
       const w = +m[2], h = +m[3], rows = [];
       while (lines[++i].trim() !== '=END') rows.push(lines[i].replace(/\s+$/, ''));
-      const grid = Array(h - rows.length).fill('').concat(rows)
-        .map((r) => [...r.padEnd(w)].map((c) => SHOW[c] || ' ').join(''));
-      out.push({ name: m[1], grid });
+      const grid = Array(h - rows.length).fill('').concat(rows).map((r) => r.padEnd(w));
+      out.push({ name: m[1], w, h, grid });
     }
     return out;
   }
 
-  function html(grid) {
-    return grid.map((row) => [...row].map((ch) =>
-      CLASS[ch] ? `<span class="${CLASS[ch]}">${ch}</span>` : ' ').join('')).join('\n');
-  }
-
-  function square(pre) {
-    const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = `700 ${CELL}px Consolas, "Courier New", monospace`;
-    pre.style.fontSize = CELL + 'px';
-    pre.style.lineHeight = CELL + 'px';
-    pre.style.letterSpacing = (CELL - ctx.measureText('M').width) + 'px';
+  // Characters drawn on canvas, so browsers' minimum font size cannot enlarge them.
+  function draw(ctx, grid, w, h, mirror, dy) {
+    ctx.clearRect(0, 0, w * CELL, (h + 1) * CELL);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const ch = SHOW[grid[y][mirror ? w - 1 - x : x]];
+        if (!ch) continue;
+        ctx.fillStyle = INK[ch];
+        ctx.fillText(ch, x * CELL + CELL / 2, (y + dy) * CELL + CELL / 2);
+      }
+    }
   }
 
   fetch('designs.txt').then((r) => r.text()).then((txt) => {
     const sheet = document.getElementById('sheet');
+    const dpr = window.devicePixelRatio || 1;
     const cells = parse(txt).map((d) => {
       const cell = document.createElement('div');
       cell.className = 'cell';
-      cell.innerHTML = `<div class="stage"><pre></pre></div><div class="name">${d.name}</div>`;
-      const pre = cell.querySelector('pre');
-      square(pre);
+      const cv = document.createElement('canvas');
+      cv.width = d.w * CELL * dpr;
+      cv.height = (d.h + 1) * CELL * dpr;
+      cv.style.width = d.w * CELL + 'px';
+      cv.style.height = (d.h + 1) * CELL + 'px';
+      const ctx = cv.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.font = `700 ${CELL * 1.25}px Consolas, "Courier New", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = d.name;
+      cell.append(cv, name);
       sheet.appendChild(cell);
-      // frame A then its mirror; each lands low, then bobs up one row
-      const a = d.grid, b = d.grid.map((r) => [...r].reverse().join(''));
-      const gap = ' '.repeat(a[0].length);
-      const low = (g) => html([gap].concat(g)), high = (g) => html(g.concat([gap]));
-      return { pre, frames: [low(a), high(a), low(b), high(b)] };
+      return { ctx, d };
     });
+    // frame A lands low, bobs up; then its mirror does the same
+    const steps = [[false, 1], [false, 0], [true, 1], [true, 0]];
     let f = 0;
-    setInterval(() => { f = (f + 1) % 4; for (const c of cells) c.pre.innerHTML = c.frames[f]; }, 150);
-    for (const c of cells) c.pre.innerHTML = c.frames[0];
+    function tick() {
+      const [mirror, dy] = steps[f];
+      for (const { ctx, d } of cells) draw(ctx, d.grid, d.w, d.h, mirror, dy);
+      f = (f + 1) % steps.length;
+    }
+    tick();
+    setInterval(tick, 150);
   });
 </script>
 </body>
