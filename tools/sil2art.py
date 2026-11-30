@@ -32,6 +32,9 @@ SHEETS = {  # output file -> (view, takes); the first take sets the cell size
     'anim.txt': ('back', ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V']),
     'anim_side.txt': ('side', ['RUN']),
 }
+# Takes played backwards: SLASH-H was shot swinging right to left, and is used
+# left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
+REVERSED = {'SLASH-H'}
 ALPHA_MIN = 128
 # Flat render colours (sRGB) of the model's materials -> shade char.
 # Chars @ h m p o l show as  @ # * + : .  (darkest to lightest).
@@ -57,6 +60,8 @@ def load(take, view):
     paths = sorted(SRC.glob(f'{take}_{view}_*.png'))
     if not paths:
         sys.exit(f'no frames for {take} {view} in {SRC}')
+    if take in REVERSED:
+        paths = paths[:1] + paths[:0:-1]
     imgs = [np.asarray(Image.open(p).convert('RGBA')) for p in paths]
     return [(im[..., :3].astype(float), im[..., 3] >= ALPHA_MIN) for im in imgs]
 

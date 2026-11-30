@@ -1322,183 +1322,183 @@
 =END
 
 =FRAME SLASH-H-02 53 46
-                     mm
-                   llllll
+                      m
+                    llll
                   llllllll
                 llllllllllll
-               lllllllllllllll
-             lllllllllllllllllll
-           llllllllllllllllllllll
+              lllllllllllllll
+            llllllllllllllllll
            lllllllllllllllllllll
-                 o@@@@@@@@m    p
-                  @@@@@@@@     p
-                  o@@@@@@o     p
-               h  oooooooo     p
-              hhhhhhhhhmhhhhh  p
-              hhhhhhmhmhhhhhhh p
-             ooohhhhhmmhhhhhhhhp
-             oooohhhmhhmhhhhhhop
-            oooohhhmhhhmhhhhooooo
-            oooomhhmmmmmmmhmooooo
-            oooommmmmmmmmmmm oooo
-            oooom@hm@@@@@@@m oooo
-            ooooo@@@@@@@@@@@ omoo
-            ooooo@@@@@@@oo@@
-             ooo@@@@@@@mmmm@
-                @@@@@@@mmmm@
-                @@@@@@@mmmm@
-                @@@@@@@mmmm@
+            lllllllllllllllllllll
+                 mo@@@@@@@lllll
+                 m@@@@@@@@
+                  o@@@@@@@
+               hh oooooooop
+              hhhhhhmhhhmhph
+              hhhhhhhmhmhhhhhh
+              ooohhhhhmmhhhhhh
+             ooooohhhmhmhhhhhh
+            ooooohhhmhhhmhhhhho
+            oooomhhhmhhhmhhhoooo
+            oooommmmmmmmmmmmoooo
+            oooom@hm@@@@@@@mooo
+            ooooo@@@@@@@@@@m@o
+            ooooo@@@@@@@@@@ m
+             ooo@@@@@@@@@@@@
                 @@@@@@@@@@@@
-                @@@@@@@@@@@
-                @@@@@@mmmmm
-                 oooo@ mmmm
-                 mmmm   mm
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@ooo@@
+               @@@@@@@@oooo@
+                @@@@@@@mmmm@
+                 oooommmmmm@
+                 mmmm  @@@@@
+
 
 
 =END
 
 =FRAME SLASH-H-03 53 46
-                    mm
-                    lll
-                  llllllll
-                 lllllllllll
-                llllllllllllll
-              llllllllllllllllll
-             llllllllllllllllllll
-            lllllllllllllllll
-           llllllllll@@@@o
-                 @@@@@@@@o
-                  @@@@@@oo
-                  @@oooooohh
-                  oooomhhhhhoooo
-              hhhhhmhmhhhhhooooooo
-              hhhhhhmhhhhhhoooooooo
-              hhhhhmhmhhhhhooooooooo
-             ooohhhhhhmhhhhh  o@@oooo
-             ooomhmhhhmhhhh    oooooo
-             ooommmmmmmmmmmm    ooooppp
-            oooom@hh@@@@@@@m      o   pppp
-             oooo@@h@@@@@@@@            pppp
-              ooo@@@@@@@@@@@               ppp
-              ooo@@@@@@oooo@                 ppp
-               o@@@@@@@mmmm@                   ppp
-                @@@@@@@mmmm@
-                @@@@@@@mmmm@
+                      m
+                     lmm
+                   llllll
+                 llllllllll
+               lllllllllllll
+             llllllllllllllll
+           llllllllllllllllllll
+            llllllllllllllllllll
+                 llllllllllllllll
+                  o@@@@@@@@
+                  o@@@@@@@
+                  oo@@@@@@
+               hhhoomooooo
+              hhhhhhhmhhmhhhh
+              hhhhhhhhmmhhhhhh
+              ooohhhhhmmhhhhhh
+             ooooohhhmhhmhhhhh
+       pppppooooohhhhhhhhhhhhh
+       pppppooooommmmmmmmmmmo
+           ooooommmmmm@@@mmm
+           ooooom@hh@@@@@@@m
+           ooooo @@@@@@@@@@
+            oooo@@@@@@@@@@@
                 @@@@@@@@@@@@
-                @@@@@@@@@@@
-                @oooo@mmmmm
-                @oooo@ mmm
-                 mmmm
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@oo@@@@@@@@
+                @oooo@@@@@@@
+                 mmmm@@@@@@@
+                      @oooo@
+                      @oooo@
+                       mmmm
 
 
 =END
 
 =FRAME SLASH-H-04 53 46
-                    m
-                   lllll
+                      mm
+                    lllll
                   llllllll
-                 lllllllllll
-                lllllllllllllll
-              lllllllllllllllllll
-             llllllllllllllllll
-            llllllllllllll
-           llllllll@@@@@@m ooo
-                 @@@@@@@@ooooooo
-                  @@@@@@oooooommppppppppp
-                  @ooooooooooomm
-                  mooomhhooooooo
-               hhhhhhmhhhoooh
-              hhhhhmmhhhhhhhh
-              hhhhhmhmhhhhhh
-              ohhhmhhhhhhhhh
-              oomhmhhhmhhhh
-              oommmmmmmmmmmm
-             ooom@hhh@@@@@@m
-              ooo@@h@@@@@@@@
-               oo@@@@@@@@@@@
-                o@@@@@@@@@@@
-                @@@@@@@@oo@@
-                @@@@@@@oooo@
-                @@@@@@@oooo@
-                @@@@@@@mmmm@
+                lllllllllll
+             lllllllllllllll
+           lllllllllllllllllll
+            lllllllllllllllllll
+                 lllllllllllllll
+                  o@@@@@@llllllll
+                  o@@@@@@@@
+                  oo@@@@@@
+                  ooooooo@
+               hhhhhhmooomh
+              hhhhhhhhmhmhhh
+              ohhhhhhhhmmhhh
+             pooohhhhhmhmhhh
+       ppppppooooohhhhhhhmhh
+   ppppppp oooooohhhhmhhhmh
+          oooooommmmmmmmmmmm
+          oooooom@hhh@@@@@@m
+           oooo @@@h@@@@@@@m
+           oooo @@@@@@@@@@@
                 @@@@@@@@@@@
-                @oooo@
-                @oooo@
-                @m@@mm
+                @@oo@@@@@@@@
+                @oooo@@@@@@@
+                @oooo@@@@@@@
+                @mmmm@@@@@@@
+                 @@@@@@@@@@@
+                      @oooo@
+                      @oooo@
+                      mm@@m@
 
 
 =END
 
 =FRAME SLASH-H-05 53 46
-                     m
-                     mm
-                   llllll
-                 llllllllll
-                lllllllllllll
-              llllllllllllllll
-            llllllllllllllllllll
-           llllllllllllllllllllll
-            llllllllllllllllll
-                 o@@@@@@@@m
-                  @@@@@@@@      oo
-                  o@@@@@@o  hoooooooo
-                  oooooooohhhhoooooooo
-              hhhhhhmhhmhhhhhhooooooooo
-              hhhhhhhmmhhhhhhhoooooooomppp
-             hhhhhhhmmmhhhhhhhh   oooo  pppppp
-             oohhhhhhhhmhhhhh                pppppp
-            oooomhhmhhhhhhh                       pp
-            oooommmmmmmmmmmm
-            oooommmhhm@mmmmm
-            oooom@@hhm@@@@@m
-            ooooo@@@@@@@@@@
-             oooo@@@@@@@@@@@
+                       m
+                     llll
+                  llllllll
+                lllllllllll
+             lllllllllllllll
+           llllllllllllllllll
+             llllllllllllllllll
+                  llllllllllllll
+                  mo@@@@lllllllll
+                  mo@@@@@@@    ll
+                  oo@@@@@@@
+                  oooooo@@
+               hhhhhhhmoooh
+               hhhhhhhmhhmhh
+           pppphhhhhhhhmmhhh
+     pppppppp ooohhhhhhmmhhh
+            oooooohhhhmhhmh
+          oooooooohhhhmhhmh
+          ooooooommmmmmmmmmm
+          ooooo m@@hhm@@@@@m
+          ooooo @@@hh@@@@@@m
+           oo   @@@@@@@@@@@
+                @oooo@@@@@@
+                @mmmm@@@@@@@
+                @mmmm@@@@@@@
+                @mmmm@@@@@@@
                 @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@oo@@
-                @@@@@@@oooo@
-                @@@@@@@mmmm
-                @oooo@
-                @oooo@
-                 mmmm
+                 @@@@@@@@@@@
+                 mmmmm@oooo@
+                  mmm @oooo@
+                       mmmm
 
 
 =END
 
 =FRAME SLASH-H-06 53 46
-                      mm
+                       mm
                     lllll
-                  llllllll
-                lllllllllll
-             llllllllllllllll
-           lllllllllllllllllll
-            lllllllllllllllllll
-                 llllllllllllllll
-                  o@@@@@@llllllll
-                  o@@@@@@@@
-                  oo@@@@@@
-                  ooooooooo
-               hhhhhhmhhohhhh
-              hhhhhhhhmhmhhhhh
-              hhhhhhhhhmhhhhhh
-             oohhhhhhhmhmhhhh
-           oooooohhhhmhhhmhhh
-          ooooooomhhhmhhhmho
+                 llllllllll
+              llllllllllllll
+            lllllllllllllllll
+            llllllllllllllllll
+                 llllllllllllll
+                   o@@llllllllll
+                  mo@@@@@@@llllll
+                  oo@@@@@@@
+                  ooo@@@@@@
+                hhhooooooo
+               hhhhhhhmhhmh
+               hhhhhhhhmhmhh
+         ppppppohhhhhhhhmhhh
+  pppppppp  oooooohhhhhmhmh
+ ppp      oooooooohhhhmhhhh
+         oooooooommmmmmmmmm
           oooooommmmmmmmmmmm
-          ooooo m@@hhh@@@@@m
-          ooooo m@@@h@@@@@@m
-           oo    @@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@ooo@@@@@@@
-                @oooo@@@@@@@@
+          oooo  m@@hhh@@@@@m
+           oo   @@@@@@@@@@@
+                @@oo@@@@@@@
                 @mmmm@@@@@@@
-                @mmmmmmoooo
-                @@@@@  mmmm
-
+                @mmmm@@@@@@@
+                @mmmm@@@@@@@
+                @mmmm@@@@@@@
+                @@@@@@@@@@@@
+                 @@@@@@@@@@@
+                 mmmmm@@@@@@
+                 mmmm @oooo
+                  mm   mmmm
 
 
 =END
@@ -1541,183 +1541,183 @@
 =END
 
 =FRAME SLASH-H-08 53 46
-                       mm
+                      mm
                     lllll
-                 llllllllll
-              llllllllllllll
-            lllllllllllllllll
-            llllllllllllllllll
-                 llllllllllllll
-                   o@@llllllllll
-                  mo@@@@@@@llllll
-                  oo@@@@@@@
-                  ooo@@@@@@
-                hhhooooooo
-               hhhhhhhmhhmh
-               hhhhhhhhmhmhh
-         ppppppohhhhhhhhmhhh
-  pppppppp  oooooohhhhhmhmh
- ppp      oooooooohhhhmhhhh
-         oooooooommmmmmmmmm
+                  llllllll
+                lllllllllll
+             llllllllllllllll
+           lllllllllllllllllll
+            lllllllllllllllllll
+                 llllllllllllllll
+                  o@@@@@@llllllll
+                  o@@@@@@@@
+                  oo@@@@@@
+                  ooooooooo
+               hhhhhhmhhohhhh
+              hhhhhhhhmhmhhhhh
+              hhhhhhhhhmhhhhhh
+             oohhhhhhhmhmhhhh
+           oooooohhhhmhhhmhhh
+          ooooooomhhhmhhhmho
           oooooommmmmmmmmmmm
-          oooo  m@@hhh@@@@@m
-           oo   @@@@@@@@@@@
-                @@oo@@@@@@@
-                @mmmm@@@@@@@
-                @mmmm@@@@@@@
-                @mmmm@@@@@@@
-                @mmmm@@@@@@@
+          ooooo m@@hhh@@@@@m
+          ooooo m@@@h@@@@@@m
+           oo    @@@@@@@@@@
                 @@@@@@@@@@@@
-                 @@@@@@@@@@@
-                 mmmmm@@@@@@
-                 mmmm @oooo
-                  mm   mmmm
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@ooo@@@@@@@
+                @oooo@@@@@@@@
+                @mmmm@@@@@@@
+                @mmmmmmoooo
+                @@@@@  mmmm
+
 
 
 =END
 
 =FRAME SLASH-H-09 53 46
-                       m
-                     llll
-                  llllllll
-                lllllllllll
-             lllllllllllllll
-           llllllllllllllllll
-             llllllllllllllllll
-                  llllllllllllll
-                  mo@@@@lllllllll
-                  mo@@@@@@@    ll
-                  oo@@@@@@@
-                  oooooo@@
-               hhhhhhhmoooh
-               hhhhhhhmhhmhh
-           pppphhhhhhhhmmhhh
-     pppppppp ooohhhhhhmmhhh
-            oooooohhhhmhhmh
-          oooooooohhhhmhhmh
-          ooooooommmmmmmmmmm
-          ooooo m@@hhm@@@@@m
-          ooooo @@@hh@@@@@@m
-           oo   @@@@@@@@@@@
-                @oooo@@@@@@
-                @mmmm@@@@@@@
-                @mmmm@@@@@@@
-                @mmmm@@@@@@@
+                     m
+                     mm
+                   llllll
+                 llllllllll
+                lllllllllllll
+              llllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllll
+                 o@@@@@@@@m
+                  @@@@@@@@      oo
+                  o@@@@@@o  hoooooooo
+                  oooooooohhhhoooooooo
+              hhhhhhmhhmhhhhhhooooooooo
+              hhhhhhhmmhhhhhhhoooooooomppp
+             hhhhhhhmmmhhhhhhhh   oooo  pppppp
+             oohhhhhhhhmhhhhh                pppppp
+            oooomhhmhhhhhhh                       pp
+            oooommmmmmmmmmmm
+            oooommmhhm@mmmmm
+            oooom@@hhm@@@@@m
+            ooooo@@@@@@@@@@
+             oooo@@@@@@@@@@@
                 @@@@@@@@@@@@
-                 @@@@@@@@@@@
-                 mmmmm@oooo@
-                  mmm @oooo@
-                       mmmm
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@oo@@
+                @@@@@@@oooo@
+                @@@@@@@mmmm
+                @oooo@
+                @oooo@
+                 mmmm
 
 
 =END
 
 =FRAME SLASH-H-10 53 46
-                      mm
-                    lllll
+                    m
+                   lllll
                   llllllll
-                lllllllllll
-             lllllllllllllll
-           lllllllllllllllllll
-            lllllllllllllllllll
-                 lllllllllllllll
-                  o@@@@@@llllllll
-                  o@@@@@@@@
-                  oo@@@@@@
-                  ooooooo@
-               hhhhhhmooomh
-              hhhhhhhhmhmhhh
-              ohhhhhhhhmmhhh
-             pooohhhhhmhmhhh
-       ppppppooooohhhhhhhmhh
-   ppppppp oooooohhhhmhhhmh
-          oooooommmmmmmmmmmm
-          oooooom@hhh@@@@@@m
-           oooo @@@h@@@@@@@m
-           oooo @@@@@@@@@@@
+                 lllllllllll
+                lllllllllllllll
+              lllllllllllllllllll
+             llllllllllllllllll
+            llllllllllllll
+           llllllll@@@@@@m ooo
+                 @@@@@@@@ooooooo
+                  @@@@@@oooooommppppppppp
+                  @ooooooooooomm
+                  mooomhhooooooo
+               hhhhhhmhhhoooh
+              hhhhhmmhhhhhhhh
+              hhhhhmhmhhhhhh
+              ohhhmhhhhhhhhh
+              oomhmhhhmhhhh
+              oommmmmmmmmmmm
+             ooom@hhh@@@@@@m
+              ooo@@h@@@@@@@@
+               oo@@@@@@@@@@@
+                o@@@@@@@@@@@
+                @@@@@@@@oo@@
+                @@@@@@@oooo@
+                @@@@@@@oooo@
+                @@@@@@@mmmm@
                 @@@@@@@@@@@
-                @@oo@@@@@@@@
-                @oooo@@@@@@@
-                @oooo@@@@@@@
-                @mmmm@@@@@@@
-                 @@@@@@@@@@@
-                      @oooo@
-                      @oooo@
-                      mm@@m@
+                @oooo@
+                @oooo@
+                @m@@mm
 
 
 =END
 
 =FRAME SLASH-H-11 53 46
-                      m
-                     lmm
-                   llllll
-                 llllllllll
-               lllllllllllll
-             llllllllllllllll
-           llllllllllllllllllll
-            llllllllllllllllllll
-                 llllllllllllllll
-                  o@@@@@@@@
-                  o@@@@@@@
-                  oo@@@@@@
-               hhhoomooooo
-              hhhhhhhmhhmhhhh
-              hhhhhhhhmmhhhhhh
-              ooohhhhhmmhhhhhh
-             ooooohhhmhhmhhhhh
-       pppppooooohhhhhhhhhhhhh
-       pppppooooommmmmmmmmmmo
-           ooooommmmmm@@@mmm
-           ooooom@hh@@@@@@@m
-           ooooo @@@@@@@@@@
-            oooo@@@@@@@@@@@
+                    mm
+                    lll
+                  llllllll
+                 lllllllllll
+                llllllllllllll
+              llllllllllllllllll
+             llllllllllllllllllll
+            lllllllllllllllll
+           llllllllll@@@@o
+                 @@@@@@@@o
+                  @@@@@@oo
+                  @@oooooohh
+                  oooomhhhhhoooo
+              hhhhhmhmhhhhhooooooo
+              hhhhhhmhhhhhhoooooooo
+              hhhhhmhmhhhhhooooooooo
+             ooohhhhhhmhhhhh  o@@oooo
+             ooomhmhhhmhhhh    oooooo
+             ooommmmmmmmmmmm    ooooppp
+            oooom@hh@@@@@@@m      o   pppp
+             oooo@@h@@@@@@@@            pppp
+              ooo@@@@@@@@@@@               ppp
+              ooo@@@@@@oooo@                 ppp
+               o@@@@@@@mmmm@                   ppp
+                @@@@@@@mmmm@
+                @@@@@@@mmmm@
                 @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@oo@@@@@@@@
-                @oooo@@@@@@@
-                 mmmm@@@@@@@
-                      @oooo@
-                      @oooo@
-                       mmmm
+                @@@@@@@@@@@
+                @oooo@mmmmm
+                @oooo@ mmm
+                 mmmm
 
 
 =END
 
 =FRAME SLASH-H-12 53 46
-                      m
-                    llll
+                     mm
+                   llllll
                   llllllll
                 llllllllllll
-              lllllllllllllll
-            llllllllllllllllll
+               lllllllllllllll
+             lllllllllllllllllll
+           llllllllllllllllllllll
            lllllllllllllllllllll
-            lllllllllllllllllllll
-                 mo@@@@@@@lllll
-                 m@@@@@@@@
-                  o@@@@@@@
-               hh oooooooop
-              hhhhhhmhhhmhph
-              hhhhhhhmhmhhhhhh
-              ooohhhhhmmhhhhhh
-             ooooohhhmhmhhhhhh
-            ooooohhhmhhhmhhhhho
-            oooomhhhmhhhmhhhoooo
-            oooommmmmmmmmmmmoooo
-            oooom@hm@@@@@@@mooo
-            ooooo@@@@@@@@@@m@o
-            ooooo@@@@@@@@@@ m
-             ooo@@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@@@@@@
-                @@@@@@@ooo@@
-               @@@@@@@@oooo@
+                 o@@@@@@@@m    p
+                  @@@@@@@@     p
+                  o@@@@@@o     p
+               h  oooooooo     p
+              hhhhhhhhhmhhhhh  p
+              hhhhhhmhmhhhhhhh p
+             ooohhhhhmmhhhhhhhhp
+             oooohhhmhhmhhhhhhop
+            oooohhhmhhhmhhhhooooo
+            oooomhhmmmmmmmhmooooo
+            oooommmmmmmmmmmm oooo
+            oooom@hm@@@@@@@m oooo
+            ooooo@@@@@@@@@@@ omoo
+            ooooo@@@@@@@oo@@
+             ooo@@@@@@@mmmm@
                 @@@@@@@mmmm@
-                 oooommmmmm@
-                 mmmm  @@@@@
-
+                @@@@@@@mmmm@
+                @@@@@@@mmmm@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@
+                @@@@@@mmmmm
+                 oooo@ mmmm
+                 mmmm   mm
 
 
 =END
