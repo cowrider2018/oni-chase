@@ -116,11 +116,11 @@ def main():
     dest = ROOT / 'web' / 'ANIM.BAS'
     dest.write_text('\n'.join(out) + '\n', encoding='utf-8')
     print(f'{dest.relative_to(ROOT)}: {len(order)} sprites, {len(steps)} steps, {len(out)} lines')
-    for name in ('anim.txt',):
+    for name, page in (('anim.txt', 'designs.html'), ('hero40.txt', 'hero40.html')):
         src_art = ROOT / 'art' / name
         if src_art.exists():
             (ROOT / 'web' / name).write_text(src_art.read_text(encoding='utf-8'), encoding='utf-8')
-            print(f'web/{name}: copied for web/designs.html')
+            print(f'web/{name}: copied for web/{page}')
 
 
 if __name__ == '__main__':
