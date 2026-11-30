@@ -116,6 +116,10 @@ def main():
     dest = ROOT / 'web' / 'ANIM.BAS'
     dest.write_text('\n'.join(out) + '\n', encoding='utf-8')
     print(f'{dest.relative_to(ROOT)}: {len(order)} sprites, {len(steps)} steps, {len(out)} lines')
+    designs = ROOT / 'art' / 'designs.txt'
+    if designs.exists():
+        (ROOT / 'web' / 'designs.txt').write_text(designs.read_text(encoding='utf-8'), encoding='utf-8')
+        print('web/designs.txt: copied for web/designs.html')
 
 
 if __name__ == '__main__':

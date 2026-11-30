@@ -1,0 +1,180 @@
+; Character design candidates: back view, running, at most 8 x 8 cells.
+; Body: slim V torso (shoulders 6, waist 4). Legs continue the waist outline
+; downward; leg thickness comes from the gap between the legs.
+; Body chars: @ ink   h dark (#)   m mid-dark (*)   p mid (+)   o light (:)   l faint (.)
+
+=FRAME 01-SPIKY-SCARF 8 8
+  o o o
+ ooooo
+  oooo
+  hhhhhh
+ @@@@@@h
+  @@@@ o
+  @@ @ m
+  @@   m
+=END
+
+=FRAME 02-PONYTAIL 8 8
+   hhh
+  hhhhh
+  hhhh h
+ @@@@@@h
+  @@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 03-HOOD 8 8
+   hh
+  hhhh
+  hhhh
+ hhhhhh
+  @@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 04-PLUMED-HELM 8 8
+    mm
+  @@@m
+  @@@@
+ m@@@@m
+  @@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 05-BACKWARD-CAP 8 8
+
+  @@@@
+  @@@@@
+ mmmmmm
+  mmmm
+  hhhho
+  hh h
+  hh
+=END
+
+=FRAME 06-BANDANA 8 8
+
+  hhhh
+  @@@@pp
+ @@@@@@p
+  @@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 07-LONG-HAIR 8 8
+  hhhh
+ hhhhhh
+ hhhhhh
+ hhhhhhh
+  hhhh h
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 08-MOHAWK 8 8
+   mm
+   mm
+  oooo
+ @@@@@@
+  @@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 09-HORNS 8 8
+ o    o
+ oo  oo
+  hhhh
+ @@@@@@
+  @@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 10-WIZARD-HAT 8 8
+    h
+   hh
+ hhhhhh
+ mmmmmm
+  mmmm
+  mmmmo
+  @@ @
+  @@
+=END
+
+=FRAME 11-BUN-BACKSWORD 8 8
+   hh
+  hhhh o
+  hhhho
+ @@@@o@
+  @@o@
+  @o@@o
+  @@ @
+  @@
+=END
+
+=FRAME 12-TWIN-TAILS 8 8
+  hhhh
+ hhhhhh
+h hhhh h
+h@@@@@@h
+  @@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 13-LONG-CAPE 8 8
+  ooo
+ ooooo
+  oooo
+ hhhhhh
+ hhhhhhh
+  hhhh h
+  @@ @
+  @@
+=END
+
+=FRAME 14-SAMURAI 8 8
+   @
+  hhhh
+  hhhh
+po@@@@@@
+ p@@@@
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 15-BACKPACK 8 8
+
+  hhhh
+  hhhh
+ @mmmm@
+  mmmm
+  @@@@o
+  @@ @
+  @@
+=END
+
+=FRAME 16-ROBOT 8 8
+    o
+   h
+  @@@@
+  @oo@
+ h@@@@h
+  @@@@
+  @@ @
+  @@
+=END
