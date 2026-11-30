@@ -13,13 +13,13 @@ colour inside it picks the shade.
   a swinging sword is never cut off.
 - Square sheets crop RUN to a square of N x N cells. Text-mode sheets make RUN
   exactly ROWS cells tall with cells ASPECT times taller than wide, matching
-  the 40x25 text screen (about 1:1.2 on a 4:3 monitor).
+  the text screen on a 4:3 monitor (40x25: about 1:1.2, 80x25: about 1:2.4).
 
 Usage: python tools/sil2art.py [N]
 Writes art/anim.txt (back view: RUN, TURN-L, TURN-R, SLASH-H, SLASH-V, and the
 24-frame charged CHARGE-H, CHARGE-V, then the standing IDLE and the
-backstepping GUARD), art/hero40.txt (the same takes for the 40x25 screen, RUN
-13 cells tall) and art/anim_side.txt (side view RUN, kept for later).
+backstepping GUARD), art/hero40.txt and art/hero80.txt (the same takes for the 40x25 and
+80x25 screens, RUN 13 cells tall) and art/anim_side.txt (side view RUN, kept for later).
 Frames are named TAKE-01 ...
 """
 import pathlib
@@ -39,6 +39,7 @@ BACK_TAKES = ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHAR
 SHEETS = {
     'anim.txt': ('back', BACK_TAKES, None),
     'hero40.txt': ('back', BACK_TAKES, (13, 1.2)),
+    'hero80.txt': ('back', BACK_TAKES, (13, 2.4)),
     'anim_side.txt': ('side', ['RUN'], None),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
