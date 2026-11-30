@@ -1,8 +1,9 @@
 /*
- * Scene prototype: a winding stone-paved road through a forest, seen from a
- * camera pitched 15 degrees down that follows the hero and turns with them,
- * with billboard props (street lamps, trees, bushes) that always show the
- * same face to the camera.
+ * Scene prototype: a winding road through a forest, seen from a camera
+ * pitched 15 degrees down that follows the hero and turns with them, with
+ * billboard props (trees, bushes) that always show the same face to the
+ * camera. The road meets the forest directly, with no curb or verge, and its
+ * surface is drawn as staggered dashes across the road.
  *
  * Everything is computed as a grid of darkness values 0..6, shown with the
  * six shade chars. The maths is kept to plain arithmetic so it can be ported
@@ -56,10 +57,10 @@
   // One winding road. Its centre line is x = roadX(z); the forest on both
   // sides cannot be entered.
   const ROAD = 2.6;          // half width of the road, metres
-  const CURB = 0.28;         // curb band at each road edge
-  const VERGE = 1.4;         // grass between the curb and the first trees
   const FOREST = 20;         // forest depth on each side (rows further back stay hidden)
-  const BRICK_W = 1.0, BRICK_L = 0.5, MORTAR = 0.1;
+  // Road texture: dashes across the road every DASH_GAP metres along it,
+  // DASH_ON long with DASH_OFF gaps, each row offset by half a period.
+  const DASH_GAP = 1.0, DASH_W = 0.12, DASH_ON = 1.0, DASH_OFF = 0.6;
 
   function roadX(z) { return 9 * Math.sin(z / 37) + 5 * Math.sin(z / 17 + 1.3); }
   function roadSlope(z) { return 9 / 37 * Math.cos(z / 37) + 5 / 17 * Math.cos(z / 17 + 1.3); }
@@ -88,24 +89,19 @@
   // Ground materials. Values >= LINE are joints: they claim a cell at low
   // coverage while they are big enough on screen to be drawn as lines.
   const LINE = 4;
-  function bricks(across, along) {
-    // Running bond, long side across the road.
-    const j = Math.floor(along / BRICK_L);
-    const xo = across + (j & 1 ? BRICK_W / 2 : 0);
-    const i = Math.floor(xo / BRICK_W);
-    if (xo - i * BRICK_W < MORTAR || along - j * BRICK_L < MORTAR) return 4;
-    return hash(i, j, 1) < 0.85 ? 0 : 1;
+  function dashes(across, along) {
+    const j = Math.floor(along / DASH_GAP);
+    if (along - j * DASH_GAP >= DASH_W) return 0;
+    const period = DASH_ON + DASH_OFF;
+    const xo = across + (j & 1 ? period / 2 : 0);
+    return xo - Math.floor(xo / period) * period < DASH_ON ? LINE : 0;
   }
   function groundDark(x, z) {
     const { u, v } = roadUV(x, z);
     const au = Math.abs(u);
-    if (au < ROAD - CURB) return bricks(u, v);
-    if (au < ROAD) {
-      const k = Math.floor(v / 0.7);
-      return v - k * 0.7 < 0.07 ? 6 : 2;
-    }
-    // Verge grass, then a darker forest floor; both with tufts on a jittered grid.
-    const floor = au < ROAD + VERGE ? 1 : 2;
+    if (au < ROAD) return dashes(u, v);
+    // Forest floor with tufts on a jittered grid.
+    const floor = 2;
     const gi = Math.floor(x / 0.6), gj = Math.floor(z / 0.6);
     if (hash(gi, gj, 2) < 0.45) {
       const tx = (gi + 0.2 + hash(gi, gj, 3) * 0.6) * 0.6, tz = (gj + 0.2 + hash(gi, gj, 4) * 0.6) * 0.6;
@@ -116,10 +112,10 @@
   }
 
   // Flat tone of each material once its pattern is too small to draw:
-  // pale road, curb lines, dotted grass.
+  // blank road, dotted forest floor.
   function groundFar(x, z) {
     const au = Math.abs(roadUV(x, z).u);
-    return au < ROAD - CURB ? 0 : au < ROAD ? 3 : au < ROAD + VERGE ? 1 : 2;
+    return au < ROAD ? 0 : 2;
   }
 
   // Billboard props: primitives in metres, x right, y up from the base point.
@@ -135,15 +131,7 @@
       return Math.max(2, Math.min(5, d));
     };
   }
-  const LIT = 7;            // paper colour inside a sprite (a lit lamp)
   const PROPS = {
-    lamp: [
-      { rect: [-0.16, 0, 0.16, 0.3], dark: 5 },
-      { rect: [-0.05, 0, 0.05, 3.0], dark: 5, thin: true },
-      { rect: [-0.26, 2.95, 0.26, 3.6], dark: 5 },
-      { rect: [-0.16, 3.05, 0.16, 3.5], dark: LIT },
-      { tri: [-0.4, 3.58, 0.4, 3.58, 0, 3.88], dark: 5 },
-    ],
     tree: [
       { rect: [-0.08, 0, 0.08, 1.05], dark: 5, thin: true },
       { ell: [0, 1.6, 0.66, 0.55], dark: leafy(3, 0, 1.6) },
@@ -186,26 +174,19 @@
   for (const k in PROPS) PROPS[k].bounds = primBounds(PROPS[k]);
 
   // Props sit in fixed world slots, so they stay put as the camera moves.
-  // Lamps line both road edges; the forest fills both sides past the verge.
-  const LAMP_GAP = 13, TREE_CELL = 1.3;
+  // The forest fills both sides from the road edge.
+  const TREE_CELL = 1.3, EDGE = 0.3;   // trunks keep EDGE metres off the road
   function propsNear(cx, cz, r) {
     const out = [];
-    for (let k = Math.ceil((cz - r) / LAMP_GAP); k * LAMP_GAP <= cz + r; k++) {
-      const z = k * LAMP_GAP, n = Math.hypot(1, roadSlope(z));
-      for (const s of [-1, 1]) {
-        const off = s * (ROAD + 0.35);
-        out.push({ kind: 'lamp', x: roadX(z) + off * n, z, scale: 1 });   // u = off
-      }
-    }
     for (let i = Math.floor((cx - r) / TREE_CELL); i * TREE_CELL <= cx + r; i++) {
       for (let j = Math.floor((cz - r) / TREE_CELL); j * TREE_CELL <= cz + r; j++) {
         const x = (i + 0.1 + hash(i, j, 12) * 0.8) * TREE_CELL;
         const z = (j + 0.1 + hash(i, j, 13) * 0.8) * TREE_CELL;
         const au = Math.abs(roadUV(x, z).u);
-        if (au < ROAD + VERGE || au > ROAD + VERGE + FOREST) continue;
+        if (au < ROAD + EDGE || au > ROAD + FOREST) continue;
         const h = hash(i, j, 11);
         // The first rows of the forest edge are dense; deeper in, gaps open up.
-        if (h > (au < ROAD + VERGE + 4 ? 0.9 : 0.65)) continue;
+        if (h > (au < ROAD + 4 ? 0.9 : 0.65)) continue;
         // Forest trees grow past the half-size decorations: about 1.5 to 2.4 m.
         const kind = h < 0.08 ? 'bush' : h < 0.45 ? 'pine' : 'tree';
         const scale = kind === 'bush' ? 1 + hash(i, j, 14) * 0.5 : 1.3 + hash(i, j, 14) * 0.7;
@@ -309,7 +290,7 @@
         // Depth change across this row tells whether joints are still big enough to draw.
         const vTop = (row - cy) / FY, vBot = (row + 1 - cy) / FY;
         const zAt = (v) => camH / (sinP + v * cosP) * (cosP - v * sinP);
-        const sharp = sinP + vTop * cosP > 0 && zAt(vTop) - zAt(vBot) < BRICK_L / 1.6;
+        const sharp = sinP + vTop * cosP > 0 && zAt(vTop) - zAt(vBot) < DASH_GAP / 1.6;
         for (let col = 0; col < W; col++) {
           let s = 0, n = 0, lines = 0, lineDark = 0, sky = 0;
           for (let a = 0; a < SS; a++) {
@@ -352,7 +333,7 @@
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const v = cells[y * w + x];
         const sx = left + x, sy = top + y;
-        if (v && sx >= 0 && sy >= 0 && sx < W && sy < H) dark[sy * W + sx] = v === LIT ? 0 : v;
+        if (v && sx >= 0 && sy >= 0 && sx < W && sy < H) dark[sy * W + sx] = v;
       }
     }
 
@@ -386,7 +367,7 @@
         if (cover < 0.4 * ss * ss && !(thin && thin === cover)) continue;
         let best = 1;
         for (let k = 1; k < 8; k++) if (hits[k] > hits[best]) best = k;
-        cells[y * w + x] = best === LIT ? LIT : Math.max(1, best - (best > 2 ? fade : 0));
+        cells[y * w + x] = Math.max(1, best - (best > 2 ? fade : 0));
       }
       stamp(cells, left, top, w, h);
     }
