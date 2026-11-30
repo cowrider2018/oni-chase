@@ -6,9 +6,10 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-W, H = 45, 30
-SHADE = {' ': 0, '@': 1, 'h': 2, '#': 2, '+': 3, 'o': 4, ':': 4, '.': 5, '*': 6}
-FADE = {'*': '#', '#': '+', '+': ':', ':': '.', '.': ' '}
+MAX_W, MAX_H = 16, 16
+SCREEN_W, SCREEN_H = 40, 25
+SHADE = {' ': 0, '@': 1, 'h': 2, '#': 2, '+': 3, 'o': 4, ':': 4, '.': 5, 'm': 6}
+FADE = {'#': '+', '+': ':', ':': '.', '.': ' '}
 FIRST_DATA_LINE, STEP, PER_LINE = 5000, 10, 24
 
 
@@ -17,7 +18,7 @@ def fail(msg):
 
 
 def parse(path):
-    frames, order, seq = {}, [], []
+    sprites, order, seq = {}, [], []
     lines = path.read_text(encoding='utf-8').splitlines()
     i = 0
     while i < len(lines):
@@ -28,39 +29,57 @@ def parse(path):
         parts = line.split()
         cmd = parts[0]
         if cmd == '=FRAME':
-            name, body = parts[1], []
+            name, w, h = parts[1], int(parts[2]), int(parts[3])
+            if w > MAX_W or h > MAX_H:
+                fail(f'{name}: {w}x{h} exceeds {MAX_W}x{MAX_H}')
+            body = []
             while lines[i].strip() != '=END':
                 body.append(lines[i].rstrip())
                 i += 1
             i += 1
-            if len(body) > H:
-                fail(f'{name}: {len(body)} rows > {H}')
+            if len(body) > h:
+                fail(f'{name}: {len(body)} rows > {h}')
             for r, row in enumerate(body):
-                if len(row) > W:
-                    fail(f'{name} row {r}: {len(row)} cols > {W}')
+                if len(row) > w:
+                    fail(f'{name} row {r}: {len(row)} cols > {w}')
                 bad = set(row) - set(SHADE)
                 if bad:
                     fail(f'{name} row {r}: unknown chars {bad}')
-            grid = [' ' * W] * (H - len(body)) + [row.ljust(W) for row in body]
-            frames[name] = grid
+            sprites[name] = [' ' * w] * (h - len(body)) + [row.ljust(w) for row in body]
             order.append(name)
         elif cmd == '=MIRROR':
-            frames[parts[1]] = [row[::-1] for row in frames[parts[2]]]
+            sprites[parts[1]] = [row[::-1] for row in sprites[parts[2]]]
             order.append(parts[1])
         elif cmd == '=FADE':
-            frames[parts[1]] = [''.join(FADE.get(c, c) for c in row) for row in frames[parts[2]]]
+            sprites[parts[1]] = [''.join(FADE.get(c, c) for c in row) for row in sprites[parts[2]]]
             order.append(parts[1])
         elif cmd == '=SEQ':
             while lines[i].strip() != '=END':
-                name, hold, speed, label = lines[i].split()
-                if name not in frames:
-                    fail(f'sequence uses unknown frame {name}')
-                seq.append((order.index(name) + 1, int(hold), int(speed), int(label)))
+                seq.append(lines[i].split())
                 i += 1
             i += 1
         else:
             fail(f'unknown directive: {line}')
-    return frames, order, seq
+    return sprites, order, seq
+
+
+def place(sprites, order, seq):
+    """Turn SEQ rows into absolute screen positions."""
+    out = []
+    for row in seq:
+        name, lift, fx, dx, dy, hold, speed, label = row
+        for n in (name, fx):
+            if n != '-' and n not in sprites:
+                fail(f'sequence uses unknown sprite {n}')
+        g = sprites[name]
+        cx = SCREEN_W // 2 - len(g[0]) // 2
+        cy = SCREEN_H - len(g) - int(lift)
+        if fx == '-':
+            fid, fx_x, fx_y = 0, 0, 0
+        else:
+            fid, fx_x, fx_y = order.index(fx) + 1, cx + int(dx), cy + int(dy)
+        out.append([order.index(name) + 1, cx, cy, fid, fx_x, fx_y, int(hold), int(speed), int(label)])
+    return out
 
 
 def rle(grid):
@@ -76,13 +95,15 @@ def rle(grid):
 
 
 def main():
-    frames, order, seq = parse(ROOT / 'art' / 'frames.txt')
-    nums = [len(order), W, H]
+    sprites, order, seq = parse(ROOT / 'art' / 'frames.txt')
+    nums = [len(order)]
     for name in order:
-        nums += rle(frames[name])
-    nums.append(len(seq))
-    for entry in seq:
-        nums += list(entry)
+        g = sprites[name]
+        nums += [len(g[0]), len(g)] + rle(g)
+    steps = place(sprites, order, seq)
+    nums.append(len(steps))
+    for s in steps:
+        nums += s
 
     src = (ROOT / 'src' / 'anim.bas').read_text(encoding='utf-8').rstrip('\n').splitlines()
     if max(int(l.split()[0]) for l in src) >= FIRST_DATA_LINE:
@@ -94,7 +115,7 @@ def main():
         out.append(f'{ln} DATA ' + ','.join(str(n) for n in nums[k:k + PER_LINE]))
     dest = ROOT / 'web' / 'ANIM.BAS'
     dest.write_text('\n'.join(out) + '\n', encoding='utf-8')
-    print(f'{dest.relative_to(ROOT)}: {len(order)} frames, {len(seq)} steps, {len(out)} lines')
+    print(f'{dest.relative_to(ROOT)}: {len(order)} sprites, {len(steps)} steps, {len(out)} lines')
 
 
 if __name__ == '__main__':

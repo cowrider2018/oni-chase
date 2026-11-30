@@ -1,290 +1,255 @@
-; Back-view fighter frames. Box = 45 x 30 cells, body centre = column 22.
-; Frames are bottom-aligned: fewer than 30 lines are padded at the top.
-; Body chars : @ ink   h dark (shows #)   o light patch (shows :)
-; Effect chars (fade away in =FADE frames): * # + : .
+; Chibi back-view fighter. Every sprite is at most 16 x 16 cells.
+; Body chars  : @ cap/shoes   h hair/pants (shows #)   m shirt (shows *)   o skin (shows :)
+; Effect chars: # + : .   (one step lighter in =FADE copies; body chars never fade)
 ;
-; =FRAME name ... =END        hand-drawn frame
-; =MIRROR name source         left/right mirror
-; =FADE name source           effects one step lighter, body unchanged
-; =SEQ ... =END               frame hold speed(x10) label(1 run, 2-4 combo)
+; =FRAME name w h ... =END   hand-drawn sprite, rows padded to w, padded at the top to h
+; =MIRROR name source        left/right mirror
+; =FADE name source          effects one step lighter
+; =SEQ ... =END              char lift fx dx dy hold speed(x10) label
+;   char is bottom-centred on the screen and raised by `lift` rows;
+;   fx ('-' for none) is placed at (dx, dy) from the char's top-left corner.
 
-=FRAME R1
-                         ++
-                    @@@@@ ++
-                   @@@@@@@ +
-                   @@@@@@@
-                    @@@@@
-         @@     @@@@@@@@@@@@@
-         @@@   @@@@@@@@@@@@@@@
-          @@@@@@@@@@@@@@@@@@@@@
-                 @@@@@@@@@@@  @@@
-                 @@@@@o@@@@@   @@@
-                 @@@@ooo@@@@    @@
-                  @@@@o@@@@     hh
-                  @@@@@@@@@
-                  @@@@@ @@@@
-                 @@@@    @@@
-                 @@@     @@@@
-                @@@@     hhhhh
-                @@@      hhhhh
-                @@@       hhh
-                @@@
-               @@@@
-               @@@@@
+; ---------- run ----------
+=FRAME R1 16 16
+
+    @@@@@@@@
+  @@@@@@@@@@@@
+ @@@@@@@@@@@@@@
+ @@@@@@oo@@@@@@
+ @@@@@@@@@@@@@@
+ohhhhhhhhhhhhhho
+ohhhhhhhhhhhhhho
+ hhhhhhhhhhhhhh
+ o hhhhhhhhhh
+  ommmmmmmmm
+   mmmmmmmmmo
+    hhhhhhhh  o
+    hhh  hhh
+    hhh  @@@@
+   @@@@
 =END
 
-=FRAME R2
-                        ++
-                    @@@@@ +++
-                   @@@@@@@   +
-                   @@@@@@@
-                    @@@@@
-                @@@@@@@@@@@@@
-               @@@@@@@@@@@@@@@
-              @@@@@@@@@@@@@@@@@
-             @@@ @@@@@@@@@@@ @@@
-             @@  @@@@@o@@@@@  @@
-            @@   @@@@ooo@@@@   @@
-            hh    @@@@o@@@@    hh
-                  @@@@@@@@@
-                  @@@@ @@@@
-                  @@@@ @@@@
-                  @@@   @@@
-                  @@@   hhh
-                  @@@   hhh
-                  @@@    h
-                  @@@
-                  @@@
-                 @@@@
-                 @@@@@
+=FRAME R2 16 16
+    @@@@@@@@
+  @@@@@@@@@@@@
+ @@@@@@@@@@@@@@
+ @@@@@@oo@@@@@@
+ @@@@@@@@@@@@@@
+ohhhhhhhhhhhhhho
+ohhhhhhhhhhhhhho
+ hhhhhhhhhhhhhh
+  hhhhhhhhhhhh
+   mmmmmmmmmm
+  ommmmmmmmmmo
+    mmmmmmmm
+    hhhhhhhh
+    hhh  hhh
+    @@@  hhh
+   @@@@   @@
 =END
 
 =MIRROR R3 R1
 =MIRROR R4 R2
 
-=FRAME A1a
-                 ++              :+:
-                 + @@@@@        @@h
-                   @@@@@@@     @@@
-                   @@@@@@@    @@@
-                    @@@@@    @@@
-          @@@@  @@@@@@@@@@@@@@@
-            @@@@@@@@@@@@@@@@@@
-               @@@@@@@@@@@@@@
-                 @@@@@@@@@@@
-                 @@@@@o@@@@@
-                 @@@@ooo@@@@
-                  @@@@o@@@@
-                  @@@@@@@@@
-                 @@@@@ @@@@@
-                @@@@     @@@@
-               @@@@       @@@@
-              @@@@         @@@@
-             @@@@           @@@@
-            @@@@             @@@@
-           @@@@@             @@@@@
+; ---------- combo 1: cross slash ----------
+=FRAME WIND 16 16
+              oo
+    @@@@@@@@ mm
+  @@@@@@@@@@@m
+ @@@@@@@@@@@@@@
+ @@@@@@oo@@@@@@
+ @@@@@@@@@@@@@@
+ohhhhhhhhhhhhhho
+ohhhhhhhhhhhhhh
+ hhhhhhhhhhhhhh
+omhhhhhhhhhhhh
+ mmmmmmmmmmm
+   mmmmmmmmm
+   hhhhhhhhh
+  hhh     hhh
+ hhh       hhh
+@@@@       @@@@
 =END
 
-=FRAME A1b
-              ++++::::::::::::.
-           ++++               ....
-       ###+         @@@@@        ....
-     ###           @@@@@@@          ...
-   @##             @@@@@@@             ...
-  @@                @@@@@               ..
-  @@         @@@@@@@@@@@@@@              ..
- .   :+@@@@@@@@@@@@@@@@@@@@@
-             @@@@@@@@@@@@@@
-           @@@ @@@@@o@@@@@
-          @@@   @@@@ooo@@@@
-          hh     @@@@o@@@@
-                 @@@@@@@@@
-                @@@@@ @@@@@
-               @@@@     @@@@
-              @@@@       @@@@
-             @@@@         @@@@
-            @@@@           @@@@
-           @@@@             @@@@
-          @@@@@             @@@@@
+=FRAME SLASH 16 16
+
+    @@@@@@@@
+  @@@@@@@@@@@@
+ @@@@@@@@@@@@@@
+ @@@@@@oo@@@@@@
+ @@@@@@@@@@@@@@
+ohhhhhhhhhhhhhho
+ohhhhhhhhhhhhhho
+ hhhhhhhhhhhhhh
+oommmmmmmmmmm
+   mmmmmmmmmmo
+    mmmmmmmm
+   hhhhhhhhh
+  hhh     hhh
+ hhh       hhh
+@@@@       @@@@
 =END
 
-=FADE A1c A1b
-=FADE A1d A1c
+=FRAME SLA 9 14
+     ..::
+   .:++
+  :+##
+ .+##
+ :##
+.+#
+:##
+:##
+.+#
+ :##
+ .+##
+  :+##
+   .:++
+     ..::
+=END
+=FADE SLA1 SLA
+=FADE SLA2 SLA1
 
-=FRAME A2a
-                    @@@@@ ++
-                   @@@@@@@  +
-                   @@@@@@@
-                    @@@@@
-                @@@@@@@@@@@@@
-               @@@@@@@@@@@@@@@
-             @@@ @@@@@@@@@@@ @@@
-            @@@  @@@@@o@@@@@  @@@
-           @@@   @@@@ooo@@@@   @@
-          @@@     @@@@o@@@@    hh
-        .+hh:     @@@@@@@@@
-       : +##+ .  @@@@@@@@@@@
-         . :   @@@@@   @@@@@
-              @@@@       @@@@
-             @@@@         @@@@
-             @@@           @@@
-            @@@@           @@@@
-          .:...:.         .:...:.
+; ---------- combo 2: rising arc ----------
+=FRAME CROUCH 16 16
+
+
+
+    @@@@@@@@
+  @@@@@@@@@@@@
+ @@@@@@oo@@@@@@
+ @@@@@@@@@@@@@@
+ohhhhhhhhhhhhhho
+ohhhhhhhhhhhhhho
+ommhhhhhhhhhhmmo
+ ommmmmmmmmmmmo
+   mmmmmmmmmm
+  hhhhhhhhhhhh
+ hhhh      hhhh
+@@@@        @@@@
 =END
 
-=FRAME A2b
-                  @@ ##++::.
-                  @@@    ++:::..
-                 @@@        ++::.
-                 @@@          ++::.
-                 @@             ++::
-                 @@ @@@@@        ++::
-                 @@@@@@@@@        ++:
-                 @@@@@@@@@        ++:
-                 @@ @@@@@         ++:
-                @@@@@@@@@@@@@     ++:
-               @@@@@@@@@@@@@@@    ++:
-                 @@@@@o@@@@@ @@@  ++.
-                 @@@@ooo@@@@  @@@ +:
-                  @@@@o@@@@    @@ +.
-                  @@@@@@@@@      ::
-                  @@@@ @@@@     :.
-                 @@@@   @@@@   .
-                 @@@     @@@
-                @@@@     @@@@
-                @@@       @@@
-                @@@       @@@
-                @@         @@
-               @@@         @@@
+=FRAME GLOW 5 3
+ .:.
+.+#+.
+ .:.
 =END
 
-=FADE A2c A2b
-=FADE A2d A2c
-
-=FRAME A3a
-                    @@@@@ +++
-                   @@@@@@@   ++
-                    @@@@@
-            @@@@@@@@@@@@@@@@@@@@@
-          @@@@ @@@@@@@@@@@@@ @@@@
-         @@@     @@@@@o@@@@@     @@@
-        hh       @@@@ooo@@@@       hh
-                  @@@@o@@@@
-                 @@@@@@@@@@@
-               @@@@@     @@@@@
-             @@@@@         @@@@@
-            @@@@             @@@@
-           @@@@@             @@@@@
-      . :.:...:.             .:...:.: .
+=FRAME RISE 16 16
+  oo
+  mm@@@@@@@@
+  m@@@@@@@@@@@
+ @@@@@@@@@@@@@@
+ @@@@@@oo@@@@@@
+ @@@@@@@@@@@@@@
+ohhhhhhhhhhhhhho
+ohhhhhhhhhhhhhho
+ hhhhhhhhhhhhhh
+  hhhhhhhhhhhh
+   mmmmmmmmmmo
+    mmmmmmmm
+    hhhhhhhh
+    hhh  hhh
+     @@  @@
+     @@  @@
 =END
 
-=FRAME A3b
-                     @@@
-                    @@@@@
-                    @@@@@
-                 @@@@@@@@@@@
-               hh@@ @@o@@ @@hh
-                    @@@@@
-                    @@@@@
-                   @@@ @@@
-                   @@   hhh
-                  @@@    hhh
-                  @@      h
-                 @@@
-                 .:.
+=FRAME RIS 16 10
+ ##++::.
+    ###++::.
+        ##++:.
+          #++:.
+           #+:.
+           #+:.
+          #+:.
+         #+:
+       .+:
+      .:
+=END
+=FADE RIS1 RIS
+=FADE RIS2 RIS1
 
-
-
-
-
-
-
-
-
-
+; ---------- combo 3: dash burst ----------
+=FRAME DUST 16 2
+ .  :      :  .
+.:.:.:    .:.:.:
 =END
 
-=FRAME A3c
-                      :
-              .       #       .
-                 #+   #   +#
-         .        ##+:::+##        .
-             ++##**:     :**##++
-    .::++###***:           :***###++::.
-             ++##**:     :**##++
-         .        ##+:::+##        .
-                 #+  @@@  +#
-              .     @@@@@  @@ .
-                    @@@@@ @@
-                 @@@@@@@@@@@
-                hh @@@o@@@
-               hh   @@@@@
-                    @@@@@
-                   @@@ @@@
-                   @@   @@
-                  @@@   hhh
-                  @@     hh
-                 @@@
-
-
-
-
-
-
-
-
-
+=FRAME DASH 8 8
+ @@@@@@
+@@@oo@@@
+ohhhhhho
+ hhhhhh
+ommmmmmo
+  hhhh
+ hh  @@
+@@
 =END
 
-=FADE A3c2 A3c
+=FRAME HIT 8 8
+ @@@@@@o
+@@@oo@@m
+ohhhhhhm
+ hhhhhh
+ommmmm
+  hhhh
+ hh  hh
+@@    @@
+=END
 
-=FRAME A3d
-                     @@@  ++
-                    @@@@@  +
-                    @@@@@
-                     @@@
-                 @@@@@@@@@@@
-                @@@@@@@@@@@@@
-               @@  @@@@@@@  @@
-              @@   @@@o@@@   @@
-              hh    @@o@@    hh
-                    @@@@@
-                   @@@ @@@
-                   @@   @@
-                   @@   hh
-                  @@@   hh
-                  @@
-                 @@@@
+=FRAME BUR 15 11
+       :
+   .   #   .
+    #+ # +#
+     ##:##
+ .++#:   :#++.
+:+##:     :##+:
+ .++#:   :#++.
+     ##:##
+    #+ # +#
+   .   #   .
+       :
+=END
+=FADE BUR1 BUR
 
-
-
-
+=FRAME MED 12 12
+   @@@@@@
+ @@@@@@@@@@
+@@@@@oo@@@@@
+@@@@@@@@@@@@
+ohhhhhhhhhho
+ hhhhhhhhhh
+  mmmmmmmm
+ ommmmmmmmo
+   hhhhhh
+   hhh hhh
+  @@@  hhh
+  @@@   @@
 =END
 
 =SEQ
-R1 1 3 1
-R2 1 3 1
-R3 1 3 1
-R4 1 3 1
-R1 1 3 1
-R2 1 3 1
-R3 1 3 1
-R4 1 3 1
-R1 1 3 1
-R2 1 3 1
-R3 1 3 1
-R4 1 3 1
-A1a 3 1 2
-A1b 2 1 2
-A1c 2 1 2
-A1d 2 1 2
-A2a 3 1 3
-A2b 2 1 3
-A2c 2 1 3
-A2d 2 1 3
-A3a 3 0 4
-A3b 4 12 4
-A3c 2 2 4
-A3c2 2 1 4
-A3d 2 4 4
+R1     0 -     0  0  1 3 1
+R2     0 -     0  0  1 3 1
+R3     0 -     0  0  1 3 1
+R4     0 -     0  0  1 3 1
+R1     0 -     0  0  1 3 1
+R2     0 -     0  0  1 3 1
+R3     0 -     0  0  1 3 1
+R4     0 -     0  0  1 3 1
+R1     0 -     0  0  1 3 1
+R2     0 -     0  0  1 3 1
+R3     0 -     0  0  1 3 1
+R4     0 -     0  0  1 3 1
+WIND   0 -     0  0  3 1 2
+SLASH  0 SLA  -9  1  2 1 2
+SLASH  0 SLA1 -9  1  2 1 2
+SLASH  0 SLA2 -9  1  2 1 2
+CROUCH 0 GLOW -3 10  3 1 3
+RISE   0 RIS   3 -7  2 1 3
+RISE   0 RIS1  3 -7  2 1 3
+RISE   0 RIS2  3 -7  2 1 3
+CROUCH 0 DUST  0 14  3 0 4
+DASH   8 -     0  0  4 12 4
+HIT    8 BUR  -4 -9  2 2 4
+HIT    8 BUR1 -4 -9  2 1 4
+MED    3 -     0  0  2 4 4
 =END
