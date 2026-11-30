@@ -4818,3 +4818,1166 @@ pppp           m@@@@@@@@@@@@
 
 
 =END
+
+=FRAME ROLL-01 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+             llllllllllllllllll
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+                  oooooooo   p
+               hh hmoooomh hhp
+              hhhhhhmhhmhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhhmmhhhhhhh
+              oohhhhmhhmhhhhoo
+            ooooohhhhhhhhhhooooo
+            ooooomhmhhhhmhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@@h@@@@@@@ooooo
+             ooo @@hh@@@@@@ omo
+                  @@m@@@@@
+                  m m
+                 @@@@  @@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+                 @@@@  @@@@
+
+
+=END
+
+=FRAME ROLL-02 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllll@@@@@@llllll
+           lllllll@@@@@@@@lllllll
+           lllllll@@@@@@@@lllllll
+            llllll@@@@@@@@llllll
+               lll@@@@@@@@lll
+                  oooooooo
+               hh omoooomo hh
+              hhhhhhmhhmhhhhhhp
+              hhhhhhhmmhhhhhhhp
+             hhhhhhhhmmhhhhhhhp
+             oooohhhmhhmhhhooop
+             ooooohhhhhhhhooooo
+            ooooomhmhhhhmhhooooo
+           ooooommmmmmmmmmmmooooo
+          oooooom@@h@@@@@@@moooooo
+           oooo  @@hh@@@@@@  oooo
+           oooo   @@@@@@@@   oooo
+            oo   @@@@  @@@@   oo
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@mmm@@@@mmm@@
+               @@@@@@@@@@@@@@
+                @@@@@  @@@@@
+                 @@@    @@@
+
+
+=END
+
+=FRAME ROLL-03 53 46
+                  llllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@@@@@@llllllll
+           lllllll@@@@@@@@lllllll
+           lllllll@@oooo@@lllllll
+           lllhhhhohmmmmhohhhhlll
+           llooohhhhhmmhhhhhoooll
+           looooohhhmhhmhhhoooool
+           oooooohhmhhhhmhhoooooo
+          ooooooohhhhhhhhhhooooooo
+         ooooooommmmmmmmmmmmooooooo
+         ooooollmmmhmmmmmmmmllooooo
+         oooo  l@@@hm@@@@@@@l  oooo
+         ooooo  @@@@@@@@@@@@  ooooo
+          ooo  @@@@@@@@@@@@@@  ooo
+               @@@@@@@@@@@@@@   pp
+               @@@@@@@@@@@@@@   pp
+               @@@@@@@@@@@@@@    p
+               @@@@@@  @@@@@@    p
+                  @@    @@
+
+
+=END
+
+=FRAME ROLL-04 53 46
+                    llll
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           loooohllhmmmmhllhooool
+          ooooooohhhmhhmhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+         ooooooooh@hhhhhh@hoooooomo
+        oooooloommmmmmmm@@mhooloo@oo
+        ooooolll@@@hm@@@@@@@lllooooo
+        oooolll@@@@h@@@@@@@@@llloooo
+         ooolll@@@@@@@@@@@@@@lllooo
+          o ll@@@o@@@@@@@@o@@@ll po
+            ll@@@m@@m@@m@@m@@@ll pp
+             ll@@@@@@@@@@@@@@ll  pp
+              ll@@mlmlllll@@ll   pp
+               lllllmllllllll    pp
+                 lllmllllll       p
+                    llll          p
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-05 53 46
+                   llllll
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+            loollllllllllllllool
+           oooooollhmmmmhlloooooo
+         oooooooohhhhhhhhhhoooooooo
+         ooooooooh@hmhhh@@hoooooomo
+        oooooooommmhhmm@@mmhooooo@oo
+        ooooollh@@@h@@@@@@@@hllooooo
+        oooolll@@@@@@@@@@@@@@llloooo
+        oooolll@@o@@@@@@@@o@@llloooo
+         oooll@@@o@@@@@@@@o@@@llooo
+           lll@@@@@@m@@m@@@@@@lllpp
+            lll@@@@mm@@mm@@@@lll pp
+            llll@@mmmlllll@@llll pp
+             lllllmlmllllllllll  pp
+              llllllmlllllllll   pp
+               llllllllllllll     p
+                llllllllllll      p
+                   llllll         p
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-06 53 46
+                   llllll
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+           ooooollllhmmmllllooooo
+          oooooooo@hmmmmm@oooooooo
+         oooooooom@h@mm@@@moooooo@o
+        oooooooo@@@@@@@@@@@@oooooooo
+        ooooolo@@@@@@@@@@@@@@olooooo
+        oooollh@@o@@@@@@@@o@@hlloooo
+        ooooll@@@m@mm@@mm@m@@@lloooo
+         oolll@@@@@@@@@@@@@@@@llloo
+           llll@@@mm@@@@mm@@@llllpp
+           lllll@@mmmoommm@@lllllpp
+           llllllmmmmllmmmmllllllpp
+           lllllllllmllllllllllllpp
+            llllllllmlllllllllll pp
+             llllllllllllllllll  pp
+             llllllllllllllllll  pp
+              llllllllllllllll    p
+                llllllllllll      p
+                 llllllllll       pp
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-07 53 46
+                    m
+                    h
+                    h
+                   h
+                   h@mm@@
+          ooooooo@@@@@@@@@@oooooom
+         ooooooo@@@@@@@@@@@@ooooo@o
+        ooooooo@@o@@@@@@@@o@@ooooooo
+        ooooooo@@m@mm@@mm@m@@ooooooo
+        oooolh@@@@@@@@@@@@@@@@hloooo
+        ooooll@@@@mm@@@@mm@@@@lloooo
+           llll@@mmm@@@@mmm@@llllmm
+           lllllmmmmm@@mmmmmlllllpp
+           llllllmmmmppmmmmllllllpp
+           llllllmmmm@@mmmmllllllpp
+           llllllllomoooollllllllpp
+           llllllllo@oo@ollllllllpp
+           lllllllllloollllllllllpp
+            llllllllllllllllllll pp
+            llllllllllllllllllll pp
+             llllllllllllllllll   p
+              llllllllllllllll    p
+               llllllllllllll     pp
+                 llllllllll       pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-08 53 46
+                    m
+                    h
+                    h
+                   h
+                   h
+                   h
+                  @@@@@@@@
+                @m@@@@@@@@m@     m
+          ooooo@@@@@m@@m@@@@@oooo@
+        ooooooo@@@m@@@@@@m@@@ooooooo
+        oooooo@@@@mm@@@@mm@@@@oooooo
+        ooooooo@@mmm@@@@mmm@@ooooooo
+        ooooohhhmmmmm@@mmmmmhhhooooo
+             hhhmmmmm@@mmmmmhhh  mm
+              hhhmmmm@pmmmmhhh   pp
+             llllmmmmpppmmmllll  pp
+            lllllmmmpoopmmmlllll pp
+           llllllloo@oo@oolllllllpp
+           llllllloooooooolllllllpp
+           lllllllloooooollllllllpp
+           llllllllo@oo@ollllllllpp
+           lllllllloooooollllllll p
+            llllllll@@@@llllllll  p
+            lllllllllmmlllllllll  pp
+              llllllllllllllll    pp
+                llllllllllll      pp
+                    llll          pp
+
+
+
+=END
+
+=FRAME ROLL-09 53 46
+                    h
+                    h
+                    h
+                   h
+                   h
+                   h@  @@
+                 @@@m@@m@@@
+                @@m@@@@@@m@@
+               @@@m@@@@@@m@@@
+         ooo  @@@mmm@@@@mmm@@@  ooo
+        ooooooo@mmmm@@@@mmmm@ooooooo
+        oooooooommmmm@@mmmmmoooooooo
+        oooooooommmmm@@mmmmmooooommo
+         oooooohmmmmm@@mmmmmhooommm
+             hhhhmmmmppmmmmhhhh  pp
+             hhhhmmmppppmmmhhhh  pp
+              hhhhhhpoophhhhhh   pp
+                hhmppooppmhh     pp
+                  oo@oo@oo       pp
+                  oooooooo        p
+               llloooooooolll     pp
+           llllllloo@oo@oolllllll pp
+           lllllllloooooollllllll pp
+            llllllloooooolllllll  pp
+             llllllllllllllllll
+               llllllllllllll
+                 llllllllll
+                   llllll
+                     ll
+
+
+
+=END
+
+=FRAME ROLL-10 53 46
+                    h
+                    h
+                   h
+                 @@@m  m@@@
+                @@m@@@@@@m@@
+               @@mmm@@@@mmm@@
+              @@@mmm@@@@mmm@@@
+         oo    @mmmmm@@mmmmm@    oo
+        oooo    mmmmm@@mmmmm    oooo
+        ooooo   mmmmm@@mmmmm   oomoo
+        oooooooommmmm@@mmmmmoooommpo
+        oooooooommmmhpphmmmmoooooppo
+         oooooohhhhmpppphhhhhoooopp
+            oohhhhmhpoophmhhhhoo ppp
+             hhhhhmppooppmhhhhh   pp
+              hhhhmo@oo@omhhhh
+               hhhoooooooohhh
+                llllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+              llllllllllllllll
+                llllllllllll
+                  llllllll
+                    lmml
+
+
+
+=END
+
+=FRAME ROLL-11 53 46
+                @@@      @@@
+                @@@@m  m@@@@
+               @@mmmm@@@mmm@@
+              @@mmmmm@@mmmmm@@     p
+              @@mmmmm@@mmmmm@@    p
+         ooo   @@mmmm@@mmmm@@   omp
+        ooooo   mooompphooom   omppo
+        ooooo   mmmlllllllmm   ompmo
+        ooooo   llllllllllll   ooooo
+        oooooolllllllllllllllloooooo
+         oooolllllllllllllllllloooo
+          oolllllllllllllllllllloo
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            lllllllllmmlllllllll
+             llllllllllllllllll
+              llllllllllllllll
+                llllllllllll
+                    llll
+
+
+=END
+
+=FRAME ROLL-12 53 46
+                                   p
+                                  pp
+                                  pp
+                                  pp
+                                  p
+                 llllllllll       p
+                llllllllllll     pp
+              llllllllllllllll   pp
+             llllllllllllllllll  pp
+             llllllllllllllllll  pp
+         ooollllllllllllllllllllmpm
+        ooollllllllllllllllllllllmmo
+        ooollllllllllllllllllllllooo
+        ooollllllllllllllllllllllooo
+        ooollllllllllllllllllllllooo
+         oolllllllllllllllllllllloo
+          ollllllllllmmllllllllllo
+           llllllllllmmllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+            llllllllllllllllllll
+             llllllllllllllllll
+              llllllllllllllll
+               llllllllllllll
+                 llllllllll
+                    llll
+
+
+=END
+
+=FRAME ROLL-13 53 46
+                                  pp
+                                  pp
+                                  pp
+                  llllllll        pp
+                llllllllllll      p
+              llllllllllllllll    p
+             llllllllllllllllll  pp
+             llllllllllllllllll  pp
+            llllllllllllllllllll pp
+           llllllllllllllllllllllpp
+           llllllllllllllllllllllpp
+           llllllllllmmllllllllllpp
+           llllllllllmmllllllllllpp
+           llllllllllllllllllllllp
+         oollllllllllllllllllllllmm
+        ooollllllllllllllllllllllooo
+        ooollllllllllllllllllllllooo
+        ooollllllllllllllllllllllooo
+        oooolllllllllllllllllllloooo
+         ooollllllllllllllllllllooo
+          ooollllllllllllllllllooo
+             ollllllllllllllllo
+               llllllllllllll
+                 llllllllll
+                    llll
+
+
+=END
+
+=FRAME ROLL-14 53 46
+                                  pp
+                   llllll         pp
+                llllllllllll      pp
+              llllllllllllllll    pp
+             llllllllmmllllllll   pp
+            lllllllllmmlllllllll  p
+           llllllllllllllllllllllpp
+           llllllllllllllllllllllpp
+           llllllllllllllllllllllpp
+           llllllllllllllllllllllpp
+           llllllllllllllllllllllpp
+           llllllllllllllllllllllpp
+           llllllllllllllllllllllpp
+            llllllllllllllllllll pp
+             llllllllllllllllll  mm
+        ooooohhllllllllllllllhhooooo
+        ooooohhhhllllllllllhhhhooooo
+        ooooooohhhhhlhhlhhhhhooooooo
+        ooooooooohhhmhhmhhhooooooooo
+         oooooooo@hhmmmmhh@oooooooo
+            oo   @@m@@@@m@@   oo m
+                  @@mmmm@@
+                   h
+                   h
+
+                    h
+                    h
+
+
+
+=END
+
+=FRAME ROLL-15 53 46
+                     mm
+                   llllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll   pp
+            llllllllllllllllllll  pp
+           llllllllllllllllllllll pp
+           llllllllllllllllllllll pp
+           llllllllllllllllllllll p
+              llllllllllllllll   pp
+                  o@@@@@@o       pp
+                  o@@@@@@o       pp
+               hhhhoooooohhhh    pp
+              hhhhhmoooomhhhhh   pp
+             hhhhhhhhhhhhhhhhhh  pp
+         ooo oohhhhhmhhmhhhhhoo ooo
+        ooooooooohhhhmmhhhhooooooooo
+        ooooooooohhhhmmhhhhooooooooo
+        oooooooom@hhmhhmhh@moooooooo
+         oooo @@m@@mhhhhm@@m@@ oooo
+               @m@@@@@@@@@@m@    m
+                @m@@@@@@@@m@
+                 @@@mmmm@@@
+                   h@  @
+                   h
+                   h
+                    h
+                    h
+                    h
+
+
+
+=END
+
+=FRAME ROLL-16 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllll@@@@@@llllllll
+           lllllll@@@@@@@@lllllll
+             lllll@@@@@@@@lllll
+                 m@@@@@@@@m
+                  oooooooo
+                h oooooooo h      pp
+              hhhhhmoooomhhhhh    pp
+             hhhhhhhhhhhhhhhhhh  pp
+             ooohhhhmhhmhhhhooo  pp
+          o ooooohhhhmmhhhhooooo pp
+         oooooooohhhmhhmhhhoooooooo
+        ooooooooohhhhhhhhhhooooooooo
+        oooooo  mhhhhhhhmhhm  oooooo
+        oooo    m@@mhhhhh@@m    omoo
+         ooo   @m@@@@@@@@@@m@   ooo
+              @@@m@@@@@@@@m@@@
+               @@@@mmmmm@@@@@
+                @@@h@@@@@@@@
+                 m@h@  @@@m
+                   h
+                   hh
+                    h
+                    h
+
+
+
+=END
+
+=FRAME ROLL-17 53 46
+                  llllllll
+               llllllllllllll
+             lllllll@@@@lllllll
+            lllllll@@@@@@lllllll
+           llllllll@@@@@@llllllll
+           lllllll@@@@@@@@lllllll
+           lllllll@@@@@@@@lllllll
+           llllllloooooooolllllll
+            llllhloooooooolhllll
+             lhhhhhhhhhhhhhhhhl
+             ooohhhhmhhmhhhhooo
+            ooooohhhhmmhhhhooooo
+          ooooooohhhmhhmhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+        oooooooomhhmhhhhmhhmoooooooo
+        ooooo   mhhhhhhhhhhm   ooooo
+        ooooo   m@@@@@@@@@@m   oomoo
+         ooo   @mm@@@@@@@@mm@   ooo
+               @@@mmmmmm@@@@@
+              @@@@@h@@@@@@@@@@
+               @@@@h@@@@@@@@@
+                @o@h@  @@@o@
+                @m@hh  mm@m@
+                    h
+
+
+
+=END
+
+=FRAME ROLL-18 53 46
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllll@@@@llllllll
+           llllllll@@@@@@llllllll
+           llllllll@@@@@@llllllll
+           lllllll@@@@@@@@lllllll
+           llllllloooooooolllllll
+           lllhhhhohmhhmhohhhhlll
+           lloooohhhhmmhhhhooooll
+           oooooohhhmmmmhhhoooooo
+         oooooooohhhhhhhhhhoooooooo
+         oooooooohhmhhhhmhhoooooooo
+        oooooollmhhhhhhhhhhmlloooooo
+        ooooo  lm@@hhhhhh@@ml  oomoo
+        ooooo   mm@@mmmm@@mm   ooooo
+         ooo   @@@@@mmmm@@@@@   ooo
+              @@@@@h@@@@@@@@@@    p
+              @@@@@h@@@@@@@@@@    p
+               @@o@@h@@@@@o@@      p
+               @@m@@m  m@@m@@
+                @@@      @@@
+                 @        @
+
+
+=END
+
+=FRAME ROLL-19 53 46
+                   llllll
+                llllllllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@@@@@@llllllll
+           lllllll@@@@@@@@lllllll
+           llooohhohmoomhohhoooll
+           oooooohhhhmmhhhhoooooo
+          ooooooohhhmhhmhhhooooooo
+         oooooooohhmhhhhmhhoooooooo
+        oooooooohhhhhhhhhhhhoooooooo
+        ooooolllmm@hhhhhh@hmllloo@oo
+        oooollllmmm@mmmm@mmmlllloooo
+        ooooolll@@@h@@@@@@@@lllooooo
+         ooo  l@@@@hh@@@@@@@@l  ooo
+              @@@@@@@@@@@@@@@@   pp
+              @@@o@@@@@@@@o@@@   pp
+               @@m@@m@@m@@m@@     p
+                @@@@m    @@@      p
+                 @  m     @       pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-20 53 46
+                  llllllll
+                llllllllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+           llllllll@@@@@@llllllll
+           llooohl@mmmmmm@lhoooll
+           oooooohhhmmmmhhhoooooo
+         oooooooohhhhhhhhhhoooooooo
+         oooooooohhhhhhhhhhoooooooo
+        oooooooomh@hhhhhh@hhooooomoo
+        ooooolllmmm@mmmm@mmmllloo@oo
+        oooollll@@@hm@@@@@@@lllloooo
+        oooolll@@@@h@@@@@@@@@llloooo
+         ooolll@@@@@@@@@@@@@@lllooo
+             l@@@o@@@@@@@@o@@@l  pp
+              @@@m@@m@@m@@m@@@   pp
+               @@@@@mllll@@@@    pp
+                @@llmlllll@@     pp
+                    mlll          p
+                                  p
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-21 53 46
+                 llllllllll
+                llllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@m@@m@llllllll
+           oooooohhhmmmmhhhoooooo
+          ooooooohhhhhhhhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+        oooooooooh@hhhhhh@hhooooomoo
+        ooooollhmmm@mmmm@mmmhlloo@oo
+        oooollll@@@hm@@@@@@@lllloooo
+        oooolll@@@@h@@@@@@@@@llloooo
+         ooolll@@@@@@@@@@@@@@lllooo
+            ll@@@o@@@@@@@@o@@@ll pp
+             l@@@m@@m@@m@@m@@@l  pp
+              l@@@@@@lll@@@@@l   pp
+               l@@mlmlllll@@l    pp
+                 lllmllllll       p
+                    mlll          p
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-22 53 46
+                 llllllllll
+                llllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@m@@m@llllllll
+           oooooohhhmmmmhhhoooooo
+          ooooooohhhhhhhhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+        oooooooooh@hhhhhh@hhooooomoo
+        ooooollhmmm@mmmm@mmmhlloo@oo
+        oooollll@@@hm@@@@@@@lllloooo
+        oooolll@@@@h@@@@@@@@@llloooo
+         ooolll@@@@@@@@@@@@@@lllooo
+            ll@@@o@@@@@@@@o@@@ll pp
+             l@@@m@@m@@m@@m@@@l  pp
+              l@@@@@@lll@@@@@l   pp
+               l@@mlmlllll@@l    pp
+                 lllmllllll       p
+                    mlll          p
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-23 53 46
+                 llllllllll
+                llllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@m@@m@llllllll
+           oooooohhhmmmmhhhoooooo
+          ooooooohhhhhhhhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+        oooooooooh@hhhhhh@hhooooomoo
+        ooooollhmmm@mmmm@mmmhlloo@oo
+        oooollll@@@hm@@@@@@@lllloooo
+        oooolll@@@@h@@@@@@@@@llloooo
+         ooolll@@@@@@@@@@@@@@lllooo
+            ll@@@o@@@@@@@@o@@@ll pp
+             l@@@m@@m@@m@@m@@@l  pp
+              l@@@@@@lll@@@@@l   pp
+               l@@mlmlllll@@l    pp
+                 lllmllllll       p
+                    mlll          p
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME ROLL-24 53 46
+                 llllllllll
+                llllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@m@@m@llllllll
+           oooooohhhmmmmhhhoooooo
+          ooooooohhhhhhhhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+        oooooooooh@hhhhhh@hhooooomoo
+        ooooollhmmm@mmmm@mmmhlloo@oo
+        oooollll@@@hm@@@@@@@lllloooo
+        oooolll@@@@h@@@@@@@@@llloooo
+         ooolll@@@@@@@@@@@@@@lllooo
+            ll@@@o@@@@@@@@o@@@ll pp
+             l@@@m@@m@@m@@m@@@l  pp
+              l@@@@@@lll@@@@@l   pp
+               l@@mlmlllll@@l    pp
+                 lllmllllll       p
+                    mlll          p
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME DOWN-01 53 46
+                 llllllllll
+                llllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@m@@m@llllllll
+           oooooohhhmmmmhhhoooooo
+          ooooooohhhhhhhhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+        oooooooooh@hhhhhh@hhooooomoo
+        ooooollhmmm@mmmm@mmmhlloo@oo
+        oooollll@@@hm@@@@@@@lllloooo
+        oooolll@@@@h@@@@@@@@@llloooo
+         ooolll@@@@@@@@@@@@@@lllooo
+            ll@@@o@@@@@@@@o@@@ll pp
+             l@@@m@@m@@m@@m@@@l  pp
+              l@@@@@@lll@@@@@l   pp
+               l@@mlmlllll@@l    pp
+                 lllmllllll       p
+                    mlll          p
+                                  pp
+                                  pp
+                                  pp
+                                   p
+
+
+=END
+
+=FRAME DOWN-02 53 46
+                   llllll
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+            llllllllllllllllllll
+           llllllll@@@@@@llllllll
+           llooohll@mmmm@llhoooll
+           oooooohhhmhhmhhhoooooo
+          ooooooohhmhhhhhhhooooooo
+         oooooooohhhhhhhhhhoooooooo
+         ooooooommmmmmmmmmmhooooomo
+        ooooolllm@hh@@@@@@@mllloo@oo
+        ooooolll@@@@@@@@@@@@lllooooo
+         ooooll@@@@@@@@@@@@@@lloooo
+         ooooll@@@@@@@@@@@@@@lloooo
+             ll@@o@@@@@@@@o@@ll  p
+             ll@@mmmmllmmmm@@ll  p
+              l@@@@@@ll@@@@@@l   p
+                l@@@@ll@@@@l     p
+                  llmlllll       pp
+                                 pp
+                                 pp
+                                 pp
+                                  p
+                                  p
+
+
+=END
+
+=FRAME DOWN-03 53 46
+                     ll
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+            llllllllllllllllllll
+           lllllllll@@@@lllllllll
+           llllllll@mmmm@llllllll
+           lloooohhhhhhhhhhooooll
+           loooooohhhmmmmhooooool
+          ooooooommhmmmmmmmooooooo
+          oooooom@@@@@@@@@@moooooo
+         ooooolo@@@@@@@@@@@@oloomoo
+         oooooll@@@@@@@@@@@@lloo@oo
+         oooool@@@@@@@@@@@@@@looooo
+         oooool@@@@@@@@@@@@@@looooo
+          ooool@@mmm@@@@mmm@@loooo
+             ll@@@@@@@@@@@@@@ll p
+              ll@@@@@@@@@@@@ll  p
+               l@@@@@ll@@@@@l   p
+                mmmmmllmmmmm    p
+                 mmmmllmmmm     p
+                                p
+                                p
+                                p
+                                p
+                                p
+
+
+=END
+
+=FRAME DOWN-04 53 46
+                  llllllll
+                llllllllllll
+               llllllllllllll
+              llllllllllllllll
+             lllllllmllllllllll
+            llllllllhlllllllllll
+            llllllllhlllllllllll
+           llllllllhmmmm@llllllll
+           llllhhlmhmmmmmmlhhllll
+           lloooommh@@@@@mmooooll
+           loooom@@@@@@@@@@mooool
+           loooom@@@@@@@@@@mooool
+           ooooo@@@@@@@@@@@@ooooo
+          ooooo@@@@@@@@@@@@@@ooooo
+          ooooo@@@@@@@@@@@@@@oomoo
+          ooooo@@mmmm@@mmmm@@oo@oo
+          ooooo@@@@@@@@@@@@@@ooooo
+           oooo@@@@@@@@@@@@@@oooo
+            ooll@@@@@@@@@@@@lloo
+               l@@@@@ll@@@@@l pp
+                mmmmmllmmmmm  pp
+                 mmmmllmmmm   pp
+                 mmm    mmm   pp
+                              pp
+                              pp
+                              pp
+                              pp
+
+
+
+=END
+
+=FRAME DOWN-05 53 46
+                  llllllll
+                llllllllllll
+               lllllhllllllll
+             lllllllhllllllllll
+             llllllllllllllllll
+            lllllllhllllllllllll
+            lllllllhllllllllllll
+           lllllllmhmmmmmmlllllll
+           llllhhm@@@@@@@@mhhllll
+           llloom@@@@@@@@@@moolll
+           llooo@@@@@@@@@@@@oooll
+           looo@@mmm@@@@mmm@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@oooo
+           oooo@@@@@@@@@@@@@@oooo
+           oooo@@@@@@@@@@@@@@o@oo
+            oooo@@@@@@@@@@@@oooo
+            oooommmmmllmmmmmoooo
+            ooollmmmmllmmmmllooo
+               llmmmmllmmmmllpp
+                lmmmllllmmml pp
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+
+=END
+
+=FRAME DOWN-06 53 46
+                  llllllll
+                llllhlllllll
+               lllllhllllllll
+             llllllllllllllllll
+             llllllhlllllllllll
+            lllllllhllllllllllll
+           llllllllhlllllllllllll
+           lllllllmmm@@mmmlllllll
+           llllh@@@@@@@@@@@@hllll
+           llloo@@@@@@@@@@@@oolll
+           lloo@@@@@@@@@@@@@@ooll
+           lloo@@@@@@@@@@@@@@ooll
+           looo@@@@@@@@@@@@@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@mooo
+            oooo@@@@@mm@@@@@o@oo
+            ooooommmmllmmmmooooo
+            ooooommmmllmmmmooooo
+             ooolmmmllllmmmlooo
+               llllllllllllllp
+                llllllllllll p
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+=END
+
+=FRAME DOWN-07 53 46
+                  llllllll
+                llllhlllllll
+               lllllhllllllll
+             llllllllllllllllll
+             llllllhlllllllllll
+            lllllllhllllllllllll
+           llllllllhlllllllllllll
+           lllllllmmm@@mmmlllllll
+           llllh@@@@@@@@@@@@hllll
+           llloo@@@@@@@@@@@@oolll
+           lloo@@@@@@@@@@@@@@ooll
+           lloo@@@@@@@@@@@@@@ooll
+           looo@@@@@@@@@@@@@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@mooo
+            oooo@@@@@mm@@@@@o@oo
+            ooooommmmllmmmmooooo
+            ooooommmmllmmmmooooo
+             ooolmmmllllmmmlooo
+               llllllllllllllp
+                llllllllllll p
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+=END
+
+=FRAME DOWN-08 53 46
+                  llllllll
+                llllhlllllll
+               lllllhllllllll
+             llllllllllllllllll
+             llllllhlllllllllll
+            lllllllhllllllllllll
+           llllllllhlllllllllllll
+           lllllllmmm@@mmmlllllll
+           llllh@@@@@@@@@@@@hllll
+           llloo@@@@@@@@@@@@oolll
+           lloo@@@@@@@@@@@@@@ooll
+           lloo@@@@@@@@@@@@@@ooll
+           looo@@@@@@@@@@@@@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@mooo
+            oooo@@@@@mm@@@@@o@oo
+            ooooommmmllmmmmooooo
+            ooooommmmllmmmmooooo
+             ooolmmmllllmmmlooo
+               llllllllllllllp
+                llllllllllll p
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+=END
+
+=FRAME DOWN-09 53 46
+                  llllllll
+                llllhlllllll
+               lllllhllllllll
+             llllllllllllllllll
+             llllllhlllllllllll
+            lllllllhllllllllllll
+           llllllllhlllllllllllll
+           lllllllmmm@@mmmlllllll
+           llllh@@@@@@@@@@@@hllll
+           llloo@@@@@@@@@@@@oolll
+           lloo@@@@@@@@@@@@@@ooll
+           lloo@@@@@@@@@@@@@@ooll
+           looo@@@@@@@@@@@@@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@mooo
+            oooo@@@@@mm@@@@@o@oo
+            ooooommmmllmmmmooooo
+            ooooommmmllmmmmooooo
+             ooolmmmllllmmmlooo
+               llllllllllllllp
+                llllllllllll p
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+=END
+
+=FRAME DOWN-10 53 46
+                  llllllll
+                llllhlllllll
+               lllllhllllllll
+             llllllllllllllllll
+             llllllhlllllllllll
+            lllllllhllllllllllll
+           llllllllhlllllllllllll
+           lllllllmmm@@mmmlllllll
+           llllh@@@@@@@@@@@@hllll
+           llloo@@@@@@@@@@@@oolll
+           lloo@@@@@@@@@@@@@@ooll
+           lloo@@@@@@@@@@@@@@ooll
+           looo@@@@@@@@@@@@@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@mooo
+            oooo@@@@@mm@@@@@o@oo
+            ooooommmmllmmmmooooo
+            ooooommmmllmmmmooooo
+             ooolmmmllllmmmlooo
+               llllllllllllllp
+                llllllllllll p
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+=END
+
+=FRAME DOWN-11 53 46
+                  llllllll
+                llllhlllllll
+               lllllhllllllll
+             llllllllllllllllll
+             llllllhlllllllllll
+            lllllllhllllllllllll
+           llllllllhlllllllllllll
+           lllllllmmm@@mmmlllllll
+           llllh@@@@@@@@@@@@hllll
+           llloo@@@@@@@@@@@@oolll
+           lloo@@@@@@@@@@@@@@ooll
+           lloo@@@@@@@@@@@@@@ooll
+           looo@@@@@@@@@@@@@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@mooo
+            oooo@@@@@mm@@@@@o@oo
+            ooooommmmllmmmmooooo
+            ooooommmmllmmmmooooo
+             ooolmmmllllmmmlooo
+               llllllllllllllp
+                llllllllllll p
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+=END
+
+=FRAME DOWN-12 53 46
+                  llllllll
+                llllhlllllll
+               lllllhllllllll
+             llllllllllllllllll
+             llllllhlllllllllll
+            lllllllhllllllllllll
+           llllllllhlllllllllllll
+           lllllllmmm@@mmmlllllll
+           llllh@@@@@@@@@@@@hllll
+           llloo@@@@@@@@@@@@oolll
+           lloo@@@@@@@@@@@@@@ooll
+           lloo@@@@@@@@@@@@@@ooll
+           looo@@@@@@@@@@@@@@oool
+           looo@@@@@@@@@@@@@@oool
+           oooo@@@@@@@@@@@@@@mooo
+            oooo@@@@@mm@@@@@o@oo
+            ooooommmmllmmmmooooo
+            ooooommmmllmmmmooooo
+             ooolmmmllllmmmlooo
+               llllllllllllllp
+                llllllllllll p
+                   llllll    p
+                             p
+                             p
+                             p
+                             p
+                             p
+                             p
+
+
+=END
