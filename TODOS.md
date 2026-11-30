@@ -16,6 +16,7 @@
 - 演算法照當年的做法：一列算一次，不是一格算一次；透視、彎道、縮放先算好放進 DATA 查表，遊戲迴圈裡不呼叫 `SIN`。
 
 ### 方言（GW-BASIC 子集，不加自訂擴充）
+- 唯一的規格依據是 GW-BASIC（IBM PC 上的微軟 BASIC，1981–85）。下面每一條在 GW-BASIC 裡都原封不動存在；只用其中最保守的部分，讓其他微軟系 BASIC 也能跑。
 - 一行一個行號、一個敘述；每行不超過 80 個字元。
 - 敘述：`LET` `PRINT` `GOTO` `GOSUB` `RETURN` `IF…THEN <行號>` `ON…GOTO` `FOR/NEXT` `READ/DATA/RESTORE` `DIM` `REM` `END` `STOP`。
 - 數值變數：一個字母加一個數字（`A`、`A1`），舊 MS BASIC 只看變數名的前兩個字元，這樣命名就不會撞名。
