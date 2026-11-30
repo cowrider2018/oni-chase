@@ -14,7 +14,8 @@ colour inside it picks the shade.
 
 Usage: python tools/sil2art.py [N]
 Writes art/anim.txt (back view: RUN, TURN-L, TURN-R, SLASH-H, SLASH-V, and the
-24-frame charged CHARGE-H, CHARGE-V) and
+24-frame charged CHARGE-H, CHARGE-V, then the standing IDLE and the
+backstepping GUARD) and
 art/anim_side.txt (side view RUN, kept for later). Frames are named TAKE-01 ...
 """
 import pathlib
@@ -29,7 +30,7 @@ from img2art import FIGURE_SHARE  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'art' / 'ref' / 'anim'
 SHEETS = {  # output file -> (view, takes); the first take sets the cell size
-    'anim.txt': ('back', ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V']),
+    'anim.txt': ('back', ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V', 'IDLE', 'GUARD']),
     'anim_side.txt': ('side', ['RUN']),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used

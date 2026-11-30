@@ -3936,3 +3936,885 @@ pppp           m@@@@@@@@@@@@
 
 
 =END
+
+=FRAME IDLE-01 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 m@@@@@@@@m  p
+                  @@@@@@@@   p
+                  o@@oo@@o   p
+               hh hmoooomh hhp
+              hhhhhhmhhmhhhhhh
+              hhhhhhhhhhhhhhhh
+             ohhhhhhhmmhhhhhhho
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+            ooooomhmhhhhmhhmoooo
+            oooommmmmmmmmmmmoooo
+            ooooo@@h@@@@@@@oo@oo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@oo@@@@@@oo@@
+                @oooo  oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-02 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 m@@@@@@@@m  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               hh hmoooomh hhp
+              hhhhhhmhhmhhhhhh
+              hhhhhhhhhhhhhhhh
+             ohhhhhhhmmhhhhhhho
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+            ooooomhmhhhhmhhmoooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@oo@oo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@oo@@@@@@oo@@
+                @oooo  oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-03 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 m@@@@@@@@m  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               hh omoooomo hhp
+              hhhhhhmhhmhhhhhh
+              hhhhhhhhhhhhhhhh
+             ohhhhhhhmmhhhhhhho
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+            oooommhmhhhhmhhmoooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@oo@oo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@oo@@@@@@oo@@
+                @oooo  oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-04 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 l@@@@@@@@l  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               h  omoooomo  hp
+              hhhhhhmhhmhhhhhh
+              hhhhhhmhhhhhhhhh
+             ohhhhhhhmmhhhhhhho
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+           ooooommhmhhhhmhhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@@h@@@@@@@ooooo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@ooo@@
+                @oooo@@oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-05 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 l@@@@@@@@l  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               h  oooooooo  hp
+              hhhhhhmhhmhhhhhh
+              hhhhhhmhhmhhhhhh
+             hhhhhhhhmmhhhhhhhh
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+           ooooommhmhhhhmhhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@ooooo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@ooo@@
+                @oooo@@oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-06 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 l@@@@@@@@l  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               h  oooooooo  hp
+              hhhhhhmhhmhhhhhh
+              hhhhhhmhhhhhhhhh
+             hhhhhhhhmmhhhhhhhh
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+           ooooommhmhhhhmhhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@ooooo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@ooo@@
+                @oooo@@oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-07 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 l@@@@@@@@l  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               h  oooooooo  hp
+              hhhhhhmhhmhhhhhh
+              hhhhhhmhhmhhhhhh
+             hhhhhhhhmmhhhhhhhh
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+           ooooommhmhhhhmhhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@@h@@@@@@@ooooo
+            oooo @@hh@@@@@@ o@oo
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@ooo@@
+                @oooo@@oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-08 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 l@@@@@@@@l  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               h  oooooooo  hp
+              hhhhhhmhhmhhhhhh
+              hhhhhhmhhhhhhhhh
+             hhhhhhhhmmhhhhhhhh
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+           ooooommhmhhhhmhhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@ooooo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@ooo@@
+                @oooo@@oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-09 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 l@@@@@@@@l  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               h  oooooooo  hp
+              hhhhhhmhhmhhhhhh
+              hhhhhhmhhmhhhhhh
+             hhhhhhhhmmhhhhhhhh
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+           ooooommhmhhhhmhhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@ooooo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@ooo@@
+                @oooo@@oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-10 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 l@@@@@@@@l  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               h  omoooomo  hp
+              hhhhhhmhhmhhhhhh
+              hhhhhhmhhhhhhhhh
+             ohhhhhhhmmhhhhhhho
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+           ooooommhmhhhhmhhmooooo
+            oooommmmmmmmmmmmoooo
+            ooooo@@h@@@@@@@ooooo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@ooo@@
+                @oooo@@oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-11 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 m@@@@@@@@m  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               hh omoooomo hhp
+              hhhhhhmhhmhhhhhh
+              hhhhhhhhhhhhhhhh
+             ohhhhhhhmmhhhhhhho
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+            oooommhmhhhhmhhmoooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@oo@oo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@oo@@@@@@oo@@
+                @oooo  oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME IDLE-12 53 46
+                     mm
+                    llll
+                  llllllll
+                llllllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 m@@@@@@@@m  p
+                  @@@@@@@@   p
+                  o@@@@@@o   p
+               hh hmoooomh hhp
+              hhhhhhmhhmhhhhhh
+              hhhhhhhhhhhhhhhh
+             ohhhhhhhmmhhhhhhho
+             oohhhhhmhhmhhhhhoo
+            ooooohhhhhhhhhhooooo
+            ooooomhmhhhhmhhmoooo
+            oooommmmmmmmmmmmoooo
+            ooooo@hh@@@@@@@oo@oo
+             ooo @@hh@@@@@@ o@o
+                 @@@m@@@@@@  m
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@oo@@@@@@oo@@
+                @oooo  oooo@
+                 mmmm  mmmm
+
+
+=END
+
+=FRAME GUARD-01 53 46
+                     mm
+                    llll
+                  llllllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 ll@@ll@@loooooo
+             ppppp@@@@@@@@oooooo
+             pppppo@@@@@@ohhhooo
+                  oooooooohhhhh
+               hhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhh
+              oohhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@@@@@@
+               @ooooo@ ooooo
+                mmmmm  mmmmm
+
+
+=END
+
+=FRAME GUARD-02 53 46
+                     mm
+                    lmml
+                  llllllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 llllllllloooooo
+             ppppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+                  oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhhhhhhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@@@@@@
+               @ooooo@ ooooo
+                mmmmm  mmmmm
+
+
+=END
+
+=FRAME GUARD-03 53 46
+                    lmml
+                   llllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+                lllllllllllooooo
+              pppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+              p   oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@oooo@
+               @ooooo@ mmmmm
+                mmmmm
+
+
+=END
+
+=FRAME GUARD-04 53 46
+                     mm
+                   llllll
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+                lllllllllllloooo
+              pppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+              p   oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               omhhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@m@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@ooo@@
+               @@ooo@@@ooooo@
+               @ooooo@ mmmmm
+                mmmmm
+
+
+=END
+
+=FRAME GUARD-05 53 46
+                    lmml
+                   llllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+                lllllllllllooooo
+              pppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+              p   oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@o@@@
+               @@@@@@@@@ooo@@
+               @@ooo@@@ooooo@
+                ooooo  @@@m@
+                mmmmm
+
+
+=END
+
+=FRAME GUARD-06 53 46
+                     mm
+                    lmml
+                  llllllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 llllllllloooooo
+             ppppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+                  oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhhhhhhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@ooo@@
+               @@o@@@@@ooooo@
+                ooooo  mmmmm@
+                mmmmm   @@
+
+
+=END
+
+=FRAME GUARD-07 53 46
+                     mm
+                    llll
+                  llllllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 ll@@ll@@loooooo
+             ppppp@@@@@@@@oooooo
+             pppppo@@@@@@ohhhooo
+                  oooooooohhhhh
+               hhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhh
+              oohhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@ooo@@
+                ooooo @ooooo@
+                mmmmm  mmmmm
+
+
+=END
+
+=FRAME GUARD-08 53 46
+                     mm
+                    lmml
+                  llllllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 llllllllloooooo
+             ppppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+                  oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhhhhhhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@ooo@@
+                ooooo @ooooo@
+                mmmmm  mmmmm
+
+
+=END
+
+=FRAME GUARD-09 53 46
+                    lmml
+                   llllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+                lllllllllllooooo
+              pppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+              p   oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                @@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @oooo@@@@ooo@@
+                mmmmm @ooooo@
+                       mmmmm
+
+
+=END
+
+=FRAME GUARD-10 53 46
+                     mm
+                   llllll
+                 llllllllll
+               llllllllllllll
+              llllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+                lllllllllllloooo
+              pppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+              p   oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               omhhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                @@@@m@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@@@@@@
+               @ooooo@@@ooo@@
+                mmmmm @ooooo@
+                       mmmmm
+
+
+=END
+
+=FRAME GUARD-11 53 46
+                    lmml
+                   llllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+            llllllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+                lllllllllllooooo
+              pppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+              p   oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhmhhmhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@o@@@@@@@@@@
+               @@ooo@@@@@@@@@
+               @ooooo@@@ooo@@
+                @m@@@  ooooo
+                       mmmmm
+
+
+=END
+
+=FRAME GUARD-12 53 46
+                     mm
+                    lmml
+                  llllllll
+                 llllllllll
+               llllllllllllll
+             llllllllllllllllll
+           llllllllllllllllllllll
+           llllllllllllllllllllll
+            llllllllllllllllllll
+                 llllllllloooooo
+             ppppp@@@@@@@@oooooo
+             pppppo@@@@@@oohhooo
+                  oooooooohhhho
+               hhhhhmhhmhhhhhhh
+              hhhhhhhhhhhhhhhhh
+              hhhhhhhmmhhhhhhh
+              hhhhhhmhhmhhhhh
+              ohhhhhhhhhhhh
+               ommhmhhhhmhhm
+                mmmmmmmmmmmm
+                m@@h@@@@@@@m
+                 @@hh@@@@@@
+                 @@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+                @@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@@@@@@@@@@@@@
+               @@ooo@@@@@@@@@
+               @ooooo@@@@@o@@
+               @mmmmm  ooooo
+                  @@   mmmmm
+
+
+=END
