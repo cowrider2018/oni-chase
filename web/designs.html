@@ -18,7 +18,7 @@
 </head>
 <body>
 <h1>CHARACTER DESIGN SHEET</h1>
-<p>back view &middot; 32 x 32 cells at quarter-size characters</p>
+<p>32 x 32 cells at quarter-size characters &middot; run cycles play at 12 fps</p>
 <div id="sheet"></div>
 <script>
   const CELL = 6;   // css px per character cell (a quarter of the old 22-24 px cells)
@@ -39,52 +39,63 @@
   }
 
   // Characters drawn on canvas, so browsers' minimum font size cannot enlarge them.
-  function draw(ctx, grid, w, h, mirror, dy) {
-    ctx.clearRect(0, 0, w * CELL, (h + 1) * CELL);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const ch = SHOW[grid[y][mirror ? w - 1 - x : x]];
+  function draw(ctx, d) {
+    ctx.clearRect(0, 0, d.w * CELL, d.h * CELL);
+    for (let y = 0; y < d.h; y++) {
+      for (let x = 0; x < d.w; x++) {
+        const ch = SHOW[d.grid[y][x]];
         if (!ch) continue;
         ctx.fillStyle = INK[ch];
-        ctx.fillText(ch, x * CELL + CELL / 2, (y + dy) * CELL + CELL / 2);
+        ctx.fillText(ch, x * CELL + CELL / 2, y * CELL + CELL / 2);
       }
     }
   }
 
-  fetch('designs.txt').then((r) => r.text()).then((txt) => {
-    const sheet = document.getElementById('sheet');
-    const dpr = window.devicePixelRatio || 1;
-    const cells = parse(txt).map((d) => {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      const cv = document.createElement('canvas');
-      cv.width = d.w * CELL * dpr;
-      cv.height = (d.h + 1) * CELL * dpr;
-      cv.style.width = d.w * CELL + 'px';
-      cv.style.height = (d.h + 1) * CELL + 'px';
-      const ctx = cv.getContext('2d');
-      ctx.scale(dpr, dpr);
-      ctx.font = `700 ${CELL * 1.25}px Consolas, "Courier New", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const name = document.createElement('div');
-      name.className = 'name';
-      name.textContent = d.name;
-      cell.append(cv, name);
-      sheet.appendChild(cell);
-      return { ctx, d };
-    });
-    // standing reference pose: no run cycle yet
-    const steps = [[false, 0]];
-    let f = 0;
-    function tick() {
-      const [mirror, dy] = steps[f];
-      for (const { ctx, d } of cells) draw(ctx, d.grid, d.w, d.h, mirror, dy);
-      f = (f + 1) % steps.length;
+  // Frames named NAME-01, NAME-02, ... form one animated cell; any other frame is a still.
+  function group(frames) {
+    const cells = new Map();
+    for (const d of frames) {
+      const key = /^(.*)-\d+$/.exec(d.name)?.[1] ?? d.name;
+      if (!cells.has(key)) cells.set(key, { name: key, frames: [] });
+      cells.get(key).frames.push(d);
     }
-    tick();
-    setInterval(tick, 150);
-  });
+    return [...cells.values()];
+  }
+
+  const FPS = 12;
+  Promise.all(['designs.txt', 'run.txt'].map((f) => fetch(f).then((r) => (r.ok ? r.text() : ''))))
+    .then((txts) => {
+      const sheet = document.getElementById('sheet');
+      const dpr = window.devicePixelRatio || 1;
+      const cells = group(txts.flatMap(parse)).map((g) => {
+        const { w, h } = g.frames[0];
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const cv = document.createElement('canvas');
+        cv.width = w * CELL * dpr;
+        cv.height = h * CELL * dpr;
+        cv.style.width = w * CELL + 'px';
+        cv.style.height = h * CELL + 'px';
+        const ctx = cv.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.font = `700 ${CELL * 1.25}px Consolas, "Courier New", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const name = document.createElement('div');
+        name.className = 'name';
+        name.textContent = g.frames.length > 1 ? `${g.name} (${g.frames.length} f)` : g.name;
+        cell.append(cv, name);
+        sheet.appendChild(cell);
+        return { ctx, frames: g.frames };
+      });
+      let f = 0;
+      function tick() {
+        for (const { ctx, frames } of cells) draw(ctx, frames[f % frames.length]);
+        f++;
+      }
+      tick();
+      setInterval(tick, 1000 / FPS);
+    });
 </script>
 </body>
 </html>
