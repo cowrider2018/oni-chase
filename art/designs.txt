@@ -2,161 +2,21 @@
 ; Back-view running designs, 32 x 32 cells.
 ; Body chars: @ ink   h dark (#)   m mid-dark (*)   p mid (+)   o light (:)   l faint (.)
 
-=FRAME 01-SPIKY-SCARF 32 32
-                 o
-             o   o
-             oo oo   o
-             ooooo oo
-         ooo oooooooo
-          oooooooooo
-           oooooooooooo
-            oooooooooo
-          ooooooooooo
-       oooooooooooooooo
-            oooooooo hhhhh
-             hhhhhhhhhhhhhhhhhh
-             hhhhhhhhhhhhhhhhh
-          @@@hhhhhhhhh    hhhh
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@@
-         @@@@@@@@@@@@@@
-         @@ @@@@@@@@ @@
-         @@ @@@@@@@@  @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
-            @@@  @@@  oo
-            @@@  @@    mm
-            @@@  hh     m
-            @@@ hhhh    mm
-            @@@ hhhh     m
-            @@@  hh      mm
-            @@@           m
-            hhhh           m
-            hhhh           mm
-            hhhh            m
-=END
-
-=FRAME 02-PONYTAIL 32 32
-
-
-
-               hh
-             hhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhhh
-            hhhhhhhhh
-            hhhhhhhhh
-             hhhhhhhhh
-               hh   hh
-          @@@@@@@@@@hhh
-          @@@@@@@@@@@hh
-          @@@@@@@@@@@hh
-         @@@@@@@@@@@@@h
-         @@ @@@@@@@@ @h
-         @@ @@@@@@@@  @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 03-HOOD 32 32
-
-
-
-              hhhh
-            hhhhhhhh
-            hhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-          hhhhhhhhhhhh
-          @hhhhhhhhhh@
-          @hhhhhhhhh@@@
-         @@@hhhhhhhh@@@
-         @@ @hhhhhh@ @@
-         @@ @@hhh@@@  @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 04-PLUMED-HELM 32 32
-                  pppppp
-                ppppppppp
-               pppppppppp
-              pppp      pp
-             mmppmm      pp
-            mmmmmmmm     pp
-            mmmmmmmm      p
-           mmmmmmmmmm     p
-           mmmmmmmmmm     pp
+=FRAME 1-FAN 32 32
+               oo
+           o   oo   o
+           oo  oo  oo
+            po oo op
+            opoooopo
+        oooooooooooooooo
+          oooooooooooo
+           oooooooooo
+            oooooooo
+            oooooooo
+            oooooooo
+             oooooo
+               oo
            pppppppppp
-            mmmmmmmm
-             mmmmmm
-          mm  mmmm  mm
-         mmmm@@@@@@mmmm
-         mmmm@@@@@@mmmm
-          mm@@@@@@@@mm@
-         @@@@@@@@@@@@@@
-         @@ @@@@@@@@ @@
-         @@ @@@@@@@@  @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 05-BACKWARD-CAP 32 32
-
-
-
-             mmmmmm
-            mmmmmmmm
-           mmmmmmmmmm
-           mmmmoommmm
-            m@@oo@@m
-           @@@@@@@@@@
-            @@@@@@@@
-            hhhhhhhh
-             hhhhhh
-               hh
-          pppppppppppp
           pppppppppppp
           ppppppppppppp
          pppppppppppppp
@@ -177,99 +37,29 @@
             hhhh
 =END
 
-=FRAME 06-BANDANA 32 32
-
-
-
-               hh
-             hhhhhh
-            ppppppppppppp
-            pppppppppppppppppp
-            hhhhhhhppp    pp
-            hhhhhhhh ppp
-            hhhhhhhh   ppp
-            hhhhhhhh     pp
-             hhhhhh
-               hh
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@@
-         @@@@@@@@@@@@@@
-         @@ @@@@@@@@ @@
-         @@ @@@@@@@@  @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 07-LONG-HAIR 32 32
-
-
-
-              hhhh
-             hhhhhh
-            hhhhhhhh
-            hhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-           hhhhhhhhhh
-          @hhhhhhhhhh@
-          @hhhhhhhhhh@
-          @hhhhhhhhhh@@
-         @@hhhhhhhhhh@@
-         @@hhhhhhhhhh@@
-         @@hh@hhhh@hh @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 08-MOHAWK 32 32
-               mmm
-               mmm
-               mmm
-               mmm
-             oommoo
-            ooommooo
-            ooommooo
-            ooommooo
-            ooommooo
-            ooommooo
-            ooommooo
+=FRAME 2-SWEPT-RIGHT 32 32
+                 o    o
+             o  op   o
+             oo oo ooo
+             ooopoooo
+             oooooooo
+             ooooooooopp
+            ooooooooppo
+            oooooooooo
+            oooooooooo
+            oooooooooooo
+            oooooooo
              oooooo
                oo
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@@
-         @@@@@@@@@@@@@@
-         @@ @@@@@@@@ @@
-         @@ @@@@@@@@  @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
+           pppppppppp
+          pppppppppppp
+          ppppppppppppp
+         pppppppppppppp
+         pp pppppppp pp
+         pp pppppppp  pp
+         ppppppppppp  pp
+          pppppppppp  pp
+            @@@  @@@  po
             @@@  @@@  oo
             @@@  @@
             @@@  hh
@@ -282,29 +72,29 @@
             hhhh
 =END
 
-=FRAME 09-HORNS 32 32
-
-
-       o oo          oo o
-       ooooo   hh   ooooo
-       oooooohhhhhhoooooo
-           ooohhhhooo
-            oohhhhoo
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-             hhhhhh
-               hh
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@@
-         @@@@@@@@@@@@@@
-         @@ @@@@@@@@ @@
-         @@ @@@@@@@@  @@
-         @@@@@@@@@@@  @@
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
+=FRAME 3-FLAME 32 32
+             o oo o
+             p oo p
+             poooop
+          o  oooopo  o
+           oooooopooo
+           oooooooooo
+            oooooooo
+            oooooooo
+            oooooooo
+            oooooooo
+            oooooooo
+             oooooo
+               oo
+           pppppppppp
+          pppppppppppp
+          ppppppppppppp
+         pppppppppppppp
+         pp pppppppp pp
+         pp pppppppp  pp
+         ppppppppppp  pp
+          pppppppppp  pp
+            @@@  @@@  po
             @@@  @@@  oo
             @@@  @@
             @@@  hh
@@ -317,99 +107,29 @@
             hhhh
 =END
 
-=FRAME 10-WIZARD-HAT 32 32
-                  hh
-                hhh
-              hhhhh
-             hhhhhh
-             hhhhhhh
-           hhhhhhhhhh
-         hhhhhhhhhhhhhh
-          hhhhhhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-             hhhhhh
-               hh
-          mmmmmmmmmmmm
-          mmmmmmmmmmmm
-          mmmmmmmmmmmmm
-         mmmmmmmmmmmmmm
-         mm mmmmmmmm mm
-         mm mmmmmmmm  mm
-         mmmmmmmmmmm  mm
-          mmmhhhhhhm  mm
-            mmmmmmmm  mo
-            mmmmmmmm  oo
-            mmmmmmmm
-            mmmmmmmm
-            mmmmmmmm
-            mmm hhhh
-            mmm  hh
-            mmm
-            hhhh
-            hhhh
-            hhhh
-=END
+=FRAME 4-SIDE-WINGS 32 32
 
-=FRAME 11-BUN-BACKSWORD 32 32
-
-               hh
-              hhhh
-              hhhh
-             hhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh    mm
-            hhhhhhhh   mmm
-            hhhhhhhh mmmm
-            hhhhhhhh  mm
-             hhhhhh  ommm
-               hh   oo  m
-          @@@@@@@@@oo@
-          @@@@@@@@oo@@
-          @@@@@@@oo@@@@
-         @@@@@@@oo@@@@@
-         @@ @@@oo@@@ @@
-         @@ @@oo@@@@  @@
-         @@@@oo@@@@@  @@
-          @@oohhhhh@  @@
-           oo@@  @@@  @o
-          oo@@@  @@@  oo
-         oo @@@  @@
-        oo  @@@  hh
-        oo  @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 12-TWIN-TAILS 32 32
-
-
-
-               hh
-             hhhhhh
-           hphhhhhhph
-          hpphhhhhhpph
-         hhhhhhhhhhhhhh
-         hhhhhhhhhhhhhh
-        hhhhhhhhhhhhhhhh
-        hhh hhhhhhhh hhh
-        hh   hhhhhh   hh
-       hhh     hh     hhh
-       hhh@@@@@@@@@@@@hhh
-       hh @@@@@@@@@@@@ hh
-       hh @@@@@@@@@@@@@hh
-       hh@@@@@@@@@@@@@@hh
-        h@@ @@@@@@@@ @@h
-        h@@ @@@@@@@@  @h
-        h@@@@@@@@@@@  @h
-          @@@hhhhhh@  @@
-            @@@  @@@  @o
+               oo
+           o   oo   o
+           opo oo opo
+            poooooop
+            opoooopo
+            oooooooo
+          oooooooooooo
+        oooooooooooooooo
+         oooooooooooooo
+            oooooooo
+             oooooo
+               oo
+           pppppppppp
+          pppppppppppp
+          ppppppppppppp
+         pppppppppppppp
+         pp pppppppp pp
+         pp pppppppp  pp
+         ppppppppppp  pp
+          pppppppppp  pp
+            @@@  @@@  po
             @@@  @@@  oo
             @@@  @@
             @@@  hh
@@ -422,100 +142,65 @@
             hhhh
 =END
 
-=FRAME 13-LONG-CAPE 32 32
-
+=FRAME 5-DROOP 32 32
 
 
                oo
-             oooooo
+               oo
+              oooo
             oooooooo
-            oooooooo
+        oppooooooooooppo
+          oopoooooopoo
+           oooooooooo
             oooooooo
            oooooooooo
-            ooooooooo
+           oooooooooo
+          ooo  oo  ooo
+           pppppppppp
+          pppppppppppp
+          ppppppppppppp
+         pppppppppppppp
+         pp pppppppp pp
+         pp pppppppp  pp
+         ppppppppppp  pp
+          pppppppppp  pp
+            @@@  @@@  po
+            @@@  @@@  oo
+            @@@  @@
+            @@@  hh
+            @@@ hhhh
+            @@@ hhhh
+            @@@  hh
+            @@@
+            hhhh
+            hhhh
+            hhhh
+=END
+
+=FRAME 6-SWEPT-LEFT 32 32
+         o    o
+          o   po  o
+          ooo oo oo
+           oooopooo
+           oooooooo
+        ppooooooooo
+         oppoooooooo
+          oooooooooo
+          oooooooooo
+        oooooooooooo
             oooooooo
              oooooo
                oo
-          hhhhhhhhhhhh
-          @hhhhhhhhhhh
-          @hhhhhhhhhhh@
-         @@hhhhhhhhhhhh
-         @@hhhhhhhhhhhh
-         @@hhhhhhhhhhhh@
-         @@hhhhhhhhhhhhh
-          @hhhhhhhhhhhhh
-          hhhhhhhhhhhhhhh
-          hhhhhhhhhhhhhhh
-          hhhhhhhhhhhhhhhh
-          hhhhhhhhhhhhhhhhh
-          hhhhhhhhhhhhhhhhhh
-           hhh@ hhhhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 14-SAMURAI 32 32
-
-               hh
-               hh
-               hh
-             hhpphh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-             hhhhhh
-               hh
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@@
-         @@@@@@@@@@@@@@
-         @@ @@@@@@@@ @@
-         @@ @@m@@@@@  @@
-         @@@@mm@@@@@  @@
-          @@mmppppp@  @@
-         oo @@@  @@@  @o
-       ooo  @@@  @@@  oo
-      oo    @@@  @@
-     oo     @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 15-BACKPACK 32 32
-
-
-
-               hh
-             hhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-            hhhhhhhh
-             hhhhhh
-               hh
-          @@@@@@@@@@@@
-          @@pppppppp@@
-          @@pppooppp@@@
-         @@@mmmoommm@@@
-         @@ mmmmmmmm @@
-         @@ mmmmmmmm  @@
-         @@@mmmmmmmm  @@
-          @@mmmmmmmm  @@
-            @@@  @@@  @o
-            mmmmmmmm  oo
+           pppppppppp
+          pppppppppppp
+          ppppppppppppp
+         pppppppppppppp
+         pp pppppppp pp
+         pp pppppppp  pp
+         ppppppppppp  pp
+          pppppppppp  pp
+            @@@  @@@  po
+            @@@  @@@  oo
             @@@  @@
             @@@  hh
             @@@ hhhh
@@ -527,55 +212,55 @@
             hhhh
 =END
 
-=FRAME 16-ROBOT 32 32
+=FRAME 7-WIDE-CROWN 32 32
+
                oo
+           o   oo   o
+           opoooooopo
+            poooooop
+            opoooopo
+          oooooooooooo
+          oooooooooooo
+           oooooooooo
+            oooooooo
+            oooooooo
+             oooooo
                oo
-               mm
-               mm
-            mmmmmmmm
-            mmmmmmmm
-            mmmmmmmm
-            mppppppm
-            mmmmmmmm
-            mmmmmmmm
-            mmmmmmmm
-            mmmmmmmm
-               mm
-          @@@@@@@@@@@@
-          @@@@@@@@@@@@
-          @@@@pppp@@@@@
-         @@@@@phhp@@@@@
-         @@ @@pppp@@ @@
-         @@ @@@@@@@@  @@
-         @@@@@@@@@@@  @@
-          @@@pppppp@  @@
-            @@@  @@@  @m
-            @@@  @@@  mm
+           pppppppppp
+          pppppppppppp
+          ppppppppppppp
+         pppppppppppppp
+         pp pppppppp pp
+         pp pppppppp  pp
+         ppppppppppp  pp
+          pppppppppp  pp
+            @@@  @@@  po
+            @@@  @@@  oo
             @@@  @@
-            @@@  mm
-            @@@ mmmm
-            @@@ mmmm
-            @@@  mm
+            @@@  hh
+            @@@ hhhh
+            @@@ hhhh
+            @@@  hh
             @@@
-            mmmm
-            mmmm
-            mmmm
+            hhhh
+            hhhh
+            hhhh
 =END
 
-=FRAME 17-HERO 32 32
-            o   oo   o
-            oo ooo  po
-       oo  poooooooopo    o
-       ooooopoooooopoooooo
-        oooopoooooopooooo
-         oooopoooopooooo
-     ooppoooopoooooooooo
-     ooooppooopooooooopppoo
-       ooooppoooooopppoooo
-         oooooooooooooo
-        oooooooooooooooo
-       oooooooooooooooooo
-          ooo ooooo o
+=FRAME 8-TALL-CENTER 32 32
+               oo
+            o  oo  o
+            oooooooo
+             poooop
+             oooooo
+          oooooooooooo
+           oooooooooo
+            oooooooo
+            oooooooo
+            oooooooo
+            oooooooo
+             oooooo
+               oo
            pppppppppp
           pppppppppppp
           ppppppppppppp
