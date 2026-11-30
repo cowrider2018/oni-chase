@@ -200,13 +200,16 @@
   }
 
   // ---------- camera and frame ----------
-  // The hero runs on (x, z) with a heading (radians, 0 = +z, positive turns
+  // The hero moves on (x, z) with a heading (radians, 0 = +z, positive turns
   // right). The camera sits behind and above the hero and looks along the heading.
+  // Standing still is the rest state: move 1 runs forward, move -1 steps back
+  // behind a raised guard, and turning works in any of the three.
   function create(animTxt, opts = {}) {
     const W = opts.width || 120, H = opts.height || 80;
     const F = opts.focal || 56;                  // cells per unit of ray slope
     const PITCH = (opts.pitch ?? 15) * Math.PI / 180;
-    const SPEED = opts.speed ?? 5;               // metres per second
+    const SPEED = opts.speed ?? 5;               // running, metres per second
+    const BACK = opts.backSpeed ?? 1.2;          // stepping back behind the guard
     const TURN = (opts.turnRate ?? 75) * Math.PI / 180;   // radians per second
     const FAR = opts.far || 90;
     const SS = 3;                                // supersamples per cell edge
@@ -214,7 +217,11 @@
     const cx = W / 2, cy = H / 2;
 
     const anim = parseAnim(animTxt);
-    const takes = { run: takeFrames(anim, 'RUN'), left: takeFrames(anim, 'TURN-L'), right: takeFrames(anim, 'TURN-R') };
+    const takes = {};
+    for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD']]) {
+      takes[k] = takeFrames(anim, name);
+      if (!takes[k].length) throw new Error(`anim.txt has no ${name} take`);
+    }
     const run = takes.run;
     const hw = run[0].w, hh = run[0].h;
     // Hero anchor: lowest occupied row (feet) and horizontal centre of the RUN take.
@@ -234,14 +241,17 @@
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
     const dark = new Int8Array(W * H);
-    const state = { x: 0, z: 6, heading: 0, t: 0, turn: 0 };
+    const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0 };
 
-    // Advance dt seconds; turn is -1 (left), 0, or 1 (right). The hero always runs.
-    function update(dt, turn) {
+    // Advance dt seconds. move: 1 forward, 0 stand, -1 back; turn: -1 left, 0, 1 right.
+    function update(dt, move, turn) {
+      if (move !== state.move) state.t = 0;      // each take starts from its first frame
+      state.move = move;
       state.turn = turn;
       state.heading += turn * TURN * dt;
-      state.x += Math.sin(state.heading) * SPEED * dt;
-      state.z += Math.cos(state.heading) * SPEED * dt;
+      const v = move > 0 ? SPEED : move < 0 ? -BACK : 0;
+      state.x += Math.sin(state.heading) * v * dt;
+      state.z += Math.cos(state.heading) * v * dt;
       state.t += dt;
     }
 
@@ -350,7 +360,9 @@
       }
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
-      const take = state.turn < 0 ? takes.left : state.turn > 0 ? takes.right : takes.run;
+      const take = state.move < 0 ? takes.guard
+        : state.move === 0 ? takes.idle
+        : state.turn < 0 ? takes.left : state.turn > 0 ? takes.right : takes.run;
       const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);

@@ -1,7 +1,9 @@
 // Headless run of web/scene.js: plays the scene at 12 fps and prints frames.
 // Usage: node tools/scene.js [script] [t1,t2,...]
-//   script: one char per frame, L / R / - (turn left, right, straight); the
-//   last char repeats. Default "-". Times in seconds, default 0.
+//   script: one char per frame, the last char repeats (default "-"):
+//     - stand   W forward   S back (guard)   A / D turn in place
+//     Q / E forward turning left / right   Z / C back turning left / right
+//   Times in seconds, default 0.
 const fs = require('fs');
 const path = require('path');
 const Scene = require('../web/scene.js');
@@ -13,7 +15,7 @@ const script = process.argv[2] || '-';
 const times = (process.argv[3] || '0').split(',').map(Number);
 const last = Math.round(Math.max(...times) * FPS);
 const want = new Set(times.map((t) => Math.round(t * FPS)));
-const TURN = { L: -1, R: 1, '-': 0 };
+const KEYS = { '-': [0, 0], W: [1, 0], S: [-1, 0], A: [0, -1], D: [0, 1], Q: [1, -1], E: [1, 1], Z: [-1, -1], C: [-1, 1] };
 let ms = 0, shown = 0;
 for (let f = 0; f <= last; f++) {
   if (want.has(f)) {
@@ -24,6 +26,7 @@ for (let f = 0; f <= last; f++) {
     console.log(`--- t=${(f / FPS).toFixed(2)}s  x=${s.x.toFixed(1)} z=${s.z.toFixed(1)} heading=${(s.heading * 180 / Math.PI).toFixed(0)} ---`);
     console.log(rows.join('\n'));
   }
-  scene.update(1 / FPS, TURN[script[Math.min(f, script.length - 1)]] ?? 0);
+  const [move, turn] = KEYS[script[Math.min(f, script.length - 1)]] || [0, 0];
+  scene.update(1 / FPS, move, turn);
 }
 console.error(`${scene.width}x${scene.height}, camera ${scene.camHeight.toFixed(2)} m, ${(ms / shown).toFixed(1)} ms/frame`);
