@@ -24,7 +24,8 @@
     const lines = txt.split(/\r?\n/), frames = new Map();
     let pxPerCell = 10.2;
     for (let i = 0; i < lines.length; i++) {
-      const px = /([\d.]+) px per cell/.exec(lines[i]);
+      // Square sheets say 'N px per cell'; text-mode sheets 'W x H px per cell'.
+      const px = /([\d.]+)(?: x [\d.]+)? px per cell/.exec(lines[i]);
       if (px) pxPerCell = +px[1];
       const m = /^=FRAME (\S+) (\d+) (\d+)/.exec(lines[i]);
       if (!m) continue;
@@ -223,7 +224,9 @@
   // back keeps the guard up.
   function create(animTxt, opts = {}) {
     const W = opts.width || 120, H = opts.height || 80;
-    const F = opts.focal || 56;                  // cells per unit of ray slope
+    const F = opts.focal || 56;                  // columns per unit of ray slope
+    const ASPECT = opts.aspect || 1;             // cell height / cell width
+    const FY = F / ASPECT;                       // rows per unit of ray slope
     const PITCH = (opts.pitch ?? 15) * Math.PI / 180;
     const SPEED = opts.speed ?? 5;               // running, metres per second
     const BACK = opts.backSpeed ?? 1.2;          // stepping back behind the guard
@@ -247,13 +250,13 @@
       const x = i % hw, y = (i / hw) | 0;
       foot = Math.max(foot, y); minX = Math.min(minX, x); maxX = Math.max(maxX, x);
     }
-    const footRow = H - 4;
+    const footRow = opts.footRow ?? H - 4;
     const heroLeft = Math.round(cx - (minX + maxX + 1) / 2);
     const heroTop = footRow - foot;
     // Hero is drawn 1:1, so its feet sit where one cell is cellM metres wide:
     // that fixes the depth of the feet and therefore the camera height.
     const dHero = F * anim.cellM;
-    const vFoot = (footRow + 0.5 - cy) / F;
+    const vFoot = (footRow + 0.5 - cy) / FY;
     const camH = dHero * (sinP + vFoot * cosP);
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
@@ -298,19 +301,19 @@
       const lx = wx * c.rx + wz * c.rz, lz = wx * c.fx + wz * c.fz, ry = y - camH;
       const d = lz * cosP - ry * sinP;
       const up = ry * cosP + lz * sinP;
-      return { sx: cx + F * lx / d, sy: cy - F * up / d, d };
+      return { sx: cx + F * lx / d, sy: cy - FY * up / d, d };
     }
 
     function drawGround(c) {
       for (let row = 0; row < H; row++) {
         // Depth change across this row tells whether joints are still big enough to draw.
-        const vTop = (row - cy) / F, vBot = (row + 1 - cy) / F;
+        const vTop = (row - cy) / FY, vBot = (row + 1 - cy) / FY;
         const zAt = (v) => camH / (sinP + v * cosP) * (cosP - v * sinP);
         const sharp = sinP + vTop * cosP > 0 && zAt(vTop) - zAt(vBot) < BRICK_L / 1.6;
         for (let col = 0; col < W; col++) {
           let s = 0, n = 0, lines = 0, lineDark = 0, sky = 0;
           for (let a = 0; a < SS; a++) {
-            const v = (row + (a + 0.5) / SS - cy) / F;
+            const v = (row + (a + 0.5) / SS - cy) / FY;
             const den = sinP + v * cosP;
             for (let b = 0; b < SS; b++) {
               n++;
@@ -331,7 +334,7 @@
           dark[row * W + col] = Math.max(0, Math.min(6, v));
         }
       }
-      const hr = Math.floor(cy - F * sinP / cosP);
+      const hr = Math.floor(cy - FY * sinP / cosP);
       if (hr >= 0 && hr < H) for (let col = 0; col < W; col++) dark[hr * W + col] = 2;
     }
 
@@ -355,10 +358,11 @@
 
     const hits = new Int8Array(8);
     function rasterProp(prims, scale, px, py, d) {
-      const s = F / d * scale;                   // cells per prop metre
+      const s = F / d * scale;                   // columns per prop metre
+      const sv = s / ASPECT;                     // rows per prop metre
       const b = prims.bounds;
       const left = Math.floor(px + b.x0 * s) - 1, right = Math.ceil(px + b.x1 * s) + 1;
-      const top = Math.floor(py - b.y1 * s) - 1, bottom = Math.ceil(py) + 1;
+      const top = Math.floor(py - b.y1 * sv) - 1, bottom = Math.ceil(py) + 1;
       const w = right - left, h = bottom - top;
       if (w <= 0 || h <= 0 || right < 0 || left >= W || bottom < 0 || top >= H) return;
       const cells = new Int8Array(w * h);
@@ -371,7 +375,7 @@
         hits.fill(0);
         for (let a = 0; a < ss; a++) for (let c = 0; c < ss; c++) {
           const lx = (left + x + (c + 0.5) / ss - px) / s;
-          const ly = (py - (top + y + (a + 0.5) / ss)) / s;
+          const ly = (py - (top + y + (a + 0.5) / ss)) / sv;
           let hit = null;
           for (let k = prims.length - 1; k >= 0; k--) if (inPrim(prims[k], lx, ly)) { hit = prims[k]; break; }
           if (!hit) continue;
