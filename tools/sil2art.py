@@ -20,7 +20,9 @@ Writes art/anim.txt (back view: RUN, TURN-L, TURN-R, SLASH-H, SLASH-V, and the
 24-frame charged CHARGE-H, CHARGE-V, then the standing IDLE, the backstepping
 GUARD, the 24-frame forward ROLL and the DOWN fall to prone), art/hero40.txt
 and art/hero80.txt (the same takes for the 40x25 and 80x25 screens, RUN 13
-cells tall) and art/anim_side.txt (side view RUN, kept for later).
+cells tall), art/hero40s.txt and art/hero80s.txt (the same, flattened to 3/4
+height without re-rendering) and art/anim_side.txt (side view RUN, kept for
+later).
 Frames are named TAKE-01 ...
 """
 import pathlib
@@ -35,12 +37,16 @@ from img2art import FIGURE_SHARE  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'art' / 'ref' / 'anim'
 BACK_TAKES = ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V', 'IDLE', 'GUARD', 'ROLL', 'DOWN']
-# output file -> (view, takes, text mode (rows, aspect) or None for square cells);
-# the first take sets the cell size
+# output file -> (view, takes, text mode (rows, aspect, squash) or None for
+# square cells); the first take sets the cell size. squash < 1 flattens the
+# silhouettes towards the ground line before sampling, on the same cells, so
+# the character comes out that much shorter but just as wide.
 SHEETS = {
     'anim.txt': ('back', BACK_TAKES, None),
-    'hero40.txt': ('back', BACK_TAKES, (13, 1.2)),
-    'hero80.txt': ('back', BACK_TAKES, (13, 2.4)),
+    'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1)),
+    'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1)),
+    'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75)),
+    'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75)),
     'anim_side.txt': ('side', ['RUN'], None),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
@@ -86,12 +92,16 @@ def grid_for(takes, n, text):
     """Cell size from the first take; canvas covering every take.
 
     Square: the first take cropped to a square of n x n cells. Text mode
-    (rows, aspect): the first take is exactly `rows` cells tall, cells are
-    `aspect` times taller than wide, and its centre sits on a cell centre.
+    (rows, aspect, squash): the unsquashed first take is exactly `rows` cells
+    tall, cells are `aspect` times taller than wide, and its centre sits on a
+    cell centre. Squashing keeps the first take's lowest row (the ground line)
+    on a cell boundary. Returns the cell size, grid origin, canvas size and
+    the ground line (pixel row) that squashing pivots on.
     """
     y0, y1, x0, x1 = bbox([m for _, m in takes[0][1]])
+    sq = text[2] if text else 1
     if text:
-        rows, aspect = text
+        rows, aspect = text[:2]
         ch = (y1 - y0) / rows
         cw = ch / aspect
         top, left = y0, (x0 + x1) / 2 - cw / 2
@@ -100,12 +110,16 @@ def grid_for(takes, n, text):
         ch = cw = side / n
         top, left = (y0 + y1) / 2 - side / 2, (x0 + x1) / 2 - side / 2
     a0, a1, b0, b1 = bbox([m for _, frames in takes for _, m in frames])
+    a0, a1 = y1 - (y1 - a0) * sq, y1 - (y1 - a1) * sq
     gy0, gx0 = int(np.floor((a0 - top) / ch + 1e-6)), int(np.floor((b0 - left) / cw + 1e-6))
     gy1, gx1 = int(np.ceil((a1 - top) / ch - 1e-6)), int(np.ceil((b1 - left) / cw - 1e-6))
-    return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0
+    return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0, y1
 
 
-def cells(rgb, mask, cw, ch, top, left, w, h):
+def cells(rgb, mask, cw, ch, top, left, w, h, ground=0, sq=1):
+    """Sample one frame. With sq < 1 the picture is first flattened towards
+    the ground row: an output row y shows source row ground - (ground - y) / sq."""
+    src = lambda y: ground - (ground - y) / sq
     ih, iw = mask.shape
     labels = np.full((ih, iw), -1)
     labels[mask] = np.argmin(((rgb[mask][:, None, :] - COLOURS[None]) ** 2).sum(-1), axis=1)
@@ -113,7 +127,7 @@ def cells(rgb, mask, cw, ch, top, left, w, h):
     for gy in range(h):
         row = ''
         for gx in range(w):
-            ya, yb = int(round(top + gy * ch)), int(round(top + (gy + 1) * ch))
+            ya, yb = int(round(src(top + gy * ch))), int(round(src(top + (gy + 1) * ch)))
             xa, xb = int(round(left + gx * cw)), int(round(left + (gx + 1) * cw))
             ya, yb, xa, xb = max(ya, 0), min(yb, ih), max(xa, 0), min(xb, iw)
             block = labels[ya:yb, xa:xb].ravel() if yb > ya and xb > xa else np.array([-1])
@@ -138,14 +152,17 @@ def main():
             if (t, view) not in cache:
                 cache[t, view] = load(t, view)
         takes = [(t, cache[t, view]) for t in names]
-        cw, ch, top, left, w, h = grid_for(takes, n, text)
+        cw, ch, top, left, w, h, ground = grid_for(takes, n, text)
+        sq = text[2] if text else 1
         size = f'{cw:.1f} x {ch:.1f} px per cell, {names[0]} {text[0]} cells tall' if text else f'{cw:.1f} px per cell'
+        if sq != 1:
+            size += f', squashed to {sq:g} of its height'
         lines = [f'; GENERATED by tools/sil2art.py from art/ref/anim/*_{view}_*.png',
                  f'; {view} view, 12 fps, {size}', '']
         for take, frames in takes:
             for k, (rgb, mask) in enumerate(frames, 1):
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
-                lines += cells(rgb, mask, cw, ch, top, left, w, h) + ['=END', '']
+                lines += cells(rgb, mask, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
         path = ROOT / 'art' / out
         path.write_text('\n'.join(lines), encoding='utf-8')
         print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')

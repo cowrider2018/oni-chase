@@ -116,7 +116,8 @@ def main():
     dest = ROOT / 'web' / 'ANIM.BAS'
     dest.write_text('\n'.join(out) + '\n', encoding='utf-8')
     print(f'{dest.relative_to(ROOT)}: {len(order)} sprites, {len(steps)} steps, {len(out)} lines')
-    for name, page in (('anim.txt', 'designs.html'), ('hero40.txt', 'hero40.html'), ('hero80.txt', 'hero80.html')):
+    for name, page in (('anim.txt', 'designs.html'), ('hero40.txt', 'hero40.html'), ('hero80.txt', 'hero80.html'),
+                       ('hero40s.txt', 'hero40.html?squash'), ('hero80s.txt', 'hero80.html?squash')):
         src_art = ROOT / 'art' / name
         if src_art.exists():
             (ROOT / 'web' / name).write_text(src_art.read_text(encoding='utf-8'), encoding='utf-8')

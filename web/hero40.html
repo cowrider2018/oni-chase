@@ -18,7 +18,7 @@
 </head>
 <body>
 <h1>HERO &middot; 40&times;25 TEXT SCREEN</h1>
-<p>art/hero40.txt &middot; cells 1:1.2 &middot; RUN 13 rows tall &middot; 12 fps</p>
+<p><span id="sheet-name">art/hero40.txt</span> &middot; cells 1:1.2 &middot; RUN <span id="run-rows">13</span> rows tall &middot; 12 fps</p>
 <div id="sheet"></div>
 <script>
   const COLS = 40, ROWS = 25, ASPECT = 1.2, FPS = 12;
@@ -93,7 +93,11 @@
     }
   }
 
-  fetch('hero40.txt').then((r) => r.text()).then((txt) => {
+  // ?squash loads the same takes flattened to 3/4 height.
+  const SHEET = 'hero40' + (new URLSearchParams(location.search).has('squash') ? 's' : '') + '.txt';
+  document.getElementById('sheet-name').textContent = 'art/' + SHEET;
+  if (SHEET.endsWith('s.txt')) document.getElementById('run-rows').textContent = '10 (3/4 height)';
+  fetch(SHEET).then((r) => r.text()).then((txt) => {
     const takes = group(parse(txt));
     place = anchor(takes.get('RUN'));
     const sheet = document.getElementById('sheet');
@@ -116,7 +120,7 @@
     addEventListener('resize', () => { layout(); paint(); });
     tick();
     setInterval(tick, 1000 / FPS);
-  }).catch((e) => { document.body.append('載入 hero40.txt 失敗：' + e); });
+  }).catch((e) => { document.body.append('載入 ' + SHEET + ' 失敗：' + e); });
 </script>
 </body>
 </html>
