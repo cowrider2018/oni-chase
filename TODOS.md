@@ -12,6 +12,7 @@ src/anim.bas  （Dartmouth 風格 BASIC 主程式）─────────�
                                                                       web/anim.txt
 web/basic.js   自製 BASIC 直譯器 ◄── web/index.html    （BASIC 輸出 → 字元畫面）
                                      web/designs.html  （canvas 動作表，12 fps）
+                                     web/scene.html    （場景試做：scene.js 算地面與物件）
 ```
 
 ### 動作層
@@ -20,6 +21,12 @@ web/basic.js   自製 BASIC 直譯器 ◄── web/index.html    （BASIC 輸�
 - 蓄力大招（每組 24 格、2 秒）：`CHARGE-H` 蓄力斜斬（蓄力時上身向左側彎、扭腰，右手比左手高，手臂伸直橫過身體、刀尖朝左下不超過 30°，峰值露出約 97% 刀長；跳起由左下往右上斬，斬擊面偏離水平 30°）、`CHARGE-V` 蓄力跳劈（蹲下舉刀並向右後扭腰，手從右側往上舉過帽簷再到頭後方（舉刀途中短暫穿過帽簷可接受；峰值時離開帽簷，朝攝影機），刀尖朝左上約 42°，整把刀峰值露出約 95%，全程不穿過斗笠；跳起後仰，轉回身體對折劈下）。蓄力、跳躍、落地時腿脫離跑步循環。
 - 固定正交相機拍背面平塗剪影；`tools/sil2art.py` 依材質色盤轉字元，所有動作共用 `RUN` 的格子大小與原點（53×46 畫布），切換動作不會縮放或位移。
 - 側面跑步保留在 `art/anim_side.txt`，目前不顯示。
+
+### 場景試做層（`/scene.html`，不放根路由）
+- `web/scene.js`：相機往下俯 30°，每格 3×3 取樣把地面投影回世界座標。主角以 1:1 字元畫在畫面下方，由主角腳下一格等於 Blender 一格的寬度反推相機高度（約 3.3 m）。
+- 地面：石磚路（錯縫砌，路緣石）、點狀草地加草叢。磚縫在畫面上夠大時才畫成線，太小就改用各材質的遠景色調（路面留白、路緣 `+`、草地 `.`）。
+- 看板物件：路燈、圓樹、松樹、矮叢，以公尺為單位的矩形、橢圓、三角形組成，依距離縮放，永遠同一面朝向鏡頭。由遠到近畫，每個物件外圍留一格空白，避免和地面混在一起。
+- 之後要移植成 BASIC；目前只用加減乘除、取整與雜湊。
 
 ### 語言層
 - **BASIC**：Dartmouth 風格。每行一個行號、一個敘述，只有數值變數；可用敘述為 LET、PRINT、GOTO、GOSUB、IF…THEN、ON…GOTO、FOR/NEXT、READ/DATA、DIM。
@@ -45,18 +52,19 @@ web/basic.js   自製 BASIC 直譯器 ◄── web/index.html    （BASIC 輸�
 ### 驗證工具
 - `tools/preview.js`：用 Node 在終端機輸出指定的畫面格。
 - `tools/designs.js`：在終端機排出 `art/anim.txt` 的影格，同時檢查尺寸。
+- `tools/scene.js`：在終端機輸出場景畫面，例如 `node tools/scene.js 0,1.5`（秒數）。
 
 ### 本機執行
 ```powershell
 python tools/build.py
 python -m http.server 8000 -d web
 ```
-用 Chrome 開 `http://localhost:8000`（動作表在 `/designs.html`）。
+用 Chrome 開 `http://localhost:8000`（動作表在 `/designs.html`，場景試做在 `/scene.html`）。
 
 ## 計畫
 
 - [ ] **定稿角色**：從 `HERO-REF-2SCARF` 開始，依指示逐步修改，直到造型和原作明顯不同，才能上架。
-- [ ] **遊戲本體**：偽 3D 賽車式道路（每條掃描線投影的地面加上直立物件），由 BASIC 計算，網頁只負責顯示和接收輸入。
+- [ ] **遊戲本體**：場景外觀先在 `/scene.html` 試做（地面、路燈、樹已完成），定案後移植成 BASIC。偽 3D 賽車式道路（每條掃描線投影的地面加上直立物件），由 BASIC 計算，網頁只負責顯示和接收輸入。
 - [ ] **輸入**：直譯器加入讀鍵盤的方式（例如一個讀按鍵的函式）。先決定擴充到什麼程度，避免破壞經典語法的純度。
 - [ ] **效能**：畫面變大或物件變多時，評估是否把 BASIC 程式整個預先編譯成一個 JavaScript 函式。
 - [ ] **打包上 itch**：把 `web/` 壓成 zip，以 HTML5 遊戲上傳。上傳前確認參考圖，以及由它直接轉出的字元圖，都沒有包進去。
