@@ -8,21 +8,21 @@
     pp      lllllllllll
     ppp   llllllllllllll
      pp llllllllllllllllll
-     ppplllllllllllllllllll
+     ppllllllllllllllllllll
       pp     lloooo@@@lllllll
       ppp     @ooooo@@@llllll
       ppp     oooooo@@@
        pp     ooooooo@
        ppp     ooooooo
        ppp     @mmhhhhh
-        pp     mhhhhhho
+        pp     mmhhhhho
          mm   mmhhhhhooo
-        oooo opmhhhhhooo
+        oooo  pmhhhhhooo
         oooooomphhhhhooo
         ooooooophhhmooooo
         ooooooopmmmooooom
-          @@ oommhooooohhhhhhhm
-           m   mmmoooo@@hhhhhhh
+         o@@ oommhooooohhhhhhhm
+           m   mmmoooo@@hhhhhhm
                m@@oooo@@
                 @@@ooo@@
                 @@@@@@@@o
@@ -31,8 +31,8 @@
               @@@@@@@@@@mm
               @@@@@@@@@@m
               o@@@@@@@@@
-           ooooo@@@@@@m
-          oooooooo@@@
+           ooooo@@@@@@m@
+           ooooooo@@@
            mmmmmmmmm@
 =END
 
@@ -43,24 +43,24 @@
    pp      lllllllllllll
    ppp   llllllllllllllll
     pp lllllllllllllllllll
-    ppp  lllllllllllllllllll
+    ppp llllllllllllllllllll
      ppp      @oooo@@@lllllll
       pp      oooooo@@@
       ppp     oooooo@@
       ppp     ooooooo@
-       ppp     oomohhh
+       ppp     oooohhh
        ppp     @mhhhhhh
         ppp    mhhhhhoo
         pp    mmhhhhhooo
-         ooo opmhhhhoooo
+         moo  pmhhhhoooo
          oooooophhhhoooo
          oooooophhmmoooom
-         oooooommmooooomm
+         oooooommmoooooom
          oo@  mmmooooo@hhhhhhhh
-               mmooooo@@h hhh
+               mmooooo@@h hhhh
                 @oooo@@o
                 @@@oo@@oom
-               @@@@@@@@om
+               @@@@@@@@oo
                @@@@@@@@om
                @@@@@@@@m
                @@@@@@@@@
@@ -79,15 +79,15 @@
  pp     llllllllllllllllll
  ppp   llllllllllllllllllll
   ppp         looollllllllll
-   ppp        @oooo@@@@  llll
-    ppp       ooooo@@@@
+   ppp        @oooo@@@@ lllll
+   pppp       ooooo@@@@
     ppp       ooooooo@
      ppp       ooooooo
       ppp      @mmohhm
        ppp     mhhhhhhm
-        ppp    mhhhhhoh
+       pppp    mhhhhhoh
         ppp   mmhhhhooom
-         pp   mmhhhoooom
+         pp   mmhhhhooom
           moooomhhhoooom
           ooooomhmooooomm
           ooooomoooooo@mhhhhhhh
@@ -100,8 +100,8 @@
                 @@@@@@@@
                 @@@@@@@@
               oo@@@@@oo
-             oooo@@@ooo
-             mmmmmmmmmm
+              ooo@@@ooo
+             mmmm@mmmmm
 =END
 
 =FRAME RUN-04 32 32
@@ -120,11 +120,11 @@ ppp           oooooo@@
   pppp         @mohhhm
     pppp       mhhhhhhm
      pppp      mhhhhhhh
-       pppp    hhhooohhm
+       pppp    hhhhoohhm
         pppp   hhhooohhm
          pppp  mhoooomhm
            ppmooooooommmm
-            oooooooomm@@hhhhhhh
+            mooooooomm@@hhhhhhh
             ooooooo@@@@@hhhhhhh
              oooo@@@@@@@
               oom@@@@@@
@@ -140,24 +140,24 @@ ppp           oooooo@@
 
 =FRAME RUN-05 32 32
                   m
-                 lml
+                 lmm
                llllll
              llllllllll
            lllllllllllll
-        lllllllllllllllll
+         llllllllllllllll
        llllllllllllllllllll
             llllllllllllllll
               @oooo@@@lllllll
               ooooo@@@@
               ooooo@@@
-              ooooooo@
+              @oooooo@
                omoooom
                mhhhhhhm
- p             mhhhhhhm
- ppppp        mhhhhhhhhm
-  ppppppp     mhhooohhhm
-     ppppppooooooooommhm
-       pppoooooooooohhmmm
+               mhhhhhhm
+ pppp         mhhhhhhhhm
+ pppppppp     mhhooohhhm
+    pppppppooooooooommhm
+       pppoooooooooohmmmm
           ooooooooohmmmmhhhhhh
           ooooooommm@@@@hhhhhhhm
            oo  om@@@@@@@
@@ -193,14 +193,14 @@ ppp           oooooo@@
          oooooooooohhhhm
   pppppp oooooooooommmmm
   pppppppooooooooomhhhmmm
-    pppppooppppommmmmm@@hhhhhhh
+    pppppooppppommhmmm@@hhhhhhh
             ppppmm@@@@@@hhhhhhh
                 m@@@@@@@
                @mm@@@@@@
                @@m@@@@@@@
               @@@m@@@@@@@@
               @@@m@@@@@@@@
-              @@@@@@@@@@@oo
+              @@@@@@@@@@@@o
            ooo@@@@@@@@@@@oo
            ooo@@@@@o@@@@oom
             mmmmmoooo@@@m
@@ -223,13 +223,13 @@ ppp           oooooo@@
                oooooo@
                @mhoohmm
                mhhhhhhm
-              mhhhhhhhhm
-        oooo omhohhhhhhm
+              mhhhhhhhho
+        oooo  mhohhhhhhm
         oooooooooohhhhhm
-        ooooooooooommmmmm
-   ppppppooooooooommhhmmm
+        ooooooooooommmmmo
+    ppppoooooooooommhhmmm
   pppppppppppppmmmhmmmm@hhhhhhh
-    ppppppppppppmmm@@@@@hhhhhhh
+   pppppppppppppmmm@@@@@hhhhhhh
                 m@@@@@@@
                 mm@@@@@@
                 @m@@@@@@o
@@ -238,8 +238,8 @@ ppp           oooooo@@
               @@@m@@@@@@mm
               @@@@@@@@@@m
               o@@@@@o@@@
-           oooooo@@oom@
-          oooooooo@om
+           oooooo@@oom@@
+           ooooooo@om
            mmmmmmmmm@
 =END
 
@@ -250,7 +250,7 @@ ppp           oooooo@@
            lllllllllllll
          llllllllllllllll
        lllllllllllllllllll
-         lllllllllllllllllll
+        llllllllllllllllllll
               @oollllllllllll
               ooooo@@@@
               ooooo@@@
@@ -259,21 +259,21 @@ ppp           oooooo@@
                mmhhhhmm
                mhhhhhhm
               mhhhhhhhhm
-         ooo oohoohhhhhm
+         ooo  ohoohhhhhm
          oooooooooohhhhm
   pppppppoooooooooommmmmm
   pppppppooooooooohhhmmmm
        ppooppppmmmmmm@@@hhhhhhhm
-              ppm@@@@@@@
+              ppm@@@@@@@@
                 m@@@@@@o
                 @m@@@@@oom
-               @@m@@@@@om
+               @@m@@@@@oo
                @@m@@@@@@m
                @@m@@@@@@
-               @@@@o@@@@
+               @@@@@@@@@
                @@@@oom@@
              oo@@@@om@@
-            oooooooomo
+            oooo@ooomo
             mmmmmmmmmm
 =END
 
@@ -286,14 +286,14 @@ ppp           oooooo@@
         llllllllllllllllll
        llllllllllllllllllll
               llllllllllllll
-              @oooo@@@@  llll
+              @oooo@@@@ lllll
               ooooo@@@@
               oooooo@@
                oooooo@
                @moooom
                mhhhhhhm
- pp            hhhhhhhh
- pppppp       mhhoohhhhm
+ p             hhhhhhhh
+ pppppp       mhhohhhhhm
   pppppppp    mhhooohhhm
      ppppppooooooooommhm
         ppoooooooooohhmmm
@@ -303,11 +303,11 @@ ppp           oooooo@@
                 m@@@@@oo
                 @@@@@@oom
                 @m@@@@om
-                @m@@@@@
+                @m@@@@m
                 @oo@@@@@
                 @oom@@@@
               ooomm@@@o
-             ooom@@@ooo
+              ooo@@@ooo
              mmmmmmmmmm
 =END
 
@@ -327,18 +327,18 @@ ppp           oooooo@@
   pppp         @mohhhm
     pppp       mhhhhhhm
      pppp      mhhhhhhh
-       pppp    hhhooohhm
+       pppp    hhhhoohhm
         pppp   hhhooohhm
          pppp  mhoooomhm
            ppmooooooommmm
-            oooooooomm@@hhhhhhh
+            mooooooomm@@hhhhhhh
             ooooooo@@@@@hhhhhhh
              oooo@@@@@@@
               oo@@@@@@@
                 @@@@@@@@
                 @@@@@o@@
               oo@@@@ooo@@
-             ooom@@mmm@@@
+             ooo@@@mmm@@@
              mm  @@@@@@@@
                 oo@@@@@oo
                ooo@@@oooo
@@ -351,25 +351,25 @@ ppp           oooooo@@
                llllll
              llllllllll
            lllllllllllll
- pp     lllllllllllllllll
+ pp      llllllllllllllll
  pp    llllllllllllllllllll
   ppp       llloolllllllllll
   ppp         @oooo@@@@llllll
    ppp        ooooo@@@@
     ppp       oooooo@@
-     ppp      ooooooo@
+     ppp      @oooooo@
       ppp      oooohhm
        ppp     @mhhhhhm
        ppp     mhhhhhhh
         ppp   mmhhhhooom
-         pp   mmhhhhooom
+         pp   mmhhhoooom
           moooomhhhoooom
           ooooomhmooooomm
           ooooomoooooommhhhhhh
           ooooomooooo@@@hhhhhhh
            oo@ ooooo@@@@
                oooo@@@@@
-               @@o@@@@@@@
+               @@oo@@@@@@
                @@@@@@@@@@
               @@@@@@@@@@@@
             ooo@@@@@o@@@@@
@@ -396,8 +396,8 @@ ppp           oooooo@@
        ppp     @mmhhhhh
         pp     mhhhhhho
         pp    mmhhhhhooo
-         moo  pmhhhhoooo
-         oooooophhhhoooo
+         mmo  pmhhhhoooo
+         oooooomhhhhoooo
          oooooophhhmoooo
          oooooopmmmooooom
          oooooommoooooohhhhhhhh
