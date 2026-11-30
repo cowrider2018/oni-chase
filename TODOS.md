@@ -3,16 +3,22 @@
 ## 技術架構
 
 ```
-art/ref/hero_ref.png ──► tools/img2art.py ──► art/designs.txt ──┐
-（參考圖，不進 git）      （顏色分群→字元）    （角色字元圖）    │
-                                                                ├─► tools/build.py ──► web/
-art/frames.txt ─────────────────────────────────────────────────┤     （壓縮成 DATA、複製檔案）
-src/anim.bas  （Dartmouth 風格 BASIC 主程式）────────────────────┘
+Blender 模型 + 骨架 ──► art/ref/anim/*.png ──► tools/sil2art.py ──► art/anim.txt ──┐
+（…_run.blend）           （平塗剪影，不進 git）（材質色→字元）    （背面五組動作）  │
+                                                                                    ├─► tools/build.py ──► web/
+art/frames.txt ─────────────────────────────────────────────────────────────────────┤     （壓縮成 DATA、複製檔案）
+src/anim.bas  （Dartmouth 風格 BASIC 主程式）────────────────────────────────────────┘
                                                                       web/ANIM.BAS
-                                                                      web/designs.txt
+                                                                      web/anim.txt
 web/basic.js   自製 BASIC 直譯器 ◄── web/index.html    （BASIC 輸出 → 字元畫面）
-                                     web/designs.html  （canvas 角色表）
+                                     web/designs.html  （canvas 動作表，12 fps）
 ```
+
+### 動作層
+- Blender 骨架：腿用 IK，褲裙與手臂依高度漸變權重，其餘部位剛性掛骨；右手有手腕骨握刀。
+- 動作（每組 12 格、1 秒循環）：`RUN` 中、`TURN-L` 左轉、`TURN-R` 右轉、`SLASH-H` 橫砍、`SLASH-V` 豎劈。腿一律走跑步循環，揮刀只驅動上半身。
+- 固定正交相機拍背面平塗剪影；`tools/sil2art.py` 依材質色盤轉字元，所有動作共用 `RUN` 的格子大小與原點（53×39 畫布），切換動作不會縮放或位移。
+- 側面跑步保留在 `art/anim_side.txt`，目前不顯示。
 
 ### 語言層
 - **BASIC**：Dartmouth 風格。每行一個行號、一個敘述，只有數值變數；可用敘述為 LET、PRINT、GOTO、GOSUB、IF…THEN、ON…GOTO、FOR/NEXT、READ/DATA、DIM。
@@ -37,14 +43,14 @@ web/basic.js   自製 BASIC 直譯器 ◄── web/index.html    （BASIC 輸�
 
 ### 驗證工具
 - `tools/preview.js`：用 Node 在終端機輸出指定的畫面格。
-- `tools/designs.js`：在終端機排出角色表，同時檢查尺寸。
+- `tools/designs.js`：在終端機排出 `art/anim.txt` 的影格，同時檢查尺寸。
 
 ### 本機執行
 ```powershell
 python tools/build.py
 python -m http.server 8000 -d web
 ```
-用 Chrome 開 `http://localhost:8000`（角色表在 `/designs.html`）。
+用 Chrome 開 `http://localhost:8000`（動作表在 `/designs.html`）。
 
 ## 計畫
 

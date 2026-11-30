@@ -1,10 +1,10 @@
-// Prints art/designs.txt as a sheet (N per row) and checks sprite sizes.
+// Prints art/anim.txt as a sheet (N per row) and checks sprite sizes.
 // Usage: node tools/designs.js [perRow] [firstIndex] [count]
 const fs = require('fs');
 const path = require('path');
 const SHOW = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.', ' ': ' ' };
 const perRow = +(process.argv[2] || 4), first = +(process.argv[3] || 0), count = +(process.argv[4] || 99);
-const txt = fs.readFileSync(path.join(__dirname, '..', 'art', 'designs.txt'), 'utf8').split(/\r?\n/);
+const txt = fs.readFileSync(path.join(__dirname, '..', 'art', 'anim.txt'), 'utf8').split(/\r?\n/);
 const designs = [];
 for (let i = 0; i < txt.length; i++) {
   const m = /^=FRAME (\S+) (\d+) (\d+)/.exec(txt[i]);
