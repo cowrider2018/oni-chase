@@ -108,10 +108,12 @@
       sheet.appendChild(cell);
       screens.push({ cv, ctx: cv.getContext('2d'), frames });
     }
-    layout();
-    addEventListener('resize', layout);
     let f = 0;
-    const tick = () => { for (const s of screens) draw(s.ctx, s.frames[f % s.frames.length]); f++; };
+    const paint = () => { for (const s of screens) draw(s.ctx, s.frames[f % s.frames.length]); };
+    const tick = () => { paint(); f++; };
+    layout();
+    // Resizing clears the canvases, so repaint the current frame at once.
+    addEventListener('resize', () => { layout(); paint(); });
     tick();
     setInterval(tick, 1000 / FPS);
   }).catch((e) => { document.body.append('載入 hero40.txt 失敗：' + e); });
