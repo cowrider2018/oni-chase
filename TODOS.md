@@ -1,0 +1,56 @@
+# TODOS
+
+## 技術架構
+
+```
+art/ref/hero_ref.png ──► tools/img2art.py ──► art/designs.txt ──┐
+（參考圖，不進 git）      （顏色分群→字元）    （角色字元圖）    │
+                                                                ├─► tools/build.py ──► web/
+art/frames.txt ─────────────────────────────────────────────────┤     （壓縮成 DATA、複製檔案）
+src/anim.bas  （Dartmouth 風格 BASIC 主程式）────────────────────┘
+                                                                      web/ANIM.BAS
+                                                                      web/designs.txt
+web/basic.js   自製 BASIC 直譯器 ◄── web/index.html    （BASIC 輸出 → 字元畫面）
+                                     web/designs.html  （canvas 角色表）
+```
+
+### 語言層
+- **BASIC**：Dartmouth 風格。每行一個行號、一個敘述，只有數值變數；可用敘述為 LET、PRINT、GOTO、GOSUB、IF…THEN、ON…GOTO、FOR/NEXT、READ/DATA、DIM。
+- **直譯器** `web/basic.js`：把每行編譯成 closure 後分批執行，不會卡住瀏覽器。輸出模擬電傳打字機，每印滿固定行數交給網頁當成一格畫面。同一份程式也能在 Node 執行。
+
+### 資料層
+- 字元圖檔案格式：
+  - `=FRAME 名稱 寬 高`：一張字元圖
+  - `=MIRROR`：左右鏡像
+  - `=FADE`：特效淡一階
+  - `=SEQ`：播放序列
+- 6 階深淺，由深到淺：`@ # * + : .`
+- `tools/build.py`：把字元圖做連續長度壓縮，寫進 BASIC 的 DATA 行，並檢查尺寸上限。
+- `tools/img2art.py`：參考圖轉字元圖。
+  1. 偏藍的像素當背景，留白。
+  2. 人物顏色用 k-means 分成 6 群，依亮度對應 6 個字元。
+  3. 人物範圍切成正方形再分 N×N 格，每格取佔最多的顏色。
+
+### 顯示層
+- 綠棕報紙色系 6 階墨色，配米色紙底。
+- 每格為正方形。字元縮成 1/4 時用 canvas 繪製，避開中文版 Chrome 的最小字級限制。
+
+### 驗證工具
+- `tools/preview.js`：用 Node 在終端機輸出指定的畫面格。
+- `tools/designs.js`：在終端機排出角色表，同時檢查尺寸。
+
+### 本機執行
+```powershell
+python tools/build.py
+python -m http.server 8000 -d web
+```
+用 Chrome 開 `http://localhost:8000`（角色表在 `/designs.html`）。
+
+## 計畫
+
+- [ ] **定稿角色**：從 `HERO-REF-2SCARF` 開始，依指示逐步修改，直到造型和原作明顯不同，才能上架。
+- [ ] **遊戲本體**：偽 3D 賽車式道路（每條掃描線投影的地面加上直立物件），由 BASIC 計算，網頁只負責顯示和接收輸入。
+- [ ] **輸入**：直譯器加入讀鍵盤的方式（例如一個讀按鍵的函式）。先決定擴充到什麼程度，避免破壞經典語法的純度。
+- [ ] **效能**：畫面變大或物件變多時，評估是否把 BASIC 程式整個預先編譯成一個 JavaScript 函式。
+- [ ] **打包上 itch**：把 `web/` 壓成 zip，以 HTML5 遊戲上傳。上傳前確認參考圖，以及由它直接轉出的字元圖，都沒有包進去。
+- [ ] **版控**：每完成一個功能就 commit。
