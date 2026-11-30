@@ -18,7 +18,7 @@
 </head>
 <body>
 <h1>CHARACTER DESIGN SHEET</h1>
-<p>back view &middot; running &middot; 32 x 32 cells at quarter-size characters &middot; pick one number</p>
+<p>back view &middot; 32 x 32 cells at quarter-size characters</p>
 <div id="sheet"></div>
 <script>
   const CELL = 6;   // css px per character cell (a quarter of the old 22-24 px cells)
@@ -74,8 +74,8 @@
       sheet.appendChild(cell);
       return { ctx, d };
     });
-    // frame A lands low, bobs up; then its mirror does the same
-    const steps = [[false, 1], [false, 0], [true, 1], [true, 0]];
+    // standing reference pose: no run cycle yet
+    const steps = [[false, 0]];
     let f = 0;
     function tick() {
       const [mirror, dy] = steps[f];

@@ -1,7 +1,7 @@
-"""Generate art/designs.txt: 8 hair variants of the HERO, back view, running, 32 x 32 cells.
+"""Generate art/designs.txt: the hero design sheet, back view, 32 x 32 cells.
 
-The body is slim (V torso; legs continue the waist outline and their thickness
-is set by the gap between them). Variants differ only in the five hair locks.
+Step 0 follows the reference image (standing, sword low on the left) with the
+scarf split into two tails; later steps change it one instruction at a time.
 
 Body chars: @ ink   h dark (#)   m mid-dark (*)   p mid (+)   o light (:)   l faint (.)
 Usage: python tools/designgen.py
@@ -56,77 +56,61 @@ class Canvas:
         return [''.join(r).rstrip() for r in self.g]
 
 
-# ---------- shared running body (frame A: left leg planted, right leg kicked back) ----------
-def body(c, cloth='@', pants=None, boots='h', belt='h', skin='o', sleeve=None):
-    pants = pants or cloth
-    sleeve = sleeve or cloth
-    # legs: outer edges continue the waist (x 12..20); 1-cell gap between them
-    c.poly([(12.4, 21), (15.5, 21), (15.2, 29.5), (12.0, 29.5)], pants)        # planted left leg
-    c.rect(11.6, 28.6, 15.6, 31.5, boots)                                       # left boot
-    c.poly([(16.5, 21), (19.6, 21), (19.4, 24.6), (16.8, 24.6)], pants)        # lifted right thigh
-    c.ellipse(18.4, 26.0, 2.0, 1.7, boots)                                      # sole kicked back
-    # forward (left) arm: elbow out, hand tucked forward
-    c.line([(11.2, 14.4), (9.4, 18.0), (11.2, 19.8)], 1.0, sleeve)
-    # torso: V shape, shoulders 10.5..21.5, waist 12.4..19.6
-    c.poly([(10.5, 13), (21.5, 13), (19.6, 21.4), (12.4, 21.4)], cloth)
-    c.ellipse(11.4, 14.0, 1.5, 1.4, cloth)
-    c.ellipse(20.6, 14.0, 1.5, 1.4, cloth)
-    if belt:
-        c.rect(12.6, 19.6, 19.4, 21.2, belt)
-    # back (right) arm swinging behind, hand by the hip
-    c.line([(20.8, 14.4), (22.8, 18.4), (23.2, 21.6)], (1.1, 0.9), sleeve)
-    c.ellipse(23.2, 22.4, 1.1, 1.1, skin)
-    c.rect(14.6, 11.0, 17.4, 13.4, skin)                                        # neck
-
-
-def hero(c, locks):
-    """HERO: design 05 body, shaved shoulder corners, compact head with five hair locks.
-
-    Each lock is (angle in degrees from straight up, positive to the right; length beyond
-    the head outline; half-width at the root).
-    """
-    cx, cy, r = 16, 8.2, 4.2
-    body(c, cloth='p', pants='@', belt=None, sleeve='p')
-    c.ellipse(cx, cy, r, r, 'o')
-    for k, (ang, length, half) in enumerate(locks):
-        ux, uy = math.sin(math.radians(ang)), -math.cos(math.radians(ang))
-        bx, by = cx + ux * (r - 1.2), cy + uy * (r - 1.2)
-        tx, ty = cx + ux * (r + length), cy + uy * (r + length)
+# ---------- reference-based standing hero (step 0 of the redesign) ----------
+def hero(c):
+    # sword in the left hand, pointing down-left (drawn first, the arm covers its grip)
+    c.line([(7.4, 22.6), (1.2, 31.0)], (0.9, 0.5), 'h')
+    c.line([(5.4, 21.4), (9.4, 23.8)], 0.55, 'h')                    # crossguard
+    # legs: continue the waist outline (13..19), 1-cell gap, standing
+    c.poly([(13.0, 25.0), (15.5, 25.0), (15.4, 30.4), (12.8, 30.4)], '@')
+    c.poly([(16.5, 25.0), (19.0, 25.0), (19.2, 30.4), (16.6, 30.4)], '@')
+    c.rect(12.4, 29.6, 15.6, 31.6, 'h')
+    c.rect(16.4, 29.6, 19.6, 31.6, 'h')
+    # arms
+    c.line([(10.6, 17.0), (8.6, 20.0), (7.6, 22.4)], (1.3, 1.0), '@')  # left arm down to the sword
+    c.ellipse(7.6, 22.6, 1.3, 1.2, 'p')                               # left gauntlet
+    c.line([(21.4, 17.0), (23.2, 20.6), (23.6, 23.4)], (1.3, 1.0), '@')
+    c.ellipse(23.6, 23.8, 1.3, 1.3, 'p')                              # right gauntlet
+    # torso: narrow, tapering from the shoulders (11..21) to the waist (13..19)
+    c.poly([(11.0, 14.6), (21.0, 14.6), (19.2, 25.4), (12.8, 25.4)], '@')
+    # shoulder pads
+    c.ellipse(10.4, 16.4, 2.4, 2.1, 'p')
+    c.ellipse(21.6, 16.4, 2.4, 2.1, 'p')
+    # scarf: wrap around the neck, then two tails, one to each side
+    c.line([(16.8, 13.4), (11.0, 13.6), (7.0, 12.2), (3.4, 13.0), (0.0, 11.6)], (1.6, 0.6), 'm')
+    c.line([(15.2, 13.4), (21.0, 13.6), (25.0, 12.2), (28.6, 13.0), (32.0, 11.6)], (1.6, 0.6), 'm')
+    c.rect(11.2, 12.4, 20.8, 15.0, 'm')
+    # hair: large spiky mass, wider than the shoulders
+    c.ellipse(16.4, 7.0, 6.4, 5.6, 'o')
+    cx, cy = 16.4, 7.0
+    for tx, ty, half in [(2.6, 9.6, 2.2), (4.0, 3.2, 2.2), (9.0, -0.4, 2.2), (14.6, -1.6, 2.2),
+                         (20.2, -0.6, 2.2), (25.4, 1.4, 2.2), (29.2, 5.6, 2.2), (29.0, 10.6, 2.0),
+                         (6.2, 13.0, 1.6), (25.6, 13.0, 1.6)]:
+        dx, dy = tx - cx, ty - cy
+        d = math.hypot(dx, dy)
+        ux, uy = dx / d, dy / d
+        bx, by = cx + ux * 3.4, cy + uy * 3.4
         c.poly([(bx - uy * half, by + ux * half), (bx + uy * half, by - ux * half), (tx, ty)], 'o')
-        if k in (1, 3):                                 # a groove on the 2nd and 4th lock
-            c.line([(bx + ux * 0.6, by + uy * 0.6), (bx + (tx - bx) * 0.7, by + (ty - by) * 0.7)], 0.4, 'p')
-    c.g[13][10] = ' '                                   # shave one corner off each shoulder
-    c.g[13][21] = ' '
+    # grooves between locks
+    for (x1, y1), (x2, y2) in [((12.6, 6.8), (7.2, 3.0)), ((15.0, 5.0), (12.2, 0.4)),
+                               ((18.6, 5.0), (21.6, 1.0)), ((20.6, 7.4), (26.4, 4.6))]:
+        c.line([(x1, y1), (x2, y2)], 0.4, 'p')
 
 
-def mirror(locks):
-    return [(-a, l, w) for a, l, w in reversed(locks)]
-
-
-SWEPT_RIGHT = [(-20, 3.5, 2.0), (10, 5.0, 2.2), (40, 6.0, 2.2), (70, 6.0, 2.0), (100, 4.5, 1.8)]
-VARIANTS = [
-    ('1-FAN',         [(-70, 4.0, 2.0), (-35, 5.0, 2.0), (0, 5.5, 2.0), (35, 5.0, 2.0), (70, 4.0, 2.0)]),
-    ('2-SWEPT-RIGHT', SWEPT_RIGHT),
-    ('3-FLAME',       [(-50, 3.5, 1.8), (-20, 5.0, 2.0), (0, 7.0, 2.2), (20, 5.0, 2.0), (50, 3.5, 1.8)]),
-    ('4-SIDE-WINGS',  [(-95, 5.0, 2.0), (-40, 4.0, 2.0), (0, 4.5, 2.0), (40, 4.0, 2.0), (95, 5.0, 2.0)]),
-    ('5-DROOP',       [(-130, 4.0, 2.2), (-75, 4.5, 2.2), (0, 3.5, 2.2), (75, 4.5, 2.2), (130, 4.0, 2.2)]),
-    ('6-SWEPT-LEFT',  mirror(SWEPT_RIGHT)),
-    ('7-WIDE-CROWN',  [(-80, 3.0, 2.4), (-40, 3.5, 2.4), (0, 3.5, 2.4), (40, 3.5, 2.4), (80, 3.0, 2.4)]),
-    ('8-TALL-CENTER', [(-60, 3.0, 1.6), (-28, 4.0, 1.8), (0, 8.0, 2.4), (28, 4.0, 1.8), (60, 3.0, 1.6)]),
-]
+DESIGNS = [('HERO-STEP0', hero)]
 
 
 def main():
     out = ['; GENERATED by tools/designgen.py - edit the generator, not this file.',
            '; Back-view running designs, 32 x 32 cells.',
            '; Body chars: @ ink   h dark (#)   m mid-dark (*)   p mid (+)   o light (:)   l faint (.)', '']
-    for name, locks in VARIANTS:
+    for name, draw in DESIGNS:
         c = Canvas()
-        hero(c, locks)
+        draw(c)
         out += [f'=FRAME {name} {N} {N}'] + c.text() + ['=END', '']
     path = ROOT / 'art' / 'designs.txt'
     path.write_text('\n'.join(out), encoding='utf-8')
-    print(f'{path.relative_to(ROOT)}: {len(VARIANTS)} designs')
+    print(f'{path.relative_to(ROOT)}: {len(DESIGNS)} designs')
 
 
 if __name__ == '__main__':

@@ -2,282 +2,37 @@
 ; Back-view running designs, 32 x 32 cells.
 ; Body chars: @ ink   h dark (#)   m mid-dark (*)   p mid (+)   o light (:)   l faint (.)
 
-=FRAME 1-FAN 32 32
-               oo
-           o   oo   o
-           oo  oo  oo
-            po oo op
-            opoooopo
-        oooooooooooooooo
-          oooooooooooo
-           oooooooooo
-            oooooooo
-            oooooooo
-            oooooooo
-             oooooo
-               oo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 2-SWEPT-RIGHT 32 32
-                 o    o
-             o  op   o
-             oo oo ooo
-             ooopoooo
-             oooooooo
-             ooooooooopp
-            ooooooooppo
-            oooooooooo
-            oooooooooo
-            oooooooooooo
-            oooooooo
-             oooooo
-               oo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 3-FLAME 32 32
-             o oo o
-             p oo p
-             poooop
-          o  oooopo  o
-           oooooopooo
-           oooooooooo
-            oooooooo
-            oooooooo
-            oooooooo
-            oooooooo
-            oooooooo
-             oooooo
-               oo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 4-SIDE-WINGS 32 32
-
-               oo
-           o   oo   o
-           opo oo opo
-            poooooop
-            opoooopo
-            oooooooo
-          oooooooooooo
-        oooooooooooooooo
-         oooooooooooooo
-            oooooooo
-             oooooo
-               oo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 5-DROOP 32 32
-
-
-               oo
-               oo
-              oooo
-            oooooooo
-        oppooooooooooppo
-          oopoooooopoo
-           oooooooooo
-            oooooooo
-           oooooooooo
-           oooooooooo
-          ooo  oo  ooo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 6-SWEPT-LEFT 32 32
-         o    o
-          o   po  o
-          ooo oo oo
-           oooopooo
-           oooooooo
-        ppooooooooo
-         oppoooooooo
-          oooooooooo
-          oooooooooo
-        oooooooooooo
-            oooooooo
-             oooooo
-               oo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 7-WIDE-CROWN 32 32
-
-               oo
-           o   oo   o
-           opoooooopo
-            poooooop
-            opoooopo
-          oooooooooooo
-          oooooooooooo
-           oooooooooo
-            oooooooo
-            oooooooo
-             oooooo
-               oo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
-=END
-
-=FRAME 8-TALL-CENTER 32 32
-               oo
-            o  oo  o
-            oooooooo
-             poooop
-             oooooo
-          oooooooooooo
-           oooooooooo
-            oooooooo
-            oooooooo
-            oooooooo
-            oooooooo
-             oooooo
-               oo
-           pppppppppp
-          pppppppppppp
-          ppppppppppppp
-         pppppppppppppp
-         pp pppppppp pp
-         pp pppppppp  pp
-         ppppppppppp  pp
-          pppppppppp  pp
-            @@@  @@@  po
-            @@@  @@@  oo
-            @@@  @@
-            @@@  hh
-            @@@ hhhh
-            @@@ hhhh
-            @@@  hh
-            @@@
-            hhhh
-            hhhh
-            hhhh
+=FRAME HERO-STEP0 32 32
+         oo p oo   o
+          oop oooooo p
+           oopoooooopooo
+     oopp  ooopoooopoooo
+      ooopoooopooopoooo   p
+        oopooooooooooooopooo
+          oppooooooooopoooo
+        oooooooooooopooo
+     oooooooooooooooooooo
+   oooooooooooooooooooooooo
+         oooooooooooooo     o
+mm   mmmoo   ooooooo  oommm   mm
+mmmmmmmommmmmmmooommmmmmommmmmmm
+  mmmm mmmmmmmmmmmmmmmmmm mmmm
+         pmmmmmmmmmmmmp
+        ppppp@@@@@@ppppp
+        ppppp@@@@@@ppppp
+        pppp@@@@@@@@pppp
+        @@@ @@@@@@@@ @@@
+        @@  @@@@@@@@ @@@
+       @@@  @@@@@@@@  @@
+     hhp@   @@@@@@@@  @@
+      ppp   @@@@@@@@  @@@
+      hphh  @@@@@@@@  ppp
+     hh      @@@@@@    pp
+    hh       @@  @@
+    h        @@  @@
+   hh        @@  @@
+  hh         @@  @@
+  h          @@  @@
+ h          hhhhhhhh
+            hhhhhhhh
 =END
