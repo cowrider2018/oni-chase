@@ -1,15 +1,20 @@
 """Convert rendered silhouette sequences into character-cell animation frames.
 
-Each view is a numbered PNG sequence with a transparent background
-(art/ref/run/<view>_01.png ...), shot in Blender with flat, unlit colours.
-Alpha gives the silhouette; the flat colour inside it picks the shade.
+Each take is a numbered PNG sequence with a transparent background
+(art/ref/anim/<TAKE>_<view>_01.png ...), shot in Blender with flat, unlit
+colours from a fixed orthographic camera. Alpha gives the silhouette; the flat
+colour inside it picks the shade.
 
-All frames of every view share one colour clustering, so a part keeps its
-shade across frames and views. All frames of one view share one square crop
-(the union of every frame's silhouette), so the body keeps its bounce.
+- Each flat colour is a material; PALETTE maps it to a shade char by nearest
+  colour, so a part keeps its shade in every frame and take.
+- One cell size per view: the RUN take's silhouettes, cropped to a square, make
+  N x N cells. Every take of that view uses the same cell size and grid origin,
+  and one canvas big enough for all of them, so switching takes never rescales
+  or shifts the character, and a swinging sword is never cut off.
 
 Usage: python tools/sil2art.py [N]
-Writes art/run.txt with frames RUN-<VIEW>-01 ... RUN-<VIEW>-NN.
+Writes art/anim.txt (back view: RUN, TURN-L, TURN-R, SLASH-H, SLASH-V) and
+art/anim_side.txt (side view RUN, kept for later). Frames are named TAKE-01 ...
 """
 import pathlib
 import sys
@@ -18,74 +23,99 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from img2art import CHARS, FIGURE_SHARE, kmeans  # noqa: E402
+from img2art import FIGURE_SHARE  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / 'art' / 'ref' / 'run'
-VIEWS = ['back', 'side']
+SRC = ROOT / 'art' / 'ref' / 'anim'
+SHEETS = {  # output file -> (view, takes); the first take sets the cell size
+    'anim.txt': ('back', ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V']),
+    'anim_side.txt': ('side', ['RUN']),
+}
 ALPHA_MIN = 128
-SAMPLE = 20000                      # pixels used to fit the colour clusters
+# Flat render colours (sRGB) of the model's materials -> shade char.
+# Chars @ h m p o l show as  @ # * + : .  (darkest to lightest).
+PALETTE = [
+    ((60, 56, 56), '@'),     # hair
+    ((88, 92, 112), '@'),    # hakama
+    ((60, 60, 72), '@'),     # sword grip
+    ((68, 108, 196), 'h'),   # kimono
+    ((160, 48, 48), 'h'),    # scabbard lacquer
+    ((228, 188, 128), 'm'),  # rope
+    ((176, 144, 104), 'm'),  # sandals
+    ((252, 220, 116), 'm'),  # gold fittings
+    ((232, 236, 244), 'p'),  # blade
+    ((244, 196, 164), 'o'),  # skin
+    ((244, 216, 152), 'l'),  # straw hat
+]
+COLOURS = np.array([c for c, _ in PALETTE], dtype=float)
+BLADE = 8                 # PALETTE index of the blade
+BLADE_SHARE = 0.15        # the thin blade claims a cell at this share, so it stays one unbroken line
 
 
-def load(view):
-    paths = sorted(SRC.glob(f'{view}_*.png'))
+def load(take, view):
+    paths = sorted(SRC.glob(f'{take}_{view}_*.png'))
     if not paths:
-        sys.exit(f'no frames for view {view} in {SRC}')
+        sys.exit(f'no frames for {take} {view} in {SRC}')
     imgs = [np.asarray(Image.open(p).convert('RGBA')) for p in paths]
     return [(im[..., :3].astype(float), im[..., 3] >= ALPHA_MIN) for im in imgs]
 
 
-def fit_colours(views):
-    px = np.concatenate([rgb[m] for frames in views.values() for rgb, m in frames])
-    pick = np.random.default_rng(0).choice(len(px), min(SAMPLE, len(px)), replace=False)
-    centers, _ = kmeans(px[pick], len(CHARS))
-    order = np.argsort(centers @ np.array([0.299, 0.587, 0.114]))
-    for i, c in enumerate(order):
-        print(f'{CHARS[i]} <- rgb{tuple(int(v) for v in centers[c])}')
-    return centers, {int(c): CHARS[i] for i, c in enumerate(order)}
+def bbox(masks):
+    ys, xs = np.nonzero(np.any(masks, axis=0))
+    return ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 
 
-def convert(view, frames, centers, char_of, n):
-    h, w = frames[0][1].shape
-    union = np.any([m for _, m in frames], axis=0)
-    ys, xs = np.nonzero(union)
-    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+def grid_for(takes, n):
+    """Cell size from the first take's square crop; canvas covering every take."""
+    y0, y1, x0, x1 = bbox([m for _, m in takes[0][1]])
     side = max(y1 - y0, x1 - x0)
-    top = int(round((y0 + y1) / 2 - side / 2))
-    left = int(round((x0 + x1) / 2 - side / 2))
+    cell = side / n
+    top, left = (y0 + y1) / 2 - side / 2, (x0 + x1) / 2 - side / 2
+    a0, a1, b0, b1 = bbox([m for _, frames in takes for _, m in frames])
+    gy0, gx0 = int(np.floor((a0 - top) / cell)), int(np.floor((b0 - left) / cell))
+    gy1, gx1 = int(np.ceil((a1 - top) / cell)), int(np.ceil((b1 - left) / cell))
+    return cell, top + gy0 * cell, left + gx0 * cell, gx1 - gx0, gy1 - gy0
 
-    out = []
-    for k, (rgb, mask) in enumerate(frames, 1):
-        labels = np.full((h, w), -1)
-        labels[mask] = np.argmin(((rgb[mask][:, None, :] - centers[None]) ** 2).sum(-1), axis=1)
-        rows = []
-        for gy in range(n):
-            row = ''
-            for gx in range(n):
-                ya, yb = top + gy * side // n, top + (gy + 1) * side // n
-                xa, xb = left + gx * side // n, left + (gx + 1) * side // n
-                ya, yb, xa, xb = max(ya, 0), min(yb, h), max(xa, 0), min(xb, w)
-                block = labels[ya:yb, xa:xb].ravel() if yb > ya and xb > xa else np.array([-1])
-                on = block[block >= 0]
-                row += ' ' if len(on) < FIGURE_SHARE * len(block) else char_of[int(np.bincount(on).argmax())]
-            rows.append(row.rstrip())
-        while rows and not rows[0]:
-            rows.pop(0)
-        out += [f'=FRAME RUN-{view.upper()}-{k:02d} {n} {n}'] + rows + ['=END', '']
-    print(f'{view}: {len(frames)} frames, crop {side}px -> {n}x{n}')
-    return out
+
+def cells(rgb, mask, cell, top, left, w, h):
+    ih, iw = mask.shape
+    labels = np.full((ih, iw), -1)
+    labels[mask] = np.argmin(((rgb[mask][:, None, :] - COLOURS[None]) ** 2).sum(-1), axis=1)
+    rows = []
+    for gy in range(h):
+        row = ''
+        for gx in range(w):
+            ya, yb = int(round(top + gy * cell)), int(round(top + (gy + 1) * cell))
+            xa, xb = int(round(left + gx * cell)), int(round(left + (gx + 1) * cell))
+            ya, yb, xa, xb = max(ya, 0), min(yb, ih), max(xa, 0), min(xb, iw)
+            block = labels[ya:yb, xa:xb].ravel() if yb > ya and xb > xa else np.array([-1])
+            on = block[block >= 0]
+            if np.count_nonzero(on == BLADE) >= BLADE_SHARE * len(block):
+                row += PALETTE[BLADE][1]
+            elif len(on) >= FIGURE_SHARE * len(block):
+                row += PALETTE[int(np.bincount(on).argmax())][1]
+            else:
+                row += ' '
+        rows.append(row.rstrip())
+    while rows and not rows[0]:
+        rows.pop(0)
+    return rows
 
 
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 32
-    out = ['; GENERATED by tools/sil2art.py from art/ref/run/*.png (Blender run cycle, 12 fps)', '']
-    views = {v: load(v) for v in VIEWS}
-    centers, char_of = fit_colours(views)
-    for view, frames in views.items():
-        out += convert(view, frames, centers, char_of, n)
-    path = ROOT / 'art' / 'run.txt'
-    path.write_text('\n'.join(out), encoding='utf-8')
-    print(f'{path.relative_to(ROOT)} written')
+    sheets = {out: (view, [(t, load(t, view)) for t in takes]) for out, (view, takes) in SHEETS.items()}
+    for out, (view, takes) in sheets.items():
+        cell, top, left, w, h = grid_for(takes, n)
+        lines = [f'; GENERATED by tools/sil2art.py from art/ref/anim/*_{view}_*.png',
+                 f'; {view} view, 12 fps, {cell:.1f} px per cell', '']
+        for take, frames in takes:
+            for k, (rgb, mask) in enumerate(frames, 1):
+                lines += [f'=FRAME {take}-{k:02d} {w} {h}']
+                lines += cells(rgb, mask, cell, top, left, w, h) + ['=END', '']
+        path = ROOT / 'art' / out
+        path.write_text('\n'.join(lines), encoding='utf-8')
+        print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')
 
 
 if __name__ == '__main__':
