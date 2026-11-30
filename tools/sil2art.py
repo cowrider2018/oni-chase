@@ -51,14 +51,38 @@ PALETTE = [
 COLOURS = np.array([c for c, _ in PALETTE], dtype=float)
 BLADE = 8                 # PALETTE index of the blade
 BLADE_SHARE = 0.15        # the thin blade claims a cell at this share, so it stays one unbroken line
+HAT = 10                  # PALETTE index of the straw hat
+# Exception, one take only: while the jump chop winds up, the hand sits under the
+# hat brim, so the hat hides the hilt and the blade root. In these frames the
+# sword is drawn over the hat (never over the body), from a sword-only pass
+# <TAKE>_sword_NN.png shot with the same camera.
+SWORD_OVER_HAT = {'CHARGE-V': range(3, 15)}   # charge frames only; frames 1-2 still match RUN
+
+
+def nearest(rgb):
+    return np.argmin(((rgb[..., None, :] - COLOURS) ** 2).sum(-1), axis=-1)
+
+
+def sword_over_hat(take, k, rgb, mask):
+    sword = np.asarray(Image.open(SRC / f'{take}_sword_{k:02d}.png').convert('RGBA'))
+    over = (sword[..., 3] >= ALPHA_MIN) & mask & (nearest(rgb) == HAT)
+    rgb = rgb.copy()
+    rgb[over] = sword[..., :3][over]
+    return rgb
 
 
 def load(take, view):
     paths = sorted(SRC.glob(f'{take}_{view}_*.png'))
     if not paths:
         sys.exit(f'no frames for {take} {view} in {SRC}')
-    imgs = [np.asarray(Image.open(p).convert('RGBA')) for p in paths]
-    return [(im[..., :3].astype(float), im[..., 3] >= ALPHA_MIN) for im in imgs]
+    frames = []
+    for k, p in enumerate(paths, 1):
+        im = np.asarray(Image.open(p).convert('RGBA'))
+        rgb, mask = im[..., :3].astype(float), im[..., 3] >= ALPHA_MIN
+        if view == 'back' and k in SWORD_OVER_HAT.get(take, ()):
+            rgb = sword_over_hat(take, k, rgb, mask)
+        frames.append((rgb, mask))
+    return frames
 
 
 def bbox(masks):
