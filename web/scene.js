@@ -203,7 +203,9 @@
   // The hero moves on (x, z) with a heading (radians, 0 = +z, positive turns
   // right). The camera sits behind and above the hero and looks along the heading.
   // Standing still is the rest state: move 1 runs forward, move -1 steps back
-  // behind a raised guard, and turning works in any of the three.
+  // behind a raised guard, and turning works in any of the three. Turning,
+  // on the spot or running, plays the leaning TURN-L / TURN-R run; stepping
+  // back keeps the guard up.
   function create(animTxt, opts = {}) {
     const W = opts.width || 120, H = opts.height || 80;
     const F = opts.focal || 56;                  // cells per unit of ray slope
@@ -241,11 +243,22 @@
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
     const dark = new Int8Array(W * H);
-    const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0 };
+    const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0, take: 'idle' };
+
+    function takeFor(move, turn) {
+      if (move < 0) return 'guard';
+      if (turn) return turn < 0 ? 'left' : 'right';
+      return move > 0 ? 'run' : 'idle';
+    }
 
     // Advance dt seconds. move: 1 forward, 0 stand, -1 back; turn: -1 left, 0, 1 right.
     function update(dt, move, turn) {
-      if (move !== state.move) state.t = 0;      // each take starts from its first frame
+      const take = takeFor(move, turn);
+      // A new take starts from its first frame; RUN and the turns share the leg
+      // cycle, so switching between them keeps the stride going.
+      const runs = (k) => k === 'run' || k === 'left' || k === 'right';
+      if (take !== state.take && !(runs(take) && runs(state.take))) state.t = 0;
+      state.take = take;
       state.move = move;
       state.turn = turn;
       state.heading += turn * TURN * dt;
@@ -360,9 +373,7 @@
       }
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
-      const take = state.move < 0 ? takes.guard
-        : state.move === 0 ? takes.idle
-        : state.turn < 0 ? takes.left : state.turn > 0 ? takes.right : takes.run;
+      const take = takes[state.take];
       const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
