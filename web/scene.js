@@ -119,17 +119,7 @@
   }
   function groundDark(x, z) {
     const { u, v } = roadUV(x, z);
-    const au = Math.abs(u);
-    if (au < ROAD) return dashes(u, v);
-    // Forest floor with tufts on a jittered grid.
-    const floor = 2;
-    const gi = Math.floor(x / 0.6), gj = Math.floor(z / 0.6);
-    if (hash(gi, gj, 2) < 0.45) {
-      const tx = (gi + 0.2 + hash(gi, gj, 3) * 0.6) * 0.6, tz = (gj + 0.2 + hash(gi, gj, 4) * 0.6) * 0.6;
-      const ux = (x - tx) / 0.13, uz = (z - tz) / 0.13;
-      if (ux * ux + uz * uz < 1) return floor + 1;
-    }
-    return floor;
+    return Math.abs(u) < ROAD ? dashes(u, v) : 2;   // plain forest floor
   }
 
   // Flat tone of each material once its pattern is too small to draw:
@@ -142,38 +132,14 @@
   // Billboard props: primitives in metres, x right, y up from the base point.
   // dark may be a number or a function of local (x, y). thin parts claim a
   // cell at low coverage so poles stay one unbroken line.
-  function leafy(base, cx, cy) {
-    // Light from the upper left: lit rim, body, shaded lower right, a few leaf flecks.
-    return (x, y) => {
-      const side = (x - cx) * 0.7 - (y - cy);
-      let d = base + (side > 0.45 ? 1 : side < -0.5 ? -1 : 0);
-      const r = hash(Math.floor((x + 9) / 0.22), Math.floor((y + 9) / 0.18), 7);
-      if (r > 0.93) d += 1;
-      return Math.max(2, Math.min(5, d));
-    };
-  }
+  // The forest is one kind of thin pine, all the same size, lit from the left:
+  // a fixed light half and dark half keep the texture the same on every tree.
   const PROPS = {
-    tree: [
-      { rect: [-0.08, 0, 0.08, 1.05], dark: 5, thin: true },
-      { ell: [0, 1.6, 0.66, 0.55], dark: leafy(3, 0, 1.6) },
-      { ell: [0.08, 2.05, 0.42, 0.34], dark: leafy(3, 0, 1.6) },
-      { ell: [-0.52, 1.55, 0.38, 0.36], dark: leafy(3, 0, 1.6) },
-      { ell: [0.52, 1.5, 0.4, 0.38], dark: leafy(3, 0, 1.6) },
-      { ell: [-0.25, 1.17, 0.42, 0.28], dark: leafy(3, 0, 1.6) },
-      { ell: [0.3, 1.15, 0.38, 0.28], dark: leafy(3, 0, 1.6) },
-    ],
     pine: [
-      { rect: [-0.07, 0, 0.07, 0.5], dark: 5, thin: true },
-      { tri: [-0.72, 0.4, 0.72, 0.4, 0, 1.35], dark: leafy(4, 0, 0.75) },
-      { tri: [-0.56, 0.95, 0.56, 0.95, 0, 1.85], dark: leafy(4, 0, 1.25) },
-      { tri: [-0.4, 1.48, 0.4, 1.48, 0, 2.35], dark: leafy(4, 0, 1.75) },
-    ],
-    bush: [
-      { ell: [0, 0.28, 0.55, 0.3], dark: leafy(3, 0, 0.3) },
-      { ell: [0.25, 0.4, 0.3, 0.22], dark: leafy(3, 0, 0.3) },
+      { rect: [-0.05, 0, 0.05, 0.45], dark: 5, thin: true },
+      { tri: [-0.42, 0.35, 0.42, 0.35, 0, 2.8], dark: (x) => (x < 0 ? 3 : 4) },
     ],
   };
-  const PROP_SCALE = 0.5;   // every prop is drawn at half its modelled size
 
   function inPrim(p, x, y) {
     if (p.rect) { const [a, b, c, d] = p.rect; return x >= a && x < c && y >= b && y < d; }
@@ -194,24 +160,22 @@
   }
   for (const k in PROPS) PROPS[k].bounds = primBounds(PROPS[k]);
 
-  // Props sit in fixed world slots, so they stay put as the camera moves.
-  // The forest fills both sides from the road edge.
-  const TREE_CELL = 1.3, EDGE = 0.3;   // trunks keep EDGE metres off the road
+  // Pines stand on a square lattice aligned with the axes, PINE_GAP apart.
+  // Road centre lines lie on the 10 m grid and PINE_GAP divides it, with the
+  // lattice offset by half a gap, so every road edge has the same first row of
+  // trunks 3.125 m from the centre line (0.525 m off the edge), mirrored on
+  // both sides.
+  const PINE_GAP = 1.25, EDGE = 0.4;   // trunks keep at least EDGE metres off the road
   function propsNear(cx, cz, r) {
     const out = [];
-    for (let i = Math.floor((cx - r) / TREE_CELL); i * TREE_CELL <= cx + r; i++) {
-      for (let j = Math.floor((cz - r) / TREE_CELL); j * TREE_CELL <= cz + r; j++) {
-        const x = (i + 0.1 + hash(i, j, 12) * 0.8) * TREE_CELL;
-        const z = (j + 0.1 + hash(i, j, 13) * 0.8) * TREE_CELL;
+    const i0 = Math.floor((cx - r) / PINE_GAP), i1 = Math.ceil((cx + r) / PINE_GAP);
+    const j0 = Math.floor((cz - r) / PINE_GAP), j1 = Math.ceil((cz + r) / PINE_GAP);
+    for (let i = i0; i <= i1; i++) {
+      for (let j = j0; j <= j1; j++) {
+        const x = (i + 0.5) * PINE_GAP, z = (j + 0.5) * PINE_GAP;
         const au = Math.abs(roadUV(x, z).u);
         if (au < ROAD + EDGE || au > ROAD + FOREST) continue;
-        const h = hash(i, j, 11);
-        // The first rows of the forest edge are dense; deeper in, gaps open up.
-        if (h > (au < ROAD + 4 ? 0.9 : 0.65)) continue;
-        // Forest trees grow past the half-size decorations: about 1.5 to 2.4 m.
-        const kind = h < 0.08 ? 'bush' : h < 0.45 ? 'pine' : 'tree';
-        const scale = kind === 'bush' ? 1 + hash(i, j, 14) * 0.5 : 1.3 + hash(i, j, 14) * 0.7;
-        out.push({ kind, x, z, scale });
+        out.push({ kind: 'pine', x, z, scale: 1 });
       }
     }
     return out;
@@ -426,7 +390,7 @@
       const hf = take[state.take === 'roll' || state.take === 'down' ? Math.min(n, take.length - 1) : n % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
-        else rasterProp(PROPS[it.kind], it.scale * PROP_SCALE, it.sx, it.sy, it.d);
+        else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
     }
@@ -435,7 +399,7 @@
     function gallery(d) {
       dark.fill(0);
       const kinds = Object.keys(PROPS);
-      kinds.forEach((k, i) => rasterProp(PROPS[k], PROP_SCALE, (i + 0.5) * W / kinds.length, H - 2, d));
+      kinds.forEach((k, i) => rasterProp(PROPS[k], 1, (i + 0.5) * W / kinds.length, H - 2, d));
       return toRows();
     }
     function toRows() {
