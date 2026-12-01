@@ -17,6 +17,8 @@
   'use strict';
 
   const SHADES = ' .:+*#@';                       // darkness 0..6
+  const STAR = 7;                                 // cell value of the star's centre, not a shade
+  const GLYPHS = SHADES + 'o';                    // cell value -> char; STAR shows as 'o'
   const ART = { ' ': 0, l: 1, o: 2, p: 3, m: 4, h: 5, '@': 6 };
   const ORTHO_M_PER_PX = 4.375 / 800;             // SilCam ortho scale / render width
 
@@ -237,7 +239,7 @@
     // castle in Owari (35.2 N). The camera only sees about 24 degrees above the
     // horizon, so the sky strip is drawn compressed: the horizon row is
     // altitude 0 and the top of the screen SKY_TOP, linearly, while the column
-    // follows the star's true bearing. It is a 3 x 3 cross, * in the centre,
+    // follows the star's true bearing. It is a 3 x 3 cross, o in the centre,
     // + left and right, : above and below, with blank corners, drawn before
     // the props so trees in front of it hide it.
     const STAR_ALT = 35.2, SKY_TOP = 45;         // degrees
@@ -248,7 +250,7 @@
       const sx = Math.round(cx + F * lx / (lz * cosP) - 0.5);
       const sy = Math.round(horizon * (1 - STAR_ALT / SKY_TOP) - 0.5);
       const put = (col, row, v) => { if (col >= 0 && row >= 0 && col < W && row < H) dark[row * W + col] = v; };
-      put(sx, sy, 4);                            // *
+      put(sx, sy, STAR);                         // o
       put(sx - 1, sy, 3); put(sx + 1, sy, 3);    // +
       put(sx, sy - 1, 2); put(sx, sy + 1, 2);    // :
     }
@@ -337,7 +339,7 @@
       const rows = [];
       for (let y = 0; y < H; y++) {
         let r = '';
-        for (let x = 0; x < W; x++) r += SHADES[dark[y * W + x]];
+        for (let x = 0; x < W; x++) r += GLYPHS[dark[y * W + x]];
         rows.push(r);
       }
       return rows;
