@@ -1,5 +1,5 @@
 /*
- * Scene prototype: a winding road through a forest, seen from a camera
+ * Scene prototype: a grid of roads through a forest, seen from a camera
  * pitched 15 degrees down that follows the hero and turns with them, with
  * billboard props (trees, bushes) that always show the same face to the
  * camera. The road meets the forest directly, with no curb or verge, and its
@@ -46,65 +46,24 @@
     return out;
   }
 
-  // ---------- hashing ----------
-  function hash(a, b, c) {
-    let h = (a * 374761393 + b * 668265263 + (c || 0) * 2147483647) | 0;
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-  }
-
   // ---------- world ----------
-  // The road lies on a grid: straight stretches along the axes that meet at
-  // right-angle corners. It never heads back (-z), so it cannot cross itself.
-  // The forest on both sides cannot be entered.
+  // An open grid of roads: one road along z through every multiple of BLOCK
+  // in x, and one along x through every multiple of BLOCK in z, so a crossroads
+  // comes every four road widths. The blocks between them are forest, which
+  // cannot be entered.
   const ROAD = 2.6;          // half width of the road, metres
-  const FOREST = 20;         // forest depth on each side (rows further back stay hidden)
+  const BLOCK = 4 * 2 * ROAD; // 20.8 m between neighbouring centre lines
   // Road texture: dashes across the road every DASH_GAP metres along it,
   // DASH_ON long with DASH_OFF gaps, each row offset by half a period.
   const DASH_GAP = 1.0, DASH_W = 0.12, DASH_ON = 1.0, DASH_OFF = 0.6;
-  const GRID = 10;           // metres; every corner of the road lies on this grid
-  const STRAIGHT = [3, 8];   // straight lengths between corners, in grid units
-
-  // Straights in order along the road, from (x0, z0) for len metres; s0 is
-  // the distance along the road at the start.
-  // Directions: 0 +z, 1 +x, 2 -z, 3 -x (each a quarter turn to the right).
-  const DX = [0, 1, 0, -1], DZ = [1, 0, -1, 0];
-  const PIECES = [];
-  (function layRoad() {
-    let x = 0, z = -4 * GRID, dir = 0, s = 0;
-    for (let k = 0; k < 400; k++) {
-      const len = k === 0 ? 10 * GRID
-        : GRID * (STRAIGHT[0] + Math.floor(hash(k, 0, 21) * (STRAIGHT[1] - STRAIGHT[0] + 1)));
-      const x1 = x + DX[dir] * len, z1 = z + DZ[dir] * len;
-      PIECES.push({ x0: x, z0: z, dir, len, s0: s,
-        box: [Math.min(x, x1) - ROAD, Math.min(z, z1) - ROAD, Math.max(x, x1) + ROAD, Math.max(z, z1) + ROAD] });
-      x = x1; z = z1; s += len;
-      // Heading +z the corner goes either way; heading +x or -x it turns back to +z.
-      const turn = dir === 0 ? (hash(k, 0, 22) < 0.5 ? -1 : 1) : dir === 1 ? -1 : 1;
-      dir = (dir + turn + 4) % 4;
-    }
-  })();
-
-  function piecesNear(x, z, r) {
-    return PIECES.filter((p) => x > p.box[0] - r && x < p.box[2] + r && z > p.box[1] - r && z < p.box[3] + r);
-  }
-  let active = piecesNear(0, 0, 200);
 
   // Road coordinates of a ground point: u across the road (+ to the right of
-  // the direction of travel), v the distance along it. The nearest straight
-  // wins. Each straight runs ROAD past its ends, so two straights overlap in a
-  // square at every corner.
-  function roadUV(x, z, pieces = active) {
-    let bu = Infinity, bv = 0;
-    for (const p of pieces) {
-      const dx = DX[p.dir], dz = DZ[p.dir], wx = x - p.x0, wz = z - p.z0;
-      const t = wx * dx + wz * dz, side = wx * dz - wz * dx;
-      const tc = Math.max(-ROAD, Math.min(p.len + ROAD, t));
-      // Square ends: past the end, a point is at least ROAD plus its overshoot away.
-      const u = t === tc ? side : (side < 0 ? -1 : 1) * Math.max(Math.abs(side), ROAD + Math.abs(t - tc));
-      if (Math.abs(u) < Math.abs(bu)) { bu = u; bv = p.s0 + Math.max(0, Math.min(p.len, t)); }
-    }
-    return { u: bu, v: bv };
+  // the direction of travel, +z or +x), v the distance along it. The nearer
+  // road wins, so the two roads split a crossroads along its diagonals.
+  function roadUV(x, z) {
+    const ax = x - Math.round(x / BLOCK) * BLOCK;   // off the nearest road along z
+    const az = z - Math.round(z / BLOCK) * BLOCK;   // off the nearest road along x
+    return Math.abs(ax) <= Math.abs(az) ? { u: ax, v: z } : { u: -az, v: x };
   }
 
   // Ground materials. Values >= LINE are joints: they claim a cell at low
@@ -161,11 +120,10 @@
   for (const k in PROPS) PROPS[k].bounds = primBounds(PROPS[k]);
 
   // Pines stand on a square lattice aligned with the axes, PINE_GAP apart.
-  // Road centre lines lie on the 10 m grid and PINE_GAP divides it, with the
-  // lattice offset by half a gap, so every road edge has the same first row of
-  // trunks 3.125 m from the centre line (0.525 m off the edge), mirrored on
-  // both sides.
-  const PINE_GAP = 1.25, EDGE = 0.4;   // trunks keep at least EDGE metres off the road
+  // PINE_GAP divides BLOCK, with the lattice offset by half a gap, so every
+  // road edge has the same first row of trunks 3.25 m from the centre line
+  // (0.65 m off the edge), mirrored on both sides, and each block holds 12 x 12.
+  const PINE_GAP = BLOCK / 16, EDGE = 0.4;   // 1.3 m; trunks keep at least EDGE metres off the road
   function propsNear(cx, cz, r) {
     const out = [];
     const i0 = Math.floor((cx - r) / PINE_GAP), i1 = Math.ceil((cx + r) / PINE_GAP);
@@ -173,8 +131,7 @@
     for (let i = i0; i <= i1; i++) {
       for (let j = j0; j <= j1; j++) {
         const x = (i + 0.5) * PINE_GAP, z = (j + 0.5) * PINE_GAP;
-        const au = Math.abs(roadUV(x, z).u);
-        if (au < ROAD + EDGE || au > ROAD + FOREST) continue;
+        if (Math.abs(roadUV(x, z).u) < ROAD + EDGE) continue;
         out.push({ kind: 'pine', x, z, scale: 1 });
       }
     }
@@ -253,7 +210,7 @@
       state.x += Math.sin(state.heading) * v * dt;
       state.z += Math.cos(state.heading) * v * dt;
       // The forest cannot be entered: a step that would leave the road is undone.
-      if (Math.abs(roadUV(state.x, state.z, piecesNear(state.x, state.z, ROAD + 1)).u) > KEEP_OUT) { state.x = px; state.z = pz; }
+      if (Math.abs(roadUV(state.x, state.z).u) > KEEP_OUT) { state.x = px; state.z = pz; }
       state.t += dt;
     }
 
@@ -361,7 +318,6 @@
       const c = camera();
       drawGround(c);
       const items = [];
-      active = piecesNear(c.x, c.z, FAR + ROAD + FOREST);
       for (const p of propsNear(c.x, c.z, FAR)) {
         const q = project(c, p.x, 0, p.z);
         if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
