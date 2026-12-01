@@ -24,7 +24,7 @@
   const COLS = 40, ROWS = 25, ASPECT = 1.2, FPS = 12;
   const SHOW = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
   const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
-  const LABEL = { RUN: '跑', 'TURN-L': '左轉', 'TURN-R': '右轉', 'SLASH-H': '橫砍', 'SLASH-V': '豎劈', 'CHARGE-H': '蓄力斜斬', 'CHARGE-V': '蓄力跳劈', IDLE: '站立', GUARD: '後退防禦' };
+  const LABEL = { RUN: '跑', 'TURN-L': '左轉', 'TURN-R': '右轉', 'SLASH-H': '橫砍', 'SLASH-V': '豎劈', 'CHARGE-H': '蓄力斜斬', 'CHARGE-V': '蓄力跳劈', IDLE: '站立', GUARD: '後退防禦', 'ONI-HIT': '鬼 受擊', 'ONI-CHARGE': '鬼 蓄力攻擊' };
 
   function parse(txt) {
     const lines = txt.split(/\r?\n/), out = [];
@@ -49,8 +49,9 @@
     return takes;
   }
 
-  // Place the shared canvas so RUN's centre column sits mid-screen and the
-  // canvas bottom (the lowest row any take reaches) sits on the bottom row.
+  // Place a sheet's shared canvas so its first take's centre column sits
+  // mid-screen and the canvas bottom (the lowest row any take reaches) sits on
+  // the bottom row.
   function anchor(run) {
     let x0 = Infinity, x1 = -1;
     for (const d of run) d.grid.forEach((r) => {
@@ -59,11 +60,11 @@
     return { ox: Math.floor(COLS / 2) - Math.round((x0 + x1) / 2), oy: ROWS - run[0].h };
   }
 
-  let screens = [], cw = 8, place;
+  let screens = [], cw = 8;
 
   function layout() {
     const byW = (innerWidth - 80) / 3 / COLS;
-    const byH = (innerHeight - 140) / 3 / (ROWS * ASPECT);
+    const byH = (innerHeight - 140) / Math.ceil(screens.length / 3) / (ROWS * ASPECT);
     cw = Math.max(4, Math.floor(Math.min(byW, byH)));
     const ch = cw * ASPECT, dpr = window.devicePixelRatio || 1;
     for (const s of screens) {
@@ -78,7 +79,7 @@
     }
   }
 
-  function draw(ctx, d) {
+  function draw(ctx, d, place) {
     const ch = cw * ASPECT;
     ctx.clearRect(0, 0, COLS * cw, ROWS * ch);
     for (let y = 0; y < d.h; y++) {
@@ -93,34 +94,40 @@
     }
   }
 
-  // ?squash loads the same takes flattened to 3/4 height.
-  const SHEET = 'hero40' + (new URLSearchParams(location.search).has('squash') ? 's' : '') + '.txt';
-  document.getElementById('sheet-name').textContent = 'art/' + SHEET;
+  // ?squash loads the same takes flattened to 3/4 height. The oni sheet is
+  // drawn on the hero's cells, so the two share one scale.
+  const SQUASH = new URLSearchParams(location.search).has('squash') ? 's' : '';
+  const ONI = 'oni40' + SQUASH + '.txt';
+  const SHEET = 'hero40' + SQUASH + '.txt';
+  document.getElementById('sheet-name').textContent = 'art/' + SHEET + ' + art/' + ONI;
   if (SHEET.endsWith('s.txt')) document.getElementById('run-rows').textContent = '10 (3/4 height)';
-  fetch(SHEET).then((r) => r.text()).then((txt) => {
-    const takes = group(parse(txt));
-    place = anchor(takes.get('RUN'));
+  const load = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text(); });
+  Promise.all([load(SHEET), load(ONI)]).then((txts) => {
     const sheet = document.getElementById('sheet');
-    for (const [name, frames] of takes) {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-      const cv = document.createElement('canvas');
-      const label = document.createElement('div');
-      label.className = 'name';
-      label.textContent = `${LABEL[name] ?? ''} ${name} (${frames.length} f)`.trim();
-      cell.append(cv, label);
-      sheet.appendChild(cell);
-      screens.push({ cv, ctx: cv.getContext('2d'), frames });
+    for (const txt of txts) {
+      const takes = group(parse(txt));
+      const place = anchor(takes.values().next().value);
+      for (const [name, frames] of takes) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const cv = document.createElement('canvas');
+        const label = document.createElement('div');
+        label.className = 'name';
+        label.textContent = `${LABEL[name] ?? ''} ${name} (${frames.length} f)`.trim();
+        cell.append(cv, label);
+        sheet.appendChild(cell);
+        screens.push({ cv, ctx: cv.getContext('2d'), frames, place });
+      }
     }
     let f = 0;
-    const paint = () => { for (const s of screens) draw(s.ctx, s.frames[f % s.frames.length]); };
+    const paint = () => { for (const s of screens) draw(s.ctx, s.frames[f % s.frames.length], s.place); };
     const tick = () => { paint(); f++; };
     layout();
     // Resizing clears the canvases, so repaint the current frame at once.
     addEventListener('resize', () => { layout(); paint(); });
     tick();
     setInterval(tick, 1000 / FPS);
-  }).catch((e) => { document.body.append('載入 ' + SHEET + ' 失敗：' + e); });
+  }).catch((e) => { document.body.append('載入 ' + SHEET + ' / ' + ONI + ' 失敗：' + e); });
 </script>
 </body>
 </html>
