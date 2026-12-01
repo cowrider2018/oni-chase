@@ -56,7 +56,7 @@ HERO = [
 ONI = [
     ((237, 97, 75), 'h'),    # red skin
     ((203, 75, 56), '@'),    # brow ridge, nose
-    ((39, 39, 48), '@'),     # eyes, loincloth stripes
+    ((39, 39, 48), '@'),     # eyes
     ((160, 69, 69), '@'),    # mouth
     ((124, 118, 112), '@'),  # club spikes
     ((255, 206, 63), 'm'),   # tiger loincloth
