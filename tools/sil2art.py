@@ -17,9 +17,8 @@ colour inside it picks the shade.
 
 Usage: python tools/sil2art.py [N]
 Writes art/anim.txt (back view: RUN, TURN-L, TURN-R, SLASH-H, SLASH-V, and the
-24-frame charged CHARGE-H, CHARGE-V, then the standing IDLE, the backstepping
-GUARD, the 24-frame forward ROLL and the DOWN fall to prone), art/hero40.txt
-and art/hero80.txt (the same takes for the 40x25 and 80x25 screens, RUN 13
+24-frame charged CHARGE-H, CHARGE-V, then the standing IDLE and the
+backstepping GUARD), art/hero40.txt and art/hero80.txt (the same takes for the 40x25 and 80x25 screens, RUN 13
 cells tall), art/hero40s.txt and art/hero80s.txt (the same, flattened to 3/4
 height without re-rendering) and art/anim_side.txt (side view RUN, kept for
 later).
@@ -36,7 +35,7 @@ from img2art import FIGURE_SHARE  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'art' / 'ref' / 'anim'
-BACK_TAKES = ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V', 'IDLE', 'GUARD', 'ROLL', 'DOWN']
+BACK_TAKES = ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V', 'IDLE', 'GUARD']
 # output file -> (view, takes, text mode (rows, aspect, squash) or None for
 # square cells); the first take sets the cell size. squash < 1 flattens the
 # silhouettes towards the ground line before sampling, on the same cells, so
