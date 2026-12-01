@@ -5,7 +5,7 @@ Each take is a numbered PNG sequence with a transparent background
 colours from a fixed orthographic camera. Alpha gives the silhouette; the flat
 colour inside it picks the shade.
 
-- Each flat colour is a material; PALETTE maps it to a shade char by nearest
+- Each flat colour is a material; the sheet's palette maps it to a shade char by nearest
   colour, so a part keeps its shade in every frame and take.
 - One cell size per sheet, set by the first take (RUN). Every take of that
   sheet uses the same cell size and grid origin, and one canvas big enough for
@@ -36,25 +36,10 @@ from img2art import FIGURE_SHARE  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'art' / 'ref' / 'anim'
 BACK_TAKES = ['RUN', 'TURN-L', 'TURN-R', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V', 'IDLE', 'GUARD']
-# output file -> (view, takes, text mode (rows, aspect, squash) or None for
-# square cells); the first take sets the cell size. squash < 1 flattens the
-# silhouettes towards the ground line before sampling, on the same cells, so
-# the character comes out that much shorter but just as wide.
-SHEETS = {
-    'anim.txt': ('back', BACK_TAKES, None),
-    'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1)),
-    'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1)),
-    'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75)),
-    'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75)),
-    'anim_side.txt': ('side', ['RUN'], None),
-}
-# Takes played backwards: SLASH-H was shot swinging right to left, and is used
-# left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
-REVERSED = {'SLASH-H'}
-ALPHA_MIN = 128
-# Flat render colours (sRGB) of the model's materials -> shade char.
+
+# Flat render colours (sRGB) of each model's materials -> shade char.
 # Chars @ h m p o l show as  @ # * + : .  (darkest to lightest).
-PALETTE = [
+HERO = [
     ((60, 56, 56), '@'),     # hair
     ((88, 92, 112), '@'),    # hakama
     ((60, 60, 72), '@'),     # sword grip
@@ -67,9 +52,26 @@ PALETTE = [
     ((244, 196, 164), 'o'),  # skin
     ((244, 216, 152), 'l'),  # straw hat
 ]
-COLOURS = np.array([c for c, _ in PALETTE], dtype=float)
-BLADE = 8                 # PALETTE index of the blade
+BLADE = 8                 # HERO index of the blade
 BLADE_SHARE = 0.15        # the thin blade claims a cell at this share, so it stays one unbroken line
+
+# output file -> (view, takes, text mode (rows, aspect, squash) or None for
+# square cells, palette, index of its thin blade or None); the first take sets
+# the cell size. squash < 1 flattens the silhouettes towards the ground line
+# before sampling, on the same cells, so the character comes out that much
+# shorter but just as wide.
+SHEETS = {
+    'anim.txt': ('back', BACK_TAKES, None, HERO, BLADE),
+    'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1), HERO, BLADE),
+    'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1), HERO, BLADE),
+    'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75), HERO, BLADE),
+    'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75), HERO, BLADE),
+    'anim_side.txt': ('side', ['RUN'], None, HERO, BLADE),
+}
+# Takes played backwards: SLASH-H was shot swinging right to left, and is used
+# left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
+REVERSED = {'SLASH-H'}
+ALPHA_MIN = 128
 
 
 def load(take, view):
@@ -115,13 +117,14 @@ def grid_for(takes, n, text):
     return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0, y1
 
 
-def cells(rgb, mask, cw, ch, top, left, w, h, ground=0, sq=1):
+def cells(rgb, mask, palette, blade, cw, ch, top, left, w, h, ground=0, sq=1):
     """Sample one frame. With sq < 1 the picture is first flattened towards
     the ground row: an output row y shows source row ground - (ground - y) / sq."""
     src = lambda y: ground - (ground - y) / sq
     ih, iw = mask.shape
+    colours = np.array([c for c, _ in palette], dtype=float)
     labels = np.full((ih, iw), -1)
-    labels[mask] = np.argmin(((rgb[mask][:, None, :] - COLOURS[None]) ** 2).sum(-1), axis=1)
+    labels[mask] = np.argmin(((rgb[mask][:, None, :] - colours[None]) ** 2).sum(-1), axis=1)
     rows = []
     for gy in range(h):
         row = ''
@@ -131,10 +134,10 @@ def cells(rgb, mask, cw, ch, top, left, w, h, ground=0, sq=1):
             ya, yb, xa, xb = max(ya, 0), min(yb, ih), max(xa, 0), min(xb, iw)
             block = labels[ya:yb, xa:xb].ravel() if yb > ya and xb > xa else np.array([-1])
             on = block[block >= 0]
-            if np.count_nonzero(on == BLADE) >= BLADE_SHARE * len(block):
-                row += PALETTE[BLADE][1]
+            if blade is not None and np.count_nonzero(on == blade) >= BLADE_SHARE * len(block):
+                row += palette[blade][1]
             elif len(on) >= FIGURE_SHARE * len(block):
-                row += PALETTE[int(np.bincount(on).argmax())][1]
+                row += palette[int(np.bincount(on).argmax())][1]
             else:
                 row += ' '
         rows.append(row.rstrip())
@@ -146,7 +149,7 @@ def cells(rgb, mask, cw, ch, top, left, w, h, ground=0, sq=1):
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 32
     cache = {}
-    for out, (view, names, text) in SHEETS.items():
+    for out, (view, names, text, palette, blade) in SHEETS.items():
         for t in names:
             if (t, view) not in cache:
                 cache[t, view] = load(t, view)
@@ -161,7 +164,7 @@ def main():
         for take, frames in takes:
             for k, (rgb, mask) in enumerate(frames, 1):
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
-                lines += cells(rgb, mask, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
+                lines += cells(rgb, mask, palette, blade, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
         path = ROOT / 'art' / out
         path.write_text('\n'.join(lines), encoding='utf-8')
         print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')
