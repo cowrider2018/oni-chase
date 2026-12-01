@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<div id="info">40&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 45&deg; &middot; leaving the road crashes &middot; 12 fps</div>
+<div id="info">40&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 45&deg; &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="state"></div>
 <div id="err"></div>
@@ -82,16 +82,14 @@
   }
 
   function frame() {
-    // Keys are dropped while the hero is crashing into the forest.
-    if (queue.length) { if (scene.state.crash < 0) press(queue[0]); queue.length = 0; }
+    if (queue.length) { press(queue[0]); queue.length = 0; }
     const turn = turnLeft > 0 ? turnSign : 0;
     if (turnLeft > 0) turnLeft--;
-    // 'crash' and 'restart' both leave the hero standing still.
-    if (scene.update(1 / FPS, move, turn)) { move = 0; turnLeft = 0; }
+    scene.update(1 / FPS, move, turn);
     draw(scene.render());
     const deg = ((Math.round(scene.state.heading / TURN_STEP) % 8 + 8) % 8) * 45;
     document.getElementById('state').textContent =
-      `${scene.state.crash >= 0 ? 'CRASH' : move > 0 ? 'RUN' : move < 0 ? 'GUARD' : 'IDLE'} · heading ${deg}° · ${SHEET}`;
+      `${move > 0 ? 'RUN' : move < 0 ? 'GUARD' : 'IDLE'} · heading ${deg}° · ${SHEET}`;
   }
 
   // ?squash loads the same takes flattened to 3/4 height.

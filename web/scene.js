@@ -187,8 +187,7 @@
   // Standing still is the rest state: move 1 runs forward, move -1 steps back
   // behind a raised guard, and turning works in any of the three. Turning,
   // on the spot or running, plays the leaning TURN-L / TURN-R run; stepping
-  // back keeps the guard up. Leaving the road crashes into the forest: the
-  // hero rolls (ROLL, 2 s), lies face down (DOWN, 1 s), then the game restarts.
+  // back keeps the guard up.
   function create(animTxt, opts = {}) {
     const W = opts.width || 120, H = opts.height || 80;
     const F = opts.focal || 56;                  // columns per unit of ray slope
@@ -205,7 +204,7 @@
 
     const anim = parseAnim(animTxt);
     const takes = {};
-    for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD'], ['roll', 'ROLL'], ['down', 'DOWN']]) {
+    for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD']]) {
       takes[k] = takeFrames(anim, name);
       if (!takes[k].length) throw new Error(`anim.txt has no ${name} take`);
     }
@@ -228,12 +227,9 @@
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
     const dark = new Int8Array(W * H);
-    // Start on the centre line, facing along the road. crash is the time since
-    // the hero left the road, or -1 while on it.
-    const START = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0, take: 'idle', crash: -1 };
-    const state = { ...START };
-    const KEEP_OUT = ROAD - 0.35;                // past this the hero is in the forest
-    const ROLL_S = 2, DOWN_S = 1;                // crash: seconds rolling, then lying down
+    // Start on the centre line, facing along the road.
+    const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0, take: 'idle' };
+    const KEEP_OUT = ROAD - 0.35;                // the hero's feet stay on the paving
 
     function takeFor(move, turn) {
       if (move < 0) return 'guard';
@@ -242,18 +238,7 @@
     }
 
     // Advance dt seconds. move: 1 forward, 0 stand, -1 back; turn: -1 left, 0, 1 right.
-    // Returns 'crash' on the step that leaves the road, 'restart' when the crash
-    // is over and the game starts again, and nothing otherwise. Input is ignored
-    // during a crash.
     function update(dt, move, turn) {
-      if (state.crash >= 0) {
-        state.crash += dt;
-        if (state.crash >= ROLL_S + DOWN_S - 1e-6) { Object.assign(state, START); return 'restart'; }
-        const take = state.crash < ROLL_S - 1e-6 ? 'roll' : 'down';
-        if (take !== state.take) state.t = 0; else state.t += dt;
-        state.take = take;
-        return;
-      }
       const take = takeFor(move, turn);
       // A new take starts from its first frame; RUN and the turns share the leg
       // cycle, so switching between them keeps the stride going.
@@ -264,13 +249,12 @@
       state.turn = turn;
       state.heading += turn * TURN * dt;
       const v = move > 0 ? SPEED : move < 0 ? -BACK : 0;
+      const px = state.x, pz = state.z;
       state.x += Math.sin(state.heading) * v * dt;
       state.z += Math.cos(state.heading) * v * dt;
+      // The forest cannot be entered: a step that would leave the road is undone.
+      if (Math.abs(roadUV(state.x, state.z, piecesNear(state.x, state.z, ROAD + 1)).u) > KEEP_OUT) { state.x = px; state.z = pz; }
       state.t += dt;
-      if (Math.abs(roadUV(state.x, state.z, piecesNear(state.x, state.z, ROAD + 1)).u) > KEEP_OUT) {
-        Object.assign(state, { crash: 0, take: 'roll', t: 0, move: 0, turn: 0 });
-        return 'crash';
-      }
     }
 
     function camera() {
@@ -385,9 +369,7 @@
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
       const take = takes[state.take];
-      // ROLL and DOWN play once and hold their last frame; the rest loop.
-      const n = Math.floor(state.t * 12 + 1e-6);
-      const hf = take[state.take === 'roll' || state.take === 'down' ? Math.min(n, take.length - 1) : n % take.length];
+      const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
