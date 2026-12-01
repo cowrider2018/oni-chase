@@ -3,7 +3,7 @@
  * pitched 15 degrees down that follows the hero and turns with them, with
  * billboard props (trees, bushes) that always show the same face to the
  * camera. The road meets the forest directly, with no curb or verge, and its
- * surface is drawn as staggered dashes across the road.
+ * surface is left blank.
  *
  * Everything is computed as a grid of darkness values 0..6, shown with the
  * six shade chars. The maths is kept to plain arithmetic so it can be ported
@@ -53,9 +53,6 @@
   // cannot be entered.
   const ROAD = 2.6;          // half width of the road, metres
   const BLOCK = 4 * 2 * ROAD; // 20.8 m between neighbouring centre lines
-  // Road texture: dashes across the road every DASH_GAP metres along it,
-  // DASH_ON long with DASH_OFF gaps, each row offset by half a period.
-  const DASH_GAP = 1.0, DASH_W = 0.12, DASH_ON = 1.0, DASH_OFF = 0.6;
 
   // Road coordinates of a ground point: u across the road (+ to the right of
   // the direction of travel, +z or +x), v the distance along it. The nearer
@@ -66,26 +63,9 @@
     return Math.abs(ax) <= Math.abs(az) ? { u: ax, v: z } : { u: -az, v: x };
   }
 
-  // Ground materials. Values >= LINE are joints: they claim a cell at low
-  // coverage while they are big enough on screen to be drawn as lines.
-  const LINE = 4;
-  function dashes(across, along) {
-    const j = Math.floor(along / DASH_GAP);
-    if (along - j * DASH_GAP >= DASH_W) return 0;
-    const period = DASH_ON + DASH_OFF;
-    const xo = across + (j & 1 ? period / 2 : 0);
-    return xo - Math.floor(xo / period) * period < DASH_ON ? LINE : 0;
-  }
+  // Ground: blank road, dotted forest floor.
   function groundDark(x, z) {
-    const { u, v } = roadUV(x, z);
-    return Math.abs(u) < ROAD ? dashes(u, v) : 2;   // plain forest floor
-  }
-
-  // Flat tone of each material once its pattern is too small to draw:
-  // blank road, dotted forest floor.
-  function groundFar(x, z) {
-    const au = Math.abs(roadUV(x, z).u);
-    return au < ROAD ? 0 : 2;
+    return Math.abs(roadUV(x, z).u) < ROAD ? 0 : 2;
   }
 
   // Billboard props: primitives in metres, x right, y up from the base point.
@@ -229,12 +209,8 @@
 
     function drawGround(c) {
       for (let row = 0; row < H; row++) {
-        // Depth change across this row tells whether joints are still big enough to draw.
-        const vTop = (row - cy) / FY, vBot = (row + 1 - cy) / FY;
-        const zAt = (v) => camH / (sinP + v * cosP) * (cosP - v * sinP);
-        const sharp = sinP + vTop * cosP > 0 && zAt(vTop) - zAt(vBot) < DASH_GAP / 1.6;
         for (let col = 0; col < W; col++) {
-          let s = 0, n = 0, lines = 0, lineDark = 0, sky = 0;
+          let s = 0, n = 0, sky = 0;
           for (let a = 0; a < SS; a++) {
             const v = (row + (a + 0.5) / SS - cy) / FY;
             const den = sinP + v * cosP;
@@ -245,16 +221,10 @@
               const lx = t * (col + (b + 0.5) / SS - cx) / F;
               const lz = t * (cosP - v * sinP);
               const x = c.x + lx * c.rx + lz * c.fx, z = c.z + lx * c.rz + lz * c.fz;
-              const g = sharp ? groundDark(x, z) : groundFar(x, z);
-              s += g;
-              if (g >= LINE) { lines++; lineDark = Math.max(lineDark, g); }
+              s += groundDark(x, z);
             }
           }
-          let v;
-          if (sky === n) v = 0;
-          else if (sharp && lines >= 2) v = lineDark - 1;
-          else v = Math.round(s / (n - sky));
-          dark[row * W + col] = Math.max(0, Math.min(6, v));
+          dark[row * W + col] = sky === n ? 0 : Math.round(s / (n - sky));
         }
       }
       const hr = Math.floor(cy - FY * sinP / cosP);
