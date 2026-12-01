@@ -231,6 +231,25 @@
       if (hr >= 0 && hr < H) for (let col = 0; col < W; col++) dark[hr * W + col] = 2;
     }
 
+    // The North Star hangs infinitely far away due +z, the way the hero faces at
+    // the start, STAR_ALT above the horizon, so it marks north like a compass:
+    // walking never moves it, only turning does. It is a bright centre with
+    // short arms, the side arms about as long on screen as the vertical ones,
+    // and it is drawn before the props so trees in front of it hide it.
+    const STAR_ALT = 18 * Math.PI / 180;
+    const STAR_ARM = Math.max(1, Math.round(ASPECT / 1.2));   // side arm length, columns
+    function drawStar(c) {
+      const y = Math.sin(STAR_ALT), h = Math.cos(STAR_ALT);   // unit direction (0, y, h)
+      const lx = h * c.rz, lz = h * c.fz;
+      const d = lz * cosP - y * sinP;
+      if (d <= 0) return;                        // behind the camera
+      const sx = Math.round(cx + F * lx / d - 0.5), sy = Math.round(cy - FY * (y * cosP + lz * sinP) / d - 0.5);
+      const put = (col, row, v) => { if (col >= 0 && row >= 0 && col < W && row < H) dark[row * W + col] = v; };
+      put(sx, sy, 6);
+      put(sx, sy - 1, 2); put(sx, sy + 1, 2);
+      for (let k = 1; k <= STAR_ARM; k++) { put(sx - k, sy, k < STAR_ARM ? 3 : 2); put(sx + k, sy, k < STAR_ARM ? 3 : 2); }
+    }
+
     // Stamp a sprite (darkness grid) with a one-cell blank halo so it reads against the ground.
     function stamp(cells, left, top, w, h) {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -287,6 +306,7 @@
     function render() {
       const c = camera();
       drawGround(c);
+      drawStar(c);
       const items = [];
       for (const p of propsNear(c.x, c.z, FAR)) {
         const q = project(c, p.x, 0, p.z);
