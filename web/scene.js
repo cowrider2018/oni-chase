@@ -237,11 +237,10 @@
     // castle in Owari (35.2 N). The camera only sees about 24 degrees above the
     // horizon, so the sky strip is drawn compressed: the horizon row is
     // altitude 0 and the top of the screen SKY_TOP, linearly, while the column
-    // follows the star's true bearing. It is a bright centre with short arms,
-    // the side arms about as long on screen as the vertical ones, drawn before
+    // follows the star's true bearing. It is a 3 x 3 cross, * in the centre,
+    // + left and right, : above and below, with blank corners, drawn before
     // the props so trees in front of it hide it.
     const STAR_ALT = 35.2, SKY_TOP = 45;         // degrees
-    const STAR_ARM = Math.max(1, Math.round(ASPECT / 1.2));   // side arm length, columns
     const horizon = cy - FY * sinP / cosP;       // screen row of the horizon
     function drawStar(c) {
       const lx = c.rz, lz = c.fz;                // bearing of +z in camera space
@@ -249,9 +248,9 @@
       const sx = Math.round(cx + F * lx / (lz * cosP) - 0.5);
       const sy = Math.round(horizon * (1 - STAR_ALT / SKY_TOP) - 0.5);
       const put = (col, row, v) => { if (col >= 0 && row >= 0 && col < W && row < H) dark[row * W + col] = v; };
-      put(sx, sy, 6);
-      put(sx, sy - 1, 2); put(sx, sy + 1, 2);
-      for (let k = 1; k <= STAR_ARM; k++) { put(sx - k, sy, k < STAR_ARM ? 3 : 2); put(sx + k, sy, k < STAR_ARM ? 3 : 2); }
+      put(sx, sy, 4);                            // *
+      put(sx - 1, sy, 3); put(sx + 1, sy, 3);    // +
+      put(sx, sy - 1, 2); put(sx, sy + 1, 2);    // :
     }
 
     // Stamp a sprite (darkness grid) with a one-cell blank halo so it reads against the ground.
