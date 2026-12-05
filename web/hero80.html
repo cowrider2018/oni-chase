@@ -25,7 +25,7 @@
   const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
   const SHOW = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
   const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
-  const LABEL = { RUN: '跑', 'TURN-L': '左轉', 'TURN-R': '右轉', 'SLASH-H': '橫砍', 'SLASH-V': '豎劈', 'CHARGE-H': '蓄力斜斬', 'CHARGE-V': '蓄力跳劈', IDLE: '站立', GUARD: '後退防禦', 'ONI-HIT': '鬼 受擊', 'ONI-CHARGE': '鬼 蓄力攻擊' };
+  const LABEL = { RUN: '跑', 'TURN-L': '左轉', 'TURN-R': '右轉', 'SLASH-H': '橫砍', 'SLASH-V': '豎劈', 'CHARGE-H': '蓄力斜斬', 'CHARGE-V': '蓄力跳劈', IDLE: '站立', GUARD: '後退防禦', 'ONI-WALK': '鬼 走路', 'ONI-HIT': '鬼 受擊', 'ONI-CHARGE': '鬼 蓄力攻擊' };
 
   function parse(txt) {
     const lines = txt.split(/\r?\n/), out = [];

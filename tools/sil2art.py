@@ -22,7 +22,7 @@ backstepping GUARD), art/hero40.txt and art/hero80.txt (the same takes for the 4
 cells tall), art/hero40s.txt and art/hero80s.txt (the same, flattened to 3/4
 height without re-rendering), art/anim_side.txt (side view RUN, kept for
 later) and art/oni40.txt, oni80.txt, oni40s.txt, oni80s.txt (the oni's front
-view ONI-HIT and ONI-CHARGE on the matching hero sheet's cells).
+view ONI-WALK, ONI-HIT and ONI-CHARGE on the matching hero sheet's cells).
 Frames are named TAKE-01 ...
 """
 import pathlib
@@ -63,7 +63,6 @@ ONI = [
     ((255, 221, 118), 'm'),  # horns
     ((179, 137, 89), 'o'),   # club
     ((250, 246, 231), 'l'),  # tusks
-    ((234, 241, 255), 'l'),  # cloud
 ]
 BLADE = 8                 # HERO index of the blade
 BLADE_SHARE = 0.15        # the thin blade claims a cell at this share, so it stays one unbroken line
@@ -73,10 +72,10 @@ BLADE_SHARE = 0.15        # the thin blade claims a cell at this share, so it st
 # the cell size. squash < 1 flattens the silhouettes towards the ground line
 # before sampling, on the same cells, so the character comes out that much
 # shorter but just as wide.
-ONI_TAKES = ['ONI-HIT', 'ONI-CHARGE']
+ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE']
 # Sheets drawn on another sheet's cells, so the oni comes out at the hero's
 # scale: the first take's centre sits on a cell centre and its lowest row (the
-# cloud's underside) on a cell boundary.
+# soles of its feet) on a cell boundary.
 CELLS_FROM = {'oni40.txt': 'hero40.txt', 'oni80.txt': 'hero80.txt',
               'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt'}
 SHEETS = {
