@@ -180,21 +180,25 @@
 
     // Oni (opts.oni: an oni sheet drawn in the same cells as the hero's sheet).
     // They walk the centre lines of the road grid and pick a new way at every
-    // crossroads, never straight back. They are born only where the forest
-    // hides them from both the hero and the camera, so one never pops into
-    // view: it can only come round a corner. One that wanders far off leaves
-    // and another is born out of sight.
+    // crossroads, never straight back. When the hero passes the middle of a
+    // stretch of road, one is set on the left or right branch of the
+    // crossroads ahead, ONI_AT of the way out, walking towards the crossroads:
+    // the forest still hides it there, so it never pops into view but comes
+    // round the corner soon after. It waits there, not yet drawn, until a
+    // frame in which it would not show at all (the tops of the pines leave
+    // gaps a head can show through), so it is never seen appearing. If the
+    // hero instead takes the opposite
+    // branch and gets ONI_QUIT of the way along it, that oni is taken away.
+    // One that wanders far off leaves.
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const oniAnim = opts.oni ? parseAnim(opts.oni) : null;
     const oniWalk = oniAnim ? takeFrames(oniAnim, 'ONI-WALK') : [];
     if (oniAnim && !oniWalk.length) throw new Error('oni sheet has no ONI-WALK take');
-    const ONI_COUNT = oniAnim ? (opts.oniCount ?? 3) : 0;
     const ONI_SPEED = opts.oniSpeed ?? 1.4;      // metres per second
-    const ONI_NEAR = 15, ONI_BORN = FAR * 0.75;  // born this far from the hero
-    const ONI_GONE = FAR + BLOCK;                // and leaves past this
-    const HIDE = 2;                              // metres of forest that hide a point
+    const ONI_AT = 0.6, ONI_QUIT = 0.8;          // fractions of a stretch from the crossroads
+    const ONI_GONE = FAR + BLOCK;                // leaves past this far from the hero
     const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-    const onis = [];
+    const onis = [], waiting = [];
     let oniFoot = 0, oniMid = 0;
     if (oniWalk.length) {
       const ow = oniWalk[0].w;
@@ -234,6 +238,7 @@
       // The forest cannot be entered: a step that would leave the road is undone.
       if (Math.abs(roadUV(state.x, state.z).u) > KEEP_OUT) { state.x = px; state.z = pz; }
       state.t += dt;
+      if (oniAnim) plantOni(onRoad(px, pz), onRoad(state.x, state.z));
       updateOnis(dt);
     }
 
@@ -242,37 +247,49 @@
       return { x: (o.i + dx * k) * BLOCK, z: (o.j + dz * k) * BLOCK };
     }
 
-    // Metres of forest crossed by the sight line from (ax, az) to (bx, bz).
-    function forestBetween(ax, az, bx, bz) {
-      const len = Math.hypot(bx - ax, bz - az), n = Math.ceil(len / 0.25);
-      let m = 0;
-      for (let k = 1; k < n; k++) {
-        if (Math.abs(roadUV(ax + (bx - ax) * k / n, az + (bz - az) * k / n).u) > ROAD) m += len / n;
-      }
-      return m;
-    }
-    function hidden(x, z) {
-      const c = camera();
-      return forestBetween(state.x, state.z, x, z) >= HIDE && forestBetween(c.x, c.z, x, z) >= HIDE;
+    // Whether the oni would change the current frame.
+    function wouldShow(o) {
+      const without = render().join('');
+      onis.push(o);
+      const withOni = render().join('');
+      onis.pop();
+      return withOni !== without;
     }
 
-    // Try a few random spots on the roads around the hero; give up until the
-    // next frame if none is both hidden and within range.
-    function spawnOni() {
-      const hi = Math.round(state.x / BLOCK), hj = Math.round(state.z / BLOCK);
-      const reach = Math.ceil(ONI_BORN / BLOCK);
-      for (let tries = 0; tries < 30; tries++) {
-        const o = {
-          i: hi + Math.floor(rand() * (2 * reach + 1)) - reach,
-          j: hj + Math.floor(rand() * (2 * reach + 1)) - reach,
-          dir: Math.floor(rand() * 4), s: rand() * BLOCK, t: rand() * 2,
-        };
-        const p = oniPos(o), dist = Math.hypot(p.x - state.x, p.z - state.z);
-        if (dist < ONI_NEAR || dist > ONI_BORN || !hidden(p.x, p.z)) continue;
-        onis.push(o);
-        return true;
-      }
-      return false;
+    // Which road a point is on (the nearer one at a crossroads): alongZ, the
+    // index of its line, and v the distance along it.
+    function onRoad(x, z) {
+      const ax = x - Math.round(x / BLOCK) * BLOCK, az = z - Math.round(z / BLOCK) * BLOCK;
+      return Math.abs(ax) <= Math.abs(az)
+        ? { alongZ: true, line: Math.round(x / BLOCK), v: z }
+        : { alongZ: false, line: Math.round(z / BLOCK), v: x };
+    }
+
+    // Called with the hero's road position before and after a step. Crossing
+    // the middle of a stretch sets an oni at the crossroads ahead, one per
+    // crossroads at a time.
+    function plantOni(r0, r1) {
+      if (r0.alongZ !== r1.alongZ || r0.line !== r1.line || r0.v === r1.v) return;
+      const h0 = Math.floor(r0.v / BLOCK - 0.5), h1 = Math.floor(r1.v / BLOCK - 0.5);
+      if (h0 === h1) return;
+      const n = r1.v > r0.v ? h1 + 1 : h0;       // the crossroads ahead, along this road
+      const ni = r1.alongZ ? r1.line : n, nj = r1.alongZ ? n : r1.line;
+      if (onis.concat(waiting).some((o) => o.home.i === ni && o.home.j === nj)) return;
+      const sides = r1.alongZ ? [1, 3] : [0, 2];
+      const side = sides[Math.floor(rand() * 2)];
+      const o = {
+        i: ni + DIRS[side][0], j: nj + DIRS[side][1], dir: (side + 2) % 4,
+        s: (1 - ONI_AT) * BLOCK, t: rand() * 2, home: { i: ni, j: nj, side },
+      };
+      waiting.push(o);
+    }
+
+    // The hero is ONI_QUIT of the way down the branch opposite the oni's.
+    function tookOtherWay(o) {
+      const h = o.home, [dx, dz] = DIRS[(h.side + 2) % 4];
+      const rx = state.x - h.i * BLOCK, rz = state.z - h.j * BLOCK;
+      const along = rx * dx + rz * dz, across = rx * dz - rz * dx;
+      return Math.abs(across) < ROAD && along >= ONI_QUIT * BLOCK && along <= BLOCK;
     }
 
     function updateOnis(dt) {
@@ -288,9 +305,13 @@
       }
       for (let k = onis.length - 1; k >= 0; k--) {
         const p = oniPos(onis[k]);
-        if (Math.hypot(p.x - state.x, p.z - state.z) > ONI_GONE) onis.splice(k, 1);
+        if (Math.hypot(p.x - state.x, p.z - state.z) > ONI_GONE || tookOtherWay(onis[k])) onis.splice(k, 1);
       }
-      if (onis.length < ONI_COUNT) spawnOni();
+      for (let k = waiting.length - 1; k >= 0; k--) {
+        const o = waiting[k];
+        if (tookOtherWay(o)) waiting.splice(k, 1);
+        else if (!wouldShow(o)) { waiting.splice(k, 1); onis.push(o); }
+      }
     }
 
     // Draw an oni scaled to its depth: k screen cells per sheet cell, each
@@ -472,8 +493,7 @@
       return rows;
     }
 
-    while (onis.length < ONI_COUNT && spawnOni());
-    return { width: W, height: H, state, onis, oniPos, hidden, update, render, gallery, camHeight: camH, roadUV };
+    return { width: W, height: H, state, onis, waiting, oniPos, update, render, gallery, camHeight: camH, roadUV };
   }
 
   return { create, SHADES, PROPS };
