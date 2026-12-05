@@ -59,7 +59,7 @@ ONI = [
     ((39, 39, 48), '@'),     # eyes
     ((160, 69, 69), '@'),    # mouth
     ((124, 118, 112), '@'),  # club spikes
-    ((255, 206, 63), 'm'),   # tiger loincloth
+    ((255, 206, 63), 'p'),   # loincloth, its own shade so it stands out from the skin
     ((255, 221, 118), 'm'),  # horns
     ((179, 137, 89), 'o'),   # club
     ((250, 246, 231), 'l'),  # tusks
