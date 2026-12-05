@@ -56,7 +56,7 @@ HERO = [
 ONI = [
     ((237, 97, 75), 'h'),    # red skin, nose
     ((203, 75, 56), '@'),    # brows
-    ((90, 200, 255), 'l'),   # eyes, the lightest shade so they read as white
+    ((90, 200, 255), 'o'),   # eyes
     ((160, 69, 69), '@'),    # mouth
     ((124, 118, 112), '@'),  # club spikes
     ((255, 206, 63), 'p'),   # loincloth, its own shade so it stands out from the skin
