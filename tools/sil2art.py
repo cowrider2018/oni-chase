@@ -54,9 +54,9 @@ HERO = [
     ((244, 216, 152), 'l'),  # straw hat
 ]
 ONI = [
-    ((237, 97, 75), 'h'),    # red skin
-    ((203, 75, 56), '@'),    # brow ridge, nose
-    ((39, 39, 48), '@'),     # eyes
+    ((237, 97, 75), 'h'),    # red skin, nose
+    ((203, 75, 56), '@'),    # brows
+    ((90, 200, 255), 'o'),   # eyes
     ((160, 69, 69), '@'),    # mouth
     ((124, 118, 112), '@'),  # club spikes
     ((255, 206, 63), 'p'),   # loincloth, its own shade so it stands out from the skin
@@ -68,9 +68,14 @@ ONI = [
 # the majority, lowest share first. The thin blade claims a cell at 15%, so it
 # stays one unbroken line.
 HERO_SHARES = {8: 0.15}   # blade
+# The face (brows, eyes, mouth) and the slim horns claim a cell at 30%, so the
+# expression and both horns survive coarse cells. The two lower tusks are
+# markers: one cell each.
+ONI_SHARES = {1: 0.3, 2: 0.3, 3: 0.3, 6: 0.3}
+ONI_TUSK = 8
 
 # output file -> (view, takes, text mode (rows, aspect, squash) or None for
-# square cells, palette, claiming shares); the first take sets
+# square cells, palette, claiming shares, marker index or None); the first take sets
 # the cell size. squash < 1 flattens the silhouettes towards the ground line
 # before sampling, on the same cells, so the character comes out that much
 # shorter but just as wide.
@@ -81,16 +86,16 @@ ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE']
 CELLS_FROM = {'oni40.txt': 'hero40.txt', 'oni80.txt': 'hero80.txt',
               'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt'}
 SHEETS = {
-    'anim.txt': ('back', BACK_TAKES, None, HERO, HERO_SHARES),
-    'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1), HERO, HERO_SHARES),
-    'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1), HERO, HERO_SHARES),
-    'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75), HERO, HERO_SHARES),
-    'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75), HERO, HERO_SHARES),
-    'anim_side.txt': ('side', ['RUN'], None, HERO, HERO_SHARES),
-    'oni40.txt': ('front', ONI_TAKES, (13, 1.2, 1), ONI, {}),
-    'oni80.txt': ('front', ONI_TAKES, (13, 2.4, 1), ONI, {}),
-    'oni40s.txt': ('front', ONI_TAKES, (13, 1.2, 0.75), ONI, {}),
-    'oni80s.txt': ('front', ONI_TAKES, (13, 2.4, 0.75), ONI, {}),
+    'anim.txt': ('back', BACK_TAKES, None, HERO, HERO_SHARES, None),
+    'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1), HERO, HERO_SHARES, None),
+    'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1), HERO, HERO_SHARES, None),
+    'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75), HERO, HERO_SHARES, None),
+    'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75), HERO, HERO_SHARES, None),
+    'anim_side.txt': ('side', ['RUN'], None, HERO, HERO_SHARES, None),
+    'oni40.txt': ('front', ONI_TAKES, (13, 1.2, 1), ONI, ONI_SHARES, ONI_TUSK),
+    'oni80.txt': ('front', ONI_TAKES, (13, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
+    'oni40s.txt': ('front', ONI_TAKES, (13, 1.2, 0.75), ONI, ONI_SHARES, ONI_TUSK),
+    'oni80s.txt': ('front', ONI_TAKES, (13, 2.4, 0.75), ONI, ONI_SHARES, ONI_TUSK),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
@@ -145,41 +150,70 @@ def grid_for(takes, n, text, cell=None):
     return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0, y1
 
 
-def cells(rgb, mask, palette, shares, cw, ch, top, left, w, h, ground=0, sq=1):
+def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, sq=1):
     """Sample one frame. With sq < 1 the picture is first flattened towards
-    the ground row: an output row y shows source row ground - (ground - y) / sq."""
+    the ground row: an output row y shows source row ground - (ground - y) / sq.
+
+    `mark` is a palette index (or None) drawn as markers, not sampled: its
+    pixels count towards the figure but do not vote (a cell with no other
+    votes takes the first palette colour), and each blob of them (split
+    left/right at the widest gap between their columns) becomes exactly one
+    cell at its centroid, so a small part shows as one cell in every frame."""
     src = lambda y: ground - (ground - y) / sq
     ih, iw = mask.shape
     colours = np.array([c for c, _ in palette], dtype=float)
     labels = np.full((ih, iw), -1)
     labels[mask] = np.argmin(((rgb[mask][:, None, :] - colours[None]) ** 2).sum(-1), axis=1)
-    rows = []
+    marked = labels == mark if mark is not None else np.zeros_like(mask)
+    labels[marked] = -2
+    grid = []
     for gy in range(h):
-        row = ''
+        row = []
         for gx in range(w):
             ya, yb = int(round(src(top + gy * ch))), int(round(src(top + (gy + 1) * ch)))
             xa, xb = int(round(left + gx * cw)), int(round(left + (gx + 1) * cw))
             ya, yb, xa, xb = max(ya, 0), min(yb, ih), max(xa, 0), min(xb, iw)
             block = labels[ya:yb, xa:xb].ravel() if yb > ya and xb > xa else np.array([-1])
             on = block[block >= 0]
+            figure = np.count_nonzero(block != -1)
             claim = next((i for i, s in sorted(shares.items(), key=lambda kv: kv[1])
                           if np.count_nonzero(on == i) >= s * len(block)), None)
             if claim is not None:
-                row += palette[claim][1]
-            elif len(on) >= FIGURE_SHARE * len(block):
-                row += palette[int(np.bincount(on).argmax())][1]
+                row.append(palette[claim][1])
+            elif figure >= FIGURE_SHARE * len(block):
+                row.append(palette[int(np.bincount(on).argmax()) if len(on) else 0][1])
             else:
-                row += ' '
-        rows.append(row.rstrip())
+                row.append(' ')
+        grid.append(row)
+    for ys, xs in blobs(marked):
+        gy = int((ground - (ground - ys.mean()) * sq - top) // ch)
+        gx = int((xs.mean() - left) // cw)
+        if 0 <= gy < h and 0 <= gx < w:
+            grid[gy][gx] = palette[mark][1]
+    rows = [''.join(r).rstrip() for r in grid]
     while rows and not rows[0]:
         rows.pop(0)
     return rows
 
 
+def blobs(marked, gap=3):
+    """Pixel rows and columns of the marked area, as one blob, or two split
+    at the widest run of empty columns if that run is wider than `gap`."""
+    ys, xs = np.nonzero(marked)
+    if not len(xs):
+        return []
+    cols = np.unique(xs)
+    steps = np.diff(cols)
+    if len(steps) and steps.max() > gap:
+        cut = cols[np.argmax(steps)]
+        return [(ys[xs <= cut], xs[xs <= cut]), (ys[xs > cut], xs[xs > cut])]
+    return [(ys, xs)]
+
+
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 32
     cache, sizes = {}, {}
-    for out, (view, names, text, palette, shares) in SHEETS.items():
+    for out, (view, names, text, palette, shares, mark) in SHEETS.items():
         for t in names:
             if (t, view) not in cache:
                 cache[t, view] = load(t, view)
@@ -201,7 +235,7 @@ def main():
         for take, frames in takes:
             for k, (rgb, mask) in enumerate(frames, 1):
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
-                lines += cells(rgb, mask, palette, shares, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
+                lines += cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
         path = ROOT / 'art' / out
         path.write_text('\n'.join(lines), encoding='utf-8')
         print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')

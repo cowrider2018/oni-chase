@@ -1,4 +1,4 @@
-"""Key the standing oni's takes in Blender (oni_v6_stand.blend).
+"""Key the standing oni's takes in Blender (oni_v7_head.blend).
 
 Paste into Blender (it uses bpy and mathutils
 only). Each take is a list of key poses; frames between them are smoothstep
@@ -6,8 +6,9 @@ blends, and every frame is keyed so the action plays back exactly as computed.
 
 A pose gives, per bone, a rotation in degrees about the world X, Y, Z axes
 (applied in that order), or a world-space Quaternion, on top of the
-parent's. Feet are always levelled, whatever the legs do. The root bone also takes a
-location offset in metres (world axes). The oni faces -Y (towards the camera):
+parent's. Feet are always levelled, whatever the legs do. The head is the
+body, so the head bone (which carries the horns) is never turned on its own.
+The root bone also takes a location offset in metres (world axes). The oni faces -Y (towards the camera):
 +X tilts a bone's top towards the camera and swings a hanging limb backwards;
 +Y tilts a top towards +X (the oni's left).
 """
@@ -92,7 +93,6 @@ def walk(f, n=16):
     out.update({
         'loc': (0, 0, max(depth) - LEG),
         'body': (6, 8 * plant * abs(s), 5 * c),
-        'head': (0, -5 * plant * abs(s), -4 * c),
         'upperarm.L': (25 * c, 0, 0),         # against the left leg
         'forearm.L': (-15 * max(0.0, -c), 0, 0),
         'upperarm.R': (-6 * c, 0, 0),
@@ -129,12 +129,12 @@ def bake(name, poses):
 
 HIT = [
     (1, {}),
-    (3, {'loc': (0, 0.10, -0.02), 'body': (-20, 0, 8), 'head': (-18, 0, -10),
+    (3, {'loc': (0, 0.10, -0.02), 'body': (-20, 0, 8),
          'upperarm.L': (0, -40, 0), 'forearm.L': (0, -20, 0), 'upperarm.R': (0, 25, 0),
          'thigh.L': (10, 0, 0), 'thigh.R': (18, 0, 0), 'shin.R': (20, 0, 0)}),
-    (6, {'loc': (0, 0.12, -0.04), 'body': (-8, 0, 4), 'head': (10, 0, 6),
+    (6, {'loc': (0, 0.12, -0.04), 'body': (-8, 0, 4),
          'upperarm.L': (0, -20, 0), 'thigh.R': (12, 0, 0), 'shin.R': (10, 0, 0)}),
-    (9, {'loc': (0, 0.06, -0.01), 'body': (6, 0, 0), 'head': (4, 0, 0)}),
+    (9, {'loc': (0, 0.06, -0.01), 'body': (6, 0, 0)}),
     (12, {}),
 ]
 
@@ -161,22 +161,26 @@ CHOP = {'upperarm.R': (115, 25, 0), 'forearm.R': (25, 0, 0), 'hand.R': (10, 0, 0
         'upperarm.L': (-20, -20, 0)}
 CHARGE = [
     (1, {}),
-    (4, crouch(25, body=(8, 0, -4), head=(-4, 0, 2),
+    (4, crouch(25, body=(8, 0, -4),
                **arm({}, upperarm_R=(8, 55, 0), forearm_R=(0, -45, 0)))),
-    (7, crouch(48, body=(16, 0, -12), head=(-12, 0, 6), **COIL)),
-    (9, crouch(55, body=(18, 0, -16), head=(-14, 0, 8), **DEEP)),
-    (10, crouch(45, 0.02, body=(12, 0, -14), head=(-10, 0, 8), **DEEP)),
-    (12, crouch(30, 0.30, body=(-8, 0, -10), head=(-10, 0, 5),
-                **arm(DEEP, upperarm_R=(5, 105, 0), upperarm_L=(0, -45, 0)))),
-    (14, crouch(35, 0.38, body=(-16, 0, -6), head=(-12, 0, 3),
-                **arm(DEEP, upperarm_R=(0, 105, 0), upperarm_L=(0, -50, 0)))),
-    (15, crouch(30, 0.32, body=(6, 0, 6), head=(0, 0, 0),
+    (7, crouch(48, body=(16, 0, -12), **COIL)),
+    (9, crouch(55, body=(18, 0, -16), **DEEP)),
+    (10, crouch(45, 0.02, body=(12, 0, -14), **DEEP)),
+    # The forearm tips forward as the body arches, so the club stays up over
+    # the big head instead of disappearing behind it.
+    (12, crouch(30, 0.30, body=(-8, 0, -10),
+                **arm(DEEP, upperarm_R=(0, 105, 0), forearm_R=(15, -95, 0),
+                      upperarm_L=(0, -45, 0)))),
+    (14, crouch(35, 0.38, body=(-14, 0, -6),
+                **arm(DEEP, upperarm_R=(0, 105, 0), forearm_R=(30, -95, 0),
+                      upperarm_L=(0, -50, 0)))),
+    (15, crouch(30, 0.32, body=(6, 0, 6),
                 **arm({}, upperarm_R=(60, 80, 0), forearm_R=(0, -50, 0),
                       upperarm_L=(-10, -35, 0)))),
-    (16, crouch(20, 0.20, -0.04, body=(26, 0, 12), head=(10, 0, -4), **CHOP)),
-    (17, crouch(25, 0.07, -0.08, body=(32, 0, 14), head=(14, 0, -5), **CHOP)),
-    (18, crouch(62, 0.0, -0.10, body=(38, 0, 14), head=(18, 0, -5), **CHOP)),
-    (20, crouch(55, 0.0, -0.10, body=(34, 0, 12), head=(14, 0, -4), **CHOP)),
+    (16, crouch(20, 0.20, -0.04, body=(26, 0, 12), **CHOP)),
+    (17, crouch(25, 0.07, -0.08, body=(32, 0, 14), **CHOP)),
+    (18, crouch(62, 0.0, -0.10, body=(38, 0, 14), **CHOP)),
+    (20, crouch(55, 0.0, -0.10, body=(34, 0, 12), **CHOP)),
     (24, {}),
 ]
 
