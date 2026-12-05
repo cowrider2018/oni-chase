@@ -120,6 +120,17 @@
     return out;
   }
 
+  // Small seeded generator (mulberry32) so headless runs can be repeated.
+  function seeded(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   // ---------- camera and frame ----------
   // The hero moves on (x, z) with a heading (radians, 0 = +z, positive turns
   // right). The camera sits behind and above the hero and looks along the heading.
@@ -166,6 +177,35 @@
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
     const dark = new Int8Array(W * H);
+
+    // Oni (opts.oni: an oni sheet drawn in the same cells as the hero's sheet).
+    // They walk the centre lines of the road grid and pick a new way at every
+    // crossroads, never straight back. They are born only where the forest
+    // hides them from both the hero and the camera, so one never pops into
+    // view: it can only come round a corner. One that wanders far off leaves
+    // and another is born out of sight.
+    const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
+    const oniAnim = opts.oni ? parseAnim(opts.oni) : null;
+    const oniWalk = oniAnim ? takeFrames(oniAnim, 'ONI-WALK') : [];
+    if (oniAnim && !oniWalk.length) throw new Error('oni sheet has no ONI-WALK take');
+    const ONI_COUNT = oniAnim ? (opts.oniCount ?? 3) : 0;
+    const ONI_SPEED = opts.oniSpeed ?? 1.4;      // metres per second
+    const ONI_NEAR = 15, ONI_BORN = FAR * 0.75;  // born this far from the hero
+    const ONI_GONE = FAR + BLOCK;                // and leaves past this
+    const HIDE = 2;                              // metres of forest that hide a point
+    const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+    const onis = [];
+    let oniFoot = 0, oniMid = 0;
+    if (oniWalk.length) {
+      const ow = oniWalk[0].w;
+      let x0 = ow, x1 = 0;
+      for (const f of oniWalk) for (let i = 0; i < f.dark.length; i++) if (f.dark[i]) {
+        const x = i % ow;
+        oniFoot = Math.max(oniFoot, (i / ow) | 0); x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+      }
+      oniMid = (x0 + x1 + 1) / 2;
+    }
+
     // Start on the centre line, facing along the road.
     const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0, take: 'idle' };
     const KEEP_OUT = ROAD - 0.35;                // the hero's feet stay on the paving
@@ -194,6 +234,88 @@
       // The forest cannot be entered: a step that would leave the road is undone.
       if (Math.abs(roadUV(state.x, state.z).u) > KEEP_OUT) { state.x = px; state.z = pz; }
       state.t += dt;
+      updateOnis(dt);
+    }
+
+    function oniPos(o) {
+      const [dx, dz] = DIRS[o.dir], k = o.s / BLOCK;
+      return { x: (o.i + dx * k) * BLOCK, z: (o.j + dz * k) * BLOCK };
+    }
+
+    // Metres of forest crossed by the sight line from (ax, az) to (bx, bz).
+    function forestBetween(ax, az, bx, bz) {
+      const len = Math.hypot(bx - ax, bz - az), n = Math.ceil(len / 0.25);
+      let m = 0;
+      for (let k = 1; k < n; k++) {
+        if (Math.abs(roadUV(ax + (bx - ax) * k / n, az + (bz - az) * k / n).u) > ROAD) m += len / n;
+      }
+      return m;
+    }
+    function hidden(x, z) {
+      const c = camera();
+      return forestBetween(state.x, state.z, x, z) >= HIDE && forestBetween(c.x, c.z, x, z) >= HIDE;
+    }
+
+    // Try a few random spots on the roads around the hero; give up until the
+    // next frame if none is both hidden and within range.
+    function spawnOni() {
+      const hi = Math.round(state.x / BLOCK), hj = Math.round(state.z / BLOCK);
+      const reach = Math.ceil(ONI_BORN / BLOCK);
+      for (let tries = 0; tries < 30; tries++) {
+        const o = {
+          i: hi + Math.floor(rand() * (2 * reach + 1)) - reach,
+          j: hj + Math.floor(rand() * (2 * reach + 1)) - reach,
+          dir: Math.floor(rand() * 4), s: rand() * BLOCK, t: rand() * 2,
+        };
+        const p = oniPos(o), dist = Math.hypot(p.x - state.x, p.z - state.z);
+        if (dist < ONI_NEAR || dist > ONI_BORN || !hidden(p.x, p.z)) continue;
+        onis.push(o);
+        return true;
+      }
+      return false;
+    }
+
+    function updateOnis(dt) {
+      for (const o of onis) {
+        o.s += ONI_SPEED * dt;
+        o.t += dt;
+        while (o.s >= BLOCK) {
+          o.s -= BLOCK;
+          o.i += DIRS[o.dir][0]; o.j += DIRS[o.dir][1];
+          const ways = [0, 1, 2, 3].filter((d) => d !== (o.dir + 2) % 4);
+          o.dir = ways[Math.floor(rand() * ways.length)];
+        }
+      }
+      for (let k = onis.length - 1; k >= 0; k--) {
+        const p = oniPos(onis[k]);
+        if (Math.hypot(p.x - state.x, p.z - state.z) > ONI_GONE) onis.splice(k, 1);
+      }
+      if (onis.length < ONI_COUNT) spawnOni();
+    }
+
+    // Draw an oni scaled to its depth: k screen cells per sheet cell, each
+    // screen cell taking the commonest shade of the sheet cells under it.
+    function drawOni(o, sx, sy, d) {
+      const f = oniWalk[Math.floor(o.t * 12 + 1e-6) % oniWalk.length];
+      const k = oniAnim.cellM / anim.cellM * dHero / d;
+      const w = Math.max(1, Math.round(f.w * k)), h = Math.max(1, Math.round(f.h * k));
+      const cells = new Int8Array(w * h);
+      const fade = d > 40 ? 2 : d > 20 ? 1 : 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const a0 = Math.floor(x * f.w / w), a1 = Math.max(a0 + 1, Math.floor((x + 1) * f.w / w));
+        const b0 = Math.floor(y * f.h / h), b1 = Math.max(b0 + 1, Math.floor((y + 1) * f.h / h));
+        let cover = 0;
+        hits.fill(0);
+        for (let b = b0; b < b1; b++) for (let a = a0; a < a1; a++) {
+          const v = f.dark[b * f.w + a];
+          if (v) { cover++; hits[v]++; }
+        }
+        if (cover < 0.4 * (a1 - a0) * (b1 - b0)) continue;
+        let best = 1;
+        for (let v = 1; v < 7; v++) if (hits[v] > hits[best]) best = v;
+        cells[y * w + x] = Math.max(1, best - (best > 2 ? fade : 0));
+      }
+      stamp(cells, Math.round(sx - oniMid * w / f.w), Math.round(sy - (oniFoot + 1) * h / f.h), w, h);
     }
 
     function camera() {
@@ -317,12 +439,17 @@
         const q = project(c, p.x, 0, p.z);
         if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
       }
+      for (const o of onis) {
+        const p = oniPos(o), q = project(c, p.x, 0, p.z);
+        if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ kind: 'oni', o, ...q });
+      }
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
       const take = takes[state.take];
       const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
+        else if (it.kind === 'oni') drawOni(it.o, it.sx, it.sy, it.d);
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
@@ -345,7 +472,8 @@
       return rows;
     }
 
-    return { width: W, height: H, state, update, render, gallery, camHeight: camH, roadUV };
+    while (onis.length < ONI_COUNT && spawnOni());
+    return { width: W, height: H, state, onis, oniPos, hidden, update, render, gallery, camHeight: camH, roadUV };
   }
 
   return { create, SHADES, PROPS };
