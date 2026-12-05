@@ -5,7 +5,8 @@ only). Each take is a list of key poses; frames between them are smoothstep
 blends, and every frame is keyed so the action plays back exactly as computed.
 
 A pose gives, per bone, a rotation in degrees about the world X, Y, Z axes
-(applied in that order), on top of the parent's. The root bone also takes a
+(applied in that order), or a world-space Quaternion, on top of the
+parent's. Feet are always levelled, whatever the legs do. The root bone also takes a
 location offset in metres (world axes). The oni faces -Y (towards the camera):
 +X tilts a bone's top towards the camera and swings a hanging limb backwards;
 +Y tilts a top towards +X (the oni's left).
@@ -13,22 +14,30 @@ location offset in metres (world axes). The oni faces -Y (towards the camera):
 import math
 
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Euler, Quaternion, Vector
 
 RIG = bpy.data.objects['OniRig']
+LEG = 0.355               # hip joint to ankle, metres
 
 
-def basis(bone, rot):
-    """Local quaternion that turns `bone` by `rot` (world-axis degrees)."""
-    rest = bone.bone.matrix_local.to_3x3()
-    world = Euler([math.radians(a) for a in rot], 'XYZ').to_matrix()
-    return (rest.inverted() @ world @ rest).to_quaternion()
+def world(rot):
+    """World rotation matrix of a pose entry: XYZ degrees, or a Quaternion."""
+    if isinstance(rot, Quaternion):
+        return rot.to_matrix()
+    return Euler([math.radians(a) for a in rot], 'XYZ').to_matrix()
 
 
 def apply(pose):
+    """Pose the rig. Each foot is levelled against its thigh and shin, so it
+    stays flat (and facing forward) whatever the leg does."""
+    rots = {pb.name: world(pose.get(pb.name, (0, 0, 0))) for pb in RIG.pose.bones}
+    for s in 'LR':
+        leg = rots['thigh.' + s] @ rots['shin.' + s]
+        rots['foot.' + s] = leg.inverted() @ rots['foot.' + s]
     for pb in RIG.pose.bones:
+        rest = pb.bone.matrix_local.to_3x3()
         pb.rotation_mode = 'QUATERNION'
-        pb.rotation_quaternion = basis(pb, pose.get(pb.name, (0, 0, 0)))
+        pb.rotation_quaternion = (rest.inverted() @ rots[pb.name] @ rest).to_quaternion()
         pb.location = (0, 0, 0)
     root = RIG.pose.bones['root']
     loc = Vector(pose.get('loc', (0, 0, 0)))
@@ -44,36 +53,51 @@ def blend(a, b, t):
     return out
 
 
-def flat_feet(p):
-    """Keep each foot level: undo its thigh and shin pitch."""
+def crouch(a, up=0.0, y=0.0, **pose):
+    """Both knees bent `a` degrees with the feet on the ground, lifted `up`
+    metres off it (a jump) and moved `y` metres forward/back. Other bones
+    come in `pose`."""
+    drop = LEG * (1 - math.cos(math.radians(a)))
+    out = {'loc': (0, y, up - drop)}
     for s in 'LR':
-        th, sh = p.get('thigh.' + s, (0, 0, 0)), p.get('shin.' + s, (0, 0, 0))
-        f = p.get('foot.' + s, (0, 0, 0))
-        p['foot.' + s] = (f[0] - th[0] - sh[0], f[1], f[2])
-    return p
+        out['thigh.' + s] = (-a, 0, 0)
+        out['shin.' + s] = (2 * a, 0, 0)
+    out.update(pose)
+    return out
 
 
-def lift(x):
-    return max(0.0, x) ** 1.5
+THIGH, SHIN = 0.196, 0.155   # hip to knee, knee to ankle, metres
+SPLAY = 30                  # each leg swings this far outwards of straight ahead
+STRIDE = 35                 # thigh swing either side of vertical, degrees
+KNEE = 80                   # knee bend at the middle of the swing, degrees
 
 
 def walk(f, n=16):
-    """Heavy in-place stride, left leg first. Feet stay level and the hips
-    drop at each footfall so the planted foot stays on the ground."""
+    """Heavy in-place walk, left leg first. Each thigh swings forward and back
+    in a plane turned SPLAY degrees outwards; the knee bends while the thigh
+    comes forward and is straight while it pushes back on the ground. The hips
+    sit so the deeper leg's foot is on the ground; the feet stay level."""
     p = 2 * math.pi * (f - 1) / n
+    out, depth = {}, []
+    sp = math.radians(SPLAY)
+    for s, sx, q in (('L', 1, p), ('R', -1, p + math.pi)):
+        th = STRIDE * math.cos(q)                    # forward +, falls while planted
+        k = KNEE * max(0.0, -math.sin(q))            # bent only while swinging forward
+        axis = Vector((-math.cos(sp), -math.sin(sp) * sx, 0))
+        out['thigh.' + s] = Quaternion(axis, math.radians(th))
+        out['shin.' + s] = Quaternion(axis, math.radians(-k))
+        depth.append(THIGH * math.cos(math.radians(th)) + SHIN * math.cos(math.radians(th - k)))
     s, c = math.sin(p), math.cos(p)
-    return flat_feet({
-        'loc': (0, 0, -0.0155 * (1 - math.cos(2 * p))),
-        'thigh.L': (-24 * s - 30 * lift(c), 0, 0),
-        'shin.L': (65 * lift(c), 0, 0),
-        'thigh.R': (24 * s - 30 * lift(-c), 0, 0),
-        'shin.R': (65 * lift(-c), 0, 0),
-        'body': (4, -9 * c, 7 * s),
-        'head': (0, 7 * c, -6 * s),
-        'upperarm.L': (22 * s, 0, 0),
-        'forearm.L': (-10 * lift(-s), 0, 0),
-        'upperarm.R': (-6 * s, 0, 0),
+    plant = 1 if s > 0 else -1                       # +1 while the left foot is down
+    out.update({
+        'loc': (0, 0, max(depth) - LEG),
+        'body': (6, 8 * plant * abs(s), 5 * c),
+        'head': (0, -5 * plant * abs(s), -4 * c),
+        'upperarm.L': (25 * c, 0, 0),         # against the left leg
+        'forearm.L': (-15 * max(0.0, -c), 0, 0),
+        'upperarm.R': (-6 * c, 0, 0),
     })
+    return out
 
 
 def keyed(keys, n):
@@ -82,7 +106,7 @@ def keyed(keys, n):
     for f in range(1, n + 1):
         for (fa, a), (fb, b) in zip(keys, keys[1:]):
             if fa <= f <= fb:
-                out.append(flat_feet(blend(a, b, (f - fa) / (fb - fa) if fb > fa else 0)))
+                out.append(blend(a, b, (f - fa) / (fb - fa) if fb > fa else 0))
                 break
     return out
 
@@ -114,43 +138,52 @@ HIT = [
     (12, {}),
 ]
 
-CROUCH = {'thigh.L': (-18, 0, 0), 'shin.L': (32, 0, 0), 'thigh.R': (-18, 0, 0), 'shin.R': (32, 0, 0)}
-# Club held high and tipped back, still above the head from the front.
-WIND = dict(CROUCH, loc=(0, 0.04, -0.04), body=(-12, 0, -8), head=(-8, 0, 5),
-            **{'upperarm.R': (0, 50, 0), 'forearm.R': (0, -35, 0), 'hand.R': (0, -20, 0),
-               'upperarm.L': (0, -30, 0)})
-SMASH = {'loc': (0, -0.10, -0.08), 'body': (28, 0, 14), 'head': (12, 0, -5),
-         'upperarm.R': (100, 30, 0), 'forearm.R': (20, 0, 0), 'upperarm.L': (-10, -25, 0),
-         'thigh.L': (-45, 0, 0), 'shin.L': (45, 0, 0), 'thigh.R': (12, 0, 0), 'shin.R': (30, 0, 0)}
-CHARGE = [
-    (1, {}),
-    (4, {'loc': (0, 0.02, 0), 'body': (-6, 0, -4), 'head': (-4, 0, 3),
-         'upperarm.R': (0, 30, 0), 'forearm.R': (0, -20, 0), 'upperarm.L': (0, -20, 0)}),
-    (6, WIND),
-    (14, WIND),
-    (16, SMASH),
-    (19, SMASH),
-    (24, {}),
-]
 
-
-def charge():
-    """CHARGE key poses, shaking with effort while the club is held up."""
-    out = keyed(CHARGE, 24)
-    for f in range(7, 15):
-        p = out[f - 1]
-        k = 1 if f % 2 else -1
-        b = p['body']
-        p['body'] = (b[0], b[1] + 2.5 * k, b[2])
-        x, y, z = p['loc']
-        p['loc'] = (x + 0.012 * k, y, z)
+def arm(base, **bones):
+    """`base` with some bones replaced (names with dots go in `bones` as
+    upperarm_R etc.)."""
+    out = dict(base)
+    for k, v in bones.items():
+        out[k.replace('_', '.')] = v
     return out
 
+
+# The jumping chop, timed on the hero's CHARGE-V: frames 1-9 sink into a
+# crouch while the club rises and winds round behind the head, 10-14 leap
+# and arch back, 15-17 fold into the chop on the way down, 18 lands hard
+# with the club on the ground, 19-24 stand back up.
+# COIL holds the club over the head, tipped up towards the oni's left at
+# about 45 degrees (the hero's CHARGE-V blade, mirrored for the front view).
+COIL = {'upperarm.R': (15, 100, 0), 'forearm.R': (0, -90, 0),
+        'upperarm.L': (0, -30, 0), 'forearm.L': (0, -20, 0)}
+DEEP = arm(COIL, forearm_R=(-15, -95, 0))
+CHOP = {'upperarm.R': (115, 25, 0), 'forearm.R': (25, 0, 0), 'hand.R': (10, 0, 0),
+        'upperarm.L': (-20, -20, 0)}
+CHARGE = [
+    (1, {}),
+    (4, crouch(25, body=(8, 0, -4), head=(-4, 0, 2),
+               **arm({}, upperarm_R=(8, 55, 0), forearm_R=(0, -45, 0)))),
+    (7, crouch(48, body=(16, 0, -12), head=(-12, 0, 6), **COIL)),
+    (9, crouch(55, body=(18, 0, -16), head=(-14, 0, 8), **DEEP)),
+    (10, crouch(45, 0.02, body=(12, 0, -14), head=(-10, 0, 8), **DEEP)),
+    (12, crouch(30, 0.30, body=(-8, 0, -10), head=(-10, 0, 5),
+                **arm(DEEP, upperarm_R=(5, 105, 0), upperarm_L=(0, -45, 0)))),
+    (14, crouch(35, 0.38, body=(-16, 0, -6), head=(-12, 0, 3),
+                **arm(DEEP, upperarm_R=(0, 105, 0), upperarm_L=(0, -50, 0)))),
+    (15, crouch(30, 0.32, body=(6, 0, 6), head=(0, 0, 0),
+                **arm({}, upperarm_R=(60, 80, 0), forearm_R=(0, -50, 0),
+                      upperarm_L=(-10, -35, 0)))),
+    (16, crouch(20, 0.20, -0.04, body=(26, 0, 12), head=(10, 0, -4), **CHOP)),
+    (17, crouch(25, 0.07, -0.08, body=(32, 0, 14), head=(14, 0, -5), **CHOP)),
+    (18, crouch(62, 0.0, -0.10, body=(38, 0, 14), head=(18, 0, -5), **CHOP)),
+    (20, crouch(55, 0.0, -0.10, body=(34, 0, 12), head=(14, 0, -4), **CHOP)),
+    (24, {}),
+]
 
 TAKES = {
     'ONI-WALK': [walk(f) for f in range(1, 17)],
     'ONI-HIT': keyed(HIT, 12),
-    'ONI-CHARGE': charge(),
+    'ONI-CHARGE': keyed(CHARGE, 24),
 }
 
 
