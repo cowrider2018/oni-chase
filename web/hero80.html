@@ -104,7 +104,7 @@
   const SHEET = 'hero80' + SQUASH + '.txt';
   document.getElementById('sheet-name').textContent = 'art/' + SHEET + ' + art/' + ONI;
   if (SHEET.endsWith('s.txt')) document.getElementById('run-rows').textContent = '10 (3/4 height)';
-  const load = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text(); });
+  const load = (f) => fetch(f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.text(); });
   Promise.all([load(SHEET), load(ONI)]).then((txts) => {
     const sheet = document.getElementById('sheet');
     for (const txt of txts) {
