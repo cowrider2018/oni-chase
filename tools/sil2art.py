@@ -64,11 +64,13 @@ ONI = [
     ((179, 137, 89), 'o'),   # club
     ((250, 246, 231), 'l'),  # tusks
 ]
-BLADE = 8                 # HERO index of the blade
-BLADE_SHARE = 0.15        # the thin blade claims a cell at this share, so it stays one unbroken line
+# Palette index -> share of a cell at which that colour claims the cell over
+# the majority, lowest share first. The thin blade claims a cell at 15%, so it
+# stays one unbroken line.
+HERO_SHARES = {8: 0.15}   # blade
 
 # output file -> (view, takes, text mode (rows, aspect, squash) or None for
-# square cells, palette, index of its thin blade or None); the first take sets
+# square cells, palette, claiming shares); the first take sets
 # the cell size. squash < 1 flattens the silhouettes towards the ground line
 # before sampling, on the same cells, so the character comes out that much
 # shorter but just as wide.
@@ -79,16 +81,16 @@ ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE']
 CELLS_FROM = {'oni40.txt': 'hero40.txt', 'oni80.txt': 'hero80.txt',
               'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt'}
 SHEETS = {
-    'anim.txt': ('back', BACK_TAKES, None, HERO, BLADE),
-    'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1), HERO, BLADE),
-    'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1), HERO, BLADE),
-    'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75), HERO, BLADE),
-    'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75), HERO, BLADE),
-    'anim_side.txt': ('side', ['RUN'], None, HERO, BLADE),
-    'oni40.txt': ('front', ONI_TAKES, (13, 1.2, 1), ONI, None),
-    'oni80.txt': ('front', ONI_TAKES, (13, 2.4, 1), ONI, None),
-    'oni40s.txt': ('front', ONI_TAKES, (13, 1.2, 0.75), ONI, None),
-    'oni80s.txt': ('front', ONI_TAKES, (13, 2.4, 0.75), ONI, None),
+    'anim.txt': ('back', BACK_TAKES, None, HERO, HERO_SHARES),
+    'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1), HERO, HERO_SHARES),
+    'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1), HERO, HERO_SHARES),
+    'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75), HERO, HERO_SHARES),
+    'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75), HERO, HERO_SHARES),
+    'anim_side.txt': ('side', ['RUN'], None, HERO, HERO_SHARES),
+    'oni40.txt': ('front', ONI_TAKES, (13, 1.2, 1), ONI, {}),
+    'oni80.txt': ('front', ONI_TAKES, (13, 2.4, 1), ONI, {}),
+    'oni40s.txt': ('front', ONI_TAKES, (13, 1.2, 0.75), ONI, {}),
+    'oni80s.txt': ('front', ONI_TAKES, (13, 2.4, 0.75), ONI, {}),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
@@ -143,7 +145,7 @@ def grid_for(takes, n, text, cell=None):
     return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0, y1
 
 
-def cells(rgb, mask, palette, blade, cw, ch, top, left, w, h, ground=0, sq=1):
+def cells(rgb, mask, palette, shares, cw, ch, top, left, w, h, ground=0, sq=1):
     """Sample one frame. With sq < 1 the picture is first flattened towards
     the ground row: an output row y shows source row ground - (ground - y) / sq."""
     src = lambda y: ground - (ground - y) / sq
@@ -160,8 +162,10 @@ def cells(rgb, mask, palette, blade, cw, ch, top, left, w, h, ground=0, sq=1):
             ya, yb, xa, xb = max(ya, 0), min(yb, ih), max(xa, 0), min(xb, iw)
             block = labels[ya:yb, xa:xb].ravel() if yb > ya and xb > xa else np.array([-1])
             on = block[block >= 0]
-            if blade is not None and np.count_nonzero(on == blade) >= BLADE_SHARE * len(block):
-                row += palette[blade][1]
+            claim = next((i for i, s in sorted(shares.items(), key=lambda kv: kv[1])
+                          if np.count_nonzero(on == i) >= s * len(block)), None)
+            if claim is not None:
+                row += palette[claim][1]
             elif len(on) >= FIGURE_SHARE * len(block):
                 row += palette[int(np.bincount(on).argmax())][1]
             else:
@@ -175,7 +179,7 @@ def cells(rgb, mask, palette, blade, cw, ch, top, left, w, h, ground=0, sq=1):
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 32
     cache, sizes = {}, {}
-    for out, (view, names, text, palette, blade) in SHEETS.items():
+    for out, (view, names, text, palette, shares) in SHEETS.items():
         for t in names:
             if (t, view) not in cache:
                 cache[t, view] = load(t, view)
@@ -197,7 +201,7 @@ def main():
         for take, frames in takes:
             for k, (rgb, mask) in enumerate(frames, 1):
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
-                lines += cells(rgb, mask, palette, blade, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
+                lines += cells(rgb, mask, palette, shares, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
         path = ROOT / 'art' / out
         path.write_text('\n'.join(lines), encoding='utf-8')
         print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')
