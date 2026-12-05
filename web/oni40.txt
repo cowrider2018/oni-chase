@@ -8,7 +8,7 @@
    oo  hhhhhmh
   hh  h@@hhh@@h
   hh  hh@@@@@@h
-  hhhhhhoohoohhh
+  hhhhhhllhllhhh
    hhhhhhhhhhhhhh
       hhl@@@lhhhh
       hhh@@@hhhhhh
@@ -29,7 +29,7 @@
   hho  hhhhhhm
   hh  hh@@hh@@h
   hh  hh@@@@@@h
-  hhhhhhoohhoohh
+  hhhhhhllhhllhh
    hhhhhhhhhhhhhh
       hhl@@@lhhhh
       hhh@@@hhhhhh
@@ -50,7 +50,7 @@
   hhh  hhhhhhm
   hhh hh@@@h@@h
   hhhhhhh@@@@@h
-   hhhhhoohhoohh
+   hhhhhllhhllhh
       hhhhhhhhhhh
       hhl@@@lhhhh
       phhh@@hhhhhh
@@ -70,8 +70,8 @@
    hoo  hm   m
    hh  hhhhhhmh
   hhh  h@@@h@@h
-  hhhhhhoo@@@@h
-   hhhhhhohhoohhh
+  hhhhhhll@@@@h
+   hhhhhhlhhllhhh
       hh@@hhhhhhh
       hhl@@@l@hhh
       pphhh@hhh hh
@@ -92,8 +92,8 @@
    hoo  hm   m
    hh  h@hhhhhh
   hhh  h@@@h@@h
-  hhhhhhoo@@@@h
-   hhhhhhohhohhhh
+  hhhhhhll@@@@h
+   hhhhhhlhhlhhhh
       hh@@@hhhhhh
       hhl@@@lhhhh
       pphhhhhhh hh
@@ -114,8 +114,8 @@
    hoo  mm   m
   hhh  hhhhhhmh
   hhh  h@@@@@@h
-  hhhhhho@h@@@h
-   hhhhhoohhohhhh
+  hhhhhhl@h@@@h
+   hhhhhllhhlhhhh
       hhh@hhhhhhh
       hhl@@@lhhhh
       phhhh@hhhhhh
@@ -136,7 +136,7 @@
   hhh  hhhhhhm
   hh  h@@@h@@@h
   hhhhhh@@h@@@h
-   hhhhhohhoohhh
+   hhhhhlhhllhhh
      hhhhhhhhhhhh
       hl@@@@lhhhh
       phh@@@hhhhhh
@@ -157,7 +157,7 @@
   hh   hhhhhhh
   hh  h@@@h@@@h
   hh hhh@@@@@hh
-  hhhhhhohhoohhh
+  hhhhhhlhhllhhh
     hhhhhhhhhhhhh
      hhl@@@@lhhhh
      hhhh@@hhhhhhh
@@ -178,7 +178,7 @@
    o   hhhhhmh
  hhh  h@@hh@@hh
   hh  h@@@@@@hh
-  hhhhhoohhoohhh
+  hhhhhllhhllhhh
   hhhhhhhhhhhhhhh
      hhl@@@@lhhhh
      hhh@@@@hhhhhh
@@ -199,7 +199,7 @@
    o   mhhhhhh
  hho  @@hhh@@h
  hh  h@@@@@@hhh
- hhhhhhoohhohhhh
+ hhhhhhllhhlhhhh
   hhhhhhhhhhhhhhh
      hhl@@@l@hhhh
      hhh@@@hhhhhh
@@ -220,7 +220,7 @@
    o  hhhhhhhh
  hh  h@@@h@@@h
  hh  h@@@h@@hhh
- hhhhhhoohhohhhh
+ hhhhhhllhhlhhhh
   hhhhhhhhhhhhhhh
      hhl@@@l@hhhhh
      hhh@@@hhpphhh
@@ -240,8 +240,8 @@
    o  m    m
   oo  hhhhhhh
  hh  h@@@h@@@h
- hh  h@@@h@ohhhh
- hhhhhhoohhohhhh
+ hh  h@@@h@lhhhh
+ hhhhhhllhhlhhhh
   hhhhhhhhh@hhhhh
      hhl@@@@lhhhhh
      hhhhhhhhpp hh
@@ -261,8 +261,8 @@
    o  m   hm
   oo  hhhhhhh
  hh  h@@@h@@@h
- hh  hh@@h@ohhhh
- hhhhhhoohhohhhh
+ hh  hh@@h@lhhhh
+ hhhhhhllhhlhhhh
   hhhhhhhh@@hhhhh
      hhl@@@@lhhhhh
      hhhhhhhppp hh
@@ -281,8 +281,8 @@
    o  m    m
   oo  hhhhhhh
  hh  h@@@h@@@h
- hh  hh@@h@ohhhh
- hhhhhhoohhohhhh
+ hh  hh@@h@lhhhh
+ hhhhhhllhhlhhhh
   hhhhhhhhh@hhhhh
      hh@l@@@lhhhhh
      hhhhhhhhpp hh
@@ -302,7 +302,7 @@
    o  hmhhhhh
  hh  hh@@h@@@h
  hh  hh@@@@@hhhh
- hhhhhhoohhoohhh
+ hhhhhhllhhllhhh
   hhhhhhhhhhhhhhh
      hh@l@@@lhhhhh
      hhhh@@hhhp hh
@@ -322,7 +322,7 @@
    o  hhhhhhhh
  hhh  h@@@h@@@
   hh hh@@@h@@hh
-  hhhhhhoohoohhh
+  hhhhhhllhllhhh
   hhhhhhhhhhhhhhh
      hhhl@@@lhhhh
      hhhh@@@hhh hh
@@ -342,7 +342,7 @@
    oo  mm   m
   hh  h@hhhh@h
   hh  h@@@@@@hh
-  hh hhhohhoohhh
+  hh hhhlhhllhhh
   hhhhhhhhhhhhhhh
     hhhh@@@@@hhhh
       hhl@@@lhhhhh
@@ -362,7 +362,7 @@
     oo mh  hm
   hhh h@@@h@@@
   hh  hh@@h@@hh
-  hhhhhhoohoohh
+  hhhhhhllhllhh
   hhhhhhhhhhhhhhh
      hhhl@@@lhhhhh
      hhhhhhhhhh hhhh
@@ -380,8 +380,8 @@
         o
       omo   m
    hhoh@@@@@@@
-  hhh hho@h@ohh
-  hhhhhhohhhohh
+  hhh hhl@h@lhh
+  hhhhhhlhhhlhh
   hhhhhhh@@@@hhhh hhh
     hhhhl@@@lhhhhhhhhh
      hhphhhhhpp
@@ -399,8 +399,8 @@
       oo
      oom    m
    hhoh@@@h@@@
-  hh  hho@h@ohh
-  hh hhhoohhohh
+  hh  hhl@h@lhh
+  hh hhhllhhlhh
   hhhhhhh@@@hhhhh
     hhhhl@@@lhhhhhhhh
      hhhhhhhhhh  hhhh
@@ -420,7 +420,7 @@
     oo m    m
   hho h@@@h@@@
   hh  hh@@h@@hh
-  hh hhhoohoohh
+  hh hhhllhllhh
   hhhhhhhhhhhhhhh
    hhhhhl@@@lhhhhh
      hhhh@@@hhh  hhh
@@ -440,7 +440,7 @@
     o  m    m
   hh   @@hhh@@
   hh  h@@@@@@@h
-  hh hhhoohoohh
+  hh hhhllhllhh
   hhhhhhhhhhhhhhh
    hhhhhl@@@lhhhhh
      hhhh@@@hhh hhh
@@ -461,7 +461,7 @@
     o  mm   m
   hh   @@hhh@h
   hh  h@@@@@@@h
-  hh hhhoohoohh
+  hh hhhllhllhh
   hhhhhhhhhhhhhhh
    hhhhh@@@@@hhhh
      hhhl@@@lhh hhh
@@ -482,8 +482,8 @@
     o  mm   m
   hh  hhhhhhhh
   hh  h@@@@@@@h
-  hh hhho@h@ohh
-  hhhhhhohhhohhhh
+  hh hhhl@h@lhh
+  hhhhhhlhhhlhhhh
    hhhhhh@@@hhhhh
       hhl@@@lhh hh
       phhhhhhhp hh
@@ -503,8 +503,8 @@
    oo  mm   m
   hh  hhhhhhhh
   hh  h@@@h@@@h
-  hh hhh@@h@ohhh
-  hhhhhhohhoohhhh
+  hh hhh@@h@lhhh
+  hhhhhhlhhllhhhh
    hhhhhhhhhhhhhh
       h@l@@@lhhhh
       hhhhhhhhh hh
@@ -524,8 +524,8 @@
    oo  mm   m
   hh  hhhhhhhh
   hh  h@@@@@@@h
-  hh hhho@h@ohhh
-  hhhhhhohhoohhhh
+  hh hhhl@h@lhhh
+  hhhhhhlhhllhhhh
    hhhhh@@@@hhhhh
       hhl@@@lhhhh
       phhhhhhhh hh
@@ -545,7 +545,7 @@
    oo  mm   m
   hh  h@hhhhhh
   hh  h@@@@@@@h
-  hh hhhohhoohhh
+  hh hhhlhhllhhh
   hhhhhhhhhhhhhhh
     hhhh@@@@@hhhh
       hhl@@@lhhhh
@@ -566,7 +566,7 @@
    oo  mm   m
   hh  h@hhhh@h
   hh  h@@@@@@hh
-  hh hhhohhoohhh
+  hh hhhlhhllhhh
   hhhhhhhhhhhhhhh
     hhhh@@@@@hhhh
       hhl@@@lhhhhh
@@ -587,7 +587,7 @@
    oo  mm   m
   hh  h@hhhh@h
   hh  h@@@@@@hh
-  hh hhhohhoohhh
+  hh hhhlhhllhhh
   hhhhhhhhhhhhhhh
     hhhh@@@@@hhhh
       hhl@@@lhhhhh
@@ -608,8 +608,8 @@
    oo  mm   m
   hh  hhhhhhhh
   hh  h@@@@@@@h
-  hhhhhhohhoohhh
-  hhhhhhohhhhhhhh
+  hhhhhhlhhllhhh
+  hhhhhhlhhhhhhhh
      hhh@@@@@hhhh
      hhl@@@@lhhhh
       phhhhhhpp hh
@@ -631,7 +631,7 @@
   hh   hhhhhhh
   hh  h@@@@@@hh
   hhhhhh@@@@hhh
-   hhhhoohhoohhh
+   hhhhllhhllhhh
      hhhhhhhhhhhh
      hhl@@@@lhhhh
       hhhhhhhhh hh
@@ -653,7 +653,7 @@
   hhh  hhhhhhh
   hhh h@@hh@@hh
    hhhh@@@@@@hh
-    hhhoohhoohhh
+    hhhllhhllhhh
      hhhhhhhhhhhh
      hhl@@@@lhhhh
      hhh@@@@hhhhhh
@@ -675,7 +675,7 @@
   hhh  hhhhhmh
    hh h@hhhh@hh
    hhh@@@@@@@hh
-    hhhoohhohhhh
+    hhhllhhlhhhh
     hhhhhhhhhhhhh
      hh@@@@@@hh hh
      hhl@@@lhhh hh
@@ -698,7 +698,7 @@
    hhhhhhhhhhh
     hh@@@h@@@hh
     hhh@@h@@hhhh
-    hhhoohoohhhhh
+    hhhllhllhhhhh
      hhhhhhhhhh hh
      hhl@@@l@hh  hh
      phhhhhhhpp  hhh
@@ -720,7 +720,7 @@
     hhhhhhhhhh
     hh@@hhh@hh
     hh@@@@@@hhh
-    hhhohhoohhhhh
+    hhhlhhllhhhhh
      hhhhhhhhhhhhhh
      hh@@@@@hhh  hhh
      hhl@@@lhhh   hh
@@ -742,7 +742,7 @@
     hhhhhhhmhh
     hh@hhhh@hh
     hh@@@@@@hhh
-    hhoohhoohhhhh
+    hhllhhllhhhhh
      hhhhhhhhhhhhh
      hh@@@@@hhh  hhh
      hl@@@@lhhh  hhh
@@ -763,8 +763,8 @@
    hhhhmhhhmhh
     hhhhhhhhhh
     h@@@@@@@hhh
-    hho@h@ohhhhh
-     hhohhohhhhhhh
+    hhl@h@lhhhhh
+     hhlhhlhhhhhhh
      hh@@@@@hhh hhh
      hl@@@@lhhh  hhh
      ppppppppp    h
@@ -785,7 +785,7 @@
     hhhhhhhhhh
      h@@@@@@hhh
     hhh@@@@hhhhh
-    hhhohhohhhhhh
+    hhhlhhlhhhhhh
      hh@@@@hhhh hhh
      hl@@@@lhhh  hhh
      phhhhhhppp   hh
@@ -805,8 +805,8 @@
     hh mm   m
     hhhhhhhhhh
      h@@@h@@@hh
-     hh@@h@ohhh
-    hhhohhoohhhhh
+     hh@@h@lhhh
+    hhhlhhllhhhhh
      hhhhhhhhhhhhhhh
      hhl@@@lhhh  hhh
      hhhhhhhhhh    h
@@ -829,7 +829,7 @@
     hh  m   m
     hhh@@hh@@h
      hh@@@@@@hh
-     hhoohhohhh
+     hhllhhlhhh
     hhhhhhhhhhhhhhhh
      hhl@@@l@hhhhhhhh
      hhh@@@hhhh
@@ -854,7 +854,7 @@
     hh hmhhhm
     hhh@@@@@@h
      hhh@h@@hhh
-     hhoohhohhhh
+     hhllhhlhhhh
     hhhh@@@hhhhhhhhhh
      hhl@@@l@hhh hhhh
      hhhhhhhhhh
@@ -878,7 +878,7 @@
     hhom    m
     hh @hhhh@h
     hhh@@@@@@h
-     hhoohhoohh
+     hhllhhllhh
      hhhhhhhhhhhh  hh
      hhl@@@@lhhhhhhhh
      hhh@@@@hhh
@@ -901,8 +901,8 @@
    hhhomm   m
    hhhhhhhhhhh
     hhh@@@h@@@h
-    hhhho@h@@hhh
-    hhhhoohhohhhh
+    hhhhl@h@@hhh
+    hhhhllhhlhhhh
       hhh@@@hhhhhhh
      hhhl@@@lhh  hhh
       hhhhhhhhp    h
@@ -923,7 +923,7 @@
       hhhhhhhhh
    hhhhh@@@h@@@h
   hhhhhhh@@h@@hhh
- hhh hhhhohhoohhhh
+ hhh hhhhlhhllhhhh
  hho hhhhh@@@hh  hh
    o  hh@l@@@lh  hhh
    oo ppppppppp   hh
@@ -941,7 +941,7 @@
       hhhhhhhhh
    hhhhhhhhhhhhh
   hhhhhhh@@@@@@hh
- hhh hhhhoohhohhhh
+ hhh hhhhllhhlhhhh
  hho hhhhhhhhhh  hh
    o  hh@@@@@@h  hhh
    oo pphl@@@lp   hh
@@ -958,7 +958,7 @@
        hhhhhhmh
    hhhhhhhhhhhhh
   hhhhhhh@@@@@@hh
- hhh hhhho@@@@hhhh
+ hhh hhhhl@@@@hhhh
   ho  hhhhhhhhh  hh
    o  hh@@@@@@h  hhh
    oo pphlhhhlp   hh
@@ -974,7 +974,7 @@
       hhhhhhhhh
    hhhhhh@hhhh@h
   hhhhhh@@@@@@@hh
- hhh hhhhoohoohhhh
+ hhh hhhhllhllhhhh
   ho  hhhhhhhhh  hh
    o  hh@l@@@lh  hhh
    oo pppppphpp   hh
@@ -990,7 +990,7 @@
     h hhhhhhhhh
   hhhhhh@@@hh@@hh
   hhhhhhh@@@@@@hh
- hhh  hhhoohoohhhh
+ hhh  hhhllhllhhhh
   ho  hhh@@@@@h  hh
    o  hh@l@@@lh  hhh
    oo pppppphpp   hh
@@ -1006,7 +1006,7 @@
       hhhhhhhhh
    hh hh@hhhhhh
   hhhhhh@@@@@@@hh
-  hh hhhhohhoohhhh
+  hh hhhhlhhllhhhh
  hhh hhhhhhhhhh hhh
     oohh@@@@@@h  hh
      oohlh@@hlp  hhh
@@ -1023,7 +1023,7 @@
       hoohhhhhh
      ooo@@hh@@h
   hhoohh@@@@@@hh
-  hhhhhhoohhohhhh
+  hhhhhhllhhlhhhh
    h hhhhhhhhhhhhh
       hhl@@@lhh hh
       phhhhhhhh  hh
@@ -1043,7 +1043,7 @@
    oo hhhhhhhh
   hh  h@@@h@@@h
   hh hhh@@h@@hh
-  hhhhhhohhoohhhh
+  hhhhhhlhhllhhhh
    hhhhhhhhhhhhhh
       h@l@@@lhh hh
       hhhhhhhhh hh
@@ -1063,7 +1063,7 @@
    oo  mm   m
   hh  h@hhhh@h
   hh  h@@@@@@hh
-  hh hhhohhoohhh
+  hh hhhlhhllhhh
   hhhhhhhhhhhhhhh
     hhhh@@@@@hhhh
       hhl@@@lhhhhh
