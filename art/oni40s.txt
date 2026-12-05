@@ -4,14 +4,14 @@
 =FRAME ONI-WALK-01 22 17
      o
     oo
-   oo  mm   m
-  hh  hh@hhh@@
-  hh  hh@@@@@@h
-  hhhhhhoohhohhhh
-     hhhl@@@lhhhh
-      hhh@@@hhhhhh
-      ppppppppp hh
-        hh  hh  hh
+   oo  hh   h
+  pp  pp@ppp@@
+  pp  pp@@@@@@p
+  pppppp  pp pppp
+     pppl@@@lpppp
+      ppp@@@pppppp
+      mmmmmmmmm pp
+        pp  pp  pp
 
 
 
@@ -19,15 +19,15 @@
 
 =FRAME ONI-WALK-02 22 17
      oo
-    oo  m
-   ho   mhh hm
-  hh  hh@@hhh@h
-  hh hhh@@@@@@h
-   hhhhhhohhohhhh
-      hhl@@@lhhhh
-      hhh@@@hhhhhh
-       pppppppp hh
-        hh  hh  hh
+    oo  h
+   po   hpp ph
+  pp  pp@@ppp@p
+  pp ppp@@@@@@p
+   pppppp pp pppp
+      ppl@@@lpppp
+      ppp@@@pppppp
+       mmmmmmmm pp
+        pp  pp  pp
 
 
 
@@ -35,15 +35,15 @@
 
 =FRAME ONI-WALK-03 22 17
       o
-     o  m
-   ho   hhhhhm
-  hhh  h@@hhh@h
-  hhhhhho@@@@@h
-   hhhhhhhhhohhhh
-      hhl@@@lhhhh
-      pphhh@hhhhhh
-       hhhppppp hh
-        h   hh  hh
+     o  h
+   po   ppppph
+  ppp  p@@ppp@p
+  pppppp @@@@@p
+   ppppppppp pppp
+      ppl@@@lpppp
+      mmppp@pppppp
+       pppmmmmm pp
+        p   pp  pp
 
 
 
@@ -52,15 +52,15 @@
 =FRAME ONI-WALK-04 22 17
        o
       oo
-     o   m
-   hh   hhhhhm
-  hhh  h@@@h@@h
-   hhhhhoo@h@@hh
-    hhhhhhhhohhhh
-      hhl@@@lhhhh
-      ppphhhhhh hh
-       hhh ppp  hh
-            hh  hh
+     o   h
+   pp   ppppph
+  ppp  p@@@p@@p
+   ppppp  @p@@pp
+    pppppppp pppp
+      ppl@@@lpppp
+      mmmpppppp pp
+       ppp mmm  pp
+            pp  pp
 
 
 
@@ -69,15 +69,15 @@
 =FRAME ONI-WALK-05 22 17
        o
       oo
-     o   m
-   hh  hhhhhhm
-  hhh  h@@@h@@h
-   hhhhhooh@@@hh
-     hhhhhhhohhhh
-      hhl@@@lhhhh
-      pppphhhhh hh
-       hhh php  hh
-           hhh  h
+     o   h
+   pp  pppppph
+  ppp  p@@@p@@p
+   ppppp  p@@@pp
+     ppppppp pppp
+      ppl@@@lpppp
+      mmmmppppp pp
+       ppp mpm  pp
+           ppp  p
 
 
 
@@ -86,15 +86,15 @@
 =FRAME ONI-WALK-06 22 17
        o
       oo
-     o  m
-   hh   hhhhhm
-  hhh  h@@hh@@h
-  hhhhhho@h@@@h
-    hhhhhhhhohhhh
-      hhl@@@lhhhh
-      ppphhhhhh hh
-       hhp ppp hhh
-        h  hh
+     o  h
+   pp   ppppph
+  ppp  p@@pp@@p
+  pppppp @p@@@p
+    pppppppp pppp
+      ppl@@@lpppp
+      mmmpppppp pp
+       ppm mmm ppp
+        p  pp
 
 
 
@@ -103,15 +103,15 @@
 =FRAME ONI-WALK-07 22 17
       oo
       o
-     o  m
-   ho   mhhhhm
-  hh  h@@@hh@@h
-  hhhhhho@h@@@h
-   hhhhhhhhhohhhh
-      hl@@@@lhhhh
-      phhh@hhhhhhh
-       hhppppp  h
-       hh  hh
+     o  h
+   po   hpppph
+  pp  p@@@pp@@p
+  pppppp @p@@@p
+   ppppppppp pppp
+      pl@@@@lpppp
+      mppp@ppppppp
+       ppmmmmm  p
+       pp  pp
 
 
 
@@ -120,15 +120,15 @@
 =FRAME ONI-WALK-08 22 17
       o
      oo
-    oo  m
-   ho  hmhhhmh
-  hh  h@@@h@@hh
-  hhhhhh@@h@@hh
-   hhhhhhhhohhhhh
-      hl@@@@lhhhh
-      phhhhhhhhhhh
-      phhppppp
-      hhh  hh
+    oo  h
+   po  phppphp
+  pp  p@@@p@@pp
+  pppppp@@p@@pp
+   pppppppp ppppp
+      pl@@@@lpppp
+      mppppppppppp
+      mppmmmmm
+      ppp  pp
 
 
 
@@ -137,14 +137,14 @@
 =FRAME ONI-WALK-09 22 17
      oo
     oo
-   oo  mm  hm
-  hh  h@hhhh@h
-  hh hh@@@@@@hh
-  hhhhhoohhohhhhh
-     hhl@@@@lhhhh
-     hhh@@@hhhhhh
-      pppppppp
-      hh   hh
+   oo  hh  ph
+  pp  p@pppp@p
+  pp pp@@@@@@pp
+  ppppp  pp ppppp
+     ppl@@@@lpppp
+     ppp@@@pppppp
+      mmmmmmmm
+      pp   pp
 
 
 
@@ -153,14 +153,14 @@
 =FRAME ONI-WALK-10 22 17
     oo
     o
-   o   mhhhmh
- hho  h@hhh@@h
- hh  hh@@h@@hhh
-  hhhhhoohhohhhhh
-     hhl@@@l@hhhh
-     hhh@@@hhhhhh
-      pppppppp
-      hh   hh
+   o   hppphp
+ ppo  p@ppp@@p
+ pp  pp@@p@@ppp
+  ppppp  pp ppppp
+     ppl@@@l@pppp
+     ppp@@@pppppp
+      mmmmmmmm
+      pp   pp
 
 
 
@@ -168,15 +168,15 @@
 
 =FRAME ONI-WALK-11 22 17
     oo
-   oo      m
-   o  mmhhhmh
- hh   @@hh@@@h
- hh  h@@@h@ohhhh
- hhhhhhohhhhhhhhh
-   h hhl@@@l@hhhh
-     hhh@@hhhpp hh
-      ppppphhp
-      hhh  h
+   oo      h
+   o  hhppphp
+ pp   @@pp@@@p
+ pp  p@@@p@ pppp
+ pppppp ppppppppp
+   p ppl@@@l@pppp
+     ppp@@pppmm pp
+      mmmmmppm
+      ppp  p
 
 
 
@@ -184,15 +184,15 @@
 
 =FRAME ONI-WALK-12 22 17
    oo
-   oo      m
-   o  mhhhhmh
- hh  h@@@h@@@h
- hh  hh@@h@ohhhh
- hhhhhhohhhhhhhhh
-   h hhl@@@@lhhhhh
-     hhhhhhpppp hh
-      ppppphh
-       hh
+   oo      h
+   o  hpppphp
+ pp  p@@@p@@@p
+ pp  pp@@p@ pppp
+ pppppp ppppppppp
+   p ppl@@@@lppppp
+     ppppppmmmm pp
+      mmmmmpp
+       pp
 
 
 
@@ -200,15 +200,15 @@
 
 =FRAME ONI-WALK-13 22 17
    oo
-   oo      m
-  oo  mhhhhhh
- hh  h@@@h@@@h
- hh  hh@@h@ohhhh
- hhhhhhhhhhhhhhhh
-   h hhl@@@@lhhhhh
-      hhhhhpppp hh
-      pph  hh   hh
-       hh
+   oo      h
+  oo  hpppppp
+ pp  p@@@p@@@p
+ pp  pp@@p@ pppp
+ pppppppppppppppp
+   p ppl@@@@lppppp
+      pppppmmmm pp
+      mmp  pp   pp
+       pp
 
 
 
@@ -216,15 +216,15 @@
 
 =FRAME ONI-WALK-14 22 17
    oo
-   oo      m
-   o  mmhhhmh
- hh  hh@@h@@@h
- hh  hh@@h@ohhhh
- hhhhhhhhhhhhhhhh
-   h hhhl@@@lhhhhh
-      hhhhhhppp hh
-      pphp hhh  hh
-       hh  hh
+   oo      h
+   o  hhppphp
+ pp  pp@@p@@@p
+ pp  pp@@p@ pppp
+ pppppppppppppppp
+   p pppl@@@lppppp
+      ppppppmmm pp
+      mmpm ppp  pp
+       pp  pp
 
 
 
@@ -233,14 +233,14 @@
 =FRAME ONI-WALK-15 22 17
     o
    oo
-   o   mhhhmh
- hho  h@@hh@@h
- hh  hh@@@@@ohhh
- hhhhhhhohhhhhhhh
-   h hhhl@@@lhhhh
-      hhh@hhhpp hh
-      pppppphh  hh
-       hhh hhh
+   o   hppphp
+ ppo  p@@pp@@p
+ pp  pp@@@@@ ppp
+ ppppppp pppppppp
+   p pppl@@@lpppp
+      ppp@pppmm pp
+      mmmmmmpp  pp
+       ppp ppp
 
 
 
@@ -248,15 +248,15 @@
 
 =FRAME ONI-WALK-16 22 17
     oo
-    o       m
-   o   mhhhhm
- hhh  h@@hh@@@
-  hh hhh@@h@ohhh
-  hhhhhhohhhhhhhh
-     hhhl@@@lhhhh
-      hhh@hhhhp hh
-      pppppphh  hh
-        hh  hh
+    o       h
+   o   hpppph
+ ppp  p@@pp@@@
+  pp ppp@@p@ ppp
+  pppppp pppppppp
+     pppl@@@lpppp
+      ppp@ppppm pp
+      mmmmmmpp  pp
+        pp  pp
 
 
 
@@ -264,15 +264,15 @@
 
 =FRAME ONI-HIT-01 22 17
      oo
-    oo m    m
-  ho   hhhhhmh
-  hh  h@@@@@@@h
-  hhhhhhohhoohhh
-  hhhhhhhhhhhhhhh
-      hhl@@@lhhhh
-      ppppppppp hh
-       hh  hhh  hh
-       hh  hhh
+    oo h    h
+  po   ppppphp
+  pp  p@@@@@@@p
+  pppppp pp  ppp
+  ppppppppppppppp
+      ppl@@@lpppp
+      mmmmmmmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
@@ -280,45 +280,45 @@
 
 =FRAME ONI-HIT-02 22 17
       oo
-     oom    m
-   hoo h@hhh@h
-  hh  h@@@h@@hh
-  hhhhhhohhhohhh
-   hhhhhl@@@lhhhh
-     hhhh@@@hhh hhhh
-      ppppppppp   hh
-       hhp hhh
-       hh  hhh
+     ooh    h
+   poo p@ppp@p
+  pp  p@@@p@@pp
+  pppppp ppp ppp
+   pppppl@@@lpppp
+     pppp@@@ppp pppp
+      mmmmmmmmm   pp
+       ppm ppp
+       pp  ppp
 
 
 
 =END
 
 =FRAME ONI-HIT-03 22 17
-       mo
-   hhoo@@@h@@@
-  hhh hh@@h@@hh
-  hhhhhhhhhhohh
-   hhhhhl@@@lhhhhhhhh
-     hhhhhhhhhh   h h
-     hppppppppp
-      phhpphhh
-       hh  hhh
+       ho
+   ppoo@@@p@@@
+  ppp pp@@p@@pp
+  pppppppppp pp
+   pppppl@@@lpppppppp
+     pppppppppp   p p
+     pmmmmmmmmm
+      mppmmppp
+       pp  ppp
 
 
 
 =END
 
 =FRAME ONI-HIT-04 22 17
-      om    m
-   hhoo@@hhh@@
-  hhh hh@@h@@hh
-  hhhhhhohhhohh
-   hhhhhl@@@lhhhhhhh
-     hhhhhhhhhh  hhhh
-     hppppppppp
-      phhpphhh
-       hh  hhh
+      oh    h
+   ppoo@@ppp@@
+  ppp pp@@p@@pp
+  pppppp ppp pp
+   pppppl@@@lppppppp
+     pppppppppp  pppp
+     pmmmmmmmmm
+      mppmmppp
+       pp  ppp
 
 
 
@@ -326,15 +326,15 @@
 
 =FRAME ONI-HIT-05 22 17
       o
-     oom    m
-   ho  hhhhhmh
-  hh  h@@@h@@@h
-  hh hhhoohoohh
-  hhhhhhl@@@lhhhh
-     hhhh@@@hhh hhhh
-      ppppppppp   hh
-      phhpphhh
-       hh  hhh
+     ooh    h
+   po  ppppphp
+  pp  p@@@p@@@p
+  pp ppp  p  pp
+  ppppppl@@@lpppp
+     pppp@@@ppp pppp
+      mmmmmmmmm   pp
+      mppmmppp
+       pp  ppp
 
 
 
@@ -342,15 +342,15 @@
 
 =FRAME ONI-HIT-06 22 17
      o
-    oo m    m
-   oo  hhhhhm
-  hh  h@@@h@@@h
-  hh hhhoohoohh
-  hhhhhhh@@@hhhhh
-     hhhl@@@lhh hhh
-      ppppppppp  hhh
-      phhpphhh
-       hh  hhh
+    oo h    h
+   oo  ppppph
+  pp  p@@@p@@@p
+  pp ppp  p  pp
+  ppppppp@@@ppppp
+     pppl@@@lpp ppp
+      mmmmmmmmm  ppp
+      mppmmppp
+       pp  ppp
 
 
 
@@ -358,15 +358,15 @@
 
 =FRAME ONI-HIT-07 22 17
      oo
-    oo m    m
-   oo  hhhhhm
-  hh  h@@@h@@@h
-  hh hhhoohoohhh
-  hhhhhhhhhhhhhhh
-      hhl@@@lhh hh
-      ppppppppp  hh
-       hhp hhh    h
-       hh  hhh
+    oo h    h
+   oo  ppppph
+  pp  p@@@p@@@p
+  pp ppp  p  ppp
+  ppppppppppppppp
+      ppl@@@lpp pp
+      mmmmmmmmm  pp
+       ppm ppp    p
+       pp  ppp
 
 
 
@@ -374,15 +374,15 @@
 
 =FRAME ONI-HIT-08 22 17
      oo
-    oo m    m
-   oo  hhhhhm
-  hh  h@@@h@@@h
-  hh hhhohhoohhh
-  hhhhhhhhhhhhhhh
-      hhl@@@lhh hh
-      ppppppppp hh
-       hh  hhh  hh
-       hh  hhh
+    oo h    h
+   oo  ppppph
+  pp  p@@@p@@@p
+  pp ppp pp  ppp
+  ppppppppppppppp
+      ppl@@@lpp pp
+      mmmmmmmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
@@ -391,15 +391,15 @@
 =FRAME ONI-HIT-09 22 17
      o
      o
-    o  m    m
-   oo  hhhhhmh
-  hh  h@@@h@@@h
-  hhhhhho@h@ohhh
-  hhhhhhhhhhhhhhh
-      h@l@@@lhhhh
-      phhhhhhpp hh
-       hh  hhp  hh
-       hh  hhh
+    o  h    h
+   oo  ppppphp
+  pp  p@@@p@@@p
+  pppppp @p@ ppp
+  ppppppppppppppp
+      p@l@@@lpppp
+      mppppppmm pp
+       pp  ppm  pp
+       pp  ppp
 
 
 
@@ -408,15 +408,15 @@
 =FRAME ONI-HIT-10 22 17
      o
      o
-    o  m    m
-   oo  hhhhhmh
-  hh  h@@@h@@@h
-  hhhhhhohhoohhh
-  hhhhhhhhhhhhhhh
-      h@l@@@lhhhh
-      pphhhhppp hh
-       hh  hhh  hh
-       hh  hhh
+    o  h    h
+   oo  ppppphp
+  pp  p@@@p@@@p
+  pppppp pp  ppp
+  ppppppppppppppp
+      p@l@@@lpppp
+      mmppppmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
@@ -424,15 +424,15 @@
 
 =FRAME ONI-HIT-11 22 17
      o
-    oo m    m
-  ho   hhhhhmh
-  hh  h@@@h@@@h
-  hhhhhhohhoohhh
-  hhhhhhhhhhhhhhh
-      hhl@@@lhhhh
-      ppppppppp hh
-       hh  hhh  hh
-       hh  hhh
+    oo h    h
+  po   ppppphp
+  pp  p@@@p@@@p
+  pppppp pp  ppp
+  ppppppppppppppp
+      ppl@@@lpppp
+      mmmmmmmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
@@ -440,15 +440,15 @@
 
 =FRAME ONI-HIT-12 22 17
      oo
-    oo m    m
-  ho   hhhhhmh
-  hh  h@@@@@@@h
-  hhhhhhohhoohhh
-  hhhhhhhhhhhhhhh
-      hhl@@@lhhhh
-      ppppppppp hh
-       hh  hhh  hh
-       hh  hhh
+    oo h    h
+  po   ppppphp
+  pp  p@@@@@@@p
+  pppppp pp  ppp
+  ppppppppppppppp
+      ppl@@@lpppp
+      mmmmmmmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
@@ -456,15 +456,15 @@
 
 =FRAME ONI-CHARGE-01 22 17
      oo
-    oo m    m
-  ho   hhhhhmh
-  hh  h@@@@@@@h
-  hhhhhhohhoohhh
-  hhhhhhhhhhhhhhh
-      hhl@@@lhhhh
-      ppppppppp hh
-       hh  hhh  hh
-       hh  hhh
+    oo h    h
+  po   ppppphp
+  pp  p@@@@@@@p
+  pppppp pp  ppp
+  ppppppppppppppp
+      ppl@@@lpppp
+      mmmmmmmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
@@ -473,15 +473,15 @@
 =FRAME ONI-CHARGE-02 22 17
      oo
      oo
-    o  m    m
-  hh   hhhhhmh
-  hh  h@@@h@@hh
-  hhhhhhohhoohhh
-   hhhhhhhhhhhhhh
-      hl@@@@lhhhh
-      ppppppppp hh
-       hh  hhh  hh
-       hh  hhh
+    o  h    h
+  pp   ppppphp
+  pp  p@@@p@@pp
+  pppppp pp  ppp
+   pppppppppppppp
+      pl@@@@lpppp
+      mmmmmmmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
@@ -490,15 +490,15 @@
 =FRAME ONI-CHARGE-03 22 17
       oo
      oo
-    oo m    m
-  hh   hhhhhm
-  hh  h@@hh@@hh
-   hhhhh@@@@hhhh
-    hhhhhhhhhhhhh
-     hhl@@@@lhhhh
-      phhhhhhhh hh
-       hhp php  hh
-       hh  hhh
+    oo h    h
+  pp   ppppph
+  pp  p@@pp@@pp
+   ppppp@@@@pppp
+    ppppppppppppp
+     ppl@@@@lpppp
+      mpppppppp pp
+       ppm mpm  pp
+       pp  ppp
 
 
 
@@ -507,15 +507,15 @@
 =FRAME ONI-CHARGE-04 22 17
        oo
       o
-    oo m    m
-  hhh  mmhhhm
-  hhh h@@hh@@hh
-   hhhh@@@@@@hh
-    hhhhohhohhhhh
-     hhl@@@@lhhhh
-      hhh@@hhhh hh
-      pppppppp  hh
-       hh  hhh
+    oo h    h
+  ppp  hhppph
+  ppp p@@pp@@pp
+   pppp@@@@@@pp
+    pppp pp ppppp
+     ppl@@@@lpppp
+      ppp@@pppp pp
+      mmmmmmmm  pp
+       pp  ppp
 
 
 
@@ -525,14 +525,14 @@
        oo
       oo
      o
-  hhh  mmhhhm
-   hh hhhhhh@h
-   hhhh@@@@@@hh
-    hhhoohhohhhhh
-     hhh@@@@hhhhh
-     hhl@@@lhhh hh
-      pppppppp  hhh
-       hh  hhh
+  ppp  hhppph
+   pp pppppp@p
+   pppp@@@@@@pp
+    ppp  pp ppppp
+     ppp@@@@ppppp
+     ppl@@@lppp pp
+      mmmmmmmm  ppp
+       pp  ppp
 
 
 
@@ -542,14 +542,14 @@
         oo
        oo
      oo
-   hhh m    m
-   hhhhhhhhhhh
-    hh@@@h@@@hh
-    hhhoohoohhhh
-     hhhhhhhhhhhhh
-     hhl@@@lhhh  hh
-     ppppppppp   hhh
-       hh  hhh
+   ppp h    h
+   ppppppppppp
+    pp@@@p@@@pp
+    ppp  p  pppp
+     ppppppppppppp
+     ppl@@@lppp  pp
+     mmmmmmmmm   ppp
+       pp  ppp
 
 
 
@@ -559,14 +559,14 @@
         ooo
        oo
       oo
-   hhh m    m
-    hhhhhhhmhh
-    hh@@hh@@hhh
-    hhh@@@@ohhhh
-     hhhhhhhhhhhhhh
-     hhl@@@lhhh  hhh
-     ppphhhpppp   hh
-       hh  hhh
+   ppp h    h
+    ppppppphpp
+    pp@@pp@@ppp
+    ppp@@@@ pppp
+     pppppppppppppp
+     ppl@@@lppp  ppp
+     mmmpppmmmm   pp
+       pp  ppp
 
 
 
@@ -576,14 +576,14 @@
          oo
        ooo
       oo
-   hhh m   m
-   hhhhmhhhmhh
-    hh@hhh@@hh
-    hh@@@@@@hhhh
-     hhohhohhhhhhh
-     hl@@@@lhhh  hhh
-     phhhhhhhpp   hh
-      phhp phh
+   ppp h   h
+   pppphppphpp
+    pp@ppp@@pp
+    pp@@@@@@pppp
+     pp pp ppppppp
+     pl@@@@lppp  ppp
+     mpppppppmm   pp
+      mppm mpp
 
 
 
@@ -593,14 +593,14 @@
          oo
         oo
       oo
-   hhhm    m
-   hhhhmhhhmhh
-    hh@hhhh@hh
-    hh@@@@@@hhhh
-     hoohhohhhhhhh
-     hh@@@@@hhh  hh
-     hl@@@@lhhp  hhh
-      pppppppp
+   ppph    h
+   pppphppphpp
+    pp@pppp@pp
+    pp@@@@@@pppp
+     p  pp ppppppp
+     pp@@@@@ppp  pp
+     pl@@@@lppm  ppp
+      mmmmmmmm
 
 
 
@@ -609,15 +609,15 @@
 =FRAME ONI-CHARGE-10 22 17
          oo
        ooo
-    hhoo
-    hh m   mm
-    hhhhhhhhhh
-    hh@@@@@@hhh
-    hhhohhoohhhhh
-     hhhhhhhhhhhhhh
-     hl@@@@lhhh  hhh
-     ppppppppp
-       hh   hh
+    ppoo
+    pp h   hh
+    pppppppppp
+    pp@@@@@@ppp
+    ppp pp  ppppp
+     pppppppppppppp
+     pl@@@@lppp  ppp
+     mmmmmmmmm
+       pp   pp
 
 
 
@@ -626,15 +626,15 @@
 =FRAME ONI-CHARGE-11 22 17
         ooo
        oo
-    hhoo
-    hh mm   m
-    hh@@hhh@hh
-     hh@@h@@hhh
-    hhhohhhohhhhh
-     hhl@@@lhhhhhhhh
-     hhh@@@hhhh   hh
-      ppppppppp
-       hh  hhh
+    ppoo
+    pp hh   h
+    pp@@ppp@pp
+     pp@@p@@ppp
+    ppp ppp ppppp
+     ppl@@@lpppppppp
+     ppp@@@pppp   pp
+      mmmmmmmmm
+       pp  ppp
 
 
 
@@ -644,15 +644,15 @@
 =FRAME ONI-CHARGE-12 22 17
          oo
        oo
-     hoo
-    hhh m   m
-    hh@@@h@@@h
-     hho@h@ohhh
-    hhhhhhhhhhhhhhhh
-     hhl@@@l@hhhhhhhh
-     phhhhhhhph
-      ppppppppp
-       hh  hhh
+     poo
+    ppp h   h
+    pp@@@p@@@p
+     pp @p@ ppp
+    pppppppppppppppp
+     ppl@@@l@pppppppp
+     mpppppppmp
+      mmmmmmmmm
+       pp  ppp
 
 
 
@@ -664,15 +664,15 @@
          o
         oo
        oo
-     hoo
-    hh hm  hm
-    hhh@@@@@@h
-     hhoohhohhh
-    hhhhhhhhhhhhhhhhh
-     hhl@@@lhhh   hhh
-     ppppppppph
-      phhpphhpp
-       hh  hhh
+     poo
+    pp ph  ph
+    ppp@@@@@@p
+     pp  pp ppp
+    ppppppppppppppppp
+     ppl@@@lppp   ppp
+     mmmmmmmmmp
+      mppmmppmm
+       pp  ppp
 
 
 
@@ -684,15 +684,15 @@
          o
         oo
        oo
-     hoo
-    hh @hhhhm
-    hhh@@@@@@hh
-     hhoohhoohh
-     hhl@@@@lhhhhhhhh
-     hhh@@@@hhh
-      ppppppppp
-      phhpphhhp
-       hh  hhh
+     poo
+    pp @pppph
+    ppp@@@@@@pp
+     pp  pp  pp
+     ppl@@@@lpppppppp
+     ppp@@@@ppp
+      mmmmmmmmm
+      mppmmpppm
+       pp  ppp
 
 
 
@@ -703,14 +703,14 @@
 =FRAME ONI-CHARGE-15 22 17
           oo
         ooo
-   hhhoom   m
-    hhhhhhhhhh
-    hhhh@@@@@@h
-    hhhhoohhohhhh
-      hhh@@@@hh hhhh
-      hhl@@@lhh   hhh
-      ppppppppp
-       hh  hhh
+   pppooh   h
+    pppppppppp
+    pppp@@@@@@p
+    pppp  pp pppp
+      ppp@@@@pp pppp
+      ppl@@@lpp   ppp
+      mmmmmmmmm
+       pp  ppp
 
 
 
@@ -719,14 +719,14 @@
 =END
 
 =FRAME ONI-CHARGE-16 22 17
-        mmhhhm
-      hhhhhhhmh
-   hhhhh@@@h@@@h
-  hhhhhhh@@h@@hhh
- hhh hhhhhhhhhhhhhh
-   o  hh@l@@@lh  hhh
-   oo ppppppppp   hh
-    oo hh  hhh
+        hhppph
+      ppppppphp
+   ppppp@@@p@@@p
+  ppppppp@@p@@ppp
+ ppp pppppppppppppp
+   o  pp@l@@@lp  ppp
+   oo mmmmmmmmm   pp
+    oo pp  ppp
      o
 
 
@@ -734,79 +734,79 @@
 =END
 
 =FRAME ONI-CHARGE-17 22 17
-        hmhhhmm
-       hhhhhhmh
-   hhhhhh@hhhh@h
-  hhhhhhh@@@@@@hh
- hhh hhhhhhhhohhhhh
-   o  hh@l@@@lh  hhh
-   oo  ppppphpp   hh
-    oo hh   h
+        phppphh
+       pppppphp
+   pppppp@pppp@p
+  ppppppp@@@@@@pp
+ ppp pppppppp ppppp
+   o  pp@l@@@lp  ppp
+   oo  mmmmmpmm   pp
+    oo pp   p
      o
 
 
 =END
 
 =FRAME ONI-CHARGE-18 22 17
-       hhmhhhmm
-    h hhhhhhhhhh
-  hhhhhhh@@hh@@hh
- hhh hhhho@h@@hhhh
-  ho  hhhh@@@@h  hh
-   oo phhl@@@lh   hh
+       pphppphh
+    p pppppppppp
+  ppppppp@@pp@@pp
+ ppp pppp @p@@pppp
+  po  pppp@@@@p  pp
+   oo mppl@@@lp   pp
     o
     oo
 
 =END
 
 =FRAME ONI-CHARGE-19 22 17
-         mhhh
-       hhmhhhmh
-   hhhhhhhhhhhhh
-  hhhhhh@@@@@@@hh
- hhh hhhhoohhohhhh
-   o  hhh@@@@@h  hh
-   oo ppplpphlp   hh
+         hppp
+       pphppphp
+   ppppppppppppp
+  pppppp@@@@@@@pp
+ ppp pppp  pp pppp
+   o  ppp@@@@@p  pp
+   oo mmmlmmplm   pp
     o
     oo
 
 =END
 
 =FRAME ONI-CHARGE-20 22 17
-        mmhhhm
-       hhhhhhmh
-   hhhhhhhhhhhhh
-  hhhhhh@@@@@@@hh
- hhh  hhhohhhohhhhh
-   o  hh@l@@@lh  hh
-   oo pppppphhp   hh
+        hhppph
+       pppppphp
+   ppppppppppppp
+  pppppp@@@@@@@pp
+ ppp  ppp ppp ppppp
+   o  pp@l@@@lp  pp
+   oo mmmmmmppm   pp
     o
     oo
 
 =END
 
 =FRAME ONI-CHARGE-21 22 17
-       hmhhhhm
-      hhhhhhhhh
-   hhhhh@@@h@@@h
-  hhhhhhho@h@ohhh
-  hh  hhhhhhhhh hhh
-    oohhl@@@@lh  hh
-     ooppppphpp   h
+       phpppph
+      ppppppppp
+   ppppp@@@p@@@p
+  ppppppp @p@ ppp
+  pp  ppppppppp ppp
+    ooppl@@@@lp  pp
+     oommmmmpmm   p
 
 
 
 =END
 
 =FRAME ONI-CHARGE-22 22 17
-        m   mm
-      hoohhhhh
-     ooo@@h@@@h
-  hhohhho@h@ohhhh
-  hh hhhhhhhhhhhhh
-      hhl@@@lhh hhh
-      ppppppppp  hh
-       hh  hhh
+        h   hh
+      pooppppp
+     ooo@@p@@@p
+  ppoppp @p@ pppp
+  pp ppppppppppppp
+      ppl@@@lpp ppp
+      mmmmmmmmm  pp
+       pp  ppp
 
 
 
@@ -815,15 +815,15 @@
 =FRAME ONI-CHARGE-23 22 17
       o
      oo
-    oo m
-    o  hmhhhm
-  hh  h@@@h@@@h
-  hh hhho@h@ohhh
-  hhhhhhhhhhhhhhh
-      h@l@@@lhhhh
-      phhhhhhhh hh
-       hhp php  hh
-       hh  hhh
+    oo h
+    o  phppph
+  pp  p@@@p@@@p
+  pp ppp @p@ ppp
+  ppppppppppppppp
+      p@l@@@lpppp
+      mpppppppp pp
+       ppm mpm  pp
+       pp  ppp
 
 
 
@@ -831,15 +831,15 @@
 
 =FRAME ONI-CHARGE-24 22 17
      oo
-    oo m    m
-  ho   hhhhhmh
-  hh  h@@@@@@@h
-  hhhhhhohhoohhh
-  hhhhhhhhhhhhhhh
-      hhl@@@lhhhh
-      ppppppppp hh
-       hh  hhh  hh
-       hh  hhh
+    oo h    h
+  po   ppppphp
+  pp  p@@@@@@@p
+  pppppp pp  ppp
+  ppppppppppppppp
+      ppl@@@lpppp
+      mmmmmmmmm pp
+       pp  ppp  pp
+       pp  ppp
 
 
 
