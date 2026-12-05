@@ -53,16 +53,15 @@ HERO = [
     ((244, 196, 164), 'o'),  # skin
     ((244, 216, 152), 'l'),  # straw hat
 ]
-# Light skin under the darkest brows and mouth, so the face has the widest
-# gap in shade; the eyes are left blank and show the paper.
+# The eyes are left blank and show the paper, so they read as white.
 ONI = [
-    ((237, 97, 75), 'p'),    # red skin, nose
+    ((237, 97, 75), 'h'),    # red skin, nose
     ((203, 75, 56), '@'),    # brows
     ((90, 200, 255), ' '),   # eyes, blank
     ((160, 69, 69), '@'),    # mouth
     ((124, 118, 112), '@'),  # club spikes
-    ((255, 206, 63), 'm'),   # loincloth, a shade apart from the skin
-    ((255, 221, 118), 'h'),  # horns
+    ((255, 206, 63), 'p'),   # loincloth, its own shade so it stands out from the skin
+    ((255, 221, 118), 'm'),  # horns
     ((179, 137, 89), 'o'),   # club
     ((250, 246, 231), 'l'),  # tusks
 ]
