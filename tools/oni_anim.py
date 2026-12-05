@@ -148,39 +148,33 @@ def arm(base, **bones):
     return out
 
 
-# The jumping chop, timed on the hero's CHARGE-V: frames 1-9 sink into a
-# crouch while the club rises and winds round behind the head, 10-14 leap
-# and arch back, 15-17 fold into the chop on the way down, 18 lands hard
-# with the club on the ground, 19-24 stand back up.
-# COIL holds the club over the head, tipped up towards the oni's left at
-# about 45 degrees (the hero's CHARGE-V blade, mirrored for the front view).
-COIL = {'upperarm.R': (15, 100, 0), 'forearm.R': (0, -90, 0),
-        'upperarm.L': (0, -30, 0), 'forearm.L': (0, -20, 0)}
-DEEP = arm(COIL, forearm_R=(-15, -95, 0))
-CHOP = {'upperarm.R': (115, 25, 0), 'forearm.R': (25, 0, 0), 'hand.R': (10, 0, 0),
-        'upperarm.L': (-20, -20, 0)}
+# The jumping diagonal chop, timed on the hero's CHARGE-V: frames 1-9 sink
+# into a crouch while the club rises over the right shoulder, tipped up and
+# out to the oni's right; 10-14 leap and arch back; 15-17 chop diagonally on
+# the way down, the club passing in front of the face (pointing at the camera
+# at 16) to end low at the oni's left front; 18 lands hard; 19-24 stand up.
+# Arm angles were solved by forward kinematics for each key's body pose, so
+# the club points where the slash needs it and the fist stays off the face.
+LEFT = {'upperarm.L': (0, -30, 0), 'forearm.L': (0, -20, 0)}
+COIL = arm(LEFT, upperarm_R=(105, 15, -20), forearm_R=(-120, 100, 0))
+DEEP = arm(LEFT, upperarm_R=(115, 20, -20), forearm_R=(-120, 100, 0))
+AIR = arm(LEFT, upperarm_R=(140, 20, 0), forearm_R=(-120, 90, 0))
+MID = {'upperarm.R': (150, 20, 60), 'forearm.R': (-110, 110, 0), 'upperarm.L': (-10, -35, 0)}
+DOWN = {'upperarm.R': (135, -20, 90), 'forearm.R': (-125, 130, 0), 'upperarm.L': (-20, -20, 0)}
+LAND = {'upperarm.R': (140, -20, 90), 'forearm.R': (-120, 120, 0), 'upperarm.L': (-20, -20, 0)}
 CHARGE = [
     (1, {}),
-    (4, crouch(25, body=(8, 0, -4),
-               **arm({}, upperarm_R=(8, 55, 0), forearm_R=(0, -45, 0)))),
-    (7, crouch(48, body=(16, 0, -12), **COIL)),
-    (9, crouch(55, body=(18, 0, -16), **DEEP)),
-    (10, crouch(45, 0.02, body=(12, 0, -14), **DEEP)),
-    # The forearm tips forward as the body arches, so the club stays up over
-    # the big head instead of disappearing behind it.
-    (12, crouch(30, 0.30, body=(-8, 0, -10),
-                **arm(DEEP, upperarm_R=(0, 105, 0), forearm_R=(15, -95, 0),
-                      upperarm_L=(0, -45, 0)))),
-    (14, crouch(35, 0.38, body=(-14, 0, -6),
-                **arm(DEEP, upperarm_R=(0, 105, 0), forearm_R=(30, -95, 0),
-                      upperarm_L=(0, -50, 0)))),
-    (15, crouch(30, 0.32, body=(6, 0, 6),
-                **arm({}, upperarm_R=(60, 80, 0), forearm_R=(0, -50, 0),
-                      upperarm_L=(-10, -35, 0)))),
-    (16, crouch(20, 0.20, -0.04, body=(26, 0, 12), **CHOP)),
-    (17, crouch(25, 0.07, -0.08, body=(32, 0, 14), **CHOP)),
-    (18, crouch(62, 0.0, -0.10, body=(38, 0, 14), **CHOP)),
-    (20, crouch(55, 0.0, -0.10, body=(34, 0, 12), **CHOP)),
+    (4, crouch(25, body=(8, 0, -8),
+               **arm({}, upperarm_R=(95, -15, 0), forearm_R=(-75, 60, 0)))),
+    (7, crouch(48, body=(14, 0, -20), **COIL)),
+    (9, crouch(55, body=(16, 0, -24), **DEEP)),
+    (10, crouch(45, 0.02, body=(12, 0, -22), **DEEP)),
+    (12, crouch(30, 0.30, body=(-8, 0, -18), **arm(AIR, upperarm_L=(0, -45, 0)))),
+    (14, crouch(35, 0.38, body=(-12, 0, -14), **arm(AIR, upperarm_L=(0, -50, 0)))),
+    (16, crouch(20, 0.20, -0.04, body=(20, 0, 5), **MID)),
+    (17, crouch(25, 0.07, -0.08, body=(30, 0, 20), **DOWN)),
+    (18, crouch(62, 0.0, -0.10, body=(38, 0, 25), **LAND)),
+    (20, crouch(55, 0.0, -0.10, body=(34, 0, 22), **LAND)),
     (24, {}),
 ]
 
