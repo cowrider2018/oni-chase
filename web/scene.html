@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<div id="info">SCENE PROTOTYPE &middot; 15&deg; camera &middot; road grid &middot; W run &middot; S back (guard) &middot; A D turn &middot; 12 fps</div>
+<div id="info">SCENE PROTOTYPE &middot; 15&deg; camera &middot; road grid &middot; tap W run &middot; tap S back (guard) &middot; tap A D turn 90&deg; &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="err"></div>
 <script src="scene.js"></script>
@@ -41,15 +41,9 @@
   }
   addEventListener('resize', fit);
 
-  // Held keys: W forward, S back (guard), A / D turn; arrow keys work too.
-  const KEY = {
-    KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back',
-    KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  };
-  const keys = new Set();
-  addEventListener('keydown', (e) => { if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); } });
-  addEventListener('keyup', (e) => { if (KEY[e.code]) keys.delete(KEY[e.code]); });
-  addEventListener('blur', () => keys.clear());
+  // Taps: W run / stop, S guard back / stop, A / D turn 90 degrees; arrows too.
+  const KEY = { KeyW: 'W', ArrowUp: 'W', KeyS: 'S', ArrowDown: 'S', KeyA: 'A', ArrowLeft: 'A', KeyD: 'D', ArrowRight: 'D' };
+  addEventListener('keydown', (e) => { if (KEY[e.code] && scene) { if (!e.repeat) scene.press(KEY[e.code]); e.preventDefault(); } });
 
   function draw(rows) {
     ctx.clearRect(0, 0, scene.width * cell, scene.height * cell);
@@ -70,8 +64,7 @@
       scene = Scene.create(txt);
       fit();
       setInterval(() => {
-        const move = (keys.has('fwd') ? 1 : 0) - (keys.has('back') ? 1 : 0);
-        scene.update(1 / FPS, move, (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0));
+        scene.update(1 / FPS);
         draw(scene.render());
       }, 1000 / FPS);
     })

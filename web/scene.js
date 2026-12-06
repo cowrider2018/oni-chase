@@ -49,25 +49,66 @@
   }
 
   // ---------- world ----------
-  // An open grid of roads: one road along z through every multiple of BLOCK
-  // in x, and one along x through every multiple of BLOCK in z, so a crossroads
-  // comes every four road widths. The blocks between them are forest, which
-  // cannot be entered.
-  const ROAD = 2.6;          // half width of the road, metres
-  const BLOCK = 4 * 2 * ROAD; // 20.8 m between neighbouring centre lines
+  // One winding road through a forest: straight stretches joined by single
+  // right-angle corners, each turning left or right at random. There are no
+  // forks or crossroads, so the only way on is along it. Stretches are 3 to 5
+  // STEPs long and start on a STEP grid, and the road never comes back within
+  // CLEAR of itself, so the forest between two stretches is always deep. The
+  // road meets the forest directly, with no curb or verge.
+  const ROAD = 2.6;                              // half width of the road, metres
+  const STEP = 4 * ROAD;                         // 10.4 m
+  const CLEAR = 2 * STEP;                        // closest two stretches' centre lines come
+  const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];  // +z, +x, -z, -x: dir + 1 turns right
 
-  // Road coordinates of a ground point: u across the road (+ to the right of
-  // the direction of travel, +z or +x), v the distance along it. The nearer
-  // road wins, so the two roads split a crossroads along its diagonals.
-  function roadUV(x, z) {
-    const ax = x - Math.round(x / BLOCK) * BLOCK;   // off the nearest road along z
-    const az = z - Math.round(z / BLOCK) * BLOCK;   // off the nearest road along x
-    return Math.abs(ax) <= Math.abs(az) ? { u: ax, v: z } : { u: -az, v: x };
+  function segEnd(g) { return { x: g.x + DIRS[g.dir][0] * g.len, z: g.z + DIRS[g.dir][1] * g.len }; }
+
+  // Whether (x, z) lies within m of a stretch's centre line, the stretch also
+  // lengthened by m at both ends so that corners are square.
+  function inStretch(g, x, z, m) {
+    const [dx, dz] = DIRS[g.dir], rx = x - g.x, rz = z - g.z;
+    const along = rx * dx + rz * dz;
+    return Math.abs(rx * dz - rz * dx) < m && along > -m && along < g.len + m;
+  }
+
+  function stretchBox(g) {
+    const e = segEnd(g);
+    return [Math.min(g.x, e.x), Math.max(g.x, e.x), Math.min(g.z, e.z), Math.max(g.z, e.z)];
+  }
+  function boxGap(A, B) {
+    return Math.hypot(Math.max(0, A[0] - B[1], B[0] - A[1]), Math.max(0, A[2] - B[3], B[2] - A[3]));
+  }
+
+  // The road, laid out ahead on demand. Each corner turns a random way unless
+  // that would bring the road back near itself, now or one stretch later.
+  function makePath(rand) {
+    const segs = [{ x: 0, z: 0, dir: 0, len: 4 * STEP }];
+    const clear = (g, skip) => segs.every((h, i) => i === skip || boxGap(stretchBox(g), stretchBox(h)) >= CLEAR);
+    const after = (prev, turn, len) => { const e = segEnd(prev); return { x: e.x, z: e.z, dir: (prev.dir + turn + 4) % 4, len }; };
+    function grow() {
+      const prev = segs[segs.length - 1];
+      const len = STEP * (3 + Math.floor(rand() * 3));
+      const first = rand() < 0.5 ? -1 : 1;
+      for (const turn of [first, -first]) {
+        const g = after(prev, turn, len);
+        if (!clear(g, segs.length - 1)) continue;
+        if (![-1, 1].some((t) => clear(after(g, t, 3 * STEP), -1))) continue;
+        segs.push(g);
+        return;
+      }
+      segs.push(after(prev, first, len));      // boxed in: cannot happen with the look-ahead
+    }
+    function ensure(k) { while (segs.length <= k) grow(); }
+    // Stretches with any part within r of (x, z).
+    function near(x, z, r) {
+      return segs.filter((g) => boxGap(stretchBox(g), [x, x, z, z]) < r);
+    }
+    return { segs, ensure, near };
   }
 
   // Ground: blank road, dotted forest floor.
-  function groundDark(x, z) {
-    return Math.abs(roadUV(x, z).u) < ROAD ? 0 : 2;
+  function groundDark(near, x, z) {
+    for (const g of near) if (inStretch(g, x, z, ROAD)) return 0;
+    return 2;
   }
 
   // Billboard props: primitives in metres, x right, y up from the base point.
@@ -102,18 +143,18 @@
   for (const k in PROPS) PROPS[k].bounds = primBounds(PROPS[k]);
 
   // Pines stand on a square lattice aligned with the axes, PINE_GAP apart.
-  // PINE_GAP divides BLOCK, with the lattice offset by half a gap, so every
+  // PINE_GAP divides STEP, with the lattice offset by half a gap, so every
   // road edge has the same first row of trunks 3.25 m from the centre line
-  // (0.65 m off the edge), mirrored on both sides, and each block holds 12 x 12.
-  const PINE_GAP = BLOCK / 16, EDGE = 0.4;   // 1.3 m; trunks keep at least EDGE metres off the road
-  function propsNear(cx, cz, r) {
+  // (0.65 m off the edge), mirrored on both sides.
+  const PINE_GAP = STEP / 8, EDGE = 0.4;     // 1.3 m; trunks keep at least EDGE metres off the road
+  function propsNear(near, cx, cz, r) {
     const out = [];
     const i0 = Math.floor((cx - r) / PINE_GAP), i1 = Math.ceil((cx + r) / PINE_GAP);
     const j0 = Math.floor((cz - r) / PINE_GAP), j1 = Math.ceil((cz + r) / PINE_GAP);
     for (let i = i0; i <= i1; i++) {
       for (let j = j0; j <= j1; j++) {
         const x = (i + 0.5) * PINE_GAP, z = (j + 0.5) * PINE_GAP;
-        if (Math.abs(roadUV(x, z).u) < ROAD + EDGE) continue;
+        if (near.some((g) => inStretch(g, x, z, ROAD + EDGE))) continue;
         out.push({ kind: 'pine', x, z, scale: 1 });
       }
     }
@@ -132,12 +173,14 @@
   }
 
   // ---------- camera and frame ----------
-  // The hero moves on (x, z) with a heading (radians, 0 = +z, positive turns
-  // right). The camera sits behind and above the hero and looks along the heading.
-  // Standing still is the rest state: move 1 runs forward, move -1 steps back
-  // behind a raised guard, and turning works in any of the three. Turning,
-  // on the spot or running, plays the leaning TURN-L / TURN-R run; stepping
-  // back keeps the guard up.
+  // The hero always stands on the road's centre line, at a distance s along
+  // stretch k, with a heading (radians, 0 = +z, positive turns right). The
+  // camera sits behind and above the hero and looks along the heading.
+  // Keys are taps (press), not held: W runs or stops, S steps back behind a
+  // raised guard or stops, and A / D turn 90 degrees, smoothly over TURN_TIME,
+  // playing the leaning TURN-L / TURN-R. The hero only moves while facing
+  // along the road: running into a corner stops there, still set to run, and
+  // turning the road's way sets them off again.
   function create(animTxt, opts = {}) {
     const W = opts.width || 120, H = opts.height || 80;
     const F = opts.focal || 56;                  // columns per unit of ray slope
@@ -146,7 +189,8 @@
     const PITCH = (opts.pitch ?? 15) * Math.PI / 180;
     const SPEED = opts.speed ?? 5;               // running, metres per second
     const BACK = opts.backSpeed ?? 1.2;          // stepping back behind the guard
-    const TURN = (opts.turnRate ?? 75) * Math.PI / 180;   // radians per second
+    const TURN_TIME = opts.turnTime ?? 1;        // seconds per 90-degree turn
+    const QUARTER = Math.PI / 2;
     const FAR = opts.far || 90;
     const SS = 3;                                // supersamples per cell edge
     const sinP = Math.sin(PITCH), cosP = Math.cos(PITCH);
@@ -178,147 +222,63 @@
 
     const dark = new Int8Array(W * H);
 
-    // Oni (opts.oni: an oni sheet drawn in the same cells as the hero's sheet).
-    // They walk the centre lines of the road grid and pick a new way at every
-    // crossroads, never straight back. When the hero passes the middle of a
-    // stretch of road, one is set on the left or right branch of the
-    // crossroads ahead, ONI_AT of the way out, walking towards the crossroads:
-    // the forest still hides it there, so it never pops into view but comes
-    // round the corner soon after. It waits there, not yet drawn, until a
-    // frame in which it would not show at all (the tops of the pines leave
-    // gaps a head can show through), so it is never seen appearing. If the
-    // hero instead takes the opposite
-    // branch and gets ONI_QUIT of the way along it, that oni is taken away.
-    // One that wanders far off leaves.
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
-    const oniAnim = opts.oni ? parseAnim(opts.oni) : null;
-    const oniWalk = oniAnim ? takeFrames(oniAnim, 'ONI-WALK') : [];
-    if (oniAnim && !oniWalk.length) throw new Error('oni sheet has no ONI-WALK take');
-    const ONI_SPEED = opts.oniSpeed ?? 1.4;      // metres per second
-    const ONI_AT = 0.6, ONI_QUIT = 0.8;          // fractions of a stretch from the crossroads
-    const ONI_GONE = FAR + BLOCK;                // leaves past this far from the hero
-    const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-    const onis = [], waiting = [];
-    let oniFoot = 0, oniMid = 0;
-    if (oniWalk.length) {
-      const ow = oniWalk[0].w;
-      let x0 = ow, x1 = 0;
-      for (const f of oniWalk) for (let i = 0; i < f.dark.length; i++) if (f.dark[i]) {
-        const x = i % ow;
-        oniFoot = Math.max(oniFoot, (i / ow) | 0); x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+    const path = makePath(rand);
+    const state = { k: 0, s: 6, x: 0, z: 6, heading: 0, turning: 0, t: 0, move: 0, take: 'idle' };
+
+    // A tap: 'W', 'S', 'A' or 'D'.
+    function press(key) {
+      if (key === 'W') state.move = state.move < 0 ? 0 : 1;
+      else if (key === 'S') state.move = state.move > 0 ? 0 : -1;
+      else if ((key === 'A' || key === 'D') && !state.turning) state.turning = (key === 'A' ? -1 : 1) * QUARTER;
+    }
+
+    // Walk d metres along the centre line in direction dm (an index into
+    // DIRS), crossing a corner only onto the stretch that goes that way.
+    // Returns the metres actually walked.
+    function walk(dm, d) {
+      const d0 = d;
+      for (let n = 0; d > 1e-9 && n < 8; n++) {
+        let g = path.segs[state.k];
+        if (state.s >= g.len - 1e-9) {
+          path.ensure(state.k + 1);
+          if (path.segs[state.k + 1].dir === dm) { state.k++; state.s = 0; g = path.segs[state.k]; }
+        }
+        if (state.s <= 1e-9 && state.k > 0 && dm === (path.segs[state.k - 1].dir + 2) % 4) {
+          state.k--; g = path.segs[state.k]; state.s = g.len;
+        }
+        if (dm === g.dir && state.s < g.len - 1e-9) {
+          const t = Math.min(g.len - state.s, d); state.s += t; d -= t;
+        } else if (dm === (g.dir + 2) % 4 && state.s > 1e-9) {
+          const t = Math.min(state.s, d); state.s -= t; d -= t;
+        } else break;
       }
-      oniMid = (x0 + x1 + 1) / 2;
+      const g = path.segs[state.k];
+      state.x = g.x + DIRS[g.dir][0] * state.s;
+      state.z = g.z + DIRS[g.dir][1] * state.s;
+      return d0 - d;
     }
 
-    // Start on the centre line, facing along the road.
-    const state = { x: 0, z: 6, heading: 0, t: 0, move: 0, turn: 0, take: 'idle' };
-    const KEEP_OUT = ROAD - 0.35;                // the hero's feet stay on the paving
-
-    function takeFor(move, turn) {
-      if (move < 0) return 'guard';
-      if (turn) return turn < 0 ? 'left' : 'right';
-      return move > 0 ? 'run' : 'idle';
-    }
-
-    // Advance dt seconds. move: 1 forward, 0 stand, -1 back; turn: -1 left, 0, 1 right.
-    function update(dt, move, turn) {
-      const take = takeFor(move, turn);
+    // Advance dt seconds.
+    function update(dt) {
+      let turn = 0, walked = 0;
+      if (state.turning) {
+        const a = Math.sign(state.turning) * Math.min(QUARTER / TURN_TIME * dt, Math.abs(state.turning));
+        state.heading += a;
+        state.turning -= a;
+        turn = Math.sign(a);
+        if (Math.abs(state.turning) < 1e-9) { state.turning = 0; state.heading = Math.round(state.heading / QUARTER) * QUARTER; }
+      } else if (state.move) {
+        const hd = ((Math.round(state.heading / QUARTER) % 4) + 4) % 4;
+        walked = walk(state.move > 0 ? hd : (hd + 2) % 4, (state.move > 0 ? SPEED : BACK) * dt);
+      }
+      const take = turn ? (turn < 0 ? 'left' : 'right') : state.move < 0 ? 'guard' : walked ? 'run' : 'idle';
       // A new take starts from its first frame; RUN and the turns share the leg
       // cycle, so switching between them keeps the stride going.
       const runs = (k) => k === 'run' || k === 'left' || k === 'right';
       if (take !== state.take && !(runs(take) && runs(state.take))) state.t = 0;
       state.take = take;
-      state.move = move;
-      state.turn = turn;
-      state.heading += turn * TURN * dt;
-      const v = move > 0 ? SPEED : move < 0 ? -BACK : 0;
-      const px = state.x, pz = state.z;
-      state.x += Math.sin(state.heading) * v * dt;
-      state.z += Math.cos(state.heading) * v * dt;
-      // The forest cannot be entered: a step that would leave the road is undone.
-      if (Math.abs(roadUV(state.x, state.z).u) > KEEP_OUT) { state.x = px; state.z = pz; }
       state.t += dt;
-      if (oniAnim) plantOni(onRoad(px, pz), onRoad(state.x, state.z));
-      updateOnis(dt);
-    }
-
-    function oniPos(o) {
-      const [dx, dz] = DIRS[o.dir], k = o.s / BLOCK;
-      return { x: (o.i + dx * k) * BLOCK, z: (o.j + dz * k) * BLOCK };
-    }
-
-    // Whether the oni would change the current frame.
-    function wouldShow(o) {
-      const without = render().join('');
-      onis.push(o);
-      const withOni = render().join('');
-      onis.pop();
-      return withOni !== without;
-    }
-
-    // Which road a point is on (the nearer one at a crossroads): alongZ, the
-    // index of its line, and v the distance along it.
-    function onRoad(x, z) {
-      const ax = x - Math.round(x / BLOCK) * BLOCK, az = z - Math.round(z / BLOCK) * BLOCK;
-      return Math.abs(ax) <= Math.abs(az)
-        ? { alongZ: true, line: Math.round(x / BLOCK), v: z }
-        : { alongZ: false, line: Math.round(z / BLOCK), v: x };
-    }
-
-    // Called with the hero's road position before and after a step. Crossing
-    // the middle of a stretch sets an oni at the crossroads ahead, one per
-    // crossroads at a time.
-    function plantOni(r0, r1) {
-      if (r0.alongZ !== r1.alongZ || r0.line !== r1.line || r0.v === r1.v) return;
-      const h0 = Math.floor(r0.v / BLOCK - 0.5), h1 = Math.floor(r1.v / BLOCK - 0.5);
-      if (h0 === h1) return;
-      const n = r1.v > r0.v ? h1 + 1 : h0;       // the crossroads ahead, along this road
-      const ni = r1.alongZ ? r1.line : n, nj = r1.alongZ ? n : r1.line;
-      if (onis.concat(waiting).some((o) => o.home.i === ni && o.home.j === nj)) return;
-      const sides = r1.alongZ ? [1, 3] : [0, 2];
-      const side = sides[Math.floor(rand() * 2)];
-      const o = {
-        i: ni + DIRS[side][0], j: nj + DIRS[side][1], dir: (side + 2) % 4,
-        s: (1 - ONI_AT) * BLOCK, t: rand() * 2, home: { i: ni, j: nj, side },
-      };
-      waiting.push(o);
-    }
-
-    // The hero is ONI_QUIT of the way down the branch opposite the oni's.
-    function tookOtherWay(o) {
-      const h = o.home, [dx, dz] = DIRS[(h.side + 2) % 4];
-      const rx = state.x - h.i * BLOCK, rz = state.z - h.j * BLOCK;
-      const along = rx * dx + rz * dz, across = rx * dz - rz * dx;
-      return Math.abs(across) < ROAD && along >= ONI_QUIT * BLOCK && along <= BLOCK;
-    }
-
-    function updateOnis(dt) {
-      for (const o of onis) {
-        o.s += ONI_SPEED * dt;
-        o.t += dt;
-        while (o.s >= BLOCK) {
-          o.s -= BLOCK;
-          o.i += DIRS[o.dir][0]; o.j += DIRS[o.dir][1];
-          const ways = [0, 1, 2, 3].filter((d) => d !== (o.dir + 2) % 4);
-          o.dir = ways[Math.floor(rand() * ways.length)];
-        }
-      }
-      for (let k = onis.length - 1; k >= 0; k--) {
-        const p = oniPos(onis[k]);
-        if (Math.hypot(p.x - state.x, p.z - state.z) > ONI_GONE || tookOtherWay(onis[k])) onis.splice(k, 1);
-      }
-      for (let k = waiting.length - 1; k >= 0; k--) {
-        const o = waiting[k];
-        if (tookOtherWay(o)) waiting.splice(k, 1);
-        else if (!wouldShow(o)) { waiting.splice(k, 1); onis.push(o); }
-      }
-    }
-
-    // Draw an oni at the size of its sheet, whatever its depth: shrunk, its
-    // few cells could no longer be read.
-    function drawOni(o, sx, sy) {
-      const f = oniWalk[Math.floor(o.t * 12 + 1e-6) % oniWalk.length];
-      stamp(f.dark, Math.round(sx - oniMid), Math.round(sy - oniFoot - 1), f.w, f.h);
     }
 
     function camera() {
@@ -334,7 +294,7 @@
       return { sx: cx + F * lx / d, sy: cy - FY * up / d, d };
     }
 
-    function drawGround(c) {
+    function drawGround(c, near) {
       for (let row = 0; row < H; row++) {
         for (let col = 0; col < W; col++) {
           let s = 0, n = 0, sky = 0;
@@ -348,7 +308,7 @@
               const lx = t * (col + (b + 0.5) / SS - cx) / F;
               const lz = t * (cosP - v * sinP);
               const x = c.x + lx * c.rx + lz * c.fx, z = c.z + lx * c.rz + lz * c.fz;
-              s += groundDark(x, z);
+              s += groundDark(near, x, z);
             }
           }
           dark[row * W + col] = sky === n ? 0 : Math.round(s / (n - sky));
@@ -435,16 +395,14 @@
 
     function render() {
       const c = camera();
-      drawGround(c);
+      path.ensure(state.k + 3);                  // 3 stretches are at least FAR
+      const near = path.near(c.x, c.z, FAR + ROAD + EDGE);
+      drawGround(c, near);
       drawStar(c);
       const items = [];
-      for (const p of propsNear(c.x, c.z, FAR)) {
+      for (const p of propsNear(near, c.x, c.z, FAR)) {
         const q = project(c, p.x, 0, p.z);
         if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
-      }
-      for (const o of onis) {
-        const p = oniPos(o), q = project(c, p.x, 0, p.z);
-        if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ kind: 'oni', o, ...q });
       }
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
@@ -452,7 +410,6 @@
       const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
-        else if (it.kind === 'oni') drawOni(it.o, it.sx, it.sy);
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
@@ -475,7 +432,7 @@
       return rows;
     }
 
-    return { width: W, height: H, state, onis, waiting, oniPos, update, render, gallery, camHeight: camH, roadUV };
+    return { width: W, height: H, state, path, press, update, render, gallery, camHeight: camH };
   }
 
   return { create, SHADES, PROPS };
