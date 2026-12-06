@@ -94,7 +94,7 @@ SHEETS = {
     'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75), HERO, HERO_SHARES, None),
     'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75), HERO, HERO_SHARES, None),
     # Six 80x25 windows tiled 2 high by 3 wide make one 240x50 screen of
-    # 80-column cells; with the same view as one window, RUN is 26 cells tall.
+    # 80-column cells; at twice one window's detail, RUN is 26 cells tall.
     'hero80x6.txt': ('back', BACK_TAKES, (26, 2.4, 1), HERO, HERO_SHARES, None),
     'anim_side.txt': ('side', ['RUN'], None, HERO, HERO_SHARES, None),
     'oni40.txt': ('front', ONI_TAKES, (13, 1.2, 1), ONI, ONI_SHARES, ONI_TUSK),

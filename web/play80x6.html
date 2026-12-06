@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 x 80x25 Play Test</title>
+<style>
+  :root { --paper: #d8d1aa; --screen: #e2dcb9; --ink4: #6f6b42; --ink5: #8a8558; }
+  html, body { margin: 0; height: 100%; background: var(--paper); }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  #info, #state { font: 700 12px Consolas, "Courier New", monospace; color: var(--ink4); margin: 4px 0; }
+  #state { color: var(--ink5); }
+  #wall { display: grid; grid-template-columns: repeat(3, auto); }
+  canvas { background: var(--screen); outline: 1px solid var(--ink5); }
+  #err { position: fixed; left: 1em; bottom: 1em; color: #6b2a1a; font: 14px monospace; }
+</style>
+</head>
+<body>
+<div id="info">6 &times; 80&times;25 PLAY TEST &middot; 3 wide &times; 2 high &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 45&deg; &middot; U light / I heavy vertical: split a log &middot; J light / K heavy horizontal: break nothing &middot; 12 fps</div>
+<div id="wall"></div>
+<div id="state"></div>
+<div id="err"></div>
+<script src="scene.js"></script>
+<script>
+  // Six 80x25 text screens tiled 3 wide by 2 high make one 240x50 screen,
+  // larger than any one original text mode allows. The scene renders once at
+  // 240x50 and each window draws its own 80x25 block of it. The wall is wider
+  // than one screen (2:1 against 4:3), so it keeps one screen's vertical view
+  // at twice the detail across and down, and sees 1.5 times as wide.
+  const COLS = 80, ROWS = 25, ASPECT = 2.4, FPS = 12;
+  const WIN_X = 3, WIN_Y = 2, GAP = 6;            // windows across and down; px between them
+  const W = COLS * WIN_X, H = ROWS * WIN_Y;
+  const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
+  const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72', o: '#5c5935' };
+  const wall = document.getElementById('wall');
+  wall.style.gap = GAP + 'px';
+  const wins = [];
+  for (let j = 0; j < WIN_Y; j++) for (let i = 0; i < WIN_X; i++) {
+    const cv = document.createElement('canvas');
+    wall.appendChild(cv);
+    wins.push({ col0: i * COLS, row0: j * ROWS, ctx: cv.getContext('2d'), cv });
+  }
+  let scene, cw, lastRows;
+
+  function fit() {
+    cw = Math.max(3, Math.floor(Math.min(
+      (innerWidth * 0.96 - GAP * (WIN_X - 1)) / W,
+      ((innerHeight - 70) * 0.96 - GAP * (WIN_Y - 1)) / (H * ASPECT))));
+    const ch = cw * ASPECT, dpr = window.devicePixelRatio || 1;
+    for (const w of wins) {
+      w.cv.width = COLS * cw * dpr;
+      w.cv.height = ROWS * ch * dpr;
+      w.cv.style.width = COLS * cw + 'px';
+      w.cv.style.height = ROWS * ch + 'px';
+      // 80-column glyphs are tall and narrow like the PC's: size the font to
+      // the cell width, then stretch it vertically to fill the 1:2.4 cell.
+      w.ctx.setTransform(dpr, 0, 0, dpr * STRETCH, 0, 0);
+      w.ctx.font = `700 ${cw * GLYPH}px Consolas, "Courier New", monospace`;
+      w.ctx.textAlign = 'center';
+      w.ctx.textBaseline = 'middle';
+    }
+    if (lastRows) draw(lastRows);        // resizing clears the canvases
+  }
+  addEventListener('resize', fit);
+
+  // Keys queue up like the GW-BASIC keyboard buffer (auto-repeat included);
+  // each frame takes one and clears the rest.
+  const queue = [];
+  addEventListener('keydown', (e) => {
+    const k = e.key.toUpperCase();
+    if ('WASDUJIK'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
+  });
+
+  // Each window prints its own 80x25 block of the 240x50 frame.
+  function draw(rows) {
+    lastRows = rows;
+    const ch = cw * ASPECT;
+    for (const w of wins) {
+      const ctx = w.ctx;
+      ctx.clearRect(0, 0, COLS * cw, ROWS * ch / STRETCH);
+      for (let y = 0; y < ROWS; y++) {
+        const r = rows[w.row0 + y];
+        for (let x = 0; x < COLS; x++) {
+          const c = r[w.col0 + x], ink = INK[c];
+          if (!ink) continue;
+          ctx.fillStyle = ink;
+          ctx.fillText(c, x * cw + cw / 2, (y * ch + ch / 2) / STRETCH);
+        }
+      }
+    }
+  }
+
+  function frame() {
+    if (queue.length) { scene.press(queue[0]); queue.length = 0; }
+    scene.update(1 / FPS);
+    draw(scene.render());
+    const st = scene.state;
+    const deg = ((Math.round(st.heading / (Math.PI / 4)) % 8 + 8) % 8) * 45;
+    document.getElementById('state').textContent =
+      `${st.crash ? 'CRASH' : st.take.toUpperCase()} · heading ${deg}° · stretch ${st.k} · ${SHEET}`;
+  }
+
+  const SHEET = 'hero80x6.txt';
+  const load = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error('cannot load ' + f); return r.text(); });
+  load(SHEET)
+    .then((txt) => {
+      // play80.html's focal length at WIN_Y times the detail, so the vertical
+      // view is the same; the feet stand on the lower row of what is row 23 there.
+      scene = Scene.create(txt, { width: W, height: H, aspect: ASPECT, focal: 56 * COLS / 120 * WIN_Y, footRow: (ROWS - 2) * WIN_Y + WIN_Y - 1 });
+      fit();
+      frame();
+      setInterval(frame, 1000 / FPS);
+    })
+    .catch((e) => { document.getElementById('err').textContent = String(e.message || e); });
+</script>
+</body>
+</html>
