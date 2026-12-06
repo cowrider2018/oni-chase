@@ -114,21 +114,23 @@
   // Billboard props: primitives in metres, x right, y up from the base point.
   // dark may be a number or a function of local (x, y). thin parts claim a
   // cell at low coverage so poles stay one unbroken line.
-  // The forest is a bamboo grove of one kind of culm, all the same size: a
-  // tall thin pole ringed by a dark node every BAMBOO_NODE metres, with a
-  // light tuft of leaves at the top leaning off to each side.
-  const BAMBOO_NODE = 0.9;
+  // The forest is a bamboo grove of one kind of culm, all the same size and
+  // as low as the old pines (2.8 m): a thin pole ringed by a dark node every
+  // BAMBOO_NODE metres, with a light tuft of leaves at the top leaning off to
+  // each side.
+  const BAMBOO_NODE = 0.6, GROVE_TOP = 2.8;
   const PROPS = {
     bamboo: [
-      { rect: [-0.05, 0, 0.05, 5.4], dark: (x, y) => (y % BAMBOO_NODE < 0.12 ? 5 : 3), thin: true },
-      { tri: [-0.5, 4.3, 0.05, 4.3, -0.05, 5.2], dark: 2 },
-      { tri: [-0.05, 4.7, 0.5, 4.7, 0.05, 5.6], dark: 2 },
+      { rect: [-0.05, 0, 0.05, 2.7], dark: (x, y) => (y % BAMBOO_NODE < 0.1 ? 5 : 3), thin: true },
+      { tri: [-0.4, 2.1, 0.05, 2.1, -0.05, 2.6], dark: 2 },
+      { tri: [-0.05, 2.3, 0.4, 2.3, 0.05, 2.8], dark: 2 },
     ],
-    // An obstacle: a broad tree grown in the middle of the road, its crown
-    // spanning the road's width; cut down, it leaves a stump.
+    // An obstacle: a broad tree grown in the middle of the road, 1.5 times
+    // as tall as the grove (4.2 m), its crown spanning the road's width; cut
+    // down, it leaves a stump.
     tree: [
-      { rect: [-0.25, 0, 0.25, 3.2], dark: 5 },
-      { ell: [0, 3.6, 2.4, 1.1], dark: (x) => (x < 0 ? 3 : 4) },
+      { rect: [-0.25, 0, 0.25, 2.8], dark: 5 },
+      { ell: [0, 3.35, 2.4, 0.85], dark: (x) => (x < 0 ? 3 : 4) },
     ],
     stump: [
       { rect: [-0.25, 0, 0.25, 0.35], dark: 5 },
@@ -257,7 +259,7 @@
     const BLOWS = { J: { take: 'slashV', cuts: 'log' }, K: { take: 'slashH', cuts: 'tree' } };
     const BLOW = 6, REACH = 3, BODY = 0.5;
     const OBST_MIN = 12, OBST_EDGE = 10, OBST_START = 20;   // the first stretch gives a run-up
-    const LOG_WAKE = 14, LOG_DROP = 6, LOG_ROLL = 1.5, LOG_R = 0.3, LOG_TOP = 5.4;
+    const LOG_WAKE = 14, LOG_DROP = 6, LOG_ROLL = 1.5, LOG_R = 0.3, LOG_TOP = GROVE_TOP;
     const CRASH = 24;
     const obstacles = [];                        // per stretch
     function obstaclesOf(k) {
