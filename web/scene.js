@@ -509,8 +509,12 @@
       const p = o.phase === 'drop' ? 1 - (o.n + 1) / LOG_DROP : 0;
       const y = LOG_R + LOG_TOP * p * p;
       const bx = g.x + dx * o.s, bz = g.z + dz * o.s, half = ROAD + 0.4;
+      // Step well under one column at the log's depth, so no column is skipped
+      // however fine the screen.
+      const mid = project(c, bx, y, bz);
+      const du = mid.d > 0.6 ? Math.min(0.04, 0.4 * mid.d / F) : 0.04;
       let last = null;
-      for (let u = -half; u <= half; u += 0.04) {
+      for (let u = -half; u <= half; u += du) {
         const x = bx + dz * u, z = bz - dx * u;
         const top = project(c, x, y + LOG_R, z), bot = project(c, x, y - LOG_R, z);
         if (top.d < 0.6 || bot.d < 0.6) continue;
