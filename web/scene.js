@@ -196,7 +196,6 @@
     if (oniAnim && !oniWalk.length) throw new Error('oni sheet has no ONI-WALK take');
     const ONI_SPEED = opts.oniSpeed ?? 1.4;      // metres per second
     const ONI_AT = 0.6, ONI_QUIT = 0.8;          // fractions of a stretch from the crossroads
-    const ONI_MIN = 0.6;                         // size of the farthest oni, against its size beside the hero
     const ONI_GONE = FAR + BLOCK;                // leaves past this far from the hero
     const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
     const onis = [], waiting = [];
@@ -315,31 +314,11 @@
       }
     }
 
-    // Draw an oni scaled to its depth: k screen cells per sheet cell, each
-    // screen cell taking the commonest shade of the sheet cells under it.
-    // True perspective would shrink a far oni to a speck, so the shrink is
-    // squeezed into ONI_MIN..1 of its size beside the hero: distance still
-    // shows, the oni stays readable, and it keeps its full shades.
-    function drawOni(o, sx, sy, d) {
+    // Draw an oni at the size of its sheet, whatever its depth: shrunk, its
+    // few cells could no longer be read.
+    function drawOni(o, sx, sy) {
       const f = oniWalk[Math.floor(o.t * 12 + 1e-6) % oniWalk.length];
-      const k = oniAnim.cellM / anim.cellM * (ONI_MIN + (1 - ONI_MIN) * Math.min(1, dHero / d));
-      const w = Math.max(1, Math.round(f.w * k)), h = Math.max(1, Math.round(f.h * k));
-      const cells = new Int8Array(w * h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const a0 = Math.floor(x * f.w / w), a1 = Math.max(a0 + 1, Math.floor((x + 1) * f.w / w));
-        const b0 = Math.floor(y * f.h / h), b1 = Math.max(b0 + 1, Math.floor((y + 1) * f.h / h));
-        let cover = 0;
-        hits.fill(0);
-        for (let b = b0; b < b1; b++) for (let a = a0; a < a1; a++) {
-          const v = f.dark[b * f.w + a];
-          if (v) { cover++; hits[v]++; }
-        }
-        if (cover < 0.4 * (a1 - a0) * (b1 - b0)) continue;
-        let best = 1;
-        for (let v = 1; v < 7; v++) if (hits[v] > hits[best]) best = v;
-        cells[y * w + x] = best;
-      }
-      stamp(cells, Math.round(sx - oniMid * w / f.w), Math.round(sy - (oniFoot + 1) * h / f.h), w, h);
+      stamp(f.dark, Math.round(sx - oniMid), Math.round(sy - oniFoot - 1), f.w, f.h);
     }
 
     function camera() {
@@ -473,7 +452,7 @@
       const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
-        else if (it.kind === 'oni') drawOni(it.o, it.sx, it.sy, it.d);
+        else if (it.kind === 'oni') drawOni(it.o, it.sx, it.sy);
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
