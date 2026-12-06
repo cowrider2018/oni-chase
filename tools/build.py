@@ -117,7 +117,7 @@ def main():
     dest.write_text('\n'.join(out) + '\n', encoding='utf-8')
     print(f'{dest.relative_to(ROOT)}: {len(order)} sprites, {len(steps)} steps, {len(out)} lines')
     for name, page in (('anim.txt', 'designs.html'), ('hero40.txt', 'hero40.html'), ('hero80.txt', 'hero80.html'),
-                       ('hero40s.txt', 'hero40.html?squash'), ('hero80s.txt', 'hero80.html?squash'),
+                       ('hero40s.txt', 'hero40.html?squash'), ('hero40x6.txt', 'play40x6.html'), ('hero80s.txt', 'hero80.html?squash'),
                        ('oni40.txt', 'hero40.html'), ('oni80.txt', 'hero80.html'),
                        ('oni40s.txt', 'hero40.html?squash'), ('oni80s.txt', 'hero80.html?squash')):
         src_art = ROOT / 'art' / name
