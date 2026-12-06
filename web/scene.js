@@ -225,7 +225,6 @@
     const heroAhead = dHero * (cosP - vFoot * sinP);
 
     const dark = new Int8Array(W * H);
-    let tick = 0;                                // frames since the start
 
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const path = makePath(rand);
@@ -233,11 +232,11 @@
 
     // ---------- obstacles ----------
     // Each stretch holds one or two obstacles, OBST_MIN apart and clear of its
-    // corners. Both kinds block the whole width of the road, so steering does
-    // not get round them: each must be cleared with its own blow.
+    // corners. The only kind is a log. It blocks the whole width of the road,
+    // so steering does not get round it: it must be split with a vertical blow.
     // Four blows: U light vertical, J light horizontal, I heavy vertical, K
     // heavy horizontal. A light blow lands on frame 6 of its take, a heavy one
-    // on frame 16. A vertical blow splits a log, a horizontal one cuts down a samurai.
+    // on frame 16. A vertical blow splits a log; a horizontal one cuts nothing.
     // A blow is lenient. From the tap until it lands it locks on
     // to the nearest obstacle that comes 0 to REACH metres ahead, as long as
     // the obstacle has not yet passed the hero: while the hero's figure
@@ -247,10 +246,6 @@
     //   log: lies in the treetops until the hero comes LOG_WAKE metres from it,
     //     drops across the road over LOG_DROP frames, then rolls towards the
     //     hero at LOG_ROLL. A vertical blow (U, I) splits it.
-    //   samurai: a samurai stands idle in the middle of the road, the hero's
-    //     IDLE take drawn at the hero's own size (shrinking with depth) as a
-    //     plain silhouette in one shade. A horizontal blow (J, K) cuts them
-    //     down and they are gone.
     // Only silhouettes are drawn, so nothing has any thickness: the hero is
     // the single point at their feet and an obstacle the line across the road
     // through its centre. One that passes strictly beyond that point (nearer
@@ -259,9 +254,9 @@
     // Blows do not stop the hero: a running cut keeps running.
     const BLOWS = {
       U: { take: 'slashV', cuts: 'log', blow: 6 },
-      J: { take: 'slashH', cuts: 'samurai', blow: 6 },
+      J: { take: 'slashH', cuts: null, blow: 6 },
       I: { take: 'chargeV', cuts: 'log', blow: 16 },
-      K: { take: 'chargeH', cuts: 'samurai', blow: 16 },
+      K: { take: 'chargeH', cuts: null, blow: 16 },
     };
     const REACH = 3;
     const OBST_MIN = 12, OBST_EDGE = 10, OBST_START = 20;   // the first stretch gives a run-up
@@ -275,7 +270,7 @@
         const g = path.segs[j], list = [];
         const n = 1 + Math.floor(rand() * 2);
         for (let a = (j ? OBST_EDGE : OBST_START) + 4 + rand() * 6; list.length < n && a < g.len - OBST_EDGE; a += OBST_MIN + rand() * 8) {
-          list.push({ kind: rand() < 0.5 ? 'log' : 'samurai', s0: a });
+          list.push({ kind: 'log', s0: a });
         }
         list.forEach(resetObstacle);
         obstacles.push(list);
@@ -357,7 +352,6 @@
 
     // Advance dt seconds.
     function update(dt) {
-      tick++;
       if (state.crash) {
         if (--state.crash === 0) startOver();
         return;
@@ -528,33 +522,6 @@
       }
     }
 
-    // A samurai in the road: the current IDLE frame scaled by dHero / d, so it
-    // is the hero's size wherever it stands, feet on its ground point. A cell
-    // is filled where at least SIL_COVER of the sheet cells under it are; all
-    // of them in the silhouette's one shade.
-    const SIL_SHADE = 5, SIL_COVER = 0.4;
-    const heroMid = (minX + maxX + 1) / 2;
-    function drawSamurai(px, py, d) {
-      const fr = takes.idle[tick % takes.idle.length];
-      const k = dHero / d;                       // screen cells per sheet cell
-      const left = Math.floor(px - heroMid * k), right = Math.ceil(px + (hw - heroMid) * k);
-      const top = Math.floor(py - (foot + 1) * k), bottom = Math.ceil(py + (hh - foot - 1) * k);
-      const w = right - left, h = bottom - top;
-      if (w <= 0 || h <= 0) return;
-      const cells = new Int8Array(w * h);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        // The sheet area under this screen cell, sampled on a 4 x 4 grid.
-        let n = 0;
-        for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
-          const ux = Math.floor((left + x + (b + 0.5) / 4 - px) / k + heroMid);
-          const uy = Math.floor((top + y + (a + 0.5) / 4 - py) / k + foot + 1);
-          if (ux >= 0 && uy >= 0 && ux < hw && uy < hh && fr.dark[uy * hw + ux]) n++;
-        }
-        if (n >= SIL_COVER * 16) cells[y * w + x] = SIL_SHADE;
-      }
-      stamp(cells, left, top, w, h);
-    }
-
     function render() {
       const c = camera();
       path.ensure(state.k + 3);                  // 3 stretches are at least FAR
@@ -583,7 +550,6 @@
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
         else if (it.kind === 'log') drawLog(c, it.g, it.o);
-        else if (it.kind === 'samurai') drawSamurai(it.sx, it.sy, it.d);
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
