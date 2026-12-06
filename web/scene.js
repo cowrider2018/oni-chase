@@ -105,9 +105,11 @@
     return { segs, ensure, near };
   }
 
-  // Ground: blank road, dotted forest floor.
-  function groundDark(near, x, z) {
+  // Ground: blank road, dotted forest floor, blank where a duel has swept
+  // the forest away (clearings: circles { x, z, r } swept so far).
+  function groundDark(near, x, z, clearings) {
     for (const g of near) if (inStretch(g, x, z, ROAD)) return 0;
+    for (const c of clearings) if ((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < c.r * c.r) return 0;
     return 2;
   }
 
@@ -228,7 +230,7 @@
 
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const path = makePath(rand);
-    const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle', act: null, crash: 0 };
+    const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle', act: null, crash: 0, fight: null };
 
     // ---------- obstacles ----------
     // Each stretch holds one or two obstacles, OBST_MIN apart and clear of its
@@ -269,25 +271,36 @@
         path.ensure(j);
         const g = path.segs[j], list = [];
         const n = 1 + Math.floor(rand() * 2);
-        for (let a = (j ? OBST_EDGE : OBST_START) + 4 + rand() * 6; list.length < n && a < g.len - OBST_EDGE; a += OBST_MIN + rand() * 8) {
+        // With an oni sheet, each stretch ends in an oni, the logs before it.
+        const oniAt = oniAnim ? g.len - OBST_EDGE - rand() * 4 : 0;
+        const end = oniAnim ? oniAt - OBST_MIN : g.len - OBST_EDGE;
+        for (let a = (j ? OBST_EDGE : OBST_START) + 4 + rand() * 6; list.length < n && a < end; a += OBST_MIN + rand() * 8) {
           list.push({ kind: 'log', s0: a });
         }
+        if (oniAnim) list.push({ kind: 'oni', s0: oniAt });
         list.forEach(resetObstacle);
         obstacles.push(list);
       }
       return obstacles[k];
     }
-    function resetObstacle(o) { o.s = o.s0; o.phase = o.kind === 'log' ? 'wait' : 'stand'; o.n = 0; }
+    function resetObstacle(o) { o.s = o.s0; o.phase = 'wait'; o.n = 0; o.clear = null; }
     // The hero's distance along stretch k.
     function along(k) {
       const g = path.segs[k];
       return (state.x - g.x) * DIRS[g.dir][0] + (state.z - g.z) * DIRS[g.dir][1];
     }
-    const blocks = (o) => o.phase === 'stand' || o.phase === 'roll';
+    const blocks = (o) => o.kind === 'log' && (o.phase === 'stand' || o.phase === 'roll');
 
     function obstacleStep(dt) {
       const a = along(state.k);
       for (const o of obstaclesOf(state.k)) {
+        if (o.kind === 'oni') {
+          if (o.phase === 'wait' && o.s - a < ONI_WAKE) { o.phase = 'drop'; o.n = 0; }
+          else if (o.phase === 'drop' && ++o.n >= DROP) { o.phase = 'stand'; o.n = 0; }
+          else if (o.phase === 'stand') o.n++;
+          if ((o.phase === 'drop' || o.phase === 'stand') && o.s - a <= ONI_GAP) { startFight(o); return; }
+          continue;
+        }
         if (o.phase === 'wait' && o.s - a < LOG_WAKE) { o.phase = 'drop'; o.n = 0; }
         else if (o.phase === 'drop' && ++o.n >= LOG_DROP) o.phase = 'roll';
         else if (o.phase === 'roll') o.s = Math.max(1, o.s - LOG_ROLL * dt);
@@ -317,12 +330,170 @@
       if (best.kind === BLOWS[act.key].cuts) act.target = best;
     }
 
+    // ---------- the duel ----------
+    // With opts.oni (an oni sheet on the hero's cells), the last thing on each
+    // stretch is an oni. It drops out of the sky once the hero comes ONI_WAKE
+    // metres from it and waits on the road, drawn at the size of its sheet
+    // (shrunk, it could not be read). Coming ONI_GAP metres from it touches
+    // off the duel: the hero stops and faces down the road, and a wind from
+    // between the two sweeps outwards over WAVE frames, blowing every tree
+    // within CLEAR_R metres off to its side of the road (lifted and gone after
+    // FLY frames) and baring the ground, so they fight one on one in a
+    // clearing. Then one blow settles it. The fight counts in frames.
+    //   Oni: stands on guard for 1 to 2 seconds, then plays ONI-CHARGE:
+    //   frames 1-9 crouch, 10-15 in the air, 16 the chop, 17-24 landing;
+    //   then stands on guard again.
+    //   Hero: the four blows as on the road (U / I vertical, J / K horizontal,
+    //   light / heavy), S raises or lowers the guard; W A D do nothing. A blow
+    //   runs to its end and drops the guard.
+    //   The hero's blow: against the oni's guard a heavy blow breaks through
+    //   and wins, a light one is turned aside and the oni cuts the hero down;
+    //   in the air only a vertical blow reaches it (a horizontal one misses);
+    //   crouching or landing it is open to anything.
+    //   The oni's chop: blocked if the hero is on guard and not attacking,
+    //   otherwise the hero loses. A blow landing on the chop's frame wins.
+    // Winning, the oni reels (ONI-HIT) and flies off, the clearing stays and
+    // the hero runs on; losing, the stretch starts over, trees and all.
+    const oniAnim = opts.oni ? parseAnim(opts.oni) : null;
+    const oniTakes = {};
+    let oniFoot = 0, oniMid = 0;
+    if (oniAnim) {
+      for (const [k, name] of [['walk', 'ONI-WALK'], ['charge', 'ONI-CHARGE'], ['hit', 'ONI-HIT']]) {
+        oniTakes[k] = takeFrames(oniAnim, name);
+        if (!oniTakes[k].length) throw new Error(`oni sheet has no ${name} take`);
+      }
+      const ow = oniTakes.walk[0].w;
+      let x0 = ow, x1 = 0;
+      for (const f of oniTakes.walk) for (let i = 0; i < f.dark.length; i++) if (f.dark[i]) {
+        const x = i % ow;
+        oniFoot = Math.max(oniFoot, (i / ow) | 0); x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+      }
+      oniMid = (x0 + x1 + 1) / 2;
+    }
+    const ONI_WAKE = 14, ONI_GAP = 4;            // metres from the hero: drops in, touched
+    const DROP = 6, LEAVE = 6;                   // frames falling in, flying off
+    const AIR0 = 10, AIR1 = 15, CHOP = 16;       // ONI-CHARGE frames, from 1
+    const OVER = 24;                             // frames before a lost stretch starts over
+    const CLEAR_R = 10, WAVE = 8, FLY = 10;      // clearing radius m; frames the wind takes to reach it; a tree's flight
+    const BLOW_V = 0.6, BLOW_UP = 0.05;          // sideways and upward pull, m per frame squared
+    const FIGHT_BLOWS = { U: { vertical: true, heavy: false }, J: { vertical: false, heavy: false },
+      I: { vertical: true, heavy: true }, K: { vertical: false, heavy: true } };
+
+    function toPhase(phase) {
+      const f = state.fight;
+      f.phase = phase;
+      f.n = 0;
+      if (phase === 'stand') f.wait = 12 + Math.floor(rand() * 13);
+    }
+
+    function startFight(o) {
+      const g = path.segs[state.k], [dx, dz] = DIRS[g.dir];
+      const mid = (o.s + along(state.k)) / 2;
+      o.phase = 'fight';
+      o.clear = { x: g.x + dx * mid, z: g.z + dz * mid, n: 0, sx: dz, sz: -dx };
+      Object.assign(state, { move: 0, act: null, turnLeft: 0, heading: g.dir * Math.PI / 2, take: 'idle', t: 0 });
+      state.fight = { o, phase: 'blast', n: 0, act: null, guard: false, result: null };
+    }
+
+    function blowResult(b) {
+      const f = state.fight;
+      if (f.phase === 'stand') return b.heavy ? 'won' : 'lost';
+      if (f.phase !== 'attack') return null;
+      const k = f.n + 1;
+      return k >= AIR0 && k <= AIR1 && !b.vertical ? null : 'won';
+    }
+
+    // One frame of the fight.
+    function fightStep(dt) {
+      const f = state.fight;
+      f.n++;
+      if (f.o.clear.n < WAVE + FLY) f.o.clear.n++;
+      if (f.phase === 'lost') {                  // the hero holds the last pose
+        if (f.n >= OVER) { state.fight = null; startOver(); }
+        return;
+      }
+      if (f.act) {
+        f.act.n++;
+        const b = FIGHT_BLOWS[f.act.key], take = BLOWS[f.act.key].take;
+        if (f.act.n + 1 === BLOWS[f.act.key].blow && !f.result) {
+          const r = blowResult(b);
+          if (r) { f.result = r; toPhase(r); }
+          if (r === 'lost') return;
+        }
+        if (f.act && f.act.n >= takes[take].length) f.act = null;
+      }
+      if (f.phase === 'blast' && f.n >= WAVE + FLY) toPhase('stand');
+      else if (f.phase === 'stand' && f.n >= f.wait) toPhase('attack');
+      else if (f.phase === 'attack') {
+        if (f.n + 1 === CHOP && !(f.guard && !f.act)) { f.result = 'lost'; toPhase('lost'); f.chopAt = CHOP - 1; return; }
+        if (f.n >= oniTakes.charge.length) toPhase('stand');
+      } else if (f.phase === 'won' && f.n >= oniTakes.hit.length + LEAVE && !f.act) {
+        f.o.phase = 'gone';
+        state.fight = null;
+        state.take = 'idle';
+        state.t = 0;
+        return;
+      }
+      // The hero's pose.
+      const was = state.take;
+      if (f.act) { state.take = BLOWS[f.act.key].take; state.t = f.act.n / 12; }
+      else if (f.guard) { state.take = 'guard'; state.t = 0; }
+      else { state.take = 'idle'; state.t = was === 'idle' ? state.t + dt : 0; }
+    }
+
+    function fightPress(key) {
+      const f = state.fight;
+      if (f.phase === 'blast' || f.phase === 'won' || f.phase === 'lost' || f.act) return;
+      if (FIGHT_BLOWS[key]) { f.act = { key, n: -1 }; f.guard = false; }
+      else if (key === 'S') f.guard = !f.guard;
+    }
+
+    // The oni's frame and how many rows above its place it hangs.
+    function oniPose(o, sy) {
+      const T = oniTakes, fall = (p) => Math.round((sy + 1) * p * p);
+      if (o.phase === 'drop') return { fr: T.walk[0], lift: fall(1 - o.n / (DROP - 1)) };
+      if (o.phase === 'stand') return { fr: T.walk[o.n % T.walk.length], lift: 0 };
+      const f = state.fight;
+      switch (f.phase) {
+        case 'blast': case 'stand': return { fr: T.walk[f.n % T.walk.length], lift: 0 };
+        case 'attack': return { fr: T.charge[Math.min(f.n, T.charge.length - 1)], lift: 0 };
+        case 'lost': return { fr: T.charge[Math.min((f.chopAt ?? 0) + f.n, T.charge.length - 1)], lift: 0 };
+        default: {                               // won: reel, then fly off
+          const k = f.n - T.hit.length;
+          return k < 0 ? { fr: T.hit[f.n], lift: 0 } : { fr: T.walk[0], lift: fall(Math.min(1, (k + 1) / LEAVE)) };
+        }
+      }
+    }
+
+    // The clearings of the stretches near the hero, and where a tree at (x, z)
+    // has been blown to: null if it stands, 'gone' once blown away.
+    function clearingsNear() {
+      const out = [];
+      for (let k = Math.max(0, state.k - 1); k <= state.k + 2; k++) {
+        for (const o of obstaclesOf(k)) if (o.clear) out.push(o.clear);
+      }
+      return out;
+    }
+    function blown(clearings, x, z) {
+      for (const c of clearings) {
+        const rx = x - c.x, rz = z - c.z, r = Math.hypot(rx, rz);
+        if (r >= CLEAR_R) continue;
+        const t = c.n - WAVE * r / CLEAR_R;      // frames since the wind reached it
+        if (t <= 0) continue;
+        if (t >= FLY) return 'gone';
+        const side = rx * c.sx + rz * c.sz < 0 ? -1 : 1;
+        const push = BLOW_V * t * t;
+        return { x: x + c.sx * side * push, z: z + c.sz * side * push, y: BLOW_UP * t * t };
+      }
+      return null;
+    }
+
     function startOver() {
       const g = path.segs[state.k];
       state.x = g.x + DIRS[g.dir][0] * 2;
       state.z = g.z + DIRS[g.dir][1] * 2;
       state.heading = g.dir * Math.PI / 2;
-      Object.assign(state, { move: 0, turnLeft: 0, act: null, take: 'idle', t: 0 });
+      Object.assign(state, { move: 0, turnLeft: 0, act: null, take: 'idle', t: 0, fight: null });
       obstaclesOf(state.k).forEach(resetObstacle);
     }
 
@@ -330,6 +501,7 @@
     // A tap: 'W', 'S', 'A', 'D', or a blow 'U', 'J', 'I' or 'K'.
     function press(key) {
       if (state.crash) return;
+      if (state.fight) { fightPress(key); return; }
       if (BLOWS[key]) { if (!state.act) state.act = { key, n: 0, locked: false, target: null }; }
       else if (key === 'W') state.move = state.move < 0 ? 0 : 1;
       else if (key === 'S') state.move = state.move > 0 ? 0 : -1;
@@ -352,6 +524,7 @@
 
     // Advance dt seconds.
     function update(dt) {
+      if (state.fight) { fightStep(dt); return; }
       if (state.crash) {
         if (--state.crash === 0) startOver();
         return;
@@ -378,7 +551,7 @@
         }
       }
       obstacleStep(dt);
-      if (state.crash) return;
+      if (state.crash || state.fight) return;
       const take = state.act ? BLOWS[state.act.key].take
         : state.move < 0 ? 'guard' : turn ? (turn < 0 ? 'left' : 'right') : walked ? 'run' : 'idle';
       // A new take starts from its first frame; RUN and the turns share the leg
@@ -402,7 +575,7 @@
       return { sx: cx + F * lx / d, sy: cy - FY * up / d, d };
     }
 
-    function drawGround(c, near) {
+    function drawGround(c, near, clearings) {
       for (let row = 0; row < H; row++) {
         for (let col = 0; col < W; col++) {
           let s = 0, n = 0, sky = 0;
@@ -416,7 +589,7 @@
               const lx = t * (col + (b + 0.5) / SS - cx) / F;
               const lz = t * (cosP - v * sinP);
               const x = c.x + lx * c.rx + lz * c.fx, z = c.z + lx * c.rz + lz * c.fz;
-              s += groundDark(near, x, z);
+              s += groundDark(near, x, z, clearings);
             }
           }
           dark[row * W + col] = sky === n ? 0 : Math.round(s / (n - sky));
@@ -530,20 +703,24 @@
       const c = camera();
       path.ensure(state.k + 3);                  // 3 stretches are at least FAR
       const near = path.near(c.x, c.z, FAR + ROAD + EDGE);
-      drawGround(c, near);
+      const clearings = clearingsNear();
+      // The swept ground: within the wind's reach so far.
+      const swept = clearings.map((k) => ({ x: k.x, z: k.z, r: CLEAR_R * Math.min(1, k.n / WAVE) }));
+      drawGround(c, near, swept);
       drawStar(c);
       const items = [];
       for (const p of propsNear(near, c.x, c.z, FAR)) {
-        const q = project(c, p.x, 0, p.z);
+        const b = clearings.length ? blown(clearings, p.x, p.z) : null;
+        if (b === 'gone') continue;
+        const q = b ? project(c, b.x, b.y, b.z) : project(c, p.x, 0, p.z);
         if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
       }
       for (let k = Math.max(0, state.k - 1); k <= state.k + 2; k++) {
         const g = path.segs[k], [dx, dz] = DIRS[g.dir];
         for (const o of obstaclesOf(k)) {
-          if (o.phase === 'wait') continue;
+          if (o.phase === 'wait' || o.phase === 'cut' || o.phase === 'gone') continue;
           const q = project(c, g.x + dx * o.s, 0, g.z + dz * o.s);
           if (q.d < 0.6 || q.d > FAR) continue;
-          if (o.phase === 'cut') continue;
           items.push({ kind: o.kind, o, g, ...q });
         }
       }
@@ -554,6 +731,11 @@
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
         else if (it.kind === 'log') drawLog(c, it.g, it.o);
+        else if (it.kind === 'oni') {
+          // At the size of its sheet whatever its depth: shrunk, it could not be read.
+          const { fr, lift } = oniPose(it.o, it.sy);
+          stamp(fr.dark, Math.round(it.sx - oniMid), Math.round(it.sy - oniFoot - 1) - lift, fr.w, fr.h);
+        }
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
