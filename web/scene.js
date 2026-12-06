@@ -1,7 +1,7 @@
 /*
- * Scene prototype: a grid of roads through a forest, seen from a camera
+ * Scene prototype: one winding road through a bamboo grove, seen from a camera
  * pitched 15 degrees down that follows the hero and turns with them, with
- * billboard props (trees, bushes) that always show the same face to the
+ * billboard props (a bamboo grove) that always show the same face to the
  * camera. The road meets the forest directly, with no curb or verge, and its
  * surface is left blank.
  *
@@ -114,12 +114,15 @@
   // Billboard props: primitives in metres, x right, y up from the base point.
   // dark may be a number or a function of local (x, y). thin parts claim a
   // cell at low coverage so poles stay one unbroken line.
-  // The forest is one kind of thin pine, all the same size, lit from the left:
-  // a fixed light half and dark half keep the texture the same on every tree.
+  // The forest is a bamboo grove of one kind of culm, all the same size: a
+  // tall thin pole ringed by a dark node every BAMBOO_NODE metres, with a
+  // light tuft of leaves at the top leaning off to each side.
+  const BAMBOO_NODE = 0.9;
   const PROPS = {
-    pine: [
-      { rect: [-0.05, 0, 0.05, 0.45], dark: 5, thin: true },
-      { tri: [-0.42, 0.35, 0.42, 0.35, 0, 2.8], dark: (x) => (x < 0 ? 3 : 4) },
+    bamboo: [
+      { rect: [-0.05, 0, 0.05, 5.4], dark: (x, y) => (y % BAMBOO_NODE < 0.12 ? 5 : 3), thin: true },
+      { tri: [-0.5, 4.3, 0.05, 4.3, -0.05, 5.2], dark: 2 },
+      { tri: [-0.05, 4.7, 0.5, 4.7, 0.05, 5.6], dark: 2 },
     ],
   };
 
@@ -142,20 +145,20 @@
   }
   for (const k in PROPS) PROPS[k].bounds = primBounds(PROPS[k]);
 
-  // Pines stand on a square lattice aligned with the axes, PINE_GAP apart.
-  // PINE_GAP divides STEP, with the lattice offset by half a gap, so every
-  // road edge has the same first row of trunks 3.25 m from the centre line
+  // Bamboo stands on a square lattice aligned with the axes, GROVE_GAP apart.
+  // GROVE_GAP divides STEP, with the lattice offset by half a gap, so every
+  // road edge has the same first row of culms 3.25 m from the centre line
   // (0.65 m off the edge), mirrored on both sides.
-  const PINE_GAP = STEP / 8, EDGE = 0.4;     // 1.3 m; trunks keep at least EDGE metres off the road
+  const GROVE_GAP = STEP / 8, EDGE = 0.4;    // 1.3 m; culms keep at least EDGE metres off the road
   function propsNear(near, cx, cz, r) {
     const out = [];
-    const i0 = Math.floor((cx - r) / PINE_GAP), i1 = Math.ceil((cx + r) / PINE_GAP);
-    const j0 = Math.floor((cz - r) / PINE_GAP), j1 = Math.ceil((cz + r) / PINE_GAP);
+    const i0 = Math.floor((cx - r) / GROVE_GAP), i1 = Math.ceil((cx + r) / GROVE_GAP);
+    const j0 = Math.floor((cz - r) / GROVE_GAP), j1 = Math.ceil((cz + r) / GROVE_GAP);
     for (let i = i0; i <= i1; i++) {
       for (let j = j0; j <= j1; j++) {
-        const x = (i + 0.5) * PINE_GAP, z = (j + 0.5) * PINE_GAP;
+        const x = (i + 0.5) * GROVE_GAP, z = (j + 0.5) * GROVE_GAP;
         if (near.some((g) => inStretch(g, x, z, ROAD + EDGE))) continue;
-        out.push({ kind: 'pine', x, z, scale: 1 });
+        out.push({ kind: 'bamboo', x, z, scale: 1 });
       }
     }
     return out;
