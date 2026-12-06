@@ -113,34 +113,69 @@
 
   // Billboard props: primitives in metres, x right, y up from the base point.
   // dark may be a number or a function of local (x, y). thin parts claim a
-  // cell at low coverage so poles stay one unbroken line.
+  // cell at low coverage so poles stay one unbroken line; a pole also claims
+  // every cell its centre line passes through, so it never drops out between
+  // samples when narrower than a cell.
   // The forest is one kind of thin pine, all the same size, lit from the left:
   // a fixed light half and dark half keep the texture the same on every tree.
   const PINE_TOP = 2.8;
+  const TREE_TOP = 1.2 * PINE_TOP, TREE_CROWN = 0.9, TREE_R = 0.6, TREE_LAYERS = 5;
+  // Half width of the crown at height y: straight sides (a superellipse),
+  // bulging a little at the middle of each clump.
+  function crownR(y) {
+    const t = (y - TREE_CROWN) / (TREE_TOP - TREE_CROWN);
+    if (t < 0 || t > 1) return 0;
+    const f = (t * TREE_LAYERS) % 1;
+    return TREE_R * Math.pow(1 - Math.pow(Math.abs(2 * t - 1), 4), 0.25) * (0.88 + 0.12 * Math.sin(Math.PI * f));
+  }
+  function inCrown(x, y) { return Math.abs(x) < crownR(y); }
+  function crownDark(x, y) {
+    const t = (y - TREE_CROWN) / (TREE_TOP - TREE_CROWN);
+    const u = x / (crownR(y) || 1), f = (t * TREE_LAYERS) % 1;
+    return (u < -0.33 ? 2 : u < 0.33 ? 3 : 4) + (f < 0.3 ? 1 : 0);
+  }
   const PROPS = {
     pine: [
       { rect: [-0.05, 0, 0.05, 0.45], dark: 5, thin: true },
       { tri: [-0.42, 0.35, 0.42, 0.35, 0, PINE_TOP], dark: (x) => (x < 0 ? 3 : 4) },
     ],
-    // Felled, the pine in the road leaves the foot of its trunk.
+    // The obstacle in the road: a broadleaf tree 1.2 times the pines' height
+    // (TREE_TOP), its crown a tall straight column on a short trunk with a
+    // flared foot. The crown is stacked in TREE_LAYERS clumps; each is lit
+    // from the left like the pines (light, middle, dark thirds) and shaded
+    // one step darker along its underside, so the layers read apart.
+    tree: [
+      { rect: [-0.12, 0, 0.12, TREE_CROWN + 0.1], dark: 5, thin: true, pole: true },
+      { tri: [-0.26, 0, 0.26, 0, 0, 0.4], dark: 5 },
+      { shape: [-TREE_R, TREE_CROWN, TREE_R, TREE_TOP], inside: inCrown, dark: crownDark },
+    ],
+    // Felled, it leaves the foot of its trunk.
     stump: [
-      { rect: [-0.05, 0, 0.05, 0.3], dark: 5, thin: true },
+      { rect: [-0.12, 0, 0.12, 0.3], dark: 5, thin: true, pole: true },
+      { tri: [-0.26, 0, 0.26, 0, 0, 0.3], dark: 5 },
     ],
   };
 
   function inPrim(p, x, y) {
     if (p.rect) { const [a, b, c, d] = p.rect; return x >= a && x < c && y >= b && y < d; }
     if (p.ell) { const [cx, cy, rx, ry] = p.ell, u = (x - cx) / rx, v = (y - cy) / ry; return u * u + v * v < 1; }
+    if (p.shape) { const [a, b, c, d] = p.shape; return x >= a && x < c && y >= b && y < d && p.inside(x, y); }
     const [x0, y0, x1, , x2, y2] = p.tri;       // flat base y0, apex (x2, y2)
     if (y < y0 || y > y2) return false;
     const k = (y - y0) / (y2 - y0);
     return x >= x0 + (x2 - x0) * k && x <= x1 + (x2 - x1) * k;
   }
+  // Whether a pole's centre line runs through the column [x0, x1) at height y.
+  function onPole(p, x, y, x0, x1) {
+    const [a, b, c, d] = p.rect, mid = (a + c) / 2;
+    return mid >= x0 && mid < x1 && y >= b && y < d;
+  }
   function primBounds(prims) {
     let x0 = 0, x1 = 0, y1 = 0;
     for (const p of prims) {
-      const xs = p.rect ? [p.rect[0], p.rect[2]] : p.ell ? [p.ell[0] - p.ell[2], p.ell[0] + p.ell[2]] : [p.tri[0], p.tri[2]];
-      const top = p.rect ? p.rect[3] : p.ell ? p.ell[1] + p.ell[3] : p.tri[5];
+      const box = p.rect || p.shape;
+      const xs = box ? [box[0], box[2]] : p.ell ? [p.ell[0] - p.ell[2], p.ell[0] + p.ell[2]] : [p.tri[0], p.tri[2]];
+      const top = box ? box[3] : p.ell ? p.ell[1] + p.ell[3] : p.tri[5];
       x0 = Math.min(x0, xs[0]); x1 = Math.max(x1, xs[1]); y1 = Math.max(y1, top);
     }
     return { x0, x1, y1 };
@@ -242,8 +277,8 @@
     //   log: lies in the treetops until the hero comes LOG_WAKE metres from it,
     //     drops across the road over LOG_DROP frames, then rolls towards the
     //     hero at LOG_ROLL. J, the vertical blow, splits it.
-    //   tree: a pine TREE_SCALE times the forest's size stands in the middle
-    //     of the road. K, the horizontal blow, fells it and leaves a stump.
+    //   tree: a columnar broadleaf tree stands in the middle of the road. K,
+    //     the horizontal blow, fells it and leaves a stump.
     // The other blow does nothing. Running into an obstacle crashes: the hero
     // stops for CRASH frames, then starts the stretch over from its corner.
     // Blows do not stop the hero: a running cut keeps running.
@@ -251,7 +286,6 @@
     const BLOW = 6, REACH = 3, BODY = 0.5;
     const OBST_MIN = 12, OBST_EDGE = 10, OBST_START = 20;   // the first stretch gives a run-up
     const LOG_WAKE = 14, LOG_DROP = 6, LOG_ROLL = 1.5, LOG_R = 0.3, LOG_TOP = PINE_TOP;
-    const TREE_SCALE = 1.2;
     const CRASH = 24;
     const obstacles = [];                        // per stretch
     function obstaclesOf(k) {
@@ -472,7 +506,10 @@
           const lx = (left + x + (c + 0.5) / ss - px) / s;
           const ly = (py - (top + y + (a + 0.5) / ss)) / sv;
           let hit = null;
-          for (let k = prims.length - 1; k >= 0; k--) if (inPrim(prims[k], lx, ly)) { hit = prims[k]; break; }
+          for (let k = prims.length - 1; k >= 0; k--) {
+            const p = prims[k];
+            if (inPrim(p, lx, ly) || (p.pole && onPole(p, lx, ly, (left + x - px) / s, (left + x + 1 - px) / s))) { hit = p; break; }
+          }
           if (!hit) continue;
           cover++;
           if (hit.thin) thin++;
@@ -524,7 +561,7 @@
           if (o.phase === 'wait') continue;
           const q = project(c, g.x + dx * o.s, 0, g.z + dz * o.s);
           if (q.d < 0.6 || q.d > FAR) continue;
-          if (o.kind === 'tree') items.push({ kind: o.phase === 'cut' ? 'stump' : 'pine', scale: TREE_SCALE, ...q });
+          if (o.kind === 'tree') items.push({ kind: o.phase === 'cut' ? 'stump' : 'tree', scale: 1, ...q });
           else if (o.phase !== 'cut') items.push({ kind: 'log', o, g, ...q });
         }
       }
