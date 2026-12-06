@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<div id="info">40&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 90&deg; &middot; 12 fps</div>
+<div id="info">40&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 90&deg; &middot; fight: J K light, U I heavy (vertical / horizontal), S guard &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="state"></div>
 <div id="err"></div>
@@ -49,7 +49,7 @@
   const queue = [];
   addEventListener('keydown', (e) => {
     const k = e.key.toUpperCase();
-    if ('WASD'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
+    if ('WASDJKUI'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
   });
 
   function draw(rows) {
@@ -73,8 +73,9 @@
     draw(scene.render());
     const st = scene.state;
     const deg = ((Math.round(st.heading / (Math.PI / 4)) % 8 + 8) % 8) * 45;
+    const fight = !st.fight ? '' : st.fight.phase === 'won' ? ' · WON' : st.fight.phase === 'lost' ? ' · LOST' : ' · FIGHT';
     document.getElementById('state').textContent =
-      `${st.take.toUpperCase()} · heading ${deg}° · stretch ${st.k} · ${SHEET}`;
+      `${st.take.toUpperCase()}${fight} · heading ${deg}° · stretch ${st.k} · ${SHEET}`;
   }
 
   // ?squash loads the same takes flattened to 3/4 height.
