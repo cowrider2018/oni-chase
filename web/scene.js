@@ -335,25 +335,33 @@
     // stretch is an oni. It drops out of the sky once the hero comes ONI_WAKE
     // metres from it and waits on the road, drawn at the size of its sheet
     // (shrunk, it could not be read). Coming ONI_GAP metres from it touches
-    // off the duel: the hero stops and faces down the road, and a wind from
-    // between the two sweeps outwards over WAVE frames, blowing every tree
-    // within CLEAR_R metres off to its side of the road (lifted and gone after
-    // FLY frames) and baring the ground, so they fight one on one in a
-    // clearing. Then one blow settles it. The fight counts in frames.
-    //   Oni: stands on guard for 1 to 2 seconds, then plays ONI-CHARGE:
-    //   frames 1-9 crouch, 10-15 in the air, 16 the chop, 17-24 landing;
-    //   then stands on guard again.
-    //   Hero: the four blows as on the road (U / I vertical, J / K horizontal,
-    //   light / heavy), S raises or lowers the guard; W A D do nothing. A blow
-    //   runs to its end and drops the guard.
-    //   The hero's blow: against the oni's guard a heavy blow breaks through
-    //   and wins, a light one is turned aside and the oni cuts the hero down;
-    //   in the air only a vertical blow reaches it (a horizontal one misses);
-    //   crouching or landing it is open to anything.
-    //   The oni's chop: blocked if the hero is on guard and not attacking,
-    //   otherwise the hero loses. A blow landing on the chop's frame wins.
-    // Winning, the oni reels (ONI-HIT) and flies off, the clearing stays and
-    // the hero runs on; losing, the stretch starts over, trees and all.
+    // off the duel: the hero stops and turns to face it, and a wind from the
+    // oni sweeps outwards over WAVE frames, blowing every tree within CLEAR_R
+    // metres off to its side of the road (lifted and gone after FLY frames)
+    // and baring the ground, so they fight one on one in a clearing.
+    // The duel is an action fight counted in frames. The hero moves only on a
+    // ring round the oni at the distance the duel began, always facing it:
+    //   A / D dodge left / right, DODGE_STEP round the ring over DODGE frames.
+    //   S guards where the hero stands (no step back) for GUARD_F frames.
+    //   U I J K are the four blows of the road (U / I vertical, J / K
+    //   horizontal, light / heavy). Each counts only on its one landing frame
+    //   (light 6, heavy 16); the rest of the take is wind-up and follow-through.
+    //   One move at a time: a dodge, guard or blow runs to its end first.
+    //   Oni: stands on guard for 1 to 2 seconds, turning to follow the hero,
+    //   then plays ONI-CHARGE: frames 1-9 crouch, 10-15 in the air, 16 the
+    //   chop, 17-24 landing; then stands on guard again. On frame AIM (the last
+    //   of the crouch) it fixes where it will chop.
+    //   The hero's blow, on its landing frame: against the oni's guard a heavy
+    //   blow breaks through and wins, a light one is turned aside and the oni
+    //   cuts the hero down; in the air only a vertical blow reaches it (a
+    //   horizontal one misses); crouching or landing it is open to anything.
+    //   The oni's chop, on frame CHOP only: if the hero has got more than
+    //   HIT_ARC round the ring from where it aimed, it cuts air; otherwise it
+    //   is blocked if the hero is guarding (and not mid-blow), else the hero
+    //   loses. A blow landing on the chop's frame wins.
+    // Winning, the oni reels (ONI-HIT) and flies off while the hero circles
+    // back to where the duel began, on the road; the clearing stays and the
+    // hero runs on. Losing, the stretch starts over, trees and all.
     const oniAnim = opts.oni ? parseAnim(opts.oni) : null;
     const oniTakes = {};
     let oniFoot = 0, oniMid = 0;
@@ -372,12 +380,15 @@
     }
     const ONI_WAKE = 14, ONI_GAP = 4;            // metres from the hero: drops in, touched
     const DROP = 6, LEAVE = 6;                   // frames falling in, flying off
-    const AIR0 = 10, AIR1 = 15, CHOP = 16;       // ONI-CHARGE frames, from 1
+    const AIM = 9, AIR0 = 10, AIR1 = 15, CHOP = 16;   // ONI-CHARGE frames, from 1
     const OVER = 24;                             // frames before a lost stretch starts over
-    const CLEAR_R = 10, WAVE = 8, FLY = 10;      // clearing radius m; frames the wind takes to reach it; a tree's flight
+    const CLEAR_R = 12, WAVE = 8, FLY = 10;      // clearing radius m; frames the wind takes to reach it; a tree's flight
     const BLOW_V = 0.6, BLOW_UP = 0.05;          // sideways and upward pull, m per frame squared
+    const DODGE_STEP = 40 * Math.PI / 180, DODGE = 4, GUARD_F = 8;
+    const HIT_ARC = 20 * Math.PI / 180;
     const FIGHT_BLOWS = { U: { vertical: true, heavy: false }, J: { vertical: false, heavy: false },
       I: { vertical: true, heavy: true }, K: { vertical: false, heavy: true } };
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
     function toPhase(phase) {
       const f = state.fight;
@@ -388,11 +399,20 @@
 
     function startFight(o) {
       const g = path.segs[state.k], [dx, dz] = DIRS[g.dir];
-      const mid = (o.s + along(state.k)) / 2;
+      const ox = g.x + dx * o.s, oz = g.z + dz * o.s;
+      const phi = Math.atan2(ox - state.x, oz - state.z);
       o.phase = 'fight';
-      o.clear = { x: g.x + dx * mid, z: g.z + dz * mid, n: 0, sx: dz, sz: -dx };
-      Object.assign(state, { move: 0, act: null, turnLeft: 0, heading: g.dir * Math.PI / 2, take: 'idle', t: 0 });
-      state.fight = { o, phase: 'blast', n: 0, act: null, guard: false, result: null };
+      o.clear = { x: ox, z: oz, n: 0, sx: dz, sz: -dx };
+      Object.assign(state, { move: 0, act: null, turnLeft: 0, heading: phi, take: 'idle', t: 0 });
+      state.fight = { o, ox, oz, r: Math.hypot(ox - state.x, oz - state.z), phi, phi0: phi, aim: phi,
+        phase: 'blast', n: 0, act: null, dodge: null, guard: 0, result: null };
+    }
+
+    // The hero on the ring at angle phi, facing the oni.
+    function placeOnRing(f) {
+      state.x = f.ox - Math.sin(f.phi) * f.r;
+      state.z = f.oz - Math.cos(f.phi) * f.r;
+      state.heading = f.phi;
     }
 
     function blowResult(b) {
@@ -412,40 +432,62 @@
         if (f.n >= OVER) { state.fight = null; startOver(); }
         return;
       }
+      // The hero's move.
+      if (f.dodge) {
+        f.phi = wrap(f.phi + f.dodge.dir * DODGE_STEP / DODGE);
+        if (++f.dodge.n >= DODGE) f.dodge = null;
+      }
+      if (f.guard > 0) f.guard--;
       if (f.act) {
         f.act.n++;
-        const b = FIGHT_BLOWS[f.act.key], take = BLOWS[f.act.key].take;
-        if (f.act.n + 1 === BLOWS[f.act.key].blow && !f.result) {
-          const r = blowResult(b);
+        const blow = BLOWS[f.act.key].blow, take = BLOWS[f.act.key].take;
+        if (f.act.n + 1 === blow && !f.result) {   // the landing frame, and only it
+          const r = blowResult(FIGHT_BLOWS[f.act.key]);
           if (r) { f.result = r; toPhase(r); }
-          if (r === 'lost') return;
+          if (r === 'lost') { f.chopAt = CHOP - 1; placeOnRing(f); return; }
         }
         if (f.act && f.act.n >= takes[take].length) f.act = null;
       }
+      // The oni.
       if (f.phase === 'blast' && f.n >= WAVE + FLY) toPhase('stand');
-      else if (f.phase === 'stand' && f.n >= f.wait) toPhase('attack');
-      else if (f.phase === 'attack') {
-        if (f.n + 1 === CHOP && !(f.guard && !f.act)) { f.result = 'lost'; toPhase('lost'); f.chopAt = CHOP - 1; return; }
+      else if (f.phase === 'stand') {
+        f.aim = f.phi;
+        if (f.n >= f.wait) toPhase('attack');
+      } else if (f.phase === 'attack') {
+        if (f.n + 1 <= AIM) f.aim = f.phi;
+        if (f.n + 1 === CHOP && Math.abs(wrap(f.phi - f.aim)) < HIT_ARC && !(f.guard > 0 && !f.act)) {
+          f.result = 'lost'; toPhase('lost'); f.chopAt = CHOP - 1; placeOnRing(f); return;
+        }
         if (f.n >= oniTakes.charge.length) toPhase('stand');
-      } else if (f.phase === 'won' && f.n >= oniTakes.hit.length + LEAVE && !f.act) {
-        f.o.phase = 'gone';
-        state.fight = null;
-        state.take = 'idle';
-        state.t = 0;
-        return;
+      } else if (f.phase === 'won') {
+        // Circle back to where the duel began, on the road.
+        const back = wrap(f.phi0 - f.phi), step = DODGE_STEP / DODGE;
+        if (!f.dodge) f.phi = Math.abs(back) <= step ? f.phi0 : wrap(f.phi + Math.sign(back) * step);
+        if (f.n >= oniTakes.hit.length + LEAVE && !f.act && !f.dodge && f.phi === f.phi0) {
+          placeOnRing(f);
+          f.o.phase = 'gone';
+          state.fight = null;
+          state.take = 'idle';
+          state.t = 0;
+          return;
+        }
       }
+      placeOnRing(f);
       // The hero's pose.
       const was = state.take;
       if (f.act) { state.take = BLOWS[f.act.key].take; state.t = f.act.n / 12; }
-      else if (f.guard) { state.take = 'guard'; state.t = 0; }
+      else if (f.dodge) { state.take = f.dodge.dir < 0 ? 'right' : 'left'; state.t = (f.dodge.n - 1) / 12; }
+      else if (f.guard > 0) { state.take = 'guard'; state.t = (GUARD_F - f.guard - 1) / 12; }
       else { state.take = 'idle'; state.t = was === 'idle' ? state.t + dt : 0; }
     }
 
     function fightPress(key) {
       const f = state.fight;
-      if (f.phase === 'blast' || f.phase === 'won' || f.phase === 'lost' || f.act) return;
-      if (FIGHT_BLOWS[key]) { f.act = { key, n: -1 }; f.guard = false; }
-      else if (key === 'S') f.guard = !f.guard;
+      if (f.phase === 'blast' || f.phase === 'won' || f.phase === 'lost' || f.act || f.dodge || f.guard > 0) return;
+      if (FIGHT_BLOWS[key]) f.act = { key, n: -1 };
+      // Angles grow to the hero's left on the ring: D dodges right.
+      else if (key === 'A' || key === 'D') f.dodge = { dir: key === 'A' ? 1 : -1, n: 0 };
+      else if (key === 'S') f.guard = GUARD_F;
     }
 
     // The oni's frame and how many rows above its place it hangs.
