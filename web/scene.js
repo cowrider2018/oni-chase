@@ -124,6 +124,15 @@
       { tri: [-0.5, 4.3, 0.05, 4.3, -0.05, 5.2], dark: 2 },
       { tri: [-0.05, 4.7, 0.5, 4.7, 0.05, 5.6], dark: 2 },
     ],
+    // An obstacle: a broad tree grown in the middle of the road, its crown
+    // spanning the road's width; cut down, it leaves a stump.
+    tree: [
+      { rect: [-0.25, 0, 0.25, 3.2], dark: 5 },
+      { ell: [0, 3.6, 2.4, 1.1], dark: (x) => (x < 0 ? 3 : 4) },
+    ],
+    stump: [
+      { rect: [-0.25, 0, 0.25, 0.35], dark: 5 },
+    ],
   };
 
   function inPrim(p, x, y) {
@@ -203,7 +212,8 @@
 
     const anim = parseAnim(animTxt);
     const takes = {};
-    for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD']]) {
+    for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD'],
+      ['slashV', 'SLASH-V'], ['slashH', 'SLASH-H']]) {
       takes[k] = takeFrames(anim, name);
       if (!takes[k].length) throw new Error(`anim.txt has no ${name} take`);
     }
@@ -229,11 +239,92 @@
 
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const path = makePath(rand);
-    const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle' };
+    const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle', act: null, crash: 0 };
 
-    // A tap: 'W', 'S', 'A' or 'D'.
+    // ---------- obstacles ----------
+    // Each stretch holds one or two obstacles, OBST_MIN apart and clear of its
+    // corners. Both kinds block the whole width of the road, so steering does
+    // not get round them: each must be cleared with its own blow, landing on
+    // frame BLOW of the take while the obstacle is 0 to REACH metres ahead.
+    //   log: lies in the canopy until the hero comes LOG_WAKE metres from it,
+    //     drops across the road over LOG_DROP frames, then rolls towards the
+    //     hero at LOG_ROLL. J, the vertical blow, splits it.
+    //   tree: stands in the middle of the road. K, the horizontal blow, fells
+    //     it and leaves a stump.
+    // The other blow does nothing. Running into an obstacle crashes: the hero
+    // stops for CRASH frames, then starts the stretch over from its corner.
+    // Blows do not stop the hero: a running cut keeps running.
+    const BLOWS = { J: { take: 'slashV', cuts: 'log' }, K: { take: 'slashH', cuts: 'tree' } };
+    const BLOW = 6, REACH = 3, BODY = 0.5;
+    const OBST_MIN = 12, OBST_EDGE = 10, OBST_START = 20;   // the first stretch gives a run-up
+    const LOG_WAKE = 14, LOG_DROP = 6, LOG_ROLL = 1.5, LOG_R = 0.3, LOG_TOP = 5.4;
+    const CRASH = 24;
+    const obstacles = [];                        // per stretch
+    function obstaclesOf(k) {
+      while (obstacles.length <= k) {
+        const j = obstacles.length;
+        path.ensure(j);
+        const g = path.segs[j], list = [];
+        const n = 1 + Math.floor(rand() * 2);
+        for (let a = (j ? OBST_EDGE : OBST_START) + 4 + rand() * 6; list.length < n && a < g.len - OBST_EDGE; a += OBST_MIN + rand() * 8) {
+          list.push({ kind: rand() < 0.5 ? 'log' : 'tree', s0: a });
+        }
+        list.forEach(resetObstacle);
+        obstacles.push(list);
+      }
+      return obstacles[k];
+    }
+    function resetObstacle(o) { o.s = o.s0; o.phase = o.kind === 'log' ? 'wait' : 'stand'; o.n = 0; }
+    // The hero's distance along stretch k.
+    function along(k) {
+      const g = path.segs[k];
+      return (state.x - g.x) * DIRS[g.dir][0] + (state.z - g.z) * DIRS[g.dir][1];
+    }
+    const blocks = (o) => o.phase === 'stand' || o.phase === 'roll';
+
+    function obstacleStep(dt) {
+      const a = along(state.k);
+      for (const o of obstaclesOf(state.k)) {
+        if (o.phase === 'wait' && o.s - a < LOG_WAKE) { o.phase = 'drop'; o.n = 0; }
+        else if (o.phase === 'drop' && ++o.n >= LOG_DROP) o.phase = 'roll';
+        else if (o.phase === 'roll') o.s = Math.max(1, o.s - LOG_ROLL * dt);
+        if (blocks(o) && o.s - a > -1 && o.s - a <= BODY) {
+          state.crash = CRASH; state.move = 0; state.act = null;
+          return;
+        }
+      }
+    }
+
+    // The blow lands: the nearest obstacle ahead within reach, if it is the
+    // kind this blow cuts.
+    function land(b) {
+      const g = path.segs[state.k];
+      const facing = Math.sin(state.heading) * DIRS[g.dir][0] + Math.cos(state.heading) * DIRS[g.dir][1];
+      if (facing < 0.5) return;
+      const a = along(state.k);
+      let best = null;
+      for (const o of obstaclesOf(state.k)) {
+        const gap = o.s - a;
+        if (blocks(o) && gap >= 0 && gap <= REACH && (!best || gap < best.s - a)) best = o;
+      }
+      if (best && best.kind === b.cuts) best.phase = 'cut';
+    }
+
+    function startOver() {
+      const g = path.segs[state.k];
+      state.x = g.x + DIRS[g.dir][0] * 2;
+      state.z = g.z + DIRS[g.dir][1] * 2;
+      state.heading = g.dir * Math.PI / 2;
+      Object.assign(state, { move: 0, turnLeft: 0, act: null, take: 'idle', t: 0 });
+      obstaclesOf(state.k).forEach(resetObstacle);
+    }
+
+
+    // A tap: 'W', 'S', 'A', 'D', or a blow 'J' or 'K'.
     function press(key) {
-      if (key === 'W') state.move = state.move < 0 ? 0 : 1;
+      if (state.crash) return;
+      if (BLOWS[key]) { if (!state.act) state.act = { key, n: 0 }; }
+      else if (key === 'W') state.move = state.move < 0 ? 0 : 1;
       else if (key === 'S') state.move = state.move > 0 ? 0 : -1;
       else if (key === 'A' || key === 'D') {
         state.turn = key === 'A' ? -1 : 1;
@@ -254,6 +345,15 @@
 
     // Advance dt seconds.
     function update(dt) {
+      if (state.crash) {
+        if (--state.crash === 0) startOver();
+        return;
+      }
+      if (state.act) {
+        const b = BLOWS[state.act.key];
+        if (++state.act.n === BLOW) land(b);
+        if (state.act.n >= takes[b.take].length) state.act = null;
+      }
       const turn = state.turnLeft > 0 ? state.turn : 0;
       if (state.turnLeft > 0) state.turnLeft--;
       let walked = false;
@@ -268,13 +368,16 @@
           break;
         }
       }
-      const take = state.move < 0 ? 'guard' : turn ? (turn < 0 ? 'left' : 'right') : walked ? 'run' : 'idle';
+      obstacleStep(dt);
+      if (state.crash) return;
+      const take = state.act ? BLOWS[state.act.key].take
+        : state.move < 0 ? 'guard' : turn ? (turn < 0 ? 'left' : 'right') : walked ? 'run' : 'idle';
       // A new take starts from its first frame; RUN and the turns share the leg
       // cycle, so switching between them keeps the stride going.
       const runs = (k) => k === 'run' || k === 'left' || k === 'right';
       if (take !== state.take && !(runs(take) && runs(state.take))) state.t = 0;
       state.take = take;
-      state.t += dt;
+      state.t = state.act ? (state.act.n - 1) / 12 : state.t + dt;
     }
 
     function camera() {
@@ -389,6 +492,27 @@
       stamp(cells, left, top, w, h);
     }
 
+    // A log lies across the road and a little into the grove on each side: a
+    // light top row over a dark body, one column at a time. Dropping, it
+    // falls from the top of the culms.
+    function drawLog(c, g, o) {
+      const [dx, dz] = DIRS[g.dir];
+      const p = o.phase === 'drop' ? 1 - (o.n + 1) / LOG_DROP : 0;
+      const y = LOG_R + LOG_TOP * p * p;
+      const bx = g.x + dx * o.s, bz = g.z + dz * o.s, half = ROAD + 0.4;
+      let last = null;
+      for (let u = -half; u <= half; u += 0.04) {
+        const x = bx + dz * u, z = bz - dx * u;
+        const top = project(c, x, y + LOG_R, z), bot = project(c, x, y - LOG_R, z);
+        if (top.d < 0.6 || bot.d < 0.6) continue;
+        const col = Math.floor(top.sx);
+        if (col === last || col < 0 || col >= W) continue;
+        last = col;
+        const r0 = Math.floor(top.sy), r1 = Math.max(r0, Math.floor(bot.sy));
+        for (let r = r0; r <= r1; r++) if (r >= 0 && r < H) dark[r * W + col] = r === r0 && r1 > r0 ? 3 : 5;
+      }
+    }
+
     function render() {
       const c = camera();
       path.ensure(state.k + 3);                  // 3 stretches are at least FAR
@@ -400,12 +524,23 @@
         const q = project(c, p.x, 0, p.z);
         if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
       }
+      for (let k = Math.max(0, state.k - 1); k <= state.k + 2; k++) {
+        const g = path.segs[k], [dx, dz] = DIRS[g.dir];
+        for (const o of obstaclesOf(k)) {
+          if (o.phase === 'wait') continue;
+          const q = project(c, g.x + dx * o.s, 0, g.z + dz * o.s);
+          if (q.d < 0.6 || q.d > FAR) continue;
+          if (o.kind === 'tree') items.push({ kind: o.phase === 'cut' ? 'stump' : 'tree', scale: 1, ...q });
+          else if (o.phase !== 'cut') items.push({ kind: 'log', o, g, ...q });
+        }
+      }
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
       const take = takes[state.take];
       const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
+        else if (it.kind === 'log') drawLog(c, it.g, it.o);
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
@@ -428,7 +563,7 @@
       return rows;
     }
 
-    return { width: W, height: H, state, path, press, update, render, gallery, camHeight: camH };
+    return { width: W, height: H, state, path, obstaclesOf, along, press, update, render, gallery, camHeight: camH };
   }
 
   return { create, SHADES, PROPS };
