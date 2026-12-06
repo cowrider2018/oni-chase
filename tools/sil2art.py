@@ -19,6 +19,7 @@ Usage: python tools/sil2art.py [N]
 Writes art/anim.txt (back view: RUN, TURN-L, TURN-R, SLASH-H, SLASH-V, and the
 24-frame charged CHARGE-H, CHARGE-V, then the standing IDLE and the
 backstepping GUARD), art/hero40.txt and art/hero80.txt (the same takes for the 40x25 and 80x25 screens, RUN 13
+cells tall), art/hero80x6.txt (the same for six 80x25 windows tiled 2 x 3, RUN 26
 cells tall), art/hero40s.txt and art/hero80s.txt (the same, flattened to 3/4
 height without re-rendering), art/anim_side.txt (side view RUN, kept for
 later) and art/oni40.txt, oni80.txt, oni40s.txt, oni80s.txt (the oni's front
@@ -92,6 +93,9 @@ SHEETS = {
     'hero80.txt': ('back', BACK_TAKES, (13, 2.4, 1), HERO, HERO_SHARES, None),
     'hero40s.txt': ('back', BACK_TAKES, (13, 1.2, 0.75), HERO, HERO_SHARES, None),
     'hero80s.txt': ('back', BACK_TAKES, (13, 2.4, 0.75), HERO, HERO_SHARES, None),
+    # Six 80x25 windows tiled 2 high by 3 wide make one 240x50 screen of
+    # 80-column cells; with the same view as one window, RUN is 26 cells tall.
+    'hero80x6.txt': ('back', BACK_TAKES, (26, 2.4, 1), HERO, HERO_SHARES, None),
     'anim_side.txt': ('side', ['RUN'], None, HERO, HERO_SHARES, None),
     'oni40.txt': ('front', ONI_TAKES, (13, 1.2, 1), ONI, ONI_SHARES, ONI_TUSK),
     'oni80.txt': ('front', ONI_TAKES, (13, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
