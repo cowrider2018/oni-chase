@@ -1,7 +1,7 @@
 // Headless run of web/scene.js: plays the scene at 12 fps and prints frames.
 // Usage: node tools/scene.js [script] [t1,t2,...]
 //   script: one char per frame, each a tap on that frame: W run / stop,
-//     S guard back / stop, A / D turn 90 degrees; - no key.
+//     S guard back / stop, A / D turn 45 degrees; - no key.
 //   Times in seconds, default 0.
 const fs = require('fs');
 const path = require('path');
@@ -21,7 +21,7 @@ for (let f = 0; f <= last; f++) {
     const rows = scene.render();
     ms += Date.now() - t0; shown++;
     const s = scene.state;
-    console.log(`--- t=${(f / FPS).toFixed(2)}s  stretch ${s.k} s=${s.s.toFixed(1)} x=${s.x.toFixed(1)} z=${s.z.toFixed(1)} heading=${(s.heading * 180 / Math.PI).toFixed(0)} ---`);
+    console.log(`--- t=${(f / FPS).toFixed(2)}s  stretch ${s.k} x=${s.x.toFixed(1)} z=${s.z.toFixed(1)} heading=${(s.heading * 180 / Math.PI).toFixed(0)} ---`);
     console.log(rows.join('\n'));
   }
   if (f < script.length && script[f] !== '-') scene.press(script[f]);

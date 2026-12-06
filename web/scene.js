@@ -173,14 +173,15 @@
   }
 
   // ---------- camera and frame ----------
-  // The hero always stands on the road's centre line, at a distance s along
-  // stretch k, with a heading (radians, 0 = +z, positive turns right). The
-  // camera sits behind and above the hero and looks along the heading.
+  // The hero stands anywhere on the road at (x, z), on stretch k, with a
+  // heading (radians, 0 = +z, positive turns right). The camera sits behind
+  // and above the hero and looks along the heading.
   // Keys are taps (press), not held: W runs or stops, S steps back behind a
-  // raised guard or stops, and A / D turn 90 degrees, smoothly over TURN_TIME,
-  // playing the leaning TURN-L / TURN-R. The hero only moves while facing
-  // along the road: running into a corner stops there, still set to run, and
-  // turning the road's way sets them off again.
+  // raised guard or stops, and A / D turn TURN_STEP (45 degrees) at once,
+  // showing the leaning TURN-L / TURN-R for TURN_SHOW frames. Running at 45
+  // degrees to the road drifts across it, so the hero steers by hand and
+  // takes a corner with two taps. The forest cannot be entered: a step that
+  // would leave the road keeps only the part along it, sliding by the edge.
   function create(animTxt, opts = {}) {
     const W = opts.width || 120, H = opts.height || 80;
     const F = opts.focal || 56;                  // columns per unit of ray slope
@@ -189,8 +190,9 @@
     const PITCH = (opts.pitch ?? 15) * Math.PI / 180;
     const SPEED = opts.speed ?? 5;               // running, metres per second
     const BACK = opts.backSpeed ?? 1.2;          // stepping back behind the guard
-    const TURN_TIME = opts.turnTime ?? 1;        // seconds per 90-degree turn
-    const QUARTER = Math.PI / 2;
+    const TURN_STEP = Math.PI / 4;               // 45 degrees per tap
+    const TURN_SHOW = 6;                         // frames of TURN-L / TURN-R after a tap
+    const KEEP_OUT = ROAD - 0.35;                // the hero's feet stay on the road
     const FAR = opts.far || 90;
     const SS = 3;                                // supersamples per cell edge
     const sinP = Math.sin(PITCH), cosP = Math.cos(PITCH);
@@ -224,55 +226,46 @@
 
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const path = makePath(rand);
-    const state = { k: 0, s: 6, x: 0, z: 6, heading: 0, turning: 0, t: 0, move: 0, take: 'idle' };
+    const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle' };
 
     // A tap: 'W', 'S', 'A' or 'D'.
     function press(key) {
       if (key === 'W') state.move = state.move < 0 ? 0 : 1;
       else if (key === 'S') state.move = state.move > 0 ? 0 : -1;
-      else if ((key === 'A' || key === 'D') && !state.turning) state.turning = (key === 'A' ? -1 : 1) * QUARTER;
+      else if (key === 'A' || key === 'D') {
+        state.turn = key === 'A' ? -1 : 1;
+        state.heading += state.turn * TURN_STEP;
+        state.turnLeft = TURN_SHOW;
+      }
     }
 
-    // Walk d metres along the centre line in direction dm (an index into
-    // DIRS), crossing a corner only onto the stretch that goes that way.
-    // Returns the metres actually walked.
-    function walk(dm, d) {
-      const d0 = d;
-      for (let n = 0; d > 1e-9 && n < 8; n++) {
-        let g = path.segs[state.k];
-        if (state.s >= g.len - 1e-9) {
-          path.ensure(state.k + 1);
-          if (path.segs[state.k + 1].dir === dm) { state.k++; state.s = 0; g = path.segs[state.k]; }
-        }
-        if (state.s <= 1e-9 && state.k > 0 && dm === (path.segs[state.k - 1].dir + 2) % 4) {
-          state.k--; g = path.segs[state.k]; state.s = g.len;
-        }
-        if (dm === g.dir && state.s < g.len - 1e-9) {
-          const t = Math.min(g.len - state.s, d); state.s += t; d -= t;
-        } else if (dm === (g.dir + 2) % 4 && state.s > 1e-9) {
-          const t = Math.min(state.s, d); state.s -= t; d -= t;
-        } else break;
+    // The stretch whose road (corners included) holds (x, z), looking at the
+    // current one and its neighbours; -1 if none, i.e. in the forest.
+    function stretchAt(x, z, m) {
+      path.ensure(state.k + 1);
+      for (const k of [state.k, state.k + 1, state.k - 1]) {
+        if (k >= 0 && inStretch(path.segs[k], x, z, m)) return k;
       }
-      const g = path.segs[state.k];
-      state.x = g.x + DIRS[g.dir][0] * state.s;
-      state.z = g.z + DIRS[g.dir][1] * state.s;
-      return d0 - d;
+      return -1;
     }
 
     // Advance dt seconds.
     function update(dt) {
-      let turn = 0, walked = 0;
-      if (state.turning) {
-        const a = Math.sign(state.turning) * Math.min(QUARTER / TURN_TIME * dt, Math.abs(state.turning));
-        state.heading += a;
-        state.turning -= a;
-        turn = Math.sign(a);
-        if (Math.abs(state.turning) < 1e-9) { state.turning = 0; state.heading = Math.round(state.heading / QUARTER) * QUARTER; }
-      } else if (state.move) {
-        const hd = ((Math.round(state.heading / QUARTER) % 4) + 4) % 4;
-        walked = walk(state.move > 0 ? hd : (hd + 2) % 4, (state.move > 0 ? SPEED : BACK) * dt);
+      const turn = state.turnLeft > 0 ? state.turn : 0;
+      if (state.turnLeft > 0) state.turnLeft--;
+      let walked = false;
+      if (state.move) {
+        const v = (state.move > 0 ? SPEED : -BACK) * dt;
+        const dx = Math.sin(state.heading) * v, dz = Math.cos(state.heading) * v;
+        for (const [mx, mz] of [[dx, dz], [dx, 0], [0, dz]]) {
+          if (Math.abs(mx) + Math.abs(mz) < 1e-9) continue;
+          const k = stretchAt(state.x + mx, state.z + mz, KEEP_OUT);
+          if (k < 0) continue;
+          state.x += mx; state.z += mz; state.k = k; walked = true;
+          break;
+        }
       }
-      const take = turn ? (turn < 0 ? 'left' : 'right') : state.move < 0 ? 'guard' : walked ? 'run' : 'idle';
+      const take = state.move < 0 ? 'guard' : turn ? (turn < 0 ? 'left' : 'right') : walked ? 'run' : 'idle';
       // A new take starts from its first frame; RUN and the turns share the leg
       // cycle, so switching between them keeps the stride going.
       const runs = (k) => k === 'run' || k === 'left' || k === 'right';

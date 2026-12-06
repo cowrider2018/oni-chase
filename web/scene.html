@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<div id="info">SCENE PROTOTYPE &middot; 15&deg; camera &middot; road grid &middot; tap W run &middot; tap S back (guard) &middot; tap A D turn 90&deg; &middot; 12 fps</div>
+<div id="info">SCENE PROTOTYPE &middot; 15&deg; camera &middot; one winding road &middot; tap W run &middot; tap S back (guard) &middot; tap A D turn 45&deg; &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="err"></div>
 <script src="scene.js"></script>
@@ -41,7 +41,7 @@
   }
   addEventListener('resize', fit);
 
-  // Taps: W run / stop, S guard back / stop, A / D turn 90 degrees; arrows too.
+  // Taps: W run / stop, S guard back / stop, A / D turn 45 degrees; arrows too.
   const KEY = { KeyW: 'W', ArrowUp: 'W', KeyS: 'S', ArrowDown: 'S', KeyA: 'A', ArrowLeft: 'A', KeyD: 'D', ArrowRight: 'D' };
   addEventListener('keydown', (e) => { if (KEY[e.code] && scene) { if (!e.repeat) scene.press(KEY[e.code]); e.preventDefault(); } });
 
