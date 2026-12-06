@@ -259,8 +259,10 @@
     //     hero at LOG_ROLL. A vertical blow (U, I) splits it.
     //   tree: a tall pine stands in the middle of the road. A horizontal
     //     blow (J, K) fells it and leaves a stump.
-    // An obstacle that passes the hero (comes nearer the camera than their
-    // feet) without being broken crashes: the hero stops for CRASH frames,
+    // Only silhouettes are drawn, so nothing has any thickness: the hero is
+    // the single point at their feet and an obstacle the line across the road
+    // through its centre. One that passes strictly beyond that point (nearer
+    // the camera) without being broken crashes: the hero stops for CRASH frames,
     // then starts the stretch over from its corner.
     // Blows do not stop the hero: a running cut keeps running.
     const BLOWS = {
@@ -302,7 +304,7 @@
         if (o.phase === 'wait' && o.s - a < LOG_WAKE) { o.phase = 'drop'; o.n = 0; }
         else if (o.phase === 'drop' && ++o.n >= LOG_DROP) o.phase = 'roll';
         else if (o.phase === 'roll') o.s = Math.max(1, o.s - LOG_ROLL * dt);
-        if (!blocks(o) || o.s - a > 0) continue;
+        if (!blocks(o) || o.s - a >= 0) continue;
         if (state.act && state.act.target === o) { o.phase = 'cut'; continue; }
         if (o.s - a > -1) {
           state.crash = CRASH; state.move = 0; state.act = null;
