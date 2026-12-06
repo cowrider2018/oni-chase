@@ -198,8 +198,7 @@
 
     const anim = parseAnim(animTxt);
     const takes = {};
-    for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD'],
-      ['slashV', 'SLASH-V'], ['slashH', 'SLASH-H'], ['chargeV', 'CHARGE-V'], ['chargeH', 'CHARGE-H']]) {
+    for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD']]) {
       takes[k] = takeFrames(anim, name);
       if (!takes[k].length) throw new Error(`anim.txt has no ${name} take`);
     }
@@ -225,125 +224,10 @@
 
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const path = makePath(rand);
-    const state = { k: 0, s: 6, x: 0, z: 6, heading: 0, turning: 0, t: 0, move: 0, take: 'idle', fight: null };
+    const state = { k: 0, s: 6, x: 0, z: 6, heading: 0, turning: 0, t: 0, move: 0, take: 'idle' };
 
-    // ---------- the duel ----------
-    // Just past each corner (opts.oni: an oni sheet in the hero's cells) an
-    // oni drops out of the sky ONI_GAP ahead and the hero stops to fight.
-    // One blow settles it. The fight counts in frames, one per update.
-    //   Oni: lands (DROP frames), stands on guard for 1 to 2 seconds, then
-    //   plays ONI-CHARGE: frames 1-9 crouch, 10-15 in the air, 16 the chop,
-    //   17-24 landing; then stands on guard again.
-    //   Hero: J light vertical, K light horizontal (blow lands on frame 6),
-    //   U heavy vertical, I heavy horizontal (frame 16), S raises or lowers
-    //   the guard. An attack runs to its end and drops the guard.
-    //   The hero's blow: against the oni's guard a heavy blow breaks through
-    //   and wins, a light one is turned aside and the oni cuts the hero down;
-    //   in the air only a vertical blow reaches it (a horizontal one misses);
-    //   crouching or landing it is open to anything.
-    //   The oni's chop: blocked if the hero is on guard and not attacking,
-    //   otherwise the hero loses. A blow landing on the chop's frame wins.
-    // Winning, the oni reels (ONI-HIT) and flies off; losing, the run starts over.
-    const oniAnim = opts.oni ? parseAnim(opts.oni) : null;
-    const oniTakes = {};
-    if (oniAnim) for (const [k, name] of [['walk', 'ONI-WALK'], ['charge', 'ONI-CHARGE'], ['hit', 'ONI-HIT']]) {
-      oniTakes[k] = takeFrames(oniAnim, name);
-      if (!oniTakes[k].length) throw new Error(`oni sheet has no ${name} take`);
-    }
-    let oniFoot = 0, oniMid = 0;
-    if (oniAnim) {
-      const ow = oniTakes.walk[0].w;
-      let x0 = ow, x1 = 0;
-      for (const f of oniTakes.walk) for (let i = 0; i < f.dark.length; i++) if (f.dark[i]) {
-        const x = i % ow;
-        oniFoot = Math.max(oniFoot, (i / ow) | 0); x0 = Math.min(x0, x); x1 = Math.max(x1, x);
-      }
-      oniMid = (x0 + x1 + 1) / 2;
-    }
-    const ATTACKS = {
-      J: { take: 'slashV', blow: 6, vertical: true, heavy: false },
-      K: { take: 'slashH', blow: 6, vertical: false, heavy: false },
-      U: { take: 'chargeV', blow: 16, vertical: true, heavy: true },
-      I: { take: 'chargeH', blow: 16, vertical: false, heavy: true },
-    };
-    const ONI_GAP = opts.oniGap ?? 4;            // metres ahead of the hero
-    const DROP = 6, LEAVE = 6;                   // frames falling in, flying off
-    const AIR0 = 10, AIR1 = 15, CHOP = 16;       // ONI-CHARGE frames, from 1
-    const OVER = 24;                             // frames before a lost run starts over
-    const fought = new Set();                    // stretches whose oni has come
-
-    function toPhase(phase) {
-      const f = state.fight;
-      f.phase = phase;
-      f.n = 0;
-      if (phase === 'stand') f.wait = 12 + Math.floor(rand() * 13);
-    }
-
-    function startFight() {
-      fought.add(state.k);
-      const g = path.segs[state.k];
-      state.move = 0;
-      state.fight = { k: state.k, s: Math.min(g.len, state.s + ONI_GAP), phase: 'drop', n: 0, act: null, guard: false, result: null };
-    }
-
-    function blowResult(a) {
-      const f = state.fight;
-      if (f.phase === 'stand') return a.heavy ? 'won' : 'lost';
-      if (f.phase !== 'attack') return null;
-      const k = f.n + 1;
-      return k >= AIR0 && k <= AIR1 && !a.vertical ? null : 'won';
-    }
-
-    function restart() {
-      Object.assign(state, { k: 0, s: 6, x: 0, z: 6, heading: 0, turning: 0, t: 0, move: 0, take: 'idle', fight: null });
-      fought.clear();
-    }
-
-    // One frame of the fight.
-    function fightStep(dt) {
-      const f = state.fight;
-      f.n++;
-      if (f.phase === 'lost') {                  // the hero holds the last pose
-        if (f.n >= OVER) restart();
-        return;
-      }
-      if (f.act) {
-        f.act.n++;
-        const a = ATTACKS[f.act.key];
-        if (f.act.n + 1 === a.blow && !f.result) {
-          const r = blowResult(a);
-          if (r) { f.result = r; toPhase(r); }
-          if (r === 'lost') return;
-        }
-        if (f.act && f.act.n >= takes[a.take].length) f.act = null;
-      }
-      if (f.phase === 'drop' && f.n >= DROP) toPhase('stand');
-      else if (f.phase === 'stand' && f.n >= f.wait) toPhase('attack');
-      else if (f.phase === 'attack') {
-        if (f.n + 1 === CHOP && !(f.guard && !f.act)) { f.result = 'lost'; toPhase('lost'); f.chopAt = CHOP - 1; return; }
-        if (f.n >= oniTakes.charge.length) toPhase('stand');
-      } else if (f.phase === 'won' && f.n >= oniTakes.hit.length + LEAVE && !f.act) {
-        state.fight = null;
-        state.take = 'idle';
-        state.t = 0;
-        return;
-      }
-      // The hero's pose.
-      const was = state.take;
-      if (f.act) { state.take = ATTACKS[f.act.key].take; state.t = f.act.n / 12; }
-      else if (f.guard) { state.take = 'guard'; state.t = 0; }
-      else { state.take = 'idle'; state.t = was === 'idle' ? state.t + dt : 0; }
-    }
-
-    // A tap: 'W', 'S', 'A', 'D', or in a fight 'J', 'K', 'U', 'I', 'S'.
+    // A tap: 'W', 'S', 'A' or 'D'.
     function press(key) {
-      const f = state.fight;
-      if (f) {
-        if (f.phase === 'lost' || f.act) return;
-        if (ATTACKS[key] && f.phase !== 'won') { f.act = { key, n: -1 }; f.guard = false; }
-        else if (key === 'S' && f.phase !== 'won') f.guard = !f.guard;
-        return;
-      }
       if (key === 'W') state.move = state.move < 0 ? 0 : 1;
       else if (key === 'S') state.move = state.move > 0 ? 0 : -1;
       else if ((key === 'A' || key === 'D') && !state.turning) state.turning = (key === 'A' ? -1 : 1) * QUARTER;
@@ -377,7 +261,6 @@
 
     // Advance dt seconds.
     function update(dt) {
-      if (state.fight) { fightStep(dt); return; }
       let turn = 0, walked = 0;
       if (state.turning) {
         const a = Math.sign(state.turning) * Math.min(QUARTER / TURN_TIME * dt, Math.abs(state.turning));
@@ -396,24 +279,6 @@
       if (take !== state.take && !(runs(take) && runs(state.take))) state.t = 0;
       state.take = take;
       state.t += dt;
-      // Just round a corner: the oni of this stretch drops in.
-      if (oniAnim && walked && state.move > 0 && state.k > 0 && state.s >= 1 && !fought.has(state.k)) startFight();
-    }
-
-    // The oni's frame and how many rows above its place it hangs.
-    function oniPose(sy) {
-      const f = state.fight, T = oniTakes;
-      const fall = (p) => Math.round((sy + 1) * p * p);
-      switch (f.phase) {
-        case 'drop': return { fr: T.walk[0], lift: fall(1 - f.n / (DROP - 1)) };
-        case 'stand': return { fr: T.walk[f.n % T.walk.length], lift: 0 };
-        case 'attack': return { fr: T.charge[Math.min(f.n, T.charge.length - 1)], lift: 0 };
-        case 'lost': return { fr: T.charge[Math.min((f.chopAt ?? 0) + f.n, T.charge.length - 1)], lift: 0 };
-        default: {                               // won: reel, then fly off
-          const k = f.n - T.hit.length;
-          return k < 0 ? { fr: T.hit[f.n], lift: 0 } : { fr: T.walk[0], lift: fall(Math.min(1, (k + 1) / LEAVE)) };
-        }
-      }
     }
 
     function camera() {
@@ -539,22 +404,13 @@
         const q = project(c, p.x, 0, p.z);
         if (q.d > 0.6 && q.d < FAR && q.sx > -20 && q.sx < W + 20) items.push({ ...p, ...q });
       }
-      if (state.fight && oniAnim) {
-        const g = path.segs[state.fight.k];
-        const q = project(c, g.x + DIRS[g.dir][0] * state.fight.s, 0, g.z + DIRS[g.dir][1] * state.fight.s);
-        if (q.d > 0.6) items.push({ kind: 'oni', ...q });
-      }
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
       const take = takes[state.take];
       const hf = take[Math.floor(state.t * 12 + 1e-6) % take.length];
       for (const it of items) {
         if (it.kind === 'hero') stamp(hf.dark, heroLeft, heroTop, hw, hh);
-        else if (it.kind === 'oni') {
-          // At the size of its sheet whatever its depth: shrunk, it could not be read.
-          const { fr, lift } = oniPose(it.sy);
-          stamp(fr.dark, Math.round(it.sx - oniMid), Math.round(it.sy - oniFoot - 1) - lift, fr.w, fr.h);
-        } else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
+        else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
       return toRows();
     }

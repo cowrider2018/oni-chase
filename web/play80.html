@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<div id="info">80&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 90&deg; &middot; fight: J K light, U I heavy (vertical / horizontal), S guard &middot; 12 fps</div>
+<div id="info">80&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 90&deg; &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="state"></div>
 <div id="err"></div>
@@ -52,7 +52,7 @@
   const queue = [];
   addEventListener('keydown', (e) => {
     const k = e.key.toUpperCase();
-    if ('WASDJKUI'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
+    if ('WASD'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
   });
 
   function draw(rows) {
@@ -76,20 +76,18 @@
     draw(scene.render());
     const st = scene.state;
     const deg = ((Math.round(st.heading / (Math.PI / 4)) % 8 + 8) % 8) * 45;
-    const fight = !st.fight ? '' : st.fight.phase === 'won' ? ' · WON' : st.fight.phase === 'lost' ? ' · LOST' : ' · FIGHT';
     document.getElementById('state').textContent =
-      `${st.take.toUpperCase()}${fight} · heading ${deg}° · stretch ${st.k} · ${SHEET}`;
+      `${st.take.toUpperCase()} · heading ${deg}° · stretch ${st.k} · ${SHEET}`;
   }
 
   // ?squash loads the same takes flattened to 3/4 height.
-  // The oni sheet of the same size wanders the roads.
   const SQUASH = new URLSearchParams(location.search).has('squash') ? 's' : '';
-  const SHEET = 'hero80' + SQUASH + '.txt', ONI = 'oni80' + SQUASH + '.txt';
+  const SHEET = 'hero80' + SQUASH + '.txt';
   const load = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error('cannot load ' + f); return r.text(); });
-  Promise.all([load(SHEET), load(ONI)])
-    .then(([txt, oni]) => {
+  load(SHEET)
+    .then((txt) => {
       // Focal length scaled from the 120-column prototype so the view keeps its width.
-      scene = Scene.create(txt, { width: COLS, height: ROWS, aspect: ASPECT, focal: 56 * COLS / 120, footRow: ROWS - 2, oni });
+      scene = Scene.create(txt, { width: COLS, height: ROWS, aspect: ASPECT, focal: 56 * COLS / 120, footRow: ROWS - 2 });
       fit();
       frame();
       setInterval(frame, 1000 / FPS);
