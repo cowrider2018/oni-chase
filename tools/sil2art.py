@@ -22,7 +22,7 @@ backstepping GUARD), art/hero40.txt and art/hero80.txt (the same takes for the 4
 cells tall), art/hero80x6.txt (the same for six 80x25 windows tiled 2 x 3, RUN 26
 cells tall), art/hero40s.txt and art/hero80s.txt (the same, flattened to 3/4
 height without re-rendering), art/anim_side.txt (side view RUN, kept for
-later) and art/oni40.txt, oni80.txt, oni40s.txt, oni80s.txt (the oni's front
+later) and art/oni40.txt, oni80.txt, oni40s.txt, oni80s.txt, oni80x6.txt (the oni's front
 view ONI-WALK, ONI-HIT and ONI-CHARGE on the matching hero sheet's cells).
 Frames are named TAKE-01 ...
 """
@@ -86,7 +86,7 @@ ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE']
 # scale: the first take's centre sits on a cell centre and its lowest row (the
 # soles of its feet) on a cell boundary.
 CELLS_FROM = {'oni40.txt': 'hero40.txt', 'oni80.txt': 'hero80.txt',
-              'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt'}
+              'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt', 'oni80x6.txt': 'hero80x6.txt'}
 SHEETS = {
     'anim.txt': ('back', BACK_TAKES, None, HERO, HERO_SHARES, None),
     'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1), HERO, HERO_SHARES, None),
@@ -101,6 +101,7 @@ SHEETS = {
     'oni80.txt': ('front', ONI_TAKES, (13, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
     'oni40s.txt': ('front', ONI_TAKES, (13, 1.2, 0.75), ONI, ONI_SHARES, ONI_TUSK),
     'oni80s.txt': ('front', ONI_TAKES, (13, 2.4, 0.75), ONI, ONI_SHARES, ONI_TUSK),
+    'oni80x6.txt': ('front', ONI_TAKES, (26, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
