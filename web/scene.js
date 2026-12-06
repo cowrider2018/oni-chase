@@ -244,18 +244,24 @@
     // ---------- obstacles ----------
     // Each stretch holds one or two obstacles, OBST_MIN apart and clear of its
     // corners. Both kinds block the whole width of the road, so steering does
-    // not get round them: each must be cleared with its own blow, landing on
-    // frame BLOW of the take while the obstacle is 0 to REACH metres ahead.
+    // not get round them: each must be cleared with its own blow.
+    // A blow is lenient. From the tap until it lands on frame BLOW it locks on
+    // to the nearest obstacle that comes 0 to REACH metres ahead, as long as
+    // the obstacle has not yet passed the hero: while the hero's figure
+    // covers it, a blow still breaks it. If that is the kind the blow cuts,
+    // it breaks when the blow lands, or as soon as it reaches the hero if
+    // that comes first; if not, the blow is spent.
     //   log: lies in the treetops until the hero comes LOG_WAKE metres from it,
     //     drops across the road over LOG_DROP frames, then rolls towards the
     //     hero at LOG_ROLL. J, the vertical blow, splits it.
     //   tree: a tall pine stands in the middle of the road. K, the
     //     horizontal blow, fells it and leaves a stump.
-    // The other blow does nothing. Running into an obstacle crashes: the hero
-    // stops for CRASH frames, then starts the stretch over from its corner.
+    // An obstacle that passes the hero (comes nearer the camera than their
+    // feet) without being broken crashes: the hero stops for CRASH frames,
+    // then starts the stretch over from its corner.
     // Blows do not stop the hero: a running cut keeps running.
     const BLOWS = { J: { take: 'slashV', cuts: 'log' }, K: { take: 'slashH', cuts: 'tree' } };
-    const BLOW = 6, REACH = 3, BODY = 0.5;
+    const BLOW = 6, REACH = 3;
     const OBST_MIN = 12, OBST_EDGE = 10, OBST_START = 20;   // the first stretch gives a run-up
     const LOG_WAKE = 14, LOG_DROP = 6, LOG_ROLL = 1.5, LOG_R = 0.3, LOG_TOP = PINE_TOP;
     const CRASH = 24;
@@ -288,16 +294,18 @@
         if (o.phase === 'wait' && o.s - a < LOG_WAKE) { o.phase = 'drop'; o.n = 0; }
         else if (o.phase === 'drop' && ++o.n >= LOG_DROP) o.phase = 'roll';
         else if (o.phase === 'roll') o.s = Math.max(1, o.s - LOG_ROLL * dt);
-        if (blocks(o) && o.s - a > -1 && o.s - a <= BODY) {
+        if (!blocks(o) || o.s - a > 0) continue;
+        if (state.act && state.act.target === o) { o.phase = 'cut'; continue; }
+        if (o.s - a > -1) {
           state.crash = CRASH; state.move = 0; state.act = null;
           return;
         }
       }
     }
 
-    // The blow lands: the nearest obstacle ahead within reach, if it is the
-    // kind this blow cuts.
-    function land(b) {
+    // Lock the blow on to the nearest obstacle within reach, if there is one
+    // yet: the right kind becomes its target, the wrong kind spends it.
+    function lockOn(act) {
       const g = path.segs[state.k];
       const facing = Math.sin(state.heading) * DIRS[g.dir][0] + Math.cos(state.heading) * DIRS[g.dir][1];
       if (facing < 0.5) return;
@@ -307,7 +315,9 @@
         const gap = o.s - a;
         if (blocks(o) && gap >= 0 && gap <= REACH && (!best || gap < best.s - a)) best = o;
       }
-      if (best && best.kind === b.cuts) best.phase = 'cut';
+      if (!best) return;
+      act.locked = true;
+      if (best.kind === BLOWS[act.key].cuts) act.target = best;
     }
 
     function startOver() {
@@ -323,7 +333,7 @@
     // A tap: 'W', 'S', 'A', 'D', or a blow 'J' or 'K'.
     function press(key) {
       if (state.crash) return;
-      if (BLOWS[key]) { if (!state.act) state.act = { key, n: 0 }; }
+      if (BLOWS[key]) { if (!state.act) state.act = { key, n: 0, locked: false, target: null }; }
       else if (key === 'W') state.move = state.move < 0 ? 0 : 1;
       else if (key === 'S') state.move = state.move > 0 ? 0 : -1;
       else if (key === 'A' || key === 'D') {
@@ -350,9 +360,11 @@
         return;
       }
       if (state.act) {
-        const b = BLOWS[state.act.key];
-        if (++state.act.n === BLOW) land(b);
-        if (state.act.n >= takes[b.take].length) state.act = null;
+        const act = state.act, b = BLOWS[act.key];
+        act.n++;
+        if (act.n <= BLOW && !act.locked) lockOn(act);
+        if (act.n === BLOW && act.target && blocks(act.target)) act.target.phase = 'cut';
+        if (act.n >= takes[b.take].length) state.act = null;
       }
       const turn = state.turnLeft > 0 ? state.turn : 0;
       if (state.turnLeft > 0) state.turnLeft--;
