@@ -1,8 +1,8 @@
 // Headless run of web/scene.js: plays the scene at 12 fps and prints frames.
 // Usage: node tools/scene.js [script] [t1,t2,...]
 //   script: one char per frame, each a tap on that frame: W run / stop,
-//     S guard back / stop, A / D turn 45 degrees, J / K vertical /
-//     horizontal blow; - no key.
+//     S guard back / stop, A / D turn 45 degrees, U / J light vertical /
+//     horizontal blow, I / K heavy vertical / horizontal blow; - no key.
 //   Times in seconds, default 0.
 const fs = require('fs');
 const path = require('path');

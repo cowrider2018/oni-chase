@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<div id="info">40&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 45&deg; &middot; J split a rolling log &middot; K fell a tree &middot; 12 fps</div>
+<div id="info">40&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 45&deg; &middot; U light / I heavy vertical: split a log &middot; J light / K heavy horizontal: fell a tree &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="state"></div>
 <div id="err"></div>
@@ -49,7 +49,7 @@
   const queue = [];
   addEventListener('keydown', (e) => {
     const k = e.key.toUpperCase();
-    if ('WASDJK'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
+    if ('WASDUJIK'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
   });
 
   function draw(rows) {

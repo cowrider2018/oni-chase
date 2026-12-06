@@ -213,7 +213,7 @@
     const anim = parseAnim(animTxt);
     const takes = {};
     for (const [k, name] of [['run', 'RUN'], ['left', 'TURN-L'], ['right', 'TURN-R'], ['idle', 'IDLE'], ['guard', 'GUARD'],
-      ['slashV', 'SLASH-V'], ['slashH', 'SLASH-H']]) {
+      ['slashV', 'SLASH-V'], ['slashH', 'SLASH-H'], ['chargeV', 'CHARGE-V'], ['chargeH', 'CHARGE-H']]) {
       takes[k] = takeFrames(anim, name);
       if (!takes[k].length) throw new Error(`anim.txt has no ${name} take`);
     }
@@ -245,7 +245,10 @@
     // Each stretch holds one or two obstacles, OBST_MIN apart and clear of its
     // corners. Both kinds block the whole width of the road, so steering does
     // not get round them: each must be cleared with its own blow.
-    // A blow is lenient. From the tap until it lands on frame BLOW it locks on
+    // Four blows: U light vertical, J light horizontal, I heavy vertical, K
+    // heavy horizontal. A light blow lands on frame 6 of its take, a heavy one
+    // on frame 16. A vertical blow splits a log, a horizontal one fells a tree.
+    // A blow is lenient. From the tap until it lands it locks on
     // to the nearest obstacle that comes 0 to REACH metres ahead, as long as
     // the obstacle has not yet passed the hero: while the hero's figure
     // covers it, a blow still breaks it. If that is the kind the blow cuts,
@@ -253,15 +256,20 @@
     // that comes first; if not, the blow is spent.
     //   log: lies in the treetops until the hero comes LOG_WAKE metres from it,
     //     drops across the road over LOG_DROP frames, then rolls towards the
-    //     hero at LOG_ROLL. J, the vertical blow, splits it.
-    //   tree: a tall pine stands in the middle of the road. K, the
-    //     horizontal blow, fells it and leaves a stump.
+    //     hero at LOG_ROLL. A vertical blow (U, I) splits it.
+    //   tree: a tall pine stands in the middle of the road. A horizontal
+    //     blow (J, K) fells it and leaves a stump.
     // An obstacle that passes the hero (comes nearer the camera than their
     // feet) without being broken crashes: the hero stops for CRASH frames,
     // then starts the stretch over from its corner.
     // Blows do not stop the hero: a running cut keeps running.
-    const BLOWS = { J: { take: 'slashV', cuts: 'log' }, K: { take: 'slashH', cuts: 'tree' } };
-    const BLOW = 6, REACH = 3;
+    const BLOWS = {
+      U: { take: 'slashV', cuts: 'log', blow: 6 },
+      J: { take: 'slashH', cuts: 'tree', blow: 6 },
+      I: { take: 'chargeV', cuts: 'log', blow: 16 },
+      K: { take: 'chargeH', cuts: 'tree', blow: 16 },
+    };
+    const REACH = 3;
     const OBST_MIN = 12, OBST_EDGE = 10, OBST_START = 20;   // the first stretch gives a run-up
     const LOG_WAKE = 14, LOG_DROP = 6, LOG_ROLL = 1.5, LOG_R = 0.3, LOG_TOP = PINE_TOP;
     const CRASH = 24;
@@ -330,7 +338,7 @@
     }
 
 
-    // A tap: 'W', 'S', 'A', 'D', or a blow 'J' or 'K'.
+    // A tap: 'W', 'S', 'A', 'D', or a blow 'U', 'J', 'I' or 'K'.
     function press(key) {
       if (state.crash) return;
       if (BLOWS[key]) { if (!state.act) state.act = { key, n: 0, locked: false, target: null }; }
@@ -362,8 +370,8 @@
       if (state.act) {
         const act = state.act, b = BLOWS[act.key];
         act.n++;
-        if (act.n <= BLOW && !act.locked) lockOn(act);
-        if (act.n === BLOW && act.target && blocks(act.target)) act.target.phase = 'cut';
+        if (act.n <= b.blow && !act.locked) lockOn(act);
+        if (act.n === b.blow && act.target && blocks(act.target)) act.target.phase = 'cut';
         if (act.n >= takes[b.take].length) state.act = null;
       }
       const turn = state.turnLeft > 0 ? state.turn : 0;
