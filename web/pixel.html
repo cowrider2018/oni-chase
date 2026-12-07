@@ -288,7 +288,7 @@
       format: 'pixel-sheet', version: 1, width: W, height: H, frames: FRAMES,
       shades: SHADES, cell: '1 pixel = 1 text cell (1:2.4 on screen), facing right, feet on the last row',
       takes,
-    }, null, 1).replace(/\[\n\s+"/g, '[ "').replace(/",\n\s+"/g, '", "').replace(/"\n\s+\]/g, '" ]');
+    }, null, 1);
   }
   document.getElementById('export').onclick = () => { out.value = toJSON(); out.select(); };
   document.getElementById('copy').onclick = async () => {
