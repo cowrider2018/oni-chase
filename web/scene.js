@@ -341,12 +341,14 @@
     // and baring the ground, so they fight one on one in a clearing.
     // The duel is an action fight counted in frames. The hero moves only on a
     // ring round the oni at the distance the duel began, always facing it:
-    //   A / D dodge left / right, DODGE_STEP round the ring over DODGE frames.
+    //   A / D work like W / S on the road: A circles left round the ring at
+    //   CIRCLE per frame, or stops if circling right; D the other way.
     //   S guards where the hero stands (no step back) for GUARD_F frames.
     //   U I J K are the four blows of the road (U / I vertical, J / K
     //   horizontal, light / heavy). Each counts only on its one landing frame
     //   (light 6, heavy 16); the rest of the take is wind-up and follow-through.
-    //   One move at a time: a dodge, guard or blow runs to its end first.
+    //   One move at a time: a guard or blow stops the circling and runs to
+    //   its end first; A / D meanwhile do nothing.
     //   Oni: stands on guard for 1 to 2 seconds, turning to follow the hero,
     //   then plays ONI-CHARGE: frames 1-9 crouch, 10-15 in the air, 16 the
     //   chop, 17-24 landing; then stands on guard again. On frame AIM (the last
@@ -384,7 +386,7 @@
     const OVER = 24;                             // frames before a lost stretch starts over
     const CLEAR_R = 12, WAVE = 8, FLY = 10;      // clearing radius m; frames the wind takes to reach it; a tree's flight
     const BLOW_V = 0.6, BLOW_UP = 0.05;          // sideways and upward pull, m per frame squared
-    const DODGE_STEP = 40 * Math.PI / 180, DODGE = 4, GUARD_F = 8;
+    const CIRCLE = 10 * Math.PI / 180, GUARD_F = 8;   // circling, radians per frame
     const HIT_ARC = 20 * Math.PI / 180;
     const FIGHT_BLOWS = { U: { vertical: true, heavy: false }, J: { vertical: false, heavy: false },
       I: { vertical: true, heavy: true }, K: { vertical: false, heavy: true } };
@@ -405,7 +407,7 @@
       o.clear = { x: ox, z: oz, n: 0, sx: dz, sz: -dx };
       Object.assign(state, { move: 0, act: null, turnLeft: 0, heading: phi, take: 'idle', t: 0 });
       state.fight = { o, ox, oz, r: Math.hypot(ox - state.x, oz - state.z), phi, phi0: phi, aim: phi,
-        phase: 'blast', n: 0, act: null, dodge: null, guard: 0, result: null };
+        phase: 'blast', n: 0, act: null, circle: 0, guard: 0, result: null };
     }
 
     // The hero on the ring at angle phi, facing the oni.
@@ -433,10 +435,7 @@
         return;
       }
       // The hero's move.
-      if (f.dodge) {
-        f.phi = wrap(f.phi + f.dodge.dir * DODGE_STEP / DODGE);
-        if (++f.dodge.n >= DODGE) f.dodge = null;
-      }
+      if (f.circle) f.phi = wrap(f.phi + f.circle * CIRCLE);
       if (f.guard > 0) f.guard--;
       if (f.act) {
         f.act.n++;
@@ -461,9 +460,10 @@
         if (f.n >= oniTakes.charge.length) toPhase('stand');
       } else if (f.phase === 'won') {
         // Circle back to where the duel began, on the road.
-        const back = wrap(f.phi0 - f.phi), step = DODGE_STEP / DODGE;
-        if (!f.dodge) f.phi = Math.abs(back) <= step ? f.phi0 : wrap(f.phi + Math.sign(back) * step);
-        if (f.n >= oniTakes.hit.length + LEAVE && !f.act && !f.dodge && f.phi === f.phi0) {
+        const back = wrap(f.phi0 - f.phi);
+        f.circle = 0;
+        f.phi = Math.abs(back) <= CIRCLE ? f.phi0 : wrap(f.phi + Math.sign(back) * CIRCLE);
+        if (f.n >= oniTakes.hit.length + LEAVE && !f.act && f.phi === f.phi0) {
           placeOnRing(f);
           f.o.phase = 'gone';
           state.fight = null;
@@ -476,18 +476,22 @@
       // The hero's pose.
       const was = state.take;
       if (f.act) { state.take = BLOWS[f.act.key].take; state.t = f.act.n / 12; }
-      else if (f.dodge) { state.take = f.dodge.dir < 0 ? 'right' : 'left'; state.t = (f.dodge.n - 1) / 12; }
+      else if (f.circle) {
+        state.take = f.circle < 0 ? 'right' : 'left';
+        state.t = was === state.take ? state.t + dt : 0;
+      }
       else if (f.guard > 0) { state.take = 'guard'; state.t = (GUARD_F - f.guard - 1) / 12; }
       else { state.take = 'idle'; state.t = was === 'idle' ? state.t + dt : 0; }
     }
 
     function fightPress(key) {
       const f = state.fight;
-      if (f.phase === 'blast' || f.phase === 'won' || f.phase === 'lost' || f.act || f.dodge || f.guard > 0) return;
-      if (FIGHT_BLOWS[key]) f.act = { key, n: -1 };
-      // Angles grow to the hero's left on the ring: D dodges right.
-      else if (key === 'A' || key === 'D') f.dodge = { dir: key === 'A' ? 1 : -1, n: 0 };
-      else if (key === 'S') f.guard = GUARD_F;
+      if (f.phase === 'blast' || f.phase === 'won' || f.phase === 'lost' || f.act || f.guard > 0) return;
+      // Angles grow to the hero's left on the ring: A circles left, D right.
+      if (key === 'A') f.circle = f.circle < 0 ? 0 : 1;
+      else if (key === 'D') f.circle = f.circle > 0 ? 0 : -1;
+      else if (FIGHT_BLOWS[key]) { f.act = { key, n: -1 }; f.circle = 0; }
+      else if (key === 'S') { f.guard = GUARD_F; f.circle = 0; }
     }
 
     // The oni's frame and how many rows above its place it hangs.

@@ -8,9 +8,8 @@
  *           released: the opposite key is sent once, which is the game's stop.
  *   A / D   held: sent on press, then every TURN_EVERY frames (one 45-degree
  *           turn per TURN-L / TURN-R take); released: nothing is sent.
- *           In a duel: sent every frame, like W / S, so a held key chains
- *           dodges round the ring; released: nothing (the opposite would
- *           dodge back).
+ *   A / D   in a duel: exactly like W / S (the game circles on A / D and
+ *           stops on the opposite key, as it runs on W and stops on S).
  *   U J I K taps only.
  * Presses and releases queue (up to the 15-key buffer) and go out one per
  * frame, ahead of held-key repeats, so none is lost.
@@ -18,14 +17,15 @@
 const Keys = (() => {
   function create(opts = {}) {
     const TURN_EVERY = opts.turnEvery ?? 6;
-    const OPPOSITE = { W: 'S', S: 'W' };
+    const OPPOSITE = { W: 'S', S: 'W', A: 'D', D: 'A' };
+    let inDuel = false;                           // as of the last frame
     const held = new Map();                       // key -> frames held, in press order
     const events = [];
 
     const push = (k) => { if (events.length < 15) events.push(k); };
     const release = (k) => {
       if (!held.delete(k)) return;
-      if (OPPOSITE[k]) push(OPPOSITE[k]);
+      if (k === 'W' || k === 'S' || inDuel) push(OPPOSITE[k]);
     };
     addEventListener('keydown', (e) => {
       const k = e.key.toUpperCase();
@@ -40,6 +40,7 @@ const Keys = (() => {
 
     // The one key to hand the game this frame, or '' for none.
     function next(duel) {
+      inDuel = duel;
       for (const k of held.keys()) held.set(k, held.get(k) + 1);
       if (events.length) return events.shift();
       const due = (k, n) => k === 'W' || k === 'S' || duel || n % TURN_EVERY === 0;
