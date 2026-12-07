@@ -358,8 +358,11 @@
     //   ONI_TURN (15 degrees a second) up to the chop, so the hero can get
     //   round it. On guard it walks in ONI-WALK when facing the hero
     //   squarely, ONI-WALK30 when off by less than 60 degrees (trailing a
-    //   circling hero, it looks 30 degrees round), ONI-WALK60 beyond; the
-    //   side views are mirrored when the hero is off to the other side.
+    //   circling hero, it looks 30 degrees round), ONI-WALK60 beyond.
+    //   Charging, it plays ONI-CHARGE under 30 degrees off, ONI-CHARGE30
+    //   under 60, ONI-CHARGE60 beyond, so a chop that misses is seen to go
+    //   wide. The side views are mirrored when the hero is off to the other
+    //   side.
     //   The hero's blow, on its landing frame: against the oni's guard a heavy
     //   blow breaks through and wins, a light one is turned aside and the oni
     //   cuts the hero down; in the air only a vertical blow reaches it (a
@@ -376,7 +379,7 @@
     let oniFoot = 0, oniMid = 0;
     if (oniAnim) {
       for (const [k, name] of [['walk', 'ONI-WALK'], ['charge', 'ONI-CHARGE'], ['hit', 'ONI-HIT'],
-        ['walk30', 'ONI-WALK30'], ['walk60', 'ONI-WALK60']]) {
+        ['walk30', 'ONI-WALK30'], ['walk60', 'ONI-WALK60'], ['charge30', 'ONI-CHARGE30'], ['charge60', 'ONI-CHARGE60']]) {
         oniTakes[k] = takeFrames(oniAnim, name);
         if (!oniTakes[k].length) throw new Error(`oni sheet has no ${name} take`);
       }
@@ -394,8 +397,7 @@
         for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) dark[y * f.w + x] = f.dark[y * f.w + f.w - 1 - x];
         return { w: f.w, h: f.h, dark, mid: f.w - oniMid };
       };
-      oniTakes.walk30m = oniTakes.walk30.map(mirror);
-      oniTakes.walk60m = oniTakes.walk60.map(mirror);
+      for (const k of ['walk30', 'walk60', 'charge30', 'charge60']) oniTakes[k + 'm'] = oniTakes[k].map(mirror);
     }
     const ONI_WAKE = 14, ONI_GAP = 4;            // metres from the hero: drops in, touched
     const DROP = 6, LEAVE = 6;                   // frames falling in, flying off
@@ -535,8 +537,14 @@
           const walk = a < 1e-6 ? T.walk : a < 60 * DEG ? (off < 0 ? T.walk30 : T.walk30m) : (off < 0 ? T.walk60 : T.walk60m);
           return { fr: walk[f.n % walk.length], lift: 0 };
         }
-        case 'attack': return { fr: T.charge[Math.min(f.n, T.charge.length - 1)], lift: 0 };
-        case 'lost': return { fr: T.charge[Math.min((f.chopAt ?? 0) + f.n, T.charge.length - 1)], lift: 0 };
+        case 'attack': case 'lost': {
+          // Charging, the view is rounded down to 0, 30 or 60 degrees, the
+          // same rounding the chop goes by: it misses unless shown front on.
+          const off = wrap(f.phi - f.face), a = Math.abs(off);
+          const take = a < 30 * DEG ? T.charge : a < 60 * DEG ? (off < 0 ? T.charge30 : T.charge30m) : (off < 0 ? T.charge60 : T.charge60m);
+          const k = f.phase === 'attack' ? f.n : (f.chopAt ?? 0) + f.n;
+          return { fr: take[Math.min(k, take.length - 1)], lift: 0 };
+        }
         default: {                               // won: reel, then fly off
           const k = f.n - T.hit.length;
           return k < 0 ? { fr: T.hit[f.n], lift: 0 } : { fr: T.walk[0], lift: fall(Math.min(1, (k + 1) / LEAVE)) };
