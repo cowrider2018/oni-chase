@@ -6,7 +6,7 @@
 
 依序讀：
 
-1. **[TODOS.md](TODOS.md) 的「目前階段目標」**：現在要做出什麼、做到什麼程度算完成、步驟順序。
+1. **[TODOS.md](TODOS.md) 最上面的階段**：現在要做出什麼、做到什麼程度算完成、步驟順序。M1（2D 追逐可試玩）已完成，下一個是 M2。
 2. **[docs/architecture.md](docs/architecture.md)**：
    - 「不變式」和「`GAME.BAS` 合約」：能用哪些語法，預算多少。
    - 「Jam 版方向」：已定的玩法。
@@ -21,6 +21,9 @@
 | 做什麼 | 指令 |
 |---|---|
 | 檢查引擎 | `node tools/basic.test.js` |
+| 美術轉成 DATA | `node tools/cli.js pack` |
+| 合併出 `GAME.BAS` | `node tools/cli.js build` |
+| 檢查 `GAME.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
 | 重轉字元圖（需要 `art/ref/anim/` 的 PNG，不進 git） | `python tools/sil2art.py` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
@@ -28,8 +31,9 @@
 
 | 路徑 | 內容 |
 |---|---|
-| `game/` | `GAME.BAS`，遊戲本體（還沒建立，見 TODOS.md） |
+| `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`GAME.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
+| `tools/cli.js` | `pack`、`build`、`check` |
 | `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
 | `art/hero2d.txt`、`art/oni2d.txt` | 2D 追逐用的側面字元圖 |
 | `art/hero80.txt`、`art/oni80*.txt` 等 | 3D 單挑用的背面／正面字元圖 |

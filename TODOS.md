@@ -2,7 +2,9 @@
 
 入口見 [README.md](README.md)，理念見 [docs/philosophy.md](docs/philosophy.md)，技術規格見 [docs/architecture.md](docs/architecture.md)。
 
-## 目前階段目標：M1「2D 追逐可試玩」
+## 已完成：M1「2D 追逐可試玩」（2026-12-08）
+
+下一階段是 M2，見「之後的階段」。M1 的試玩手感還沒確認，暫定值都在 architecture.md 的表。
 
 在瀏覽器打開 `web/index.html`，玩到一段完整的 2D 追逐：主角自動追鬼、躲或砍鬼的兩種攻擊、距離拉近到開打距離時顯示「追到了」。3D 單挑和結局不在這一階段。
 
@@ -24,21 +26,21 @@
 
 ### 步驟（照順序，每步做完就 commit）
 
-1. **引擎補 `RESTORE 行號`**：`tools/basic.js` 的 `RESTORE` 現在只回到第一筆 DATA。GW-BASIC 的 `RESTORE n` 可以從指定行開始讀，美術資料要靠它直接跳到某一格。加上後補 `tools/basic.test.js`，並把它加進 architecture.md 的方言清單。
-2. **`tools/cli.js`**：
-   - `pack`：把 `art/hero2d.txt`、`art/oni2d.txt` 的選定影格壓成 DATA 行，產生 `game/ART.BAS`（只有 DATA）。
+1. [x] **引擎補 `RESTORE 行號`**：`tools/basic.js` 的 `RESTORE` 現在只回到第一筆 DATA。GW-BASIC 的 `RESTORE n` 可以從指定行開始讀，美術資料要靠它直接跳到某一格。加上後補 `tools/basic.test.js`，並把它加進 architecture.md 的方言清單。
+2. [x] **`tools/cli.js`**：
+   - `pack`：把 `art/hero2d.txt`、`art/oni2d.txt` 的選定影格壓成 DATA 行，產生 `game/ART.BAS`（DATA，加上跳到各影格的 `RESTORE` 查表，因為 `RESTORE` 只吃常數行號）。
    - `build`：把手寫的 `game/MAIN.BAS` 和 `game/ART.BAS` 合併成 `game/GAME.BAS`，並檢查行號不重疊。
    - `check`：照上面「完成的定義」第 1 條。
-3. **美術預算**：原始字元圖約 37 KB（主角 24 KB、鬼 12 KB），放不下。
+3. [x] **美術預算**：原始字元圖約 37 KB（主角 24 KB、鬼 12 KB），放不下。
    - 暫定每個動作只取單數格（1、3、5…，動畫變每秒 6 張）。
    - 每列改存成「前導空白數＋內容」或行程編碼。
    - 選法和格式寫進 architecture.md。
-4. **`game/MAIN.BAS` 骨架**：`WIDTH 80`、`KEY OFF`、`CLS`，主迴圈每格 `LOCATE 1,1` 印 25 列。地面一條線，配上會往左捲的地面點，看得出在跑。主角在左邊跑。
-5. **網頁外殼**：`web/index.html` 改成讀 `game/GAME.BAS`。按鍵照「Jam 版外殼」的合約送。舊的 `ANIM.BAS` 展示改名保留，或移到別頁。
-6. **追逐規則**：距離、D 加速、跳躍、格擋、四招、鬼逃跑。
-7. **鬼的兩種攻擊**：丟滾木、撲回來斜劈，以及各自的化解方式和被打中。
-8. **追到了**：到達開打距離時顯示結束畫面，按任意鍵重來。
-9. **試玩調整**：用 `check` 確認預算，調整暫定值，更新文件。
+4. [x] **`game/MAIN.BAS` 骨架**：`WIDTH 80`、`KEY OFF`、`CLS`，主迴圈每格 `LOCATE 1,1` 印 25 列。地面一條線，配上會往左捲的地面點，看得出在跑。主角在左邊跑。
+5. [x] **網頁外殼**：`web/index.html` 改成讀 `game/GAME.BAS`。按鍵照「Jam 版外殼」的合約送。舊的 `ANIM.BAS` 展示改名保留，或移到別頁。
+6. [x] **追逐規則**：距離、D 加速、跳躍、格擋、四招、鬼逃跑。
+7. [x] **鬼的兩種攻擊**：丟滾木、撲回來斜劈，以及各自的化解方式和被打中。
+8. [x] **追到了**：到達開打距離時顯示結束畫面，按任意鍵重來。
+9. [x] **試玩調整**：用 `check` 確認預算，調整暫定值，更新文件。
 
 ## 之後的階段
 
