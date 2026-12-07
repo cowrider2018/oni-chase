@@ -14,8 +14,10 @@
  *           A press during a turn is not remembered; it only counts if the
  *           key is still held when the turn ends. A press while standing
  *           still turns at once, even if released before the next frame.
- *   A / D   in a duel: exactly like W / S (the game circles on A / D and
- *           stops on the opposite key, as it runs on W and stops on S).
+ *   A / D   in a duel: exactly like W / S on the road (the game circles on
+ *           A / D and stops on the opposite key, as it runs on W and stops on S).
+ *   W / S   in a duel: released, nothing is sent; S there is a guard, so
+ *           letting go of W after running in must not send one.
  *   U J I K taps only.
  * Presses and releases queue (up to the 15-key buffer) and go out one per
  * frame, ahead of held-key repeats, so none is lost; a turn coming due goes
@@ -33,7 +35,9 @@ const Keys = (() => {
     const push = (k) => { if (events.length < 15) events.push(k); };
     const release = (k) => {
       if (!held.delete(k)) return;
-      if (k === 'W' || k === 'S' || inDuel) push(OPPOSITE[k]);
+      // On the road W / S stop on release; in a duel A / D do instead, and
+      // W / S send nothing (there S is a guard and W does nothing).
+      if (inDuel ? k === 'A' || k === 'D' : k === 'W' || k === 'S') push(OPPOSITE[k]);
     };
     addEventListener('keydown', (e) => {
       const k = e.key.toUpperCase();
