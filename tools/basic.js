@@ -3,7 +3,7 @@
  *
  * Dialect: a GW-BASIC subset, one statement per numbered line.
  *   LET  PRINT  GOTO  GOSUB  RETURN  IF..THEN <line>  ON..GOTO
- *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE  DIM  REM  END  STOP
+ *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE [line]  DIM  REM  END  STOP
  *   WIDTH 40|80  KEY OFF  CLS  LOCATE row[,col]
  *   Numeric functions: INT ABS SGN SQR SIN COS TAN ATN EXP LOG RND
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
@@ -285,7 +285,13 @@
       case 'GOSUB': { const t = P.num(); st = { gosub: t, run: null }; break; }
       case 'RETURN': st = { ret: true, run: null }; break;
       case 'END': case 'STOP': st = { halt: true, run: null }; break;
-      case 'RESTORE': st = { run: (s) => { s.dp = 0; } }; break;
+      case 'RESTORE': {
+        // RESTORE n takes a literal line number, as in GW-BASIC.
+        if (P.end()) { st = { run: (s) => { s.dp = 0; } }; break; }
+        const t = P.num();
+        st = { restore: t, run: (s) => { s.dp = st.dataAt; } };
+        break;
+      }
       case 'IF': {
         const a = P.expr();
         const k = P.next();
@@ -392,6 +398,8 @@
     }
     prog.stmts.sort((a, b) => a.ln - b.ln);
     prog.stmts.forEach((st, i) => prog.index.set(st.ln, i));
+    // DATA is read in line-number order, whatever order the source was in.
+    prog.data.sort((a, b) => a.ln - b.ln);
     const resolve = (ln, t) => {
       if (!prog.index.has(t)) throw BasicError(ln, 'UNDEFINED LINE ' + t);
       return prog.index.get(t);
@@ -399,6 +407,12 @@
     prog.stmts.forEach((st, i) => {
       if (st.jump != null) st.target = resolve(st.ln, st.jump);
       if (st.gosub != null) st.target = resolve(st.ln, st.gosub);
+      if (st.restore != null) {
+        resolve(st.ln, st.restore);
+        // The first item of the first DATA line at or after the target.
+        let k = prog.data.findIndex((d) => d.ln >= st.restore);
+        st.dataAt = k < 0 ? prog.data.length : k;
+      }
       if (st.list) st.targets = st.list.map((t) => resolve(st.ln, t));
       if (st.forVar) {
         let j = i + 1;

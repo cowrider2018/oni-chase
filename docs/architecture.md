@@ -19,6 +19,7 @@
 - 一行一個行號、一個敘述（不用 `:`）；每行不超過 80 個字元。
 - 敘述：`LET` `PRINT` `GOTO` `GOSUB` `RETURN` `IF…THEN <行號>` `ON…GOTO` `FOR/NEXT` `READ/DATA/RESTORE` `DIM` `REM` `END` `STOP`。不用 `ELSE`。
 - 畫面敘述：`WIDTH 80`、`KEY OFF`、`CLS` 只在程式開頭用一次，`LOCATE` 用來把游標移回左上角。
+- `RESTORE` 可以接一個寫死的行號（`RESTORE 10200`），下一個 `READ` 從那一行（或它之後第一個 DATA 行）開始讀。行號只能是常數，GW-BASIC 不接受運算式，所以要依變數跳到不同影格時，用 `ON…GOTO` 分到各自的 `RESTORE` 行。
 - 數值變數：一個字母加一個數字（`A`、`A1`）。GW-BASIC 認得長名稱，但我們不用。
 - 字串變數：`A$`、`A1$`，主要用來存字元圖的一列。
 - 數值函式：`INT` `ABS` `SGN` `SQR` `SIN` `COS` `TAN` `ATN` `EXP` `LOG` `RND`。
@@ -53,7 +54,7 @@
 ## 功利路線（U）
 
 ### 引擎 `tools/basic.js`
-- 已支援上面整份方言：字串和字串函式、`INKEY$`（15 個鍵的緩衝區，外殼用 `press()` 送鍵）、`WIDTH` `KEY OFF` `CLS` `LOCATE`。型別在編譯時檢查（`TYPE MISMATCH`）。
+- 已支援上面整份方言（含 `RESTORE 行號`；DATA 一律照行號順序讀）：字串和字串函式、`INKEY$`（15 個鍵的緩衝區，外殼用 `press()` 送鍵）、`WIDTH` `KEY OFF` `CLS` `LOCATE`。型別在編譯時檢查（`TYPE MISMATCH`）。
 - 畫面模式：引擎內有一個 25 列的文字畫面。印過東西之後遇到 `LOCATE 1,1`，就收成一格畫面，`takeFrame()` 取出 `{ rows, stmts }`，`stmts` 是這一格執行的敘述數。
 - 引擎照 GW-BASIC 的做法：印到最後一欄，游標立刻換行。所以第 25 列最多印 79 欄，印滿 80 欄會讓整個畫面往上捲。這一點還要在原版上確認。
 - 檢查：`node tools/basic.test.js`。

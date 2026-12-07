@@ -37,7 +37,16 @@ ok('number format', f.rows[0].startsWith(' .5 -.25  .3333333'), JSON.stringify(f
 // string arrays
 m = B.create('10 DIM A$(3)\n20 LET A$(2) = "HI"\n30 PRINT A$(2); A$(1); "!";\n40 LOCATE 1,1'); m.run(1e4); f = m.takeFrame();
 ok('string array', f.rows[0].startsWith('HI!'));
+// RESTORE n starts at that DATA line, in line order whatever the source order
+m = B.create(['30 DATA C, D', '10 READ A$', '20 RESTORE 40', '25 READ B$', '26 RESTORE 30',
+  '27 READ C$', '28 RESTORE', '29 READ D$', '31 PRINT A$; B$; C$; D$;', '32 LOCATE 1,1', '35 END',
+  '40 DATA E', '5 DATA A, B'].join('\n'), { strict: true });
+m.run(1e4); f = m.takeFrame(); ok('RESTORE line', f.rows[0].startsWith('AECA'), JSON.stringify(f.rows[0]));
+m = B.create('10 RESTORE 15\n15 REM\n20 READ A$\n30 PRINT A$;\n40 LOCATE 1,1\n50 DATA X'); m.run(1e4);
+ok('RESTORE non-DATA line', m.takeFrame().rows[0].startsWith('X'));
 // errors
+err('RESTORE undefined line', '10 RESTORE 99', /UNDEFINED LINE 99/);
+err('RESTORE expression', '10 RESTORE A', /EXPECTED LINE NUMBER/);
 err('type mismatch LET', '10 LET A = "X"', /TYPE MISMATCH/);
 err('type mismatch +', '10 LET A$ = "X" + 1', /TYPE MISMATCH/);
 err('type mismatch IF', '10 IF A$ = 1 THEN 10', /TYPE MISMATCH/);
