@@ -4,17 +4,17 @@
  * Dialect: a GW-BASIC subset, one statement per numbered line.
  *   LET  PRINT  GOTO  GOSUB  RETURN  IF..THEN <line>  ON..GOTO
  *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE [line]  DIM  REM  END  STOP
- *   WIDTH 40|80  KEY OFF  CLS  LOCATE row[,col]
+ *   WIDTH 40|80|240,50  KEY OFF  CLS  LOCATE row[,col]
  *   Numeric functions: INT ABS SGN SQR SIN COS TAN ATN EXP LOG RND
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
  *   Variables: a letter plus an optional digit (A, A1), with $ for strings.
  *
  * Output has two modes:
- *   - screen (default): a text screen of 25 rows. `LOCATE 1,1` after
+ *   - screen (default): a text screen of 25 rows (50 after WIDTH 240,50). `LOCATE 1,1` after
  *     something was printed closes a frame; the host reads it with takeFrame().
  *   - teletype (opts.frameLines): finished lines are handed over in groups.
  * Input: the host calls press(ch); INKEY$ takes one key from a 15-key buffer.
- * Strict mode (opts.strict) also rejects lines longer than 80 characters.
+ * Strict mode (opts.strict) also rejects lines longer than 255 characters.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -22,7 +22,9 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const ROWS = 25, KEY_BUFFER = 15, MAX_STR = 255, MAX_LINE = 80;
+  const KEY_BUFFER = 15, MAX_STR = 255, MAX_LINE = 255;
+  // Screen sizes WIDTH accepts: columns -> allowed row counts (first is the default).
+  const SCREENS = { 40: [25], 80: [25], 240: [50] };
 
   function BasicError(line, msg) {
     const e = new Error((line != null ? 'LINE ' + line + ': ' : '') + msg);
@@ -353,9 +355,13 @@
         break;
       }
       case 'WIDTH': {
+        // WIDTH cols[,rows]: 40 and 80 as in GW-BASIC (25 rows); 240,50 is
+        // this engine's own large screen, which the original does not have.
         const w = P.num();
-        if (w !== 40 && w !== 80) throw illegal(ln);
-        st = { run: (s) => s.width(w) };
+        let h = SCREENS[w] ? SCREENS[w][0] : 0;
+        if (P.isOp(',')) { P.p++; h = P.num(); }
+        if (!SCREENS[w] || !SCREENS[w].includes(h)) throw illegal(ln);
+        st = { run: (s) => s.width(w, h) };
         break;
       }
       case 'KEY': {
@@ -491,18 +497,19 @@
   };
 
   // ----- screen -----
-  Machine.prototype.width = function (w) {
+  Machine.prototype.width = function (w, h) {
     this.cols = w;
+    this.rows = h || 25;
     this.cls();
   };
   Machine.prototype.cls = function () {
     this.grid = [];
-    for (let r = 0; r < ROWS; r++) this.grid.push(new Array(this.cols).fill(' '));
+    for (let r = 0; r < this.rows; r++) this.grid.push(new Array(this.cols).fill(' '));
     this.row = 0;
     this.col = 0;
     this.dirty = false;
   };
-  Machine.prototype.bottom = function () { return this.keyOff ? ROWS - 1 : ROWS - 2; };
+  Machine.prototype.bottom = function () { return this.keyOff ? this.rows - 1 : this.rows - 2; };
   Machine.prototype.newline = function () {
     this.col = 0;
     if (this.row < this.bottom()) { this.row++; return; }
@@ -522,8 +529,8 @@
   Machine.prototype.locate = function (r, c, ln) {
     r = Math.floor(r);
     c = c == null ? this.col + 1 : Math.floor(c);
-    if (r < 1 || r > ROWS || c < 1 || c > this.cols) throw illegal(ln);
-    if (r === ROWS && !this.keyOff) throw illegal(ln);
+    if (r < 1 || r > this.rows || c < 1 || c > this.cols) throw illegal(ln);
+    if (r === this.rows && !this.keyOff) throw illegal(ln);
     if (r === 1 && c === 1 && this.dirty) this.closeFrame();
     this.row = r - 1;
     this.col = c - 1;

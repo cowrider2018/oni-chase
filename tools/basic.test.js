@@ -53,11 +53,16 @@ err('type mismatch IF', '10 IF A$ = 1 THEN 10', /TYPE MISMATCH/);
 err('colon rejected', '10 PRINT 1: PRINT 2', /BAD CHARACTER/);
 err('ELSE rejected', '10 IF A = 1 THEN 10 ELSE 10', /EXTRA TEXT/);
 err('long name rejected', '10 LET AB = 1', /BAD VARIABLE/);
-err('strict line length', '10 REM ' + 'x'.repeat(80), /LONGER THAN 80/, { strict: true });
+err('strict line length', '10 REM ' + 'x'.repeat(255), /LONGER THAN 255/, { strict: true });
 err('string too long', '10 LET A$ = "x"\n20 LET A$ = A$ + A$\n30 GOTO 20', /STRING TOO LONG/);
 err('bad numeric DATA', '10 READ A\n20 DATA HELLO', /SYNTAX ERROR/);
 err('MID$ start 0', '10 LET A$ = MID$("AB",0,1)', /ILLEGAL FUNCTION CALL/);
 err('LOCATE 25 with keys on', '10 LOCATE 25,1', /ILLEGAL FUNCTION CALL/);
 err('WIDTH 60', '10 WIDTH 60', /ILLEGAL FUNCTION CALL/);
+err('WIDTH 240 needs 50 rows', '10 WIDTH 240, 25', /ILLEGAL FUNCTION CALL/);
+// the 240 x 50 screen: 50 rows of 240, and 239 chars on the last row do not scroll
+m = B.create(['10 WIDTH 240, 50', '20 KEY OFF', '30 LOCATE 1,1', '40 PRINT "TOP";', '50 LOCATE 50,1', '60 PRINT S$;', '70 LOCATE 1,1'].join('\n'));
+m.v['S$'] = 'x'.repeat(239); m.run(1e4); f = m.takeFrame();
+ok('240x50 screen', f.rows.length === 50 && f.rows[0].length === 240 && f.rows[0].startsWith('TOP') && f.rows[49].startsWith('xxx'));
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exitCode = fails ? 1 : 0;
