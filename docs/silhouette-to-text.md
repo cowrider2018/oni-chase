@@ -125,7 +125,7 @@ Blender 模型 + 骨架 ──► 逐格算姿勢 ──► 平塗剪影 PNG ─
 | `ONI-CHARGE` | 24 | 蓄力跳斜劈，節奏照主角的 `CHARGE-V`：1–9 格蹲低、上半身往右扭，棒子舉到右肩後上方、往鬼的右邊（畫面左上）斜出去；10–14 格起跳（最高約 0.4 m）身體後仰；15–17 格在空中斜劈，棒子經過臉前（第 16 格朝向鏡頭），劈到鬼的左前下方（畫面右下）；18 格重重落地；19–24 格站回來。各關鍵格的手臂角度是用前向運動學搜尋出來的，讓棒子指向斜劈需要的方向、拳頭不擋臉 |
 
 - **拍攝**：從正面拍（鬼面向主角）。相機用 `SilCamFront`，位置 (0, −6, 1.2)，其他設定和主角相同。輸出到 `art/ref/anim/ONI-<動作>_front_NN.png`。
-- **側面**：`ONI-WALK` 和 `ONI-CHARGE` 另外用 `SilCamFront30`、`SilCamFront60` 拍，是把 `SilCamFront` 繞鬼的中心往鬼的左邊（+X）轉 30°、60°，距離和高度不變，所以鬼在畫面上臉朝左。輸出到 `ONI-WALK30_front_NN.png`、`ONI-WALK60_front_NN.png`、`ONI-CHARGE30_front_NN.png`、`ONI-CHARGE60_front_NN.png`，在 sheet 裡是 `ONI-WALK30`、`ONI-WALK60`、`ONI-CHARGE30`、`ONI-CHARGE60` 四個動作，和正面圖用同一套格子。鬼面向右的那兩個角度不另外拍，遊戲裡左右翻轉。
+- **側面**：`ONI-WALK` 和 `ONI-CHARGE` 另外用 `SilCamFront30`、`SilCamFront60` 拍，是把 `SilCamFront` 繞鬼的中心往鬼的左邊（+X）轉 30°、60°，距離和高度不變，所以鬼在畫面上臉朝左。輸出到 `ONI-WALK30_front_NN.png`、`ONI-WALK60_front_NN.png`、`ONI-CHARGE30_front_NN.png`、`ONI-CHARGE60_front_NN.png`，在 sheet 裡是 `ONI-WALK30`、`ONI-WALK60`、`ONI-CHARGE30`、`ONI-CHARGE60` 四個動作，和正面圖用同一套格子。鬼的右側也實拍（不能左右翻轉，翻轉後狼牙棒會換到左手）：`SilCamFrontR30`、`SilCamFrontR60` 往鬼的右邊（−X）轉 30°、60°，輸出 `ONI-WALK30R`、`ONI-WALK60R`、`ONI-CHARGE30R`、`ONI-CHARGE60R`，鬼在畫面上臉朝右。
 - **轉換**：`sil2art.py` 用鬼自己的配色表 `ONI`。眉骨、眼睛、嘴和角只要佔一格 30% 就搶下那一格（`ONI_SHARES`），表情和兩隻角才不會被皮膚蓋掉。尖牙是標記（`ONI_TUSK`）：尖牙像素算進剪影但不投票，左右兩團各取重心畫成剛好一格，所以每一格畫面都是左右各一根。格子大小直接沿用對應的主角 sheet（`CELLS_FROM`），所以鬼和主角在畫面上比例一致。第一個動作（`ONI-WALK`）的中心對準格子中心，腳底對齊格線。
 - **配色**：紅色皮膚和鼻子為 `#`；眉骨、嘴、狼牙刺為 `@`；眼睛留白（露出紙色）；狼牙棒為 `:`；腰布為 `+`；角為 `*`；尖牙為 `.`。
 - **輸出**：`art/oni40.txt`、`oni80.txt`、`oni40s.txt`、`oni80s.txt`。`build.py` 會把它們複製到 `web/`，`hero40.html` / `hero80.html` 把鬼排在主角的動作後面一起預覽。
