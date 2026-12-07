@@ -46,6 +46,7 @@
     格（12 fps）
   </div>
   <div class="group">
+    <button id="seed" title="用 art/hero2d.txt 裁成 24×12 的圖蓋掉全部 12 張（可復原）">載入目前的圖</button>
     <button id="undo">復原 Ctrl+Z</button>
     <button id="export">輸出 JSON</button>
     <button id="copy">複製</button>
@@ -62,6 +63,7 @@
   </p>
   <textarea id="out" spellcheck="false" placeholder="按「輸出 JSON」後複製；或把 JSON 貼在這裡再按「讀入 JSON」"></textarea>
 </main>
+<script src="pixel-seed.js"></script>
 <script>
   const W = 24, H = 12, FRAMES = 4;   // 24 columns x 12 rows: 80-column cells are narrow (1:2.4)
   const TAKES = ['WALK', 'JUMP', 'SLASH-V'];
@@ -72,7 +74,13 @@
   const CELL = 14;                     // cell width in px
 
   const blank = () => Array.from({ length: H }, () => ' '.repeat(W));
-  let sheet = load() || Object.fromEntries(TAKES.map((t) => [t, Array.from({ length: FRAMES }, blank)]));
+  // Starting pictures: the current hero, cropped by `node tools/cli.js seed`.
+  const seeded = () => (typeof PIXEL_SEED !== 'undefined'
+    ? JSON.parse(JSON.stringify(PIXEL_SEED.takes))
+    : Object.fromEntries(TAKES.map((t) => [t, Array.from({ length: FRAMES }, blank)])));
+  const isBlank = (s) => TAKES.every((t) => s[t].every((f) => f.every((r) => !r.trim())));
+  let sheet = load();
+  if (!sheet || isBlank(sheet)) sheet = seeded();
   let shade = '@';
   let sel = { take: TAKES[0], frame: 0 };
   const history = [];
@@ -277,6 +285,12 @@
     save(); drawAll();
   }
   document.getElementById('undo').onclick = undo;
+  document.getElementById('seed').onclick = () => {
+    if (!confirm('用目前的主角圖蓋掉全部 12 張？（可以按「復原」回來）')) return;
+    snapshot();
+    sheet = seeded();
+    save(); drawAll();
+  };
   ['aspect', 'onion', 'chars', 'hold'].forEach((id) => document.getElementById(id).addEventListener('change', drawAll));
 
   // ---- JSON ----

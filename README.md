@@ -24,6 +24,7 @@
 | 美術轉成 DATA | `node tools/cli.js pack` |
 | 合併出 `GAME.BAS` | `node tools/cli.js build` |
 | 檢查 `GAME.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
+| 手繪像素畫布的起始圖（`web/pixel.html` 會預設載入） | `node tools/cli.js seed` |
 | 重轉字元圖（需要 `art/ref/anim/` 的 PNG，不進 git） | `python tools/sil2art.py` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
@@ -33,7 +34,7 @@
 |---|---|
 | `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`GAME.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
-| `tools/cli.js` | `pack`、`build`、`check` |
+| `tools/cli.js` | `pack`、`build`、`check`、`seed` |
 | `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
 | `art/hero2d.txt`、`art/oni2d.txt` | 2D 追逐用的側面字元圖 |
 | `art/hero80.txt`、`art/oni80*.txt` 等 | 3D 單挑用的背面／正面字元圖 |
