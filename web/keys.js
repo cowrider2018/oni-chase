@@ -6,11 +6,14 @@
  * understands, so the game itself stays tap-only:
  *   W / S   held: sent every frame (W keeps running, S keeps stepping back).
  *           released: the opposite key is sent once, which is the game's stop.
- *   A / D   on the road, taps only: a tap turns 45 degrees, and the turn
- *           takes TURN frames (its TURN-L / TURN-R). A tap in its last
- *           BUFFER frames is held over and turns again the frame it ends
- *           (one tap at most); a tap earlier in the turn is dropped. Holding
- *           does not repeat; releasing sends nothing.
+ *   A / D   on the road: one tap is one 45-degree turn of TURN frames
+ *           (7.5 degrees a frame, its TURN-L / TURN-R). Held, the shell sends
+ *           the next tap the frame a turn ends, so the hero turns on without
+ *           a pause through the eight headings. Released, nothing more is
+ *           sent: the turn under way finishes and no further one follows.
+ *           A press during a turn is not remembered; it only counts if the
+ *           key is still held when the turn ends. A press while standing
+ *           still turns at once, even if released before the next frame.
  *   A / D   in a duel: exactly like W / S (the game circles on A / D and
  *           stops on the opposite key, as it runs on W and stops on S).
  *   U J I K taps only.
@@ -20,10 +23,10 @@
  */
 const Keys = (() => {
   function create(opts = {}) {
-    const TURN = opts.turn ?? 6, BUFFER = opts.buffer ?? 3;
+    const TURN = opts.turn ?? 6;
     const OPPOSITE = { W: 'S', S: 'W', A: 'D', D: 'A' };
     let inDuel = false;                           // as of the last frame
-    let turnShown = 0, turnNext = '';             // frames of the turn on screen; the tap held over
+    let turnShown = 0, turnTap = '';              // frames of the turn on screen; a press while not turning
     const held = new Set();                       // held W A S D, in press order
     const events = [];
 
@@ -39,7 +42,7 @@ const Keys = (() => {
       if (e.repeat || held.has(k)) return;        // the shell makes its own repeats
       if ('WASD'.includes(k)) held.add(k);
       if ((k === 'A' || k === 'D') && !inDuel) {
-        if (!turnNext && (turnShown === 0 || turnShown > TURN - BUFFER)) turnNext = k;
+        if (turnShown === 0) turnTap = k;
       } else push(k);
     });
     addEventListener('keyup', (e) => release(e.key.toUpperCase()));
@@ -48,13 +51,12 @@ const Keys = (() => {
     // The one key to hand the game this frame, or '' for none.
     function next(duel) {
       inDuel = duel;
-      if (duel) { turnShown = 0; turnNext = ''; }
+      if (duel) { turnShown = 0; turnTap = ''; }
       if (turnShown && ++turnShown > TURN) turnShown = 0;
-      if (turnNext && turnShown === 0) {          // a turn starts
-        const k = turnNext;
-        turnNext = '';
-        turnShown = 1;
-        return k;
+      if (!duel && turnShown === 0) {             // free to turn: a fresh press, else a held A / D
+        const k = turnTap || [...held].reverse().find((h) => h === 'A' || h === 'D');
+        turnTap = '';
+        if (k) { turnShown = 1; return k; }
       }
       if (events.length) return events.shift();
       const order = [...held].reverse();          // the latest press wins
