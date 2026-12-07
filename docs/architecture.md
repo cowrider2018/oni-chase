@@ -70,7 +70,7 @@
   - `pack`：選定的字元圖影格轉成 DATA 行，加上跳到各影格的查表（見「美術資料格式」），寫成 `game/ART.BAS`
   - `build`：手寫的 `game/MAIN.BAS` 加上 `game/ART.BAS`，合併成 `game/GAME.BAS`（玩家拿到的單一檔案，CRLF 換行），檢查行號不重疊、每行不超過 80 字
   - `dist`：產出 itch 要上傳的東西
-- `web/index.html`：canvas 畫出 80×25 的字元畫面，每格寬高 1:2.4；把鍵盤轉給 `INKEY$`。jam 版的規則見「Jam 版外殼」。目前還在跑舊的 `ANIM.BAS` 展示。
+- `web/index.html`：jam 版外殼，跑 `game/GAME.BAS`。canvas 畫出 80×25 的字元畫面，每格寬高 1:2.4；把鍵盤轉給 `INKEY$`。規則見「Jam 版外殼」。舊的 `ANIM.BAS` 展示移到 `web/anim.html`。
 - `web/play80x6.html`：實驗用的試玩頁。原版單一文字畫面最大只有 80×25，所以用 6 個 80×25 的窗口排成高 2 × 寬 3，拼成一個 240×50 的大畫面。場景在 240×50 上算一次，每個窗口畫自己那一塊 80×25。
   - 窗口牆的寬高比是 2:1，比單一畫面的 4:3 寬。所以垂直視野和 `play80.html` 相同，每格都細 2 倍，水平則多看 1.5 倍寬。主角用 `art/hero80x6.txt`（`RUN` 26 格高）。
   - 這只是外殼的原型：一份 `GAME.BAS` 在原版上只能印到一個畫面，要怎麼驅動 6 個窗口還沒決定。
@@ -261,7 +261,7 @@
 
 - `web/basic.js` 已搬到 `tools/basic.js`。
 - `web/scene.js`、`web/scene.html`、`tools/scene.js`：JS 寫的場景原型，只當參考，最後會移除。它逐格投影，每格約 260 萬個敘述，遠超預算，要重新設計，不是逐行翻譯。
-- `src/anim.bas`、`web/ANIM.BAS`、`tools/build.py`、`tools/preview.js`、`tools/designs.js`、`web/designs.html`：舊的動作展示，新架構完成後整併或移除。
+- `src/anim.bas`、`web/ANIM.BAS`、`web/anim.html`、`tools/build.py`、`tools/preview.js`、`tools/designs.js`、`web/designs.html`：舊的動作展示，新架構完成後整併或移除。
 
 ## 未決問題
 

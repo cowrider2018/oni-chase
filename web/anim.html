@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BASIC Fighter - Old Animation Carousel (ANIM.BAS)</title>
+<style>
+  :root {
+    --paper: #d8d1aa;
+    --ink1: #2c2b1a;   /* @ */
+    --ink2: #47452a;   /* # */
+    --ink3: #5c5935;   /* * */
+    --ink4: #6f6b42;   /* + */
+    --ink5: #8a8558;   /* : */
+    --ink6: #a29d72;   /* . */
+  }
+  html, body { margin: 0; height: 100%; background: var(--paper); }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #screen {
+    margin: 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    color: var(--ink2);
+    white-space: pre;
+    user-select: none;
+  }
+  .c1 { color: var(--ink1); } .c2 { color: var(--ink2); } .c3 { color: var(--ink3); }
+  .c4 { color: var(--ink4); } .c5 { color: var(--ink5); } .c6 { color: var(--ink6); }
+  #err { position: fixed; left: 1em; bottom: 1em; color: #6b2a1a; font: 14px monospace; }
+</style>
+</head>
+<body>
+<pre id="screen"></pre>
+<div id="err"></div>
+<script src="../tools/basic.js"></script>
+<script>
+  const COLS = 40, ROWS = 26, FRAME_MS = 110;
+  const screen = document.getElementById('screen');
+  const CLASS = { '@': 'c1', '#': 'c2', '*': 'c3', '+': 'c4', ':': 'c5', '.': 'c6' };
+
+  // Square character cells: line height = cell width.
+  function fit() {
+    const cell = Math.max(6, Math.floor(Math.min(innerWidth * 0.96 / COLS, innerHeight * 0.96 / ROWS)));
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `700 ${cell}px Consolas, "Courier New", monospace`;
+    const glyph = ctx.measureText('M').width;
+    screen.style.fontSize = cell + 'px';
+    screen.style.lineHeight = cell + 'px';
+    screen.style.letterSpacing = (cell - glyph) + 'px';
+  }
+  addEventListener('resize', fit);
+  fit();
+
+  function esc(ch) { return ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch; }
+  function render(lines) {
+    let html = '';
+    for (const raw of lines) {
+      const line = raw.padEnd(COLS).slice(0, COLS);
+      let cls = null, run = '';
+      for (const ch of line) {
+        const c = CLASS[ch] || '';
+        if (c !== cls) {
+          if (run) html += cls ? `<span class="${cls}">${run}</span>` : run;
+          cls = c; run = '';
+        }
+        run += esc(ch);
+      }
+      if (run) html += cls ? `<span class="${cls}">${run}</span>` : run;
+      html += '\n';
+    }
+    screen.innerHTML = html;
+  }
+
+  function showError(e) { document.getElementById('err').textContent = String(e.message || e); }
+
+  fetch('ANIM.BAS')
+    .then((r) => { if (!r.ok) throw new Error('cannot load ANIM.BAS'); return r.text(); })
+    .then((src) => {
+      const m = TinyBasic.create(src, { frameLines: ROWS });
+      let due = performance.now();
+      function tick() {
+        try {
+          let r;
+          do r = m.run(200000); while (r === 'budget');
+          if (r === 'done') return;
+          render(m.takeFrame());
+          due += FRAME_MS;
+          const now = performance.now();
+          if (due < now) due = now;
+          setTimeout(tick, due - now);
+        } catch (e) { showError(e); }
+      }
+      tick();
+    })
+    .catch(showError);
+</script>
+</body>
+</html>

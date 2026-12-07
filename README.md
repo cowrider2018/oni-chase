@@ -33,7 +33,7 @@
 | `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
 | `art/hero2d.txt`、`art/oni2d.txt` | 2D 追逐用的側面字元圖 |
 | `art/hero80.txt`、`art/oni80*.txt` 等 | 3D 單挑用的背面／正面字元圖 |
-| `web/index.html` | 網頁外殼（目前還在跑舊的 `ANIM.BAS` 展示） |
+| `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`（舊的 `ANIM.BAS` 展示在 `web/anim.html`） |
 | `web/scene.js`、`web/play*.html`、`web/keys.js` | JS 原型：3D 路和單挑的規則參考，jam 版不會用，最後會移除 |
 | `docs/` | 理念、規格、美術管線 |
 

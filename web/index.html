@@ -3,88 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BASIC Fighter - Animation Carousel</title>
+<title>Oni Chase - GW-BASIC</title>
 <style>
-  :root {
-    --paper: #d8d1aa;
-    --ink1: #2c2b1a;   /* @ */
-    --ink2: #47452a;   /* # */
-    --ink3: #5c5935;   /* * */
-    --ink4: #6f6b42;   /* + */
-    --ink5: #8a8558;   /* : */
-    --ink6: #a29d72;   /* . */
-  }
+  :root { --paper: #d8d1aa; --screen: #e2dcb9; --ink5: #8a8558; }
   html, body { margin: 0; height: 100%; background: var(--paper); }
   body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  #screen {
-    margin: 0;
-    font-family: Consolas, "Courier New", monospace;
-    font-weight: 700;
-    color: var(--ink2);
-    white-space: pre;
-    user-select: none;
-  }
-  .c1 { color: var(--ink1); } .c2 { color: var(--ink2); } .c3 { color: var(--ink3); }
-  .c4 { color: var(--ink4); } .c5 { color: var(--ink5); } .c6 { color: var(--ink6); }
-  #err { position: fixed; left: 1em; bottom: 1em; color: #6b2a1a; font: 14px monospace; }
+  canvas { background: var(--screen); outline: 1px solid var(--ink5); }
+  #err { position: fixed; left: 1em; bottom: 1em; color: #6b2a1a; font: 14px monospace; white-space: pre; }
 </style>
 </head>
 <body>
-<pre id="screen"></pre>
+<canvas id="cv"></canvas>
 <div id="err"></div>
 <script src="../tools/basic.js"></script>
 <script>
-  const COLS = 40, ROWS = 26, FRAME_MS = 110;
-  const screen = document.getElementById('screen');
-  const CLASS = { '@': 'c1', '#': 'c2', '*': 'c3', '+': 'c4', ':': 'c5', '.': 'c6' };
+  /*
+   * The jam shell for game/GAME.BAS (docs/architecture.md, "Jam 版外殼").
+   * It only shows the frames, keeps the beat and sends keys; every game rule
+   * is in GAME.BAS.
+   */
+  const COLS = 80, ROWS = 25, ASPECT = 2.4, FPS = 12;
+  const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
+  const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
+  const TEXT_INK = '#47452a';
+  const KEYS = new Set(['w', 'a', 's', 'd', 'u', 'i', 'j', 'k', ' ']);
+  const QUEUE = 15;
 
-  // Square character cells: line height = cell width.
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let cw, lastRows;
+
   function fit() {
-    const cell = Math.max(6, Math.floor(Math.min(innerWidth * 0.96 / COLS, innerHeight * 0.96 / ROWS)));
-    const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = `700 ${cell}px Consolas, "Courier New", monospace`;
-    const glyph = ctx.measureText('M').width;
-    screen.style.fontSize = cell + 'px';
-    screen.style.lineHeight = cell + 'px';
-    screen.style.letterSpacing = (cell - glyph) + 'px';
+    cw = Math.max(4, Math.floor(Math.min(innerWidth * 0.96 / COLS, innerHeight * 0.96 / (ROWS * ASPECT))));
+    const ch = cw * ASPECT, dpr = window.devicePixelRatio || 1;
+    cv.width = COLS * cw * dpr;
+    cv.height = ROWS * ch * dpr;
+    cv.style.width = COLS * cw + 'px';
+    cv.style.height = ROWS * ch + 'px';
+    // 80-column glyphs are tall and narrow like the PC's: size the font to the
+    // cell width, then stretch it vertically to fill the 1:2.4 cell.
+    ctx.setTransform(dpr, 0, 0, dpr * STRETCH, 0, 0);
+    ctx.font = `700 ${cw * GLYPH}px Consolas, "Courier New", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (lastRows) draw(lastRows);        // resizing clears the canvas
   }
   addEventListener('resize', fit);
-  fit();
 
-  function esc(ch) { return ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch; }
-  function render(lines) {
-    let html = '';
-    for (const raw of lines) {
-      const line = raw.padEnd(COLS).slice(0, COLS);
-      let cls = null, run = '';
-      for (const ch of line) {
-        const c = CLASS[ch] || '';
-        if (c !== cls) {
-          if (run) html += cls ? `<span class="${cls}">${run}</span>` : run;
-          cls = c; run = '';
-        }
-        run += esc(ch);
+  function draw(rows) {
+    lastRows = rows;
+    const ch = cw * ASPECT;
+    ctx.clearRect(0, 0, COLS * cw, ROWS * ch / STRETCH);
+    for (let y = 0; y < rows.length; y++) {
+      const r = rows[y];
+      for (let x = 0; x < r.length; x++) {
+        if (r[x] === ' ') continue;
+        ctx.fillStyle = INK[r[x]] || TEXT_INK;
+        ctx.fillText(r[x], x * cw + cw / 2, (y * ch + ch / 2) / STRETCH);
       }
-      if (run) html += cls ? `<span class="${cls}">${run}</span>` : run;
-      html += '\n';
     }
-    screen.innerHTML = html;
+  }
+
+  // Keys: presses queue (up to 15, no browser auto-repeat); each frame sends
+  // at most one, the queue first, else the last pressed key still held.
+  // Releases send nothing.
+  const queue = [], held = [];
+  addEventListener('keydown', (e) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : '';
+    if (!KEYS.has(k)) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (queue.length < QUEUE) queue.push(e.key);
+    const i = held.indexOf(k);
+    if (i >= 0) held.splice(i, 1);
+    held.push(k);
+  });
+  addEventListener('keyup', (e) => {
+    const i = held.indexOf(e.key.toLowerCase());
+    if (i >= 0) held.splice(i, 1);
+  });
+  addEventListener('blur', () => { held.length = 0; });
+  function nextKey() {
+    if (queue.length) return queue.shift();
+    return held.length ? held[held.length - 1] : '';
   }
 
   function showError(e) { document.getElementById('err').textContent = String(e.message || e); }
 
-  fetch('ANIM.BAS')
-    .then((r) => { if (!r.ok) throw new Error('cannot load ANIM.BAS'); return r.text(); })
+  fetch('../game/GAME.BAS', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('cannot load game/GAME.BAS'); return r.text(); })
     .then((src) => {
-      const m = TinyBasic.create(src, { frameLines: ROWS });
+      const m = TinyBasic.create(src);
+      fit();
       let due = performance.now();
       function tick() {
         try {
+          const key = nextKey();
+          if (key) m.press(key);
           let r;
           do r = m.run(200000); while (r === 'budget');
           if (r === 'done') return;
-          render(m.takeFrame());
-          due += FRAME_MS;
+          draw(m.takeFrame().rows);
+          due += 1000 / FPS;
           const now = performance.now();
           if (due < now) due = now;
           setTimeout(tick, due - now);
