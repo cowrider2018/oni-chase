@@ -1,12 +1,12 @@
 # BASIC 武士追鬼
 
-一個寫成 GW-BASIC 程式的遊戲，參加 itch.io 的 **Jam for All BASIC Dialects #8**（2026-12-31 16:00 截止，主題 Chasing）。
+一個寫成 BASIC 程式的遊戲（GW-BASIC 風格，加上 240×50 的大畫面），參加 itch.io 的 **Jam for All BASIC Dialects #8**（2026-12-31 16:00 截止，主題 Chasing）。
 
 ## 從這裡開始
 
 依序讀：
 
-1. **[TODOS.md](TODOS.md) 最上面的階段**：現在要做出什麼、做到什麼程度算完成、步驟順序。M1（2D 追逐可試玩）已完成，下一個是 M2。
+1. **[TODOS.md](TODOS.md) 最上面的階段**：現在要做出什麼、做到什麼程度算完成、步驟順序。M1（2D 追逐可試玩）已完成，接著改成 240×50 的大畫面（TODOS「進行中」），再來是 M2。
 2. **[docs/architecture.md](docs/architecture.md)**：
    - 「不變式」和「`GAME.BAS` 合約」：能用哪些語法，預算多少。
    - 「Jam 版方向」：已定的玩法。
@@ -24,7 +24,6 @@
 | 美術轉成 DATA | `node tools/cli.js pack` |
 | 合併出 `GAME.BAS` | `node tools/cli.js build` |
 | 檢查 `GAME.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
-| 手繪像素畫布的起始圖（`web/pixel.html` 會預設載入） | `node tools/cli.js seed` |
 | 重轉字元圖（需要 `art/ref/anim/` 的 PNG，不進 git） | `python tools/sil2art.py` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
@@ -34,9 +33,9 @@
 |---|---|
 | `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`GAME.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
-| `tools/cli.js` | `pack`、`build`、`check`、`seed` |
+| `tools/cli.js` | `pack`、`build`、`check` |
 | `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
-| `art/hero2d.txt`、`art/oni2d.txt` | 2D 追逐用的側面字元圖 |
+| `art/hero2d50.txt`、`art/oni2d50.txt` | 2D 追逐用的側面字元圖（240×50 畫面；`hero2d.txt`、`oni2d.txt` 是舊的 80×25 版） |
 | `art/hero80.txt`、`art/oni80*.txt` 等 | 3D 單挑用的背面／正面字元圖 |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`（舊的 `ANIM.BAS` 展示在 `web/anim.html`） |
 | `web/scene.js`、`web/play*.html`、`web/keys.js` | JS 原型：3D 路和單挑的規則參考，jam 版不會用，最後會移除 |

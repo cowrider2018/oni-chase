@@ -1,25 +1,28 @@
-10 REM ONI CHASE - a GW-BASIC game for the Jam for All BASIC Dialects #8
+10 REM ONI CHASE - a BASIC game for the Jam for All BASIC Dialects #8
 20 REM theme: Chasing. Lines 9000 and up are the art (ART.BAS).
-30 WIDTH 80
+30 WIDTH 240, 50
 40 KEY OFF
 50 CLS
-60 DIM H$(14)
-70 DIM O$(14)
+60 DIM H$(28)
+70 DIM O$(28)
 80 LET B$ = ""
-90 FOR I = 1 TO 80
+90 FOR I = 1 TO 240
 100 LET B$ = B$ + " "
 110 NEXT I
 120 LET U$ = ""
-130 FOR I = 1 TO 80
+130 FOR I = 1 TO 240
 140 LET U$ = U$ + "_"
 150 NEXT I
-160 LET G$ = ""
-170 FOR I = 1 TO 10
-180 LET G$ = G$ + ".     .  .      "
+160 REM ground dots: a 16-column pattern, long enough for any offset 0 to 15
+170 LET P$ = ".     .  .      "
+175 LET G$ = ""
+180 FOR I = 1 TO 15
+185 LET G$ = G$ + P$
 190 NEXT I
+195 LET G$ = G$ + LEFT$(P$, 15)
 200 LET F$ = ""
 210 LET E$ = ""
-220 FOR I = 1 TO 40
+220 FOR I = 1 TO 100
 230 LET F$ = F$ + "#"
 240 LET E$ = E$ + "."
 250 NEXT I
@@ -37,7 +40,7 @@
 350 LET R = 1
 360 LET O = 1
 370 LET E = 1
-380 LET Q = 45
+380 LET Q = 168
 382 LET H = 0
 384 LET L = 0
 386 LET T = 36 + INT(RND * 37)
@@ -67,7 +70,7 @@
 530 IF S < 16 THEN 550
 540 LET S = 0
 550 GOSUB 1000
-552 LET X = 1 + INT(P * 28 / 100)
+552 LET X = -15 + INT(P * 134 / 100)
 554 GOSUB 2000
 556 GOSUB 1500
 558 GOSUB 2600
@@ -78,7 +81,7 @@
 600 LET P = 100
 603 LET W = 2
 606 LET Y = 24
-610 LET X = 1 + INT(P * 28 / 100)
+610 LET X = -15 + INT(P * 134 / 100)
 620 GOSUB 4000
 630 GOTO 400
 1000 REM ---- hero: A = 1 run, 2 jump, 3 cut; F its frame; K the key
@@ -86,7 +89,7 @@
 1004 LET H = H - 1
 1006 RETURN
 1010 LET R = R + 1
-1020 IF R <= 8 THEN 1040
+1020 IF R <= 12 THEN 1040
 1030 LET R = 1
 1040 IF A = 1 THEN 1200
 1050 LET F = F + 1
@@ -105,19 +108,19 @@
 1420 IF K <> 1 THEN 1440
 1430 LET P = P + .25
 1440 RETURN
-1500 REM ---- the cut lands on its 7th frame
+1500 REM ---- the cut lands on its 6th frame
 1510 IF H > 0 THEN 1690
 1520 IF A <> 3 THEN 1690
-1530 IF F <> 7 THEN 1690
-1600 REM it splits a log 1 to 10 columns ahead of the feet
+1530 IF F <> 6 THEN 1690
+1600 REM it splits a log 1 to 20 columns ahead of the feet
 1610 IF L = 0 THEN 1650
 1620 IF V = 1 THEN 1650
-1630 IF L + 1 > X + 17 THEN 1650
+1630 IF L + 4 > X + 54 THEN 1650
 1640 LET L = 0
 1650 REM and stops a charging oni that has come near
 1660 IF O <> 3 THEN 1690
 1665 IF E > 16 THEN 1690
-1670 IF Q > X + 15 THEN 1690
+1670 IF Q > X + 48 THEN 1690
 1675 LET P = P + 5
 1680 GOSUB 2500
 1690 RETURN
@@ -135,7 +138,7 @@
 2190 RETURN
 2200 LET E = E + 1
 2210 IF E <> 7 THEN 2240
-2220 LET L = Q + 8
+2220 LET L = Q + 16
 2230 LET V = 0
 2240 IF E <= 12 THEN 2190
 2250 GOTO 2560
@@ -144,14 +147,14 @@
 2320 IF E > 15 THEN 2370
 2330 IF E <> 10 THEN 2360
 2340 LET Q1 = Q
-2350 LET Q2 = X + 5
+2350 LET Q2 = X + 28
 2360 LET Q = Q1 + INT((Q2 - Q1) * (E - 9) / 6)
 2365 RETURN
 2370 IF E <= 24 THEN 2190
 2380 GOSUB 2500
 2390 RETURN
 2400 LET E = E + 1
-2410 LET Q = Q1 + INT((45 - Q1) * E / 6)
+2410 LET Q = Q1 + INT((168 - Q1) * E / 6)
 2420 IF E < 6 THEN 2190
 2430 GOTO 2560
 2500 REM hop back to the right edge
@@ -162,7 +165,7 @@
 2560 REM run again until the next attack, 3 to 6 seconds away
 2570 LET O = 1
 2575 LET E = 1
-2580 LET Q = 45
+2580 LET Q = 168
 2590 LET T = 36 + INT(RND * 37)
 2595 RETURN
 2600 REM ---- the charge comes down on its 16th frame; jumping dodges it
@@ -174,14 +177,14 @@
 2660 IF F <= 9 THEN 2690
 2670 GOSUB 3500
 2690 RETURN
-3000 REM ---- log rolling left 2 columns a frame; L is its left column
+3000 REM ---- log rolling left 4 columns a frame; L is its left column
 3010 IF L = 0 THEN 3190
-3020 LET L = L - 2
+3020 LET L = L - 4
 3030 IF L >= 1 THEN 3060
 3040 LET L = 0
 3050 RETURN
 3060 IF V = 1 THEN 3190
-3070 IF L + 1 > X + 7 THEN 3190
+3070 IF L + 4 > X + 34 THEN 3190
 3080 REM it reaches the hero's feet: jumped over, or hit
 3090 LET V = 1
 3100 IF H > 0 THEN 3190
@@ -198,33 +201,33 @@
 3540 LET F = 1
 3560 RETURN
 4000 REM ---- draw the screen
-4010 LET N = INT(P * 40 / 100)
-4020 PRINT " ONI CHASE  ["; LEFT$(F$, N); LEFT$(E$, 40 - N); "]"; INT(P); "%   "
+4010 LET N = INT(P)
+4020 PRINT " ONI CHASE  ["; LEFT$(F$, N); LEFT$(E$, 100 - N); "]"; INT(P); "%   "
 4030 PRINT " D:RUN FASTER   W/SPACE:JUMP   U:CUT DOWN"
-4040 IF W > 0 THEN 4070
-4045 FOR I = 3 TO 8
-4050 PRINT B$;
-4055 NEXT I
-4060 GOTO 4100
-4070 PRINT B$;
-4072 LET M$ = "THE ONI IS GETTING AWAY!"
-4074 IF W = 1 THEN 4078
-4076 LET M$ = "*  YOU CAUGHT UP WITH THE ONI!  *"
-4078 GOSUB 4800
-4080 PRINT B$;
-4082 LET M$ = "PRESS ANY KEY TO GIVE CHASE"
-4084 IF W = 1 THEN 4090
-4086 LET M$ = "PRESS ANY KEY TO CHASE AGAIN"
-4088 IF Y = 0 THEN 4090
-4089 LET M$ = ""
-4090 GOSUB 4800
-4092 PRINT B$;
-4094 PRINT B$;
-4100 REM hero picture into H$(T1..N1): run 2 frames a picture, else 3
+4031 REM sky, rows 3 to 18, with the messages on rows 8 and 11
+4032 LET M1$ = ""
+4033 LET M2$ = ""
+4034 IF W = 0 THEN 4045
+4035 LET M1$ = "THE ONI IS GETTING AWAY!"
+4036 LET M2$ = "PRESS ANY KEY TO GIVE CHASE"
+4037 IF W = 1 THEN 4045
+4038 LET M1$ = "*  YOU CAUGHT UP WITH THE ONI!  *"
+4039 LET M2$ = "PRESS ANY KEY TO CHASE AGAIN"
+4040 IF Y = 0 THEN 4045
+4042 LET M2$ = ""
+4045 FOR I = 3 TO 18
+4050 LET M$ = ""
+4052 IF I <> 8 THEN 4055
+4054 LET M$ = M1$
+4055 IF I <> 11 THEN 4058
+4056 LET M$ = M2$
+4058 GOSUB 4800
+4060 NEXT I
+4100 REM hero picture into H$(T1..N1)
 4110 LET A9 = A
-4120 LET F9 = INT((F - 1) / 3) + 1
+4120 LET F9 = F
 4130 IF A <> 1 THEN 4170
-4140 LET F9 = INT((R - 1) / 2) + 1
+4140 LET F9 = R
 4170 GOSUB 9000
 4180 READ T1, N1
 4185 IF INT(H / 2) * 2 = H THEN 4190
@@ -236,18 +239,18 @@
 4220 NEXT I
 4300 REM oni picture into O$(T2..N2)
 4310 LET A9 = 3 + O
-4320 LET F9 = INT((E - 1) / 2) + 1
+4320 LET F9 = E
 4322 IF O < 4 THEN 4330
 4324 LET A9 = 6
-4326 LET F9 = 6
+4326 LET F9 = 12
 4330 GOSUB 9000
 4340 READ T2, N2
 4350 LET N2 = T2 + N2 - 1
 4360 FOR I = T2 TO N2
 4370 READ O$(I)
 4380 NEXT I
-4400 REM canvas rows 1 to 14 are screen rows 9 to 22
-4410 FOR J = 1 TO 14
+4400 REM canvas rows 1 to 28 are screen rows 19 to 46
+4410 FOR J = 1 TO 28
 4420 LET R$ = B$
 4430 IF J < T1 THEN 4470
 4440 IF J > N1 THEN 4470
@@ -260,30 +263,45 @@
 4495 LET C9 = Q
 4500 GOSUB 6000
 4502 IF L = 0 THEN 4510
-4504 IF J < 13 THEN 4510
+4504 IF J < 25 THEN 4510
 4506 GOSUB 6100
 4510 PRINT R$;
 4520 NEXT J
 4530 PRINT U$;
-4540 PRINT MID$(G$, S + 1, 80);
-4550 PRINT MID$(G$, 2 * S + 1, 79);
+4540 LET Z = 2 * S
+4542 GOSUB 4900
+4544 LET Z = 3 * S
+4546 GOSUB 4900
+4548 LET Z = 4 * S
+4550 LET Z = Z - INT(Z / 16) * 16
+4552 PRINT MID$(G$, Z + 1, 239);
 4560 RETURN
 4800 REM ---- print M$ centred on a whole row
-4810 LET Z1 = INT((80 - LEN(M$)) / 2)
-4820 PRINT LEFT$(B$, Z1); M$; LEFT$(B$, 80 - Z1 - LEN(M$));
+4810 LET Z1 = INT((240 - LEN(M$)) / 2)
+4820 PRINT LEFT$(B$, Z1); M$; LEFT$(B$, 240 - Z1 - LEN(M$));
 4830 RETURN
+4900 REM ---- a row of ground dots moved Z columns (taken modulo 16)
+4910 LET Z = Z - INT(Z / 16) * 16
+4920 PRINT MID$(G$, Z + 1, 240);
+4930 RETURN
 6000 REM ---- lay art row S$ (canvas at column C9) into the screen row R$
 6010 LET C = C9 + ASC(S$) - 65
 6020 LET R$ = LEFT$(R$, C - 1) + MID$(S$, 2) + MID$(R$, C + LEN(S$) - 1)
-6030 LET R$ = LEFT$(R$, 80)
+6030 LET R$ = LEFT$(R$, 240)
 6040 RETURN
-6100 REM ---- the log on canvas rows 13 and 14, turning as it rolls
-6110 LET S$ = "/@#\"
-6120 IF J = 13 THEN 6140
-6130 LET S$ = "\#@/"
-6140 IF INT(L / 4) * 4 = L - 1 THEN 6170
-6150 IF INT(L / 4) * 4 = L THEN 6170
-6160 LET S$ = MID$(S$, 1, 1) + MID$(S$, 3, 1) + MID$(S$, 2, 1) + RIGHT$(S$, 1)
-6170 LET R$ = LEFT$(R$, L - 1) + S$ + MID$(R$, L + 4)
-6180 LET R$ = LEFT$(R$, 80)
-6190 RETURN
+6100 REM ---- the log, 8 wide on canvas rows 25 to 28, turning as it rolls
+6110 ON J - 24 GOTO 6150, 6160, 6170, 6180
+6150 LET S$ = " .####. "
+6155 GOTO 6190
+6160 LET S$ = "#@#++###"
+6162 IF INT(L / 8) * 8 = L THEN 6190
+6164 LET S$ = "###++#@#"
+6165 GOTO 6190
+6170 LET S$ = "###++#@#"
+6172 IF INT(L / 8) * 8 = L THEN 6190
+6174 LET S$ = "#@#++###"
+6175 GOTO 6190
+6180 LET S$ = " :####: "
+6190 LET R$ = LEFT$(R$, L - 1) + S$ + MID$(R$, L + 8)
+6195 LET R$ = LEFT$(R$, 240)
+6199 RETURN

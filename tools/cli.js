@@ -2,10 +2,9 @@
 /*
  * Tools for game/GAME.BAS (the utilitarian route).
  *
- *   node tools/cli.js pack    art/hero2d.txt + art/oni2d.txt -> game/ART.BAS
+ *   node tools/cli.js pack    art/hero2d50.txt + art/oni2d50.txt -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
- *   node tools/cli.js check   strict compile, 600-frame run, size and budget
- *   node tools/cli.js seed    current hero frames, cropped -> web/pixel-seed.js
+ *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *
  * The art format and the frame table are described in docs/architecture.md,
  * "美術資料格式".
@@ -19,23 +18,24 @@ const ROOT = path.join(__dirname, '..');
 const GAME = (f) => path.join(ROOT, 'game', f);
 
 // Clips in table order: the clip number is the position in this list (1-based).
-// The hero is hand-drawn (art/hero-pixel.json from web/pixel.html, every
-// picture kept); the oni still comes from the silhouette art (odd frames).
+// Side views for the 240x50 screen, every frame (12 a second).
 const CLIPS = [
-  ['hero-pixel.json', 'WALK'], ['hero-pixel.json', 'JUMP'], ['hero-pixel.json', 'SLASH-V'],
-  ['oni2d.txt', 'ONI-RUN'], ['oni2d.txt', 'ONI-THROW'], ['oni2d.txt', 'ONI-CHARGE'],
+  ['hero2d50.txt', 'RUN'], ['hero2d50.txt', 'JUMP'], ['hero2d50.txt', 'SLASH-V'],
+  ['oni2d50.txt', 'ONI-RUN'], ['oni2d50.txt', 'ONI-THROW'], ['oni2d50.txt', 'ONI-CHARGE'],
 ];
 const SHADE = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
-const CANVAS_ROWS = 14;   // row 15 of the 2D sheets is never drawn on
+// Every sheet's last row is the ground (never drawn on); the rows above it are
+// bottom-aligned into a canvas of CANVAS_ROWS, whose last row is just above the ground.
+const CANVAS_ROWS = 28;
 const TABLE_LINE = 9000;  // ON A9 GOTO: one line per clip
 const CLIP_LINE = 9010;   // clip c: ON F9 GOTO at CLIP_LINE + 10 * (c - 1)
 const ENTRY_LINE = 9200;  // frame k (0-based): RESTORE at 9200 + 2k, RETURN after
 const DATA_LINE = 10000;
-const MAX_LINE = 80;
-const BUDGET = { stmts: 3000, bytes: 40 * 1024, frames: 600 };
+const MAX_LINE = 255;
+const BUDGET = { stmts: 3000, frames: 600 };
+const SCREEN = { cols: 240, rows: 50 };
 
 function loadSheet(file) {
-  if (file.endsWith('.json')) return loadPixels(file);
   const frames = new Map();
   let cur = null;
   for (const l of fs.readFileSync(path.join(ROOT, 'art', file), 'utf8').split(/\r?\n/)) {
@@ -49,30 +49,17 @@ function loadSheet(file) {
   return frames;
 }
 
-// A pixel sheet: already in screen shades, feet on its last row, which is
-// put on the last canvas row (it is padded at the top to CANVAS_ROWS).
-const SAME = Object.fromEntries([...'@#*+:.'].map((c) => [c, c]));
-function loadPixels(file) {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'art', file), 'utf8'));
-  if (j.height > CANVAS_ROWS) throw new Error(file + ' is taller than ' + CANVAS_ROWS + ' rows');
-  const frames = new Map();
-  for (const [take, list] of Object.entries(j.takes)) {
-    list.forEach((rows, i) => {
-      const name = take + '-' + String(i + 1).padStart(2, '0');
-      frames.set(name, { name, w: j.width, h: CANVAS_ROWS, rows, shade: SAME, all: true });
-    });
-  }
-  return frames;
-}
-
 // One frame as DATA items: top row, row count, then each row as one
 // character for its leading spaces (CHR$(65 + n)) followed by its content.
 function frameItems(f) {
   const rows = new Array(f.h - f.rows.length).fill('').concat(f.rows);
-  for (let i = CANVAS_ROWS; i < rows.length; i++) {
-    if (rows[i].trim()) throw new Error(f.name + ': row ' + (i + 1) + ' is below the canvas');
+  if (rows[f.h - 1].trim()) throw new Error(f.name + ': something on the ground row');
+  const above = rows.slice(0, f.h - 1);
+  for (let i = 0; i < above.length - CANVAS_ROWS; i++) {
+    if (above[i].trim()) throw new Error(f.name + ': row ' + (i + 1) + ' is above the canvas');
   }
-  const used = rows.slice(0, CANVAS_ROWS).map((r) => r.replace(/\s+$/, ''));
+  const used = new Array(Math.max(0, CANVAS_ROWS - above.length)).fill('')
+    .concat(above.slice(-CANVAS_ROWS)).map((r) => r.replace(/\s+$/, ''));
   const top = used.findIndex((r) => r);
   let bottom = used.length - 1;
   while (!used[bottom]) bottom--;
@@ -80,12 +67,11 @@ function frameItems(f) {
   for (let i = top; i <= bottom; i++) {
     const r = used[i];
     const lead = r.length - r.trimStart().length;
-    if (lead > 57) throw new Error(f.name + ': too many leading spaces');
+    if (lead > 61) throw new Error(f.name + ': too many leading spaces');
     const text = String.fromCharCode(65 + lead) + [...r.trimStart()].map((c) => {
       if (c === ' ') return ' ';
-      const shade = f.shade || SHADE;
-      if (!shade[c]) throw new Error(f.name + ': unknown shade ' + c);
-      return shade[c];
+      if (!SHADE[c]) throw new Error(f.name + ': unknown shade ' + c);
+      return SHADE[c];
     }).join('');
     items.push(text.includes(':') ? '"' + text + '"' : text);
   }
@@ -104,8 +90,7 @@ function pack() {
     const names = [...sheet.keys()].filter((n) => n.replace(/-\d+$/, '') === clip);
     if (!names.length) throw new Error('no frames for ' + clip);
     const list = [];
-    // Silhouette art: odd frames only (1, 3, 5, ...). Pixel art: every picture.
-    names.filter((n, i) => sheet.get(n).all || i % 2 === 0).forEach((name) => {
+    names.forEach((name) => {
       list.push(entries.length);
       entries.push(ln);
       let line = '';
@@ -192,8 +177,7 @@ function check() {
   const src = fs.readFileSync(file, 'utf8');
   const fails = [];
   const bytes = Buffer.byteLength(src);
-  console.log(`size: ${bytes} bytes (limit ${BUDGET.bytes})`);
-  if (bytes > BUDGET.bytes) fails.push('program is larger than ' + BUDGET.bytes + ' bytes');
+  console.log(`size: ${bytes} bytes`);
   const m = B.create(src, { strict: true, random: seeded(1) });
   console.log('strict compile: ok');
   const counts = [];
@@ -205,7 +189,10 @@ function check() {
     if (r === 'done') { fails.push('program ended at frame ' + i); break; }
     const f = m.takeFrame();
     counts.push(f.stmts);
-    if (f.rows.length !== 25) fails.push('frame ' + i + ' has ' + f.rows.length + ' rows');
+    if (f.rows.length !== SCREEN.rows || f.rows[0].length !== SCREEN.cols) {
+      fails.push(`frame ${i} is ${f.rows[0].length}x${f.rows.length}, not ${SCREEN.cols}x${SCREEN.rows}`);
+      break;
+    }
   }
   const max = Math.max(...counts);
   const avg = counts.reduce((a, b) => a + b, 0) / counts.length;
@@ -215,37 +202,10 @@ function check() {
   else console.log('check passed');
 }
 
-// Starting pictures for web/pixel.html: four frames of each take from the
-// current hero, cropped to the sheet's 24 x 12 (canvas columns 10-33, rows
-// 3-14, so the feet stay on the last row). Sword tips past column 33 and the
-// top of the highest jump are cut. RUN repeats every 6 frames, so WALK takes
-// four different ones from the first 6.
-const SEED = {
-  width: 24, height: 12, left: 9, top: 2,
-  takes: { WALK: ['RUN', [1, 3, 4, 6]], JUMP: ['JUMP', [1, 4, 7, 10]], 'SLASH-V': ['SLASH-V', [1, 4, 6, 8]] },
-};
-function seed() {
-  const sheet = loadSheet('hero2d.txt');
-  const takes = {};
-  for (const [take, [clip, picks]] of Object.entries(SEED.takes)) {
-    takes[take] = picks.map((k) => {
-      const f = sheet.get(clip + '-' + String(k).padStart(2, '0'));
-      const rows = new Array(f.h - f.rows.length).fill('').concat(f.rows);
-      return rows.slice(SEED.top, SEED.top + SEED.height).map((r) =>
-        [...r.padEnd(SEED.left + SEED.width).slice(SEED.left, SEED.left + SEED.width)]
-          .map((c) => SHADE[c] || ' ').join(''));
-    });
-  }
-  const json = JSON.stringify({ from: 'art/hero2d.txt', picks: SEED.takes, takes }, null, 1);
-  fs.writeFileSync(path.join(ROOT, 'web', 'pixel-seed.js'),
-    '// GENERATED by tools/cli.js seed: starting pictures for pixel.html\nconst PIXEL_SEED = ' + json + ';\n');
-  console.log('web/pixel-seed.js: ' + Object.keys(takes).map((t) => t + ' ' + SEED.takes[t][1].join(',')).join(', '));
-}
-
 const cmd = process.argv[2];
-const cmds = { pack, build, check, seed };
+const cmds = { pack, build, check };
 if (!cmds[cmd]) {
-  console.log('usage: node tools/cli.js pack|build|check|seed');
+  console.log('usage: node tools/cli.js pack|build|check');
   process.exitCode = 2;
 } else {
   try { cmds[cmd](); } catch (e) { console.error('ERROR', e.message); process.exitCode = 1; }

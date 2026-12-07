@@ -18,11 +18,13 @@
 <script src="../tools/basic.js"></script>
 <script>
   /*
-   * The jam shell for game/GAME.BAS (docs/architecture.md, "Jam 版外殼").
+   * The jam shell for game/GAME.BAS (docs/architecture.md, "Jam 版外殼"):
+   * a 240x50 screen of 1:2.4 cells, sized to whatever the frames are.
    * It only shows the frames, keeps the beat and sends keys; every game rule
    * is in GAME.BAS.
    */
-  const COLS = 80, ROWS = 25, ASPECT = 2.4, FPS = 12;
+  const ASPECT = 2.4, FPS = 12;
+  let COLS = 240, ROWS = 50;           // follows the frames GAME.BAS prints (WIDTH 240, 50)
   const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
   const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
   const TEXT_INK = '#47452a';
@@ -34,10 +36,10 @@
   let cw, lastRows;
 
   function fit() {
-    cw = Math.max(4, Math.floor(Math.min(innerWidth * 0.96 / COLS, innerHeight * 0.96 / (ROWS * ASPECT))));
+    cw = Math.max(2, Math.min(innerWidth * 0.98 / COLS, innerHeight * 0.98 / (ROWS * ASPECT)));
     const ch = cw * ASPECT, dpr = window.devicePixelRatio || 1;
-    cv.width = COLS * cw * dpr;
-    cv.height = ROWS * ch * dpr;
+    cv.width = Math.round(COLS * cw * dpr);
+    cv.height = Math.round(ROWS * ch * dpr);
     cv.style.width = COLS * cw + 'px';
     cv.style.height = ROWS * ch + 'px';
     // 80-column glyphs are tall and narrow like the PC's: size the font to the
@@ -51,6 +53,12 @@
   addEventListener('resize', fit);
 
   function draw(rows) {
+    if (rows.length !== ROWS || rows[0].length !== COLS) {
+      ROWS = rows.length;
+      COLS = rows[0].length;
+      lastRows = null;
+      fit();
+    }
     lastRows = rows;
     const ch = cw * ASPECT;
     ctx.clearRect(0, 0, COLS * cw, ROWS * ch / STRETCH);
