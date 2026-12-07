@@ -15,11 +15,12 @@
 </style>
 </head>
 <body>
-<div id="info">40&times;25 PLAY TEST &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 45&deg; &middot; U light / I heavy vertical: split a log &middot; J light / K heavy horizontal: break nothing &middot; 12 fps</div>
+<div id="info">40&times;25 PLAY TEST &middot; hold W run &middot; hold S guard back &middot; hold A D turn 45&deg; every half second &middot; U light / I heavy vertical: split a log &middot; J light / K heavy horizontal: break nothing &middot; 12 fps</div>
 <canvas id="cv"></canvas>
 <div id="state"></div>
 <div id="err"></div>
 <script src="scene.js"></script>
+<script src="keys.js"></script>
 <script>
   // Prototype of the 40x25 screen before the game moves to BASIC: the JS scene
   // renders at the text-mode size, and the controls follow the tap rules.
@@ -44,13 +45,8 @@
   }
   addEventListener('resize', fit);
 
-  // Keys queue up like the GW-BASIC keyboard buffer (auto-repeat included);
-  // each frame takes one and clears the rest.
-  const queue = [];
-  addEventListener('keydown', (e) => {
-    const k = e.key.toUpperCase();
-    if ('WASDUJIK'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
-  });
+  // Held keys become the taps the game reads, one per frame (see keys.js).
+  const keys = Keys.create();
 
   function draw(rows) {
     lastRows = rows;
@@ -68,7 +64,8 @@
   }
 
   function frame() {
-    if (queue.length) { scene.press(queue[0]); queue.length = 0; }
+    const key = keys.next(!!scene.state.fight);
+    if (key) scene.press(key);
     scene.update(1 / FPS);
     draw(scene.render());
     const st = scene.state;

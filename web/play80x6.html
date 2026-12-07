@@ -16,11 +16,12 @@
 </style>
 </head>
 <body>
-<div id="info">6 &times; 80&times;25 PLAY TEST &middot; 3 wide &times; 2 high &middot; tap W run / stop &middot; tap S guard back / stop &middot; tap A D turn 45&deg; &middot; U light / I heavy vertical: split a log &middot; J light / K heavy horizontal: break nothing &middot; touch an oni: the wind clears the trees for a duel &middot; duel: A D dodge round it, S guard, blows count on their landing frame only, one blow settles it &middot; 12 fps</div>
+<div id="info">6 &times; 80&times;25 PLAY TEST &middot; 3 wide &times; 2 high &middot; hold W run &middot; hold S guard back &middot; hold A D turn 45&deg; every half second &middot; U light / I heavy vertical: split a log &middot; J light / K heavy horizontal: break nothing &middot; touch an oni: the wind clears the trees for a duel &middot; duel: hold A D dodge round it, S guard, blows count on their landing frame only, one blow settles it &middot; 12 fps</div>
 <div id="wall"></div>
 <div id="state"></div>
 <div id="err"></div>
 <script src="scene.js"></script>
+<script src="keys.js"></script>
 <script>
   // Six 80x25 text screens tiled 3 wide by 2 high make one 240x50 screen,
   // larger than any one original text mode allows. The scene renders once at
@@ -63,13 +64,8 @@
   }
   addEventListener('resize', fit);
 
-  // Keys queue up like the GW-BASIC keyboard buffer (auto-repeat included);
-  // each frame takes one and clears the rest.
-  const queue = [];
-  addEventListener('keydown', (e) => {
-    const k = e.key.toUpperCase();
-    if ('WASDUJIK'.includes(k) && k.length === 1) { queue.push(k); e.preventDefault(); }
-  });
+  // Held keys become the taps the game reads, one per frame (see keys.js).
+  const keys = Keys.create();
 
   // Each window prints its own 80x25 block of the 240x50 frame.
   function draw(rows) {
@@ -91,7 +87,8 @@
   }
 
   function frame() {
-    if (queue.length) { scene.press(queue[0]); queue.length = 0; }
+    const key = keys.next(!!scene.state.fight);
+    if (key) scene.press(key);
     scene.update(1 / FPS);
     draw(scene.render());
     const st = scene.state;
