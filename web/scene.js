@@ -181,7 +181,7 @@
   // and above the hero and looks along the heading.
   // Keys are taps (press), not held: W runs or stops, S steps back behind a
   // raised guard or stops, and A / D turn TURN_STEP (45 degrees) over
-  // TURN_SHOW frames, an equal share each frame (7.5 degrees), showing the
+  // TURN_SHOW frames, an equal share each frame (15 degrees), showing the
   // leaning TURN-L / TURN-R meanwhile; a tap during a turn is ignored, so the
   // hero always ends on one of the eight headings. Running at 45
   // degrees to the road drifts across it, so the hero steers by hand and
@@ -196,7 +196,7 @@
     const SPEED = opts.speed ?? 5;               // running, metres per second
     const BACK = opts.backSpeed ?? 1.2;          // stepping back behind the guard
     const TURN_STEP = Math.PI / 4;               // 45 degrees per tap
-    const TURN_SHOW = 6;                         // frames of TURN-L / TURN-R after a tap
+    const TURN_SHOW = 3;                         // frames of TURN-L / TURN-R after a tap
     const KEEP_OUT = ROAD - 0.35;                // the hero's feet stay on the road
     const FAR = opts.far || 90;
     const SS = 3;                                // supersamples per cell edge
