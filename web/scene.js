@@ -362,8 +362,8 @@
     //   the hero is off its facing rounded down to 0, 30 or 60 degrees:
     //   ONI-WALK / ONI-CHARGE under 30, ONI-WALK30 / ONI-CHARGE30 under 60,
     //   ONI-WALK60 / ONI-CHARGE60 beyond, so a chop that misses is seen to
-    //   go wide. The side views are mirrored when the hero is off to the
-    //   other side.
+    //   go wide. Each side view is shot from both sides of the oni (R is
+    //   its right), never mirrored, so the club stays in its right hand.
     //   The hero's blow, on its landing frame: against the oni's guard a heavy
     //   blow breaks through and wins, a light one is turned aside and the oni
     //   cuts the hero down; in the air only a vertical blow reaches it (a
@@ -380,7 +380,8 @@
     let oniFoot = 0, oniMid = 0;
     if (oniAnim) {
       for (const [k, name] of [['walk', 'ONI-WALK'], ['charge', 'ONI-CHARGE'], ['hit', 'ONI-HIT'],
-        ['walk30', 'ONI-WALK30'], ['walk60', 'ONI-WALK60'], ['charge30', 'ONI-CHARGE30'], ['charge60', 'ONI-CHARGE60']]) {
+        ['walk30', 'ONI-WALK30'], ['walk60', 'ONI-WALK60'], ['charge30', 'ONI-CHARGE30'], ['charge60', 'ONI-CHARGE60'],
+        ['walk30r', 'ONI-WALK30R'], ['walk60r', 'ONI-WALK60R'], ['charge30r', 'ONI-CHARGE30R'], ['charge60r', 'ONI-CHARGE60R']]) {
         oniTakes[k] = takeFrames(oniAnim, name);
         if (!oniTakes[k].length) throw new Error(`oni sheet has no ${name} take`);
       }
@@ -391,14 +392,6 @@
         oniFoot = Math.max(oniFoot, (i / ow) | 0); x0 = Math.min(x0, x); x1 = Math.max(x1, x);
       }
       oniMid = (x0 + x1 + 1) / 2;
-      // The side views were shot from the oni's left; mirrored about its
-      // centre, they serve the right.
-      const mirror = (f) => {
-        const dark = new Int8Array(f.w * f.h);
-        for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) dark[y * f.w + x] = f.dark[y * f.w + f.w - 1 - x];
-        return { w: f.w, h: f.h, dark, mid: f.w - oniMid };
-      };
-      for (const k of ['walk30', 'walk60', 'charge30', 'charge60']) oniTakes[k + 'm'] = oniTakes[k].map(mirror);
     }
     const ONI_WAKE = 14, ONI_GAP = 4;            // metres from the hero: drops in, touched
     const DROP = 6, LEAVE = 6;                   // frames falling in, flying off
@@ -530,10 +523,11 @@
       const off = wrap(f.phi - f.face), a = Math.abs(off) + 1e-9;
       return Math.sign(off) * (a < 30 * DEG ? 0 : a < 60 * DEG ? 30 : 60);
     }
-    // A take in the view: seen from the camera behind the hero, a hero off to
-    // the oni's left has it facing screen left, as the side views were shot.
-    const inView = (v, front, at30, at30m, at60, at60m) =>
-      v === 0 ? front : v === -30 ? at30 : v === 30 ? at30m : v < 0 ? at60 : at60m;
+    // A take in the view. The camera behind the hero sees the oni from the
+    // hero's side: a hero off to the oni's left (v < 0) sees the shots taken
+    // from its left, one off to its right the R shots.
+    const inView = (v, front, at30, at30r, at60, at60r) =>
+      v === 0 ? front : v === -30 ? at30 : v === 30 ? at30r : v < 0 ? at60 : at60r;
 
     // The oni's frame and how many rows above its place it hangs.
     function oniPose(o, sy) {
@@ -543,11 +537,11 @@
       const f = state.fight;
       switch (f.phase) {
         case 'blast': case 'stand': {
-          const walk = inView(oniView(f), T.walk, T.walk30, T.walk30m, T.walk60, T.walk60m);
+          const walk = inView(oniView(f), T.walk, T.walk30, T.walk30r, T.walk60, T.walk60r);
           return { fr: walk[f.n % walk.length], lift: 0 };
         }
         case 'attack': case 'lost': {
-          const take = inView(oniView(f), T.charge, T.charge30, T.charge30m, T.charge60, T.charge60m);
+          const take = inView(oniView(f), T.charge, T.charge30, T.charge30r, T.charge60, T.charge60r);
           const k = f.phase === 'attack' ? f.n : (f.chopAt ?? 0) + f.n;
           return { fr: take[Math.min(k, take.length - 1)], lift: 0 };
         }
@@ -828,7 +822,7 @@
         else if (it.kind === 'oni') {
           // At the size of its sheet whatever its depth: shrunk, it could not be read.
           const { fr, lift } = oniPose(it.o, it.sy);
-          stamp(fr.dark, Math.round(it.sx - (fr.mid ?? oniMid)), Math.round(it.sy - oniFoot - 1) - lift, fr.w, fr.h);
+          stamp(fr.dark, Math.round(it.sx - oniMid), Math.round(it.sy - oniFoot - 1) - lift, fr.w, fr.h);
         }
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
