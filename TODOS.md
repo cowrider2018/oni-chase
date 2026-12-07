@@ -13,7 +13,7 @@
 
 ## 功利路線（U）
 
-- [ ] **引擎**：`web/basic.js` 改成 `tools/basic.js`，加入字串和 `INKEY$`，加嚴格模式。
+- [x] **引擎**：`web/basic.js` 改成 `tools/basic.js`，加入字串和 `INKEY$`，加嚴格模式。
 - [ ] **計數模式**：加上計數模式和 `cli.js check`。
 - [ ] **終端機外殼**：`cli.js play`。
 - [ ] **網頁外殼**：`web/index.html` 改成 80×25 字元畫面。

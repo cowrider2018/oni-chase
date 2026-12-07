@@ -1,0 +1,54 @@
+// Engine checks: node tools/basic.test.js
+const B = require('./basic.js');
+let fails = 0;
+function ok(name, cond, extra) { if (!cond) { fails++; console.log('FAIL', name, extra ?? ''); } else console.log('ok  ', name); }
+function err(name, src, re, opts) {
+  try { const m = B.create(src, opts); m.run(1e5); ok(name, false, 'no error'); }
+  catch (e) { ok(name, re.test(e.message), e.message); }
+}
+// strings, functions, DATA, screen frame
+let m = B.create([
+  '10 WIDTH 80', '20 KEY OFF', '30 CLS',
+  '40 READ A$, N, B$', '50 LET C$ = LEFT$(A$,2) + MID$(A$,3,1) + RIGHT$(A$,1)',
+  '60 LOCATE 1,1', '70 PRINT C$; N; LEN(B$); ASC(B$); CHR$(65)',
+  '80 PRINT MID$(B$,2)', '90 LOCATE 1,1', '100 LET K$ = INKEY$',
+  '110 IF K$ = "" THEN 100', '120 PRINT "KEY "; K$;', '130 LOCATE 1,1', '140 END',
+  '150 DATA ABCDE, 3.5, "x,y"',
+].join('\n'), { strict: true });
+let r = m.run(1e5);
+let f = m.takeFrame();
+ok('frame at LOCATE 1,1', r === 'frame' && f.rows.length === 25 && f.rows[0].length === 80, r);
+ok('string ops', f.rows[0].startsWith('ABCE 3.5  3  120 A'), JSON.stringify(f.rows[0]));
+ok('MID$ no length', f.rows[1].startsWith(',y'), JSON.stringify(f.rows[1]));
+ok('stmt count', f.stmts > 5, f.stmts);
+r = m.run(1000); ok('waits for key', r === 'budget');
+m.press('w'); r = m.run(1000); f = m.takeFrame();
+ok('INKEY$', r === 'frame' && f.rows[0].startsWith('KEY w'), JSON.stringify(f.rows[0]));
+// key buffer limit
+m = B.create('10 END'); for (let i = 0; i < 20; i++) m.press('a'); ok('15-key buffer', m.keys.length === 15);
+// full last row with ; scrolls, 79 chars does not
+m = B.create(['10 KEY OFF', '20 LOCATE 1,1', '30 PRINT "TOP";', '40 LOCATE 25,1', '50 PRINT STRING;', '60 LOCATE 1,1'].join('\n').replace('STRING', '"' + 'x'.repeat(80) + '"'));
+m.run(1e4); f = m.takeFrame(); ok('80 chars on row 25 scrolls', !f.rows[0].startsWith('TOP'));
+m = B.create(['10 KEY OFF', '20 LOCATE 1,1', '30 PRINT "TOP";', '40 LOCATE 25,1', '50 PRINT STRING;', '60 LOCATE 1,1'].join('\n').replace('STRING', '"' + 'x'.repeat(79) + '"'));
+m.run(1e4); f = m.takeFrame(); ok('79 chars on row 25 stays', f.rows[0].startsWith('TOP') && f.rows[24].startsWith('xxx'));
+// numbers print like GW-BASIC
+m = B.create('10 PRINT .5; -.25; 1/3;\n20 LOCATE 1,1'); m.run(1e4); f = m.takeFrame();
+ok('number format', f.rows[0].startsWith(' .5 -.25  .3333333'), JSON.stringify(f.rows[0]));
+// string arrays
+m = B.create('10 DIM A$(3)\n20 LET A$(2) = "HI"\n30 PRINT A$(2); A$(1); "!";\n40 LOCATE 1,1'); m.run(1e4); f = m.takeFrame();
+ok('string array', f.rows[0].startsWith('HI!'));
+// errors
+err('type mismatch LET', '10 LET A = "X"', /TYPE MISMATCH/);
+err('type mismatch +', '10 LET A$ = "X" + 1', /TYPE MISMATCH/);
+err('type mismatch IF', '10 IF A$ = 1 THEN 10', /TYPE MISMATCH/);
+err('colon rejected', '10 PRINT 1: PRINT 2', /BAD CHARACTER/);
+err('ELSE rejected', '10 IF A = 1 THEN 10 ELSE 10', /EXTRA TEXT/);
+err('long name rejected', '10 LET AB = 1', /BAD VARIABLE/);
+err('strict line length', '10 REM ' + 'x'.repeat(80), /LONGER THAN 80/, { strict: true });
+err('string too long', '10 LET A$ = "x"\n20 LET A$ = A$ + A$\n30 GOTO 20', /STRING TOO LONG/);
+err('bad numeric DATA', '10 READ A\n20 DATA HELLO', /SYNTAX ERROR/);
+err('MID$ start 0', '10 LET A$ = MID$("AB",0,1)', /ILLEGAL FUNCTION CALL/);
+err('LOCATE 25 with keys on', '10 LOCATE 25,1', /ILLEGAL FUNCTION CALL/);
+err('WIDTH 60', '10 WIDTH 60', /ILLEGAL FUNCTION CALL/);
+console.log(fails ? fails + ' failed' : 'all passed');
+process.exitCode = fails ? 1 : 0;
