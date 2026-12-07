@@ -27,7 +27,8 @@ view ONI-WALK, ONI-HIT and ONI-CHARGE, and ONI-WALK30 / 60 and ONI-CHARGE30 / 60
 degrees round to the oni's left, the same with R round to its right, on the matching hero
 sheet's cells), and art/hero2d.txt and art/oni2d.txt (the side views for the
 2D chase on the 80x25 screen, RUN 10 cells tall: the hero and the fleeing oni
-face right, the oni's leaping chop faces left).
+face right, the oni's leaping chop faces left), and art/hero2d50.txt and
+art/oni2d50.txt (the same side views for the 240x50 screen, RUN 20 cells tall).
 Frames are named TAKE-01 ...
 A take written TAKE@view is loaded from that view instead of the sheet's.
 """
@@ -93,7 +94,7 @@ ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE', 'ONI-WALK30', 'ONI-WALK60', 'O
 # soles of its feet) on a cell boundary.
 CELLS_FROM = {'oni40.txt': 'hero40.txt', 'oni80.txt': 'hero80.txt',
               'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt', 'oni80x6.txt': 'hero80x6.txt',
-              'oni2d.txt': 'hero2d.txt'}
+              'oni2d.txt': 'hero2d.txt', 'oni2d50.txt': 'hero2d50.txt'}
 # The 2D chase is shot from the side: SilCamRight for the hero (facing right),
 # SilCamOniRight for the fleeing oni and SilCamOniLeft for its leaping chop
 # back at the hero (facing left).
@@ -116,6 +117,9 @@ SHEETS = {
     'oni80x6.txt': ('front', ONI_TAKES, (26, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
     'hero2d.txt': ('right', SIDE_TAKES, (10, 2.4, 1), HERO, HERO_SHARES, None),
     'oni2d.txt': ('right', ONI_SIDE_TAKES, (10, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
+    # The same side views for the 240x50 screen: twice the detail, RUN 20 cells tall.
+    'hero2d50.txt': ('right', SIDE_TAKES, (20, 2.4, 1), HERO, HERO_SHARES, None),
+    'oni2d50.txt': ('right', ONI_SIDE_TAKES, (20, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
