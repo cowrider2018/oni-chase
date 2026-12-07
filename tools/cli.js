@@ -19,10 +19,10 @@ const ROOT = path.join(__dirname, '..');
 const GAME = (f) => path.join(ROOT, 'game', f);
 
 // Clips in table order: the clip number is the position in this list (1-based).
+// The hero is hand-drawn (art/hero-pixel.json from web/pixel.html, every
+// picture kept); the oni still comes from the silhouette art (odd frames).
 const CLIPS = [
-  ['hero2d.txt', 'RUN'], ['hero2d.txt', 'JUMP'], ['hero2d.txt', 'GUARD-S'],
-  ['hero2d.txt', 'SLASH-H'], ['hero2d.txt', 'SLASH-V'],
-  ['hero2d.txt', 'CHARGE-H'], ['hero2d.txt', 'CHARGE-V'],
+  ['hero-pixel.json', 'WALK'], ['hero-pixel.json', 'JUMP'], ['hero-pixel.json', 'SLASH-V'],
   ['oni2d.txt', 'ONI-RUN'], ['oni2d.txt', 'ONI-THROW'], ['oni2d.txt', 'ONI-CHARGE'],
 ];
 const SHADE = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
@@ -35,6 +35,7 @@ const MAX_LINE = 80;
 const BUDGET = { stmts: 3000, bytes: 40 * 1024, frames: 600 };
 
 function loadSheet(file) {
+  if (file.endsWith('.json')) return loadPixels(file);
   const frames = new Map();
   let cur = null;
   for (const l of fs.readFileSync(path.join(ROOT, 'art', file), 'utf8').split(/\r?\n/)) {
@@ -44,6 +45,22 @@ function loadSheet(file) {
       frames.set(name, cur);
     } else if (l.startsWith('=END')) cur = null;
     else if (cur) cur.rows.push(l);
+  }
+  return frames;
+}
+
+// A pixel sheet: already in screen shades, feet on its last row, which is
+// put on the last canvas row (it is padded at the top to CANVAS_ROWS).
+const SAME = Object.fromEntries([...'@#*+:.'].map((c) => [c, c]));
+function loadPixels(file) {
+  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'art', file), 'utf8'));
+  if (j.height > CANVAS_ROWS) throw new Error(file + ' is taller than ' + CANVAS_ROWS + ' rows');
+  const frames = new Map();
+  for (const [take, list] of Object.entries(j.takes)) {
+    list.forEach((rows, i) => {
+      const name = take + '-' + String(i + 1).padStart(2, '0');
+      frames.set(name, { name, w: j.width, h: CANVAS_ROWS, rows, shade: SAME, all: true });
+    });
   }
   return frames;
 }
@@ -66,8 +83,9 @@ function frameItems(f) {
     if (lead > 57) throw new Error(f.name + ': too many leading spaces');
     const text = String.fromCharCode(65 + lead) + [...r.trimStart()].map((c) => {
       if (c === ' ') return ' ';
-      if (!SHADE[c]) throw new Error(f.name + ': unknown shade ' + c);
-      return SHADE[c];
+      const shade = f.shade || SHADE;
+      if (!shade[c]) throw new Error(f.name + ': unknown shade ' + c);
+      return shade[c];
     }).join('');
     items.push(text.includes(':') ? '"' + text + '"' : text);
   }
@@ -86,8 +104,8 @@ function pack() {
     const names = [...sheet.keys()].filter((n) => n.replace(/-\d+$/, '') === clip);
     if (!names.length) throw new Error('no frames for ' + clip);
     const list = [];
-    // Odd frames only (1, 3, 5, ...): animation at 6 pictures a second.
-    names.filter((n, i) => i % 2 === 0).forEach((name) => {
+    // Silhouette art: odd frames only (1, 3, 5, ...). Pixel art: every picture.
+    names.filter((n, i) => sheet.get(n).all || i % 2 === 0).forEach((name) => {
       list.push(entries.length);
       entries.push(ln);
       let line = '';
@@ -155,17 +173,16 @@ function seeded(seed) {
 }
 
 // The fixed keys of the check run: frame number -> key. Starts the game,
-// holds D for a while, and uses every action again and again.
+// holds D for a while, jumps and cuts again and again (both cases, and an
+// unused key).
 function scriptKey(i) {
   if (i === 2) return ' ';
   const k = i % 97;
   if (k === 10) return 'w';
-  if (k === 30) return 'a';
-  if (k === 31 || k === 32) return 'a';
-  if (k === 45) return 'u';
-  if (k === 60) return 'j';
-  if (k === 70) return 'I';
-  if (k === 85) return 'K';
+  if (k === 30 || k === 31) return 'u';
+  if (k === 45) return 'U';
+  if (k === 60) return 'W';
+  if (k === 70) return 'a';
   if (k === 90) return ' ';
   return i % 3 ? 'd' : '';
 }

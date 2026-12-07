@@ -23,8 +23,8 @@
 230 LET F$ = F$ + "#"
 240 LET E$ = E$ + "."
 250 NEXT I
-260 REM keys, in the order of their numbers K = 1 to 8
-270 LET C$ = "DAW UIJK"
+260 REM keys, in the order of their numbers K = 1 to 4
+270 LET C$ = "DW U"
 280 LET S = 0
 290 GOSUB 300
 292 LET W = 1
@@ -34,7 +34,6 @@
 310 LET P = 0
 320 LET A = 1
 330 LET F = 1
-340 LET G = 0
 350 LET R = 1
 360 LET O = 1
 370 LET E = 1
@@ -51,7 +50,7 @@
 450 IF K$ = "" THEN 512
 460 IF ASC(K$) < 97 THEN 480
 470 LET K$ = CHR$(ASC(K$) - 32)
-480 FOR I = 1 TO 8
+480 FOR I = 1 TO 4
 490 IF MID$(C$, I, 1) <> K$ THEN 510
 500 LET K = I
 510 NEXT I
@@ -68,7 +67,7 @@
 530 IF S < 16 THEN 550
 540 LET S = 0
 550 GOSUB 1000
-552 LET X = -4 + INT(P * 24 / 100)
+552 LET X = 1 + INT(P * 28 / 100)
 554 GOSUB 2000
 556 GOSUB 1500
 558 GOSUB 2600
@@ -79,74 +78,46 @@
 600 LET P = 100
 603 LET W = 2
 606 LET Y = 24
-610 LET X = -4 + INT(P * 24 / 100)
+610 LET X = 1 + INT(P * 28 / 100)
 620 GOSUB 4000
 630 GOTO 400
-1000 REM ---- hero: K is the key, P the progress (0 to 100)
+1000 REM ---- hero: A = 1 run, 2 jump, 3 cut; F its frame; K the key
 1002 IF H = 0 THEN 1010
 1004 LET H = H - 1
 1006 RETURN
 1010 LET R = R + 1
-1020 IF R <= 12 THEN 1040
+1020 IF R <= 8 THEN 1040
 1030 LET R = 1
 1040 IF A = 1 THEN 1200
 1050 LET F = F + 1
-1060 IF A <> 3 THEN 1100
-1070 LET G = G - 1
-1080 IF G > 0 THEN 1200
-1090 GOTO 1150
-1100 IF F <= 12 THEN 1200
-1110 IF A < 6 THEN 1150
-1120 IF F <= 24 THEN 1200
-1150 LET A = 1
-1160 LET F = 1
-1200 IF K < 2 THEN 1400
-1210 IF A <> 3 THEN 1250
-1220 IF K <> 2 THEN 1400
-1230 LET G = 8
-1240 GOTO 1400
-1250 IF A <> 1 THEN 1400
-1260 ON K - 1 GOTO 1300, 1320, 1320, 1340, 1350, 1360, 1370
-1300 LET A = 3
-1310 LET G = 8
-1315 GOTO 1390
-1320 LET A = 2
-1330 GOTO 1390
-1340 LET A = 5
-1345 GOTO 1390
-1350 LET A = 7
-1355 GOTO 1390
-1360 LET A = 4
-1365 GOTO 1390
-1370 LET A = 6
-1390 LET F = 1
-1400 IF A <> 3 THEN 1430
-1410 LET P = P - .2
-1420 RETURN
-1430 LET P = P + 1 / 6
-1440 IF K <> 1 THEN 1460
-1450 LET P = P + .25
-1460 RETURN
-1500 REM ---- the hero's cut lands: 6th frame light, 16th heavy
+1060 IF F <= 12 THEN 1200
+1070 LET A = 1
+1080 LET F = 1
+1200 REM W or space jumps, U cuts down; one action at a time
+1210 IF A <> 1 THEN 1400
+1220 IF K < 2 THEN 1400
+1230 LET A = 2
+1240 IF K < 4 THEN 1260
+1250 LET A = 3
+1260 LET F = 1
+1400 REM the gap closes 2% a second, and 0.25% more on each D
+1410 LET P = P + 1 / 6
+1420 IF K <> 1 THEN 1440
+1430 LET P = P + .25
+1440 RETURN
+1500 REM ---- the cut lands on its 7th frame
 1510 IF H > 0 THEN 1690
-1520 IF A < 4 THEN 1690
-1530 LET W1 = 6
-1540 IF A < 6 THEN 1560
-1550 LET W1 = 16
-1560 IF F <> W1 THEN 1690
-1570 IF A = 5 THEN 1600
-1580 IF A = 7 THEN 1600
-1590 GOTO 1650
-1600 REM a downward cut splits a log 1 to 10 columns ahead of the feet
-1610 IF L = 0 THEN 1690
-1620 IF V = 1 THEN 1690
-1630 IF L + 1 > X + 26 THEN 1690
+1520 IF A <> 3 THEN 1690
+1530 IF F <> 7 THEN 1690
+1600 REM it splits a log 1 to 10 columns ahead of the feet
+1610 IF L = 0 THEN 1650
+1620 IF V = 1 THEN 1650
+1630 IF L + 1 > X + 17 THEN 1650
 1640 LET L = 0
-1645 RETURN
-1650 REM a cut across stops a charging oni that has come near
+1650 REM and stops a charging oni that has come near
 1660 IF O <> 3 THEN 1690
 1665 IF E > 16 THEN 1690
-1670 IF Q > X + 24 THEN 1690
+1670 IF Q > X + 15 THEN 1690
 1675 LET P = P + 5
 1680 GOSUB 2500
 1690 RETURN
@@ -173,7 +144,7 @@
 2320 IF E > 15 THEN 2370
 2330 IF E <> 10 THEN 2360
 2340 LET Q1 = Q
-2350 LET Q2 = X + 14
+2350 LET Q2 = X + 5
 2360 LET Q = Q1 + INT((Q2 - Q1) * (E - 9) / 6)
 2365 RETURN
 2370 IF E <= 24 THEN 2190
@@ -194,12 +165,14 @@
 2580 LET Q = 45
 2590 LET T = 36 + INT(RND * 37)
 2595 RETURN
-2600 REM ---- the charge comes down on its 16th frame; a guard stops it
+2600 REM ---- the charge comes down on its 16th frame; jumping dodges it
 2610 IF O <> 3 THEN 2690
 2620 IF E <> 16 THEN 2690
 2630 IF H > 0 THEN 2690
-2640 IF A = 3 THEN 2690
-2650 GOSUB 3500
+2640 IF A <> 2 THEN 2670
+2650 IF F < 4 THEN 2670
+2660 IF F <= 9 THEN 2690
+2670 GOSUB 3500
 2690 RETURN
 3000 REM ---- log rolling left 2 columns a frame; L is its left column
 3010 IF L = 0 THEN 3190
@@ -208,7 +181,7 @@
 3040 LET L = 0
 3050 RETURN
 3060 IF V = 1 THEN 3190
-3070 IF L + 1 > X + 16 THEN 3190
+3070 IF L + 1 > X + 7 THEN 3190
 3080 REM it reaches the hero's feet: jumped over, or hit
 3090 LET V = 1
 3100 IF H > 0 THEN 3190
@@ -223,12 +196,11 @@
 3520 LET H = 12
 3530 LET A = 1
 3540 LET F = 1
-3550 LET G = 0
 3560 RETURN
 4000 REM ---- draw the screen
 4010 LET N = INT(P * 40 / 100)
 4020 PRINT " ONI CHASE  ["; LEFT$(F$, N); LEFT$(E$, 40 - N); "]"; INT(P); "%   "
-4030 PRINT " D:RUN  A:GUARD  W/SPACE:JUMP  U/I:CUT DOWN  J/K:CUT ACROSS"
+4030 PRINT " D:RUN FASTER   W/SPACE:JUMP   U:CUT DOWN"
 4040 IF W > 0 THEN 4070
 4045 FOR I = 3 TO 8
 4050 PRINT B$;
@@ -248,13 +220,11 @@
 4090 GOSUB 4800
 4092 PRINT B$;
 4094 PRINT B$;
-4100 REM hero picture into H$(T1..N1)
+4100 REM hero picture into H$(T1..N1): run 2 frames a picture, else 3
 4110 LET A9 = A
-4120 LET F9 = INT((F - 1) / 2) + 1
-4130 IF A <> 1 THEN 4150
+4120 LET F9 = INT((F - 1) / 3) + 1
+4130 IF A <> 1 THEN 4170
 4140 LET F9 = INT((R - 1) / 2) + 1
-4150 IF A <> 3 THEN 4170
-4160 LET F9 = INT((8 - G) / 2) + 1
 4170 GOSUB 9000
 4180 READ T1, N1
 4185 IF INT(H / 2) * 2 = H THEN 4190
@@ -265,10 +235,10 @@
 4210 READ H$(I)
 4220 NEXT I
 4300 REM oni picture into O$(T2..N2)
-4310 LET A9 = 7 + O
+4310 LET A9 = 3 + O
 4320 LET F9 = INT((E - 1) / 2) + 1
 4322 IF O < 4 THEN 4330
-4324 LET A9 = 10
+4324 LET A9 = 6
 4326 LET F9 = 6
 4330 GOSUB 9000
 4340 READ T2, N2
