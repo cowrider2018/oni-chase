@@ -231,7 +231,8 @@
 
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const path = makePath(rand);
-    const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle', act: null, crash: 0, fight: null };
+    const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle', act: null, crash: 0,
+      fight: null, clear: null, toOni: 0 };
 
     // ---------- obstacles ----------
     // Each stretch holds one or two obstacles, OBST_MIN apart and clear of its
@@ -272,19 +273,16 @@
         path.ensure(j);
         const g = path.segs[j], list = [];
         const n = 1 + Math.floor(rand() * 2);
-        // With an oni sheet, each stretch ends in an oni, the logs before it.
-        const oniAt = oniAnim ? g.len - OBST_EDGE - rand() * 4 : 0;
-        const end = oniAnim ? oniAt - OBST_MIN : g.len - OBST_EDGE;
+        const end = g.len - OBST_EDGE;
         for (let a = (j ? OBST_EDGE : OBST_START) + 4 + rand() * 6; list.length < n && a < end; a += OBST_MIN + rand() * 8) {
           list.push({ kind: 'log', s0: a });
         }
-        if (oniAnim) list.push({ kind: 'oni', s0: oniAt });
         list.forEach(resetObstacle);
         obstacles.push(list);
       }
       return obstacles[k];
     }
-    function resetObstacle(o) { o.s = o.s0; o.phase = 'wait'; o.n = 0; o.clear = null; }
+    function resetObstacle(o) { o.s = o.s0; o.phase = 'wait'; o.n = 0; }
     // The hero's distance along stretch k.
     function along(k) {
       const g = path.segs[k];
@@ -295,13 +293,6 @@
     function obstacleStep(dt) {
       const a = along(state.k);
       for (const o of obstaclesOf(state.k)) {
-        if (o.kind === 'oni') {
-          if (o.phase === 'wait' && o.s - a < ONI_WAKE) { o.phase = 'drop'; o.n = 0; }
-          else if (o.phase === 'drop' && ++o.n >= DROP) { o.phase = 'stand'; o.n = 0; }
-          else if (o.phase === 'stand') o.n++;
-          if ((o.phase === 'drop' || o.phase === 'stand') && o.s - a <= ONI_GAP) { startFight(o); return; }
-          continue;
-        }
         if (o.phase === 'wait' && o.s - a < LOG_WAKE) { o.phase = 'drop'; o.n = 0; }
         else if (o.phase === 'drop' && ++o.n >= LOG_DROP) o.phase = 'roll';
         else if (o.phase === 'roll') o.s = Math.max(1, o.s - LOG_ROLL * dt);
@@ -332,14 +323,17 @@
     }
 
     // ---------- the duel ----------
-    // With opts.oni (an oni sheet on the hero's cells), the last thing on each
-    // stretch is an oni. It drops out of the sky once the hero comes ONI_WAKE
-    // metres from it and waits on the road, drawn at the size of its sheet
-    // (shrunk, it could not be read). Coming ONI_GAP metres from it touches
-    // off the duel: the hero stops and turns to face it, and a wind from the
-    // oni sweeps outwards over WAVE frames, blowing every tree within CLEAR_R
-    // metres off to its side of the road (lifted and gone after FLY frames)
-    // and baring the ground, so they fight one on one in a clearing.
+    // With opts.oni (an oni sheet on the hero's cells), an oni comes as an
+    // event of its own, apart from the stretches and their logs: after every
+    // ONI_RUN_MIN to ONI_RUN_MAX metres run, at the first moment the hero
+    // runs roughly along a stretch with room ahead on it and no log down,
+    // it drops out of the sky ONI_GAP metres straight up the road, already
+    // at duel distance. The hero stops at once and faces it. It is drawn at
+    // the size of its sheet (shrunk, it could not be read). It falls for
+    // DROP frames, and the moment it lands a wind from it sweeps outwards
+    // over WAVE frames, blowing every tree within CLEAR_R metres off to its
+    // side of the road (lifted and gone after FLY frames) and baring the
+    // ground, so they fight one on one in a clearing.
     // The duel is an action fight counted in frames. The hero moves only on a
     // ring round the oni at the distance the duel began, always facing it:
     //   A / D work like W / S on the road: A circles left round the ring at
@@ -393,7 +387,8 @@
       }
       oniMid = (x0 + x1 + 1) / 2;
     }
-    const ONI_WAKE = 14, ONI_GAP = 4;            // metres from the hero: drops in, touched
+    const ONI_GAP = 4;                           // metres from the hero it lands, the duel's distance
+    const ONI_RUN_MIN = 40, ONI_RUN_MAX = 80;    // metres run between onis
     const DROP = 6, LEAVE = 6;                   // frames falling in, flying off
     const CHOP = 16;                             // the chop's frame in ONI-CHARGE, from 1
     const OVER = 24;                             // frames before a lost stretch starts over
@@ -413,15 +408,29 @@
       if (phase === 'stand') f.wait = 12 + Math.floor(rand() * 13);
     }
 
-    function startFight(o) {
+    const oniRun = () => ONI_RUN_MIN + rand() * (ONI_RUN_MAX - ONI_RUN_MIN);
+    state.toOni = oniAnim ? oniRun() : Infinity;
+
+    // Whether an oni may drop now: running within 45 degrees of the road,
+    // with room for it on this stretch and no log down to come at the hero
+    // after the duel (logs still up in the trees are LOG_WAKE away at least).
+    function oniMayDrop() {
+      const g = path.segs[state.k];
+      const facing = Math.sin(state.heading) * DIRS[g.dir][0] + Math.cos(state.heading) * DIRS[g.dir][1];
+      return state.move > 0 && facing >= 0.5 && along(state.k) + ONI_GAP < g.len
+        && obstaclesOf(state.k).every((o) => o.phase === 'wait' || o.phase === 'cut');
+    }
+
+    // The oni drops ONI_GAP up the road from the hero; the duel starts now.
+    function startFight() {
       const g = path.segs[state.k], [dx, dz] = DIRS[g.dir];
-      const ox = g.x + dx * o.s, oz = g.z + dz * o.s;
+      const ox = state.x + dx * ONI_GAP, oz = state.z + dz * ONI_GAP;
       const phi = Math.atan2(ox - state.x, oz - state.z);
-      o.phase = 'fight';
-      o.clear = { x: ox, z: oz, n: 0, sx: dz, sz: -dx };
+      state.clear = { x: ox, z: oz, n: 0, sx: dz, sz: -dx };   // the wind starts on landing
+      state.toOni = oniRun();
       Object.assign(state, { move: 0, act: null, turnLeft: 0, heading: phi, take: 'idle', t: 0 });
-      state.fight = { o, ox, oz, r: Math.hypot(ox - state.x, oz - state.z), phi, phi0: phi, face: phi,
-        phase: 'blast', n: 0, act: null, circle: 0, guard: 0, result: null };
+      state.fight = { ox, oz, r: ONI_GAP, phi, phi0: phi, face: phi,
+        phase: 'drop', n: 0, act: null, circle: 0, guard: 0, result: null };
     }
 
     // The hero on the ring at angle phi, facing the oni.
@@ -435,7 +444,12 @@
     function fightStep(dt) {
       const f = state.fight;
       f.n++;
-      if (f.o.clear.n < WAVE + FLY) f.o.clear.n++;
+      if (f.phase === 'drop') {                  // falling: the hero just waits
+        if (f.n >= DROP) toPhase('blast');
+        state.t += dt;
+        return;
+      }
+      if (state.clear.n < WAVE + FLY) state.clear.n++;
       if (f.phase === 'lost') {                  // the hero holds the last pose
         if (f.n >= OVER) { state.fight = null; startOver(); }
         return;
@@ -475,7 +489,6 @@
         f.phi = Math.abs(back) <= CIRCLE ? f.phi0 : wrap(f.phi + Math.sign(back) * CIRCLE);
         if (f.n >= oniTakes.hit.length + LEAVE && !f.act && f.phi === f.phi0) {
           placeOnRing(f);
-          f.o.phase = 'gone';
           state.fight = null;
           state.take = 'idle';
           state.t = 0;
@@ -496,7 +509,7 @@
 
     function fightPress(key) {
       const f = state.fight;
-      if (f.phase === 'blast' || f.phase === 'won' || f.phase === 'lost' || f.act || f.guard > 0) return;
+      if (f.phase === 'drop' || f.phase === 'blast' || f.phase === 'won' || f.phase === 'lost' || f.act || f.guard > 0) return;
       // Angles grow to the hero's left on the ring: A circles left, D right.
       if (key === 'A') f.circle = f.circle < 0 ? 0 : 1;
       else if (key === 'D') f.circle = f.circle > 0 ? 0 : -1;
@@ -519,12 +532,10 @@
       v === 0 ? front : v === -30 ? at30 : v === 30 ? at30r : v < 0 ? at60 : at60r;
 
     // The oni's frame and how many rows above its place it hangs.
-    function oniPose(o, sy) {
-      const T = oniTakes, fall = (p) => Math.round((sy + 1) * p * p);
-      if (o.phase === 'drop') return { fr: T.walk[0], lift: fall(1 - o.n / (DROP - 1)) };
-      if (o.phase === 'stand') return { fr: T.walk[o.n % T.walk.length], lift: 0 };
-      const f = state.fight;
+    function oniPose(sy) {
+      const T = oniTakes, fall = (p) => Math.round((sy + 1) * p * p), f = state.fight;
       switch (f.phase) {
+        case 'drop': return { fr: T.walk[0], lift: fall(1 - f.n / (DROP - 1)) };
         case 'blast': case 'stand': {
           const walk = inView(oniView(f), T.walk, T.walk30, T.walk30r, T.walk60, T.walk60r);
           return { fr: walk[f.n % walk.length], lift: 0 };
@@ -541,15 +552,9 @@
       }
     }
 
-    // The clearings of the stretches near the hero, and where a tree at (x, z)
-    // has been blown to: null if it stands, 'gone' once blown away.
-    function clearingsNear() {
-      const out = [];
-      for (let k = Math.max(0, state.k - 1); k <= state.k + 2; k++) {
-        for (const o of obstaclesOf(k)) if (o.clear) out.push(o.clear);
-      }
-      return out;
-    }
+    // The clearing of the last duel, if it still stands, and where a tree at
+    // (x, z) has been blown to: null if it stands, 'gone' once blown away.
+    const clearingsNear = () => (state.clear ? [state.clear] : []);
     function blown(clearings, x, z) {
       for (const c of clearings) {
         const rx = x - c.x, rz = z - c.z, r = Math.hypot(rx, rz);
@@ -569,7 +574,7 @@
       state.x = g.x + DIRS[g.dir][0] * 2;
       state.z = g.z + DIRS[g.dir][1] * 2;
       state.heading = g.dir * Math.PI / 2;
-      Object.assign(state, { move: 0, turnLeft: 0, act: null, take: 'idle', t: 0, fight: null });
+      Object.assign(state, { move: 0, turnLeft: 0, act: null, take: 'idle', t: 0, fight: null, clear: null });
       obstaclesOf(state.k).forEach(resetObstacle);
     }
 
@@ -624,11 +629,13 @@
           const k = stretchAt(state.x + mx, state.z + mz, KEEP_OUT);
           if (k < 0) continue;
           state.x += mx; state.z += mz; state.k = k; walked = true;
+          if (state.move > 0) state.toOni -= Math.hypot(mx, mz);
           break;
         }
       }
       obstacleStep(dt);
-      if (state.crash || state.fight) return;
+      if (state.crash) return;
+      if (state.toOni <= 0 && oniMayDrop()) { startFight(); return; }
       const take = state.act ? BLOWS[state.act.key].take
         : state.move < 0 ? 'guard' : turn ? (turn < 0 ? 'left' : 'right') : walked ? 'run' : 'idle';
       // A new take starts from its first frame; RUN and the turns share the leg
@@ -795,11 +802,15 @@
       for (let k = Math.max(0, state.k - 1); k <= state.k + 2; k++) {
         const g = path.segs[k], [dx, dz] = DIRS[g.dir];
         for (const o of obstaclesOf(k)) {
-          if (o.phase === 'wait' || o.phase === 'cut' || o.phase === 'gone') continue;
+          if (o.phase === 'wait' || o.phase === 'cut') continue;
           const q = project(c, g.x + dx * o.s, 0, g.z + dz * o.s);
           if (q.d < 0.6 || q.d > FAR) continue;
           items.push({ kind: o.kind, o, g, ...q });
         }
+      }
+      if (state.fight) {
+        const q = project(c, state.fight.ox, 0, state.fight.oz);
+        if (q.d >= 0.6 && q.d <= FAR) items.push({ kind: 'oni', ...q });
       }
       items.push({ kind: 'hero', d: dHero });
       items.sort((a, b) => b.d - a.d);
@@ -810,7 +821,7 @@
         else if (it.kind === 'log') drawLog(c, it.g, it.o);
         else if (it.kind === 'oni') {
           // At the size of its sheet whatever its depth: shrunk, it could not be read.
-          const { fr, lift } = oniPose(it.o, it.sy);
+          const { fr, lift } = oniPose(it.sy);
           stamp(fr.dark, Math.round(it.sx - oniMid), Math.round(it.sy - oniFoot - 1) - lift, fr.w, fr.h);
         }
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
