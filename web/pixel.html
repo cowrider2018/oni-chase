@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Sheet - 12x12 x 4 frames</title>
+<title>Pixel Sheet - 24x12 x 4 frames</title>
 <style>
   :root {
     --paper: #d8d1aa; --screen: #e2dcb9; --line: #c9c19a; --text: #47452a; --dim: #8a8558;
@@ -17,7 +17,7 @@
   .swatch { width: 30px; height: 30px; border: 2px solid transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; }
   .swatch.on { border-color: #b0411f; }
   main { padding: 12px 16px; }
-  .take { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+  .take { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
   .take h2 { font-size: 14px; margin: 0 0 6px; width: 90px; }
   .frame { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .frame canvas { background: var(--screen); cursor: crosshair; outline: 1px solid var(--dim); touch-action: none; }
@@ -33,7 +33,7 @@
 </head>
 <body>
 <header>
-  <h1>12×12 PIXEL SHEET</h1>
+  <h1>24×12 PIXEL SHEET</h1>
   <div class="group" id="palette"></div>
   <div class="group">
     <label><input type="checkbox" id="aspect" checked> 畫面比例 1:2.4</label>
@@ -63,13 +63,13 @@
   <textarea id="out" spellcheck="false" placeholder="按「輸出 JSON」後複製；或把 JSON 貼在這裡再按「讀入 JSON」"></textarea>
 </main>
 <script>
-  const W = 12, H = 12, FRAMES = 4;
+  const W = 24, H = 12, FRAMES = 4;   // 24 columns x 12 rows: 80-column cells are narrow (1:2.4)
   const TAKES = ['WALK', 'JUMP', 'SLASH-V'];
   const NAMES = { WALK: '走', JUMP: '跳', 'SLASH-V': '輕縱砍' };
   const SHADES = '@#*+:.';
   const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
-  const KEY = 'pixel-sheet-12x12';
-  const CELL = 26;                     // cell width in px
+  const KEY = 'pixel-sheet-24x12';
+  const CELL = 14;                     // cell width in px
 
   const blank = () => Array.from({ length: H }, () => ' '.repeat(W));
   let sheet = load() || Object.fromEntries(TAKES.map((t) => [t, Array.from({ length: FRAMES }, blank)]));
@@ -251,7 +251,7 @@
     const hold = +document.getElementById('hold').value;
     const k = Math.floor(tick / hold) % FRAMES;
     for (const p of previews) {
-      const pw = 8, ph = Math.round(8 * 2.4);
+      const pw = 6, ph = Math.round(6 * 2.4);
       size(p.cv, W * pw, H * ph);
       const ctx = p.cv.getContext('2d');
       ctx.clearRect(0, 0, W * pw, H * ph);
