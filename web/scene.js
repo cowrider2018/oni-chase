@@ -364,12 +364,10 @@
     //   ONI-WALK60 / ONI-CHARGE60 beyond, so a chop that misses is seen to
     //   go wide. Each side view is shot from both sides of the oni (R is
     //   its right), never mirrored, so the club stays in its right hand.
-    //   The hero's blow, on its landing frame: against the oni's guard a heavy
-    //   blow breaks through and wins, a light one is turned aside and the oni
-    //   cuts the hero down; in the air only a vertical blow reaches it (a
-    //   horizontal one misses); crouching or landing it is open to anything.
-    //   A light blow turned aside: the oni turns square to the hero and plays
-    //   its charge from the leap (frame AIR0) to the chop, half a second.
+    //   The hero's blow, on its landing frame, always hurts the oni: on
+    //   guard or mid-charge it breaks off and reels (ONI-HIT). The oni never
+    //   blocks or strikes back; it only charges on its own time, and only a
+    //   charge that runs to its chop can hurt the hero.
     //   The oni's chop, on frame CHOP only: if its view is not the front
     //   (the hero is 30 degrees or more off its facing), it cuts air; otherwise it
     //   is blocked if the hero is guarding (and not mid-blow), else the hero
@@ -397,7 +395,7 @@
     }
     const ONI_WAKE = 14, ONI_GAP = 4;            // metres from the hero: drops in, touched
     const DROP = 6, LEAVE = 6;                   // frames falling in, flying off
-    const AIR0 = 10, AIR1 = 15, CHOP = 16;       // ONI-CHARGE frames, from 1
+    const CHOP = 16;                             // the chop's frame in ONI-CHARGE, from 1
     const OVER = 24;                             // frames before a lost stretch starts over
     const CLEAR_R = 12, WAVE = 8, FLY = 10;      // clearing radius m; frames the wind takes to reach it; a tree's flight
     const BLOW_V = 0.6, BLOW_UP = 0.05;          // sideways and upward pull, m per frame squared
@@ -405,8 +403,7 @@
     const DEG = Math.PI / 180;
     const GUARD_TURN = 90 * DEG / 12, CHARGE_TURN = 75 * DEG / 12;   // the oni's turn, radians per frame
     const MAX_OFF = 45 * DEG;                    // the furthest the hero gets off the oni's facing
-    const FIGHT_BLOWS = { U: { vertical: true, heavy: false }, J: { vertical: false, heavy: false },
-      I: { vertical: true, heavy: true }, K: { vertical: false, heavy: true } };
+    const FIGHT_BLOWS = new Set(['U', 'J', 'I', 'K']);
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
     function toPhase(phase) {
@@ -434,14 +431,6 @@
       state.heading = f.phi;
     }
 
-    function blowResult(b) {
-      const f = state.fight;
-      if (f.phase === 'stand') return b.heavy ? 'won' : 'lost';
-      if (f.phase !== 'attack') return null;
-      const k = f.n + 1;
-      return k >= AIR0 && k <= AIR1 && !b.vertical ? null : 'won';
-    }
-
     // One frame of the fight.
     function fightStep(dt) {
       const f = state.fight;
@@ -458,11 +447,7 @@
         f.act.n++;
         const blow = BLOWS[f.act.key].blow, take = BLOWS[f.act.key].take;
         if (f.act.n + 1 === blow && !f.result) {   // the landing frame, and only it
-          const r = blowResult(FIGHT_BLOWS[f.act.key]);
-          if (r) { f.result = r; toPhase(r); }
-          // Turned aside: the oni rounds on the hero and leaps, chopping it
-          // down from the top of its charge rather than snapping to the chop.
-          if (r === 'lost') { f.chopAt = AIR0 - 1; f.face = f.phi; placeOnRing(f); return; }
+          if (f.phase === 'stand' || f.phase === 'attack') { f.result = 'won'; toPhase('won'); }
         }
         if (f.act && f.act.n >= takes[take].length) f.act = null;
       }
@@ -515,7 +500,7 @@
       // Angles grow to the hero's left on the ring: A circles left, D right.
       if (key === 'A') f.circle = f.circle < 0 ? 0 : 1;
       else if (key === 'D') f.circle = f.circle > 0 ? 0 : -1;
-      else if (FIGHT_BLOWS[key]) { f.act = { key, n: -1 }; f.circle = 0; }
+      else if (FIGHT_BLOWS.has(key)) { f.act = { key, n: -1 }; f.circle = 0; }
       else if (key === 'S') { f.guard = GUARD_F; f.circle = 0; }
     }
 
