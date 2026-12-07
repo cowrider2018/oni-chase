@@ -180,10 +180,9 @@
   // heading (radians, 0 = +z, positive turns right). The camera sits behind
   // and above the hero and looks along the heading.
   // Keys are taps (press), not held: W runs or stops, S steps back behind a
-  // raised guard or stops, and A / D turn TURN_STEP (45 degrees) over
-  // TURN_SHOW frames, an equal share each frame (15 degrees), showing the
-  // leaning TURN-L / TURN-R meanwhile; a tap during a turn is ignored, so the
-  // hero always ends on one of the eight headings. Running at 45
+  // raised guard or stops, and A / D turn TURN_STEP (45 degrees) at once,
+  // then show the leaning TURN-L / TURN-R for TURN_SHOW frames, during which
+  // another tap is ignored: one turn at most in any TURN_SHOW frames. Running at 45
   // degrees to the road drifts across it, so the hero steers by hand and
   // takes a corner with two taps. The forest cannot be entered: a step that
   // would leave the road keeps only the part along it, sliding by the edge.
@@ -556,6 +555,7 @@
       else if (key === 'A' || key === 'D') {
         if (state.turnLeft > 0) return;
         state.turn = key === 'A' ? -1 : 1;
+        state.heading += state.turn * TURN_STEP;
         state.turnLeft = TURN_SHOW;
       }
     }
@@ -585,11 +585,7 @@
         if (act.n >= takes[b.take].length) state.act = null;
       }
       const turn = state.turnLeft > 0 ? state.turn : 0;
-      if (state.turnLeft > 0) {
-        state.heading += turn * TURN_STEP / TURN_SHOW;
-        // The last share lands exactly on one of the eight headings.
-        if (--state.turnLeft === 0) state.heading = Math.round(state.heading / TURN_STEP) * TURN_STEP;
-      }
+      if (state.turnLeft > 0) state.turnLeft--;
       let walked = false;
       if (state.move) {
         const v = (state.move > 0 ? SPEED : -BACK) * dt;

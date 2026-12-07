@@ -6,11 +6,11 @@
  * understands, so the game itself stays tap-only:
  *   W / S   held: sent every frame (W keeps running, S keeps stepping back).
  *           released: the opposite key is sent once, which is the game's stop.
- *   A / D   on the road: one tap is one 45-degree turn of TURN frames
- *           (15 degrees a frame, its TURN-L / TURN-R). Held, the shell sends
- *           the next tap the frame a turn ends, so the hero turns on without
- *           a pause through the eight headings. Released, nothing more is
- *           sent: the turn under way finishes and no further one follows.
+ *   A / D   on the road: one tap turns 45 degrees at once, and no other
+ *           turn can follow for TURN frames (its TURN-L / TURN-R). Held, the
+ *           shell sends the next tap the frame those end, so the hero turns
+ *           45 degrees every TURN frames through the eight headings.
+ *           Released, nothing more is sent and no further turn follows.
  *           A press during a turn is not remembered; it only counts if the
  *           key is still held when the turn ends. A press while standing
  *           still turns at once, even if released before the next frame.
