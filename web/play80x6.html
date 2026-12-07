@@ -20,8 +20,11 @@
 <div id="wall"></div>
 <div id="state"></div>
 <div id="err"></div>
-<script src="scene.js"></script>
-<script src="keys.js"></script>
+<script>
+  // python -m http.server sends no Cache-Control, so a browser may keep
+  // running an old scene.js; a fresh query on every load always gets the file on disk.
+  for (const f of ['scene.js', 'keys.js']) document.write(`<script src="${f}?v=${Date.now()}"><\/script>`);
+</script>
 <script>
   // Six 80x25 text screens tiled 3 wide by 2 high make one 240x50 screen,
   // larger than any one original text mode allows. The scene renders once at
@@ -100,7 +103,7 @@
   }
 
   const SHEET = 'hero80x6.txt', ONI = 'oni80x6.txt';
-  const load = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error('cannot load ' + f); return r.text(); });
+  const load = (f) => fetch(f, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('cannot load ' + f); return r.text(); });
   Promise.all([load(SHEET), load(ONI)])
     .then(([txt, oni]) => {
       // play80.html's focal length at WIN_Y times the detail, so the vertical
