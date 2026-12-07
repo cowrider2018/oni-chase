@@ -352,23 +352,22 @@
     //   its end first; A / D meanwhile do nothing.
     //   Oni: stands on guard for 1 to 2 seconds, then plays ONI-CHARGE:
     //   frames 1-9 crouch, 10-15 in the air, 16 the chop, 17-24 landing; then
-    //   stands on guard again. On guard it turns after the hero as fast as
-    //   the hero circles (ONI_TRACK), but towards where the hero stood the
-    //   frame before, so it trails one frame behind; charging it turns only
-    //   ONI_TURN (15 degrees a second) up to the chop, so the hero can get
-    //   round it. On guard it walks in ONI-WALK when facing the hero
-    //   squarely, ONI-WALK30 when off by less than 60 degrees (trailing a
-    //   circling hero, it looks 30 degrees round), ONI-WALK60 beyond.
-    //   Charging, it plays ONI-CHARGE under 30 degrees off, ONI-CHARGE30
-    //   under 60, ONI-CHARGE60 beyond, so a chop that misses is seen to go
-    //   wide. The side views are mirrored when the hero is off to the other
-    //   side.
+    //   stands on guard again. On guard it faces, every frame afresh, where
+    //   the hero stood ONI_LAG frames before: it trails a circling hero by
+    //   ONI_LAG frames (30 degrees) and has caught up ONI_LAG frames after
+    //   the hero stops. Charging it turns only ONI_TURN (15 degrees a second)
+    //   up to the chop, so the hero can get round it. Its view is how far
+    //   the hero is off its facing rounded down to 0, 30 or 60 degrees:
+    //   ONI-WALK / ONI-CHARGE under 30, ONI-WALK30 / ONI-CHARGE30 under 60,
+    //   ONI-WALK60 / ONI-CHARGE60 beyond, so a chop that misses is seen to
+    //   go wide. The side views are mirrored when the hero is off to the
+    //   other side.
     //   The hero's blow, on its landing frame: against the oni's guard a heavy
     //   blow breaks through and wins, a light one is turned aside and the oni
     //   cuts the hero down; in the air only a vertical blow reaches it (a
     //   horizontal one misses); crouching or landing it is open to anything.
-    //   The oni's chop, on frame CHOP only: if the hero is HIT_ARC or more
-    //   off where it aimed (rounded down to 0, 30 or 60, not the front), it cuts air; otherwise it
+    //   The oni's chop, on frame CHOP only: if its view is not the front
+    //   (the hero is 30 degrees or more off its facing), it cuts air; otherwise it
     //   is blocked if the hero is guarding (and not mid-blow), else the hero
     //   loses. A blow landing on the chop's frame wins.
     // Winning, the oni reels (ONI-HIT) and flies off while the hero circles
@@ -407,9 +406,8 @@
     const BLOW_V = 0.6, BLOW_UP = 0.05;          // sideways and upward pull, m per frame squared
     const CIRCLE = 10 * Math.PI / 180, GUARD_F = 8;   // circling, radians per frame
     const DEG = Math.PI / 180;
-    const ONI_TRACK = CIRCLE;                    // the oni's turn on guard, radians per frame (120 degrees a second)
-    const ONI_TURN = 15 * DEG / 12;              // and charging (15 degrees a second)
-    const HIT_ARC = 30 * DEG;                    // off by this much, the chop misses
+    const ONI_LAG = 3;                           // frames the oni on guard trails the hero by
+    const ONI_TURN = 15 * DEG / 12;              // the charging oni's turn, radians per frame (15 degrees a second)
     const FIGHT_BLOWS = { U: { vertical: true, heavy: false }, J: { vertical: false, heavy: false },
       I: { vertical: true, heavy: true }, K: { vertical: false, heavy: true } };
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -428,7 +426,7 @@
       o.phase = 'fight';
       o.clear = { x: ox, z: oz, n: 0, sx: dz, sz: -dx };
       Object.assign(state, { move: 0, act: null, turnLeft: 0, heading: phi, take: 'idle', t: 0 });
-      state.fight = { o, ox, oz, r: Math.hypot(ox - state.x, oz - state.z), phi, phi0: phi, aim: phi, face: phi,
+      state.fight = { o, ox, oz, r: Math.hypot(ox - state.x, oz - state.z), phi, phi0: phi, face: phi, trail: [phi],
         phase: 'blast', n: 0, act: null, circle: 0, guard: 0, result: null };
     }
 
@@ -456,8 +454,7 @@
         if (f.n >= OVER) { state.fight = null; startOver(); }
         return;
       }
-      // The hero's move; the oni on guard turns towards where it was.
-      const seen = f.phi;
+      // The hero's move.
       if (f.circle) f.phi = wrap(f.phi + f.circle * CIRCLE);
       if (f.guard > 0) f.guard--;
       if (f.act) {
@@ -470,19 +467,20 @@
         }
         if (f.act && f.act.n >= takes[take].length) f.act = null;
       }
+      // Where the hero has stood, this frame and the ONI_LAG before it.
+      f.trail.push(f.phi);
+      if (f.trail.length > ONI_LAG + 1) f.trail.shift();
       // The oni.
-      const guarding = f.phase === 'blast' || f.phase === 'stand';
-      if (guarding || (f.phase === 'attack' && f.n + 1 <= CHOP)) {
-        const to = guarding ? seen : f.phi, step = guarding ? ONI_TRACK : ONI_TURN;
-        const off = wrap(to - f.face);
-        f.face = Math.abs(off) <= step ? to : wrap(f.face + Math.sign(off) * step);
-        f.aim = f.face;
+      if (f.phase === 'blast' || f.phase === 'stand') f.face = f.trail[0];
+      else if (f.phase === 'attack' && f.n + 1 <= CHOP) {
+        const off = wrap(f.phi - f.face);
+        f.face = Math.abs(off) <= ONI_TURN ? f.phi : wrap(f.face + Math.sign(off) * ONI_TURN);
       }
       if (f.phase === 'blast' && f.n >= WAVE + FLY) toPhase('stand');
       else if (f.phase === 'stand') {
         if (f.n >= f.wait) toPhase('attack');
       } else if (f.phase === 'attack') {
-        if (f.n + 1 === CHOP && Math.abs(wrap(f.phi - f.aim)) < HIT_ARC && !(f.guard > 0 && !f.act)) {
+        if (f.n + 1 === CHOP && oniView(f) === 0 && !(f.guard > 0 && !f.act)) {
           f.result = 'lost'; toPhase('lost'); f.chopAt = CHOP - 1; placeOnRing(f); return;
         }
         if (f.n >= oniTakes.charge.length) toPhase('stand');
@@ -522,6 +520,19 @@
       else if (key === 'S') { f.guard = GUARD_F; f.circle = 0; }
     }
 
+    // How far the hero is off the oni's facing, rounded down to 0, 30 or 60
+    // degrees, negative to the oni's left. 1e-9 absorbs rounding, so trailing
+    // three 10-degree steps counts as 30. The chop goes by it too: it misses
+    // unless this is 0.
+    function oniView(f) {
+      const off = wrap(f.phi - f.face), a = Math.abs(off) + 1e-9;
+      return Math.sign(off) * (a < 30 * DEG ? 0 : a < 60 * DEG ? 30 : 60);
+    }
+    // A take in the view: seen from the camera behind the hero, a hero off to
+    // the oni's left has it facing screen left, as the side views were shot.
+    const inView = (v, front, at30, at30m, at60, at60m) =>
+      v === 0 ? front : v === -30 ? at30 : v === 30 ? at30m : v < 0 ? at60 : at60m;
+
     // The oni's frame and how many rows above its place it hangs.
     function oniPose(o, sy) {
       const T = oniTakes, fall = (p) => Math.round((sy + 1) * p * p);
@@ -530,18 +541,11 @@
       const f = state.fight;
       switch (f.phase) {
         case 'blast': case 'stand': {
-          // Front only when facing the hero squarely; seen from the camera
-          // behind the hero, a hero off to the oni's left (off < 0) has it
-          // facing screen left, as the side views were shot.
-          const off = wrap(f.phi - f.face), a = Math.abs(off);
-          const walk = a < 1e-6 ? T.walk : a < 60 * DEG ? (off < 0 ? T.walk30 : T.walk30m) : (off < 0 ? T.walk60 : T.walk60m);
+          const walk = inView(oniView(f), T.walk, T.walk30, T.walk30m, T.walk60, T.walk60m);
           return { fr: walk[f.n % walk.length], lift: 0 };
         }
         case 'attack': case 'lost': {
-          // Charging, the view is rounded down to 0, 30 or 60 degrees, the
-          // same rounding the chop goes by: it misses unless shown front on.
-          const off = wrap(f.phi - f.face), a = Math.abs(off);
-          const take = a < 30 * DEG ? T.charge : a < 60 * DEG ? (off < 0 ? T.charge30 : T.charge30m) : (off < 0 ? T.charge60 : T.charge60m);
+          const take = inView(oniView(f), T.charge, T.charge30, T.charge30m, T.charge60, T.charge60m);
           const k = f.phase === 'attack' ? f.n : (f.chopAt ?? 0) + f.n;
           return { fr: take[Math.min(k, take.length - 1)], lift: 0 };
         }
@@ -846,7 +850,8 @@
       return rows;
     }
 
-    return { width: W, height: H, state, path, obstaclesOf, along, press, update, render, gallery, camHeight: camH };
+    return { width: W, height: H, state, path, obstaclesOf, along, press, update, render, gallery, camHeight: camH,
+      oniView: () => (state.fight ? oniView(state.fight) : null) };
   }
 
   return { create, SHADES, PROPS };
