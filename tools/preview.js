@@ -2,7 +2,7 @@
 // Usage: node tools/preview.js 0,12,15   (frame numbers, comma separated)
 const fs = require('fs');
 const path = require('path');
-const TinyBasic = require('../web/basic.js');
+const TinyBasic = require('./basic.js');
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'web', 'ANIM.BAS'), 'utf8');
 const want = new Set((process.argv[2] || '0').split(',').map(Number));

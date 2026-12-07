@@ -161,7 +161,7 @@
 
 ## 現有檔案的去留
 
-- `web/basic.js` → 改成 `tools/basic.js`。
+- `web/basic.js` 已搬到 `tools/basic.js`。
 - `web/scene.js`、`web/scene.html`、`tools/scene.js`：JS 寫的場景原型，只當參考，最後會移除。它逐格投影，每格約 260 萬個敘述，遠超預算，要重新設計，不是逐行翻譯。
 - `src/anim.bas`、`web/ANIM.BAS`、`tools/build.py`、`tools/preview.js`、`tools/designs.js`、`web/designs.html`：舊的動作展示，新架構完成後整併或移除。
 
