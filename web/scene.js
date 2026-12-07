@@ -352,11 +352,13 @@
     //   its end first; A / D meanwhile do nothing.
     //   Oni: stands on guard for 1 to 2 seconds, then plays ONI-CHARGE:
     //   frames 1-9 crouch, 10-15 in the air, 16 the chop, 17-24 landing; then
-    //   stands on guard again. On guard, every frame, it takes how far the
-    //   hero is off its facing: under SNAP (15 degrees) it faces the hero;
-    //   over FAR_OFF (60) it turns at once to NEAR_OFF (45) off; otherwise
-    //   it turns half the way. Charging it turns only ONI_TURN (90 degrees a second)
-    //   up to the chop, so the hero can get round it. Its view is how far
+    //   stands on guard again. It turns towards the hero GUARD_TURN a frame
+    //   on guard (90 degrees a second) and CHARGE_TURN while charging, up to
+    //   the chop (75 degrees a second); the hero circles 10 a frame, so the
+    //   hero gains 2.5 a frame on guard and 3.75 charging, and 8 frames of
+    //   circling get round a charge begun facing the hero (30 degrees off).
+    //   However fast the hero goes, the oni never lets it get more than
+    //   MAX_OFF (45 degrees) off, so the 60-degree views never show. Its view is how far
     //   the hero is off its facing rounded down to 0, 30 or 60 degrees:
     //   ONI-WALK / ONI-CHARGE under 30, ONI-WALK30 / ONI-CHARGE30 under 60,
     //   ONI-WALK60 / ONI-CHARGE60 beyond, so a chop that misses is seen to
@@ -406,8 +408,8 @@
     const BLOW_V = 0.6, BLOW_UP = 0.05;          // sideways and upward pull, m per frame squared
     const CIRCLE = 10 * Math.PI / 180, GUARD_F = 8;   // circling, radians per frame
     const DEG = Math.PI / 180;
-    const SNAP = 15 * DEG, FAR_OFF = 60 * DEG, NEAR_OFF = 45 * DEG;   // the guarding oni's turn
-    const ONI_TURN = 90 * DEG / 12;              // the charging oni's turn, radians per frame (90 degrees a second)
+    const GUARD_TURN = 90 * DEG / 12, CHARGE_TURN = 75 * DEG / 12;   // the oni's turn, radians per frame
+    const MAX_OFF = 45 * DEG;                    // the furthest the hero gets off the oni's facing
     const FIGHT_BLOWS = { U: { vertical: true, heavy: false }, J: { vertical: false, heavy: false },
       I: { vertical: true, heavy: true }, K: { vertical: false, heavy: true } };
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -468,13 +470,13 @@
         if (f.act && f.act.n >= takes[take].length) f.act = null;
       }
       // The oni.
-      if (f.phase === 'blast' || f.phase === 'stand') {
-        const off = wrap(f.phi - f.face), a = Math.abs(off);
-        f.face = a < SNAP ? f.phi : a > FAR_OFF ? wrap(f.phi - Math.sign(off) * NEAR_OFF) : wrap(f.face + off / 2);
-      }
-      else if (f.phase === 'attack' && f.n + 1 <= CHOP) {
-        const off = wrap(f.phi - f.face);
-        f.face = Math.abs(off) <= ONI_TURN ? f.phi : wrap(f.face + Math.sign(off) * ONI_TURN);
+      if (f.phase === 'blast' || f.phase === 'stand' || f.phase === 'attack') {
+        const turn = f.phase !== 'attack' ? GUARD_TURN : f.n + 1 <= CHOP ? CHARGE_TURN : 0;
+        let off = wrap(f.phi - f.face);
+        if (Math.abs(off) <= turn) off = 0;
+        else off -= Math.sign(off) * turn;
+        if (Math.abs(off) > MAX_OFF) off = Math.sign(off) * MAX_OFF;   // dragged round
+        f.face = wrap(f.phi - off);
       }
       if (f.phase === 'blast' && f.n >= WAVE + FLY) toPhase('stand');
       else if (f.phase === 'stand') {
