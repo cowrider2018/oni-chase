@@ -23,7 +23,8 @@ cells tall), art/hero80x6.txt (the same for six 80x25 windows tiled 2 x 3, RUN 2
 cells tall), art/hero40s.txt and art/hero80s.txt (the same, flattened to 3/4
 height without re-rendering), art/anim_side.txt (side view RUN, kept for
 later) and art/oni40.txt, oni80.txt, oni40s.txt, oni80s.txt, oni80x6.txt (the oni's front
-view ONI-WALK, ONI-HIT and ONI-CHARGE on the matching hero sheet's cells).
+view ONI-WALK, ONI-HIT and ONI-CHARGE, and ONI-WALK30 / ONI-WALK60 shot 30 and 60
+degrees round to the oni's left, on the matching hero sheet's cells).
 Frames are named TAKE-01 ...
 """
 import pathlib
@@ -81,7 +82,7 @@ ONI_TUSK = 8
 # the cell size. squash < 1 flattens the silhouettes towards the ground line
 # before sampling, on the same cells, so the character comes out that much
 # shorter but just as wide.
-ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE']
+ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE', 'ONI-WALK30', 'ONI-WALK60']
 # Sheets drawn on another sheet's cells, so the oni comes out at the hero's
 # scale: the first take's centre sits on a cell centre and its lowest row (the
 # soles of its feet) on a cell boundary.

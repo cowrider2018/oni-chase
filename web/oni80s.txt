@@ -795,3 +795,495 @@
 
 
 =END
+
+=FRAME ONI-WALK30-01 48 15
+                 oooo
+               oooom        m
+             ooo   mmm    mmm
+        hhhhh   @@hhhhhh@@@hhhhhh
+        hhhhh  h@@@@@h@@@@@hhhhhhh
+         hhhhhhhh   hhh   hhhhhhhhhhh
+               hhl@@@@@@@l@hhhhhhhhhhh
+               hhh@@@@@@hh@hhhhhhhphhhh
+               ppppppppppppppppp  hhhhh
+                     hhhhhhhhhh    hhhh
+
+
+=END
+
+=FRAME ONI-WALK30-02 48 15
+                  oooo
+                oooom        m
+             ooo   hmmhhhhhmmm
+        hhhhh   @@@@hhhhh@@@hhhhhh
+         hhhhh hh@@@@h@@@@@@hhhhhhh
+           hhhhhhh  hhhh  hhhhhhhhhhh
+               hhl@@@@@@@l@hhhhhhhhhhh
+               hhhh@@@@@hh@hhhhhhhhhhhh
+               pppppppppppppppppp hhhhh
+                     hhhhhhhhhh   hhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-03 48 15
+                     oo
+                  ooooo
+                oooomm
+          hhhhoo   hhmmhhhhmmmh
+         hhhhh  @@@@@hhhh@@@hhhhhh
+          hhhhhhhh @@@@@@@@@hhhhhhh
+            hhhhhhhhhhhh  hhhhhhhhhhh
+               hhl@@@@@@@l@hhhhhhhhhhh
+               ppphhhh@@hh@hhhhhhhhhhhh
+                   phhhhpppppppppphhhh
+                      hh hhhhhh   hhhh
+
+
+=END
+
+=FRAME ONI-WALK30-04 48 15
+                     ooo
+                  ooooo
+               oooo  mm       m
+          hhhhoo  hhhmmhhhhhmmmh
+          hhhh  @@@@@@hh@@@@hhhhhhh
+           hhhhhhh  @hh@@@@hhhhhhhh
+              hhhhhhhhhh  hhhhhhhhhhh
+               hhl@@@@@@l@@hhhhhhhhhh
+               ppppphhhhhhhhhhhhhhhhhh
+                   hhhhhhhppppppphhhhh
+                         hhhhhh  hhhh
+
+
+=END
+
+=FRAME ONI-WALK30-05 48 15
+                    oooo
+                  oooo
+               oooo  mm       m
+          hhhhoo  hhhhhhhhhhmmmh
+          hhhh  @@@@@@h@@@@@hhhhhhh
+           hhhhhh   @h@@@@hhhhhhhhh
+               hhhhhhhhh  hhhhhhhhhhh
+               hhl@@@@@@l@hhhhhhhhhhh
+               pppppphhhhhhhhhhhhhhhh
+                   hhhhhhpppppphhhhhh
+                         hhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-06 48 15
+                    oooo
+                  oooo
+               oooo  mm      m
+          hhhhoo  hhhmmhhhhmmmhh
+          hhhh  @@@@@hh@@@@hhhhhhhh
+           hhhhhh  @@h@@@@hhhhhhhhh
+              hhhhhhhhhh  hhhhhhhhhh
+               hl@@@@@@@l@hhhhhhhhhhh
+               ppppphhhhh@hhhhhhhhhh
+                  hhhhhhppppphhhhhh
+                   hhhhhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-07 48 15
+                    ooo
+                  oooo
+               oooo mm       m
+          hhhooo   hhmmhhhhmmm
+         hhhhh  @@@@hhhh@@@hhhhhhh
+          hhhhhhh @@@@@@@@@hhhhhhhh
+             hhhhhhhhhh  hhhhhhhhhhh
+               hl@@@@@@l@@hhhhhhhhhh
+               pphhhhh@hhhhhhhhhhhhh
+                  hhhhhpppppphhhh
+                  hhhhhh  hhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-08 48 15
+                   ooo
+                 oooo
+               ooo mm       m
+             ooo   hmmmhhhmmmhh
+         hhhhh @@@@@hh@@@@hhhhhhhh
+          hhhhhhh@@@h@@@@hhhhhhhhh
+            hhhhhhhhhhh  hhhhhhhhhh
+               hl@@@@@@l@hhhhhhhhhh
+               phhhhhhhhhhhhhhhhhhp
+                 phhhhppppppphhp
+                hhhhhh    hhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-09 48 15
+                 oooo
+               oooom       m
+             ooo   mmmh  mmm
+        hhhhho @@hhhhhh@@@hhhhhhh
+         hhhhhh@@@@@@@@@@hhhhhhhhh
+          hhhhhh   hhh  hhhhhhhhhhh
+              hhl@@@@@@l@hhhhhhhhhh
+               hh@@@@@@hhhhhhhhhhhp
+               ppppppppppppppppp
+               hhhhhh     hhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-10 48 15
+                oooo
+              oooom       m
+             ooo  mmmh  hmmhhh
+        hhhho @@@hhhh@@@@hhhhhhhh
+        hhhhh @@@@@h@@@@hhhhhhhhhh
+         hhhhhhh  hhhh  hhhhhhhhhhh
+              hhl@@@@@@l@hhhhhhhhhh
+               hh@@@@@hhhhhphhhhhhp
+               pppppppppppphhhhp
+               hhhhhh     hhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-11 48 15
+               oooo
+              ooom       mm
+            ooo  mmmhhhhmmmhhh
+        hhhoo @@@hhh@@@@@hhhhhhh
+       hhhhh  @@@@@h@@  hhhhhhhhhh
+         hhhhhhh  hhhhhhhhhhhhhhhhh
+             hhhl@@@@@@l@hhhhhhhhhh
+               hh@@@hhhhhhppphhhhhp
+               ppppppppp phhhhh
+               hhhhhhh      hh
+
+
+=END
+
+=FRAME ONI-WALK30-12 48 15
+               oooo
+             oooom      mm
+            ooo  mmmhhhhmmhhhhh
+       hhhhoo @@@@hh@@@@@hhhhhhh
+       hhhhh  @@@@@h@@  hhhhhhhhhh
+         hhhhhhh  hhhhhhhhhhhhhhhhh
+            hhhhl@@@@@@l@@hhhhhhhhhh
+               hhhhhhhhhpppppphhhhh
+               pppphhhhp hhhhhhh
+                hhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-13 48 15
+               ooo
+             ooomm      mm
+            ooo  mmmhhhhmmhhhhh
+       hhhho  @@@@hh@@@@@hhhhhhh
+       hhhhh  h@@@@h@   hhhhhhhhhhh
+        hhhhhhhh  hhhhhhhhhhhhhhhhhh
+            hhhhl@@@@@@l@@hhhhhhhhhhh
+               hhhhhhhhpppppppphhhhhh
+               pppphhhhh  hhhhhh hh
+                  hhhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-14 48 15
+               oooo
+             oooom       mm
+            ooo  mmmhhhhmmhhhhh
+       hhhho  @@@@hh@@@@@@hhhhhh
+       hhhhh  @@@@@h@@   hhhhhhhhhh
+        hhhhhhhh  hhhhhhhhhhhhhhhhhh
+            hhhhl@@@@@@@l@hhhhhhhhhhhh
+               hhhhhhhhhppppppppphhhhh
+               ppppphhhh  hhhhh  hhhh
+                   hhhhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-15 48 15
+                ooo
+              ooom        m
+            ooo  mmmhhhhhmmhhhh
+       hhhhoo @@@@hhh@@@@@hhhhhhh
+       hhhhh  @@@@@@h@@  hhhhhhhhhh
+        hhhhhhhh   hhhhhhhhhhhhhhhhhh
+            hhhhl@@@@@@@l@@hhhhhhhhhhh
+               hhh@@@hhhhhhpppphpphhhhh
+               ppppppphhp phhhh   hhhhh
+                    hhhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK30-16 48 15
+                oooo
+              oooom        m
+            ooo   mmmhhhhmmmhhh
+       hhhhho  @@@@hhh@@@@@hhhhhh
+        hhhh  hh@@@@h@@@  hhhhhhhhh
+         hhhhhhhh  hhhhhhhhhhhhhhhhhh
+              hhhl@@@@@@@l@hhhhhhhhhhh
+               hhhh@hhhhhhhhppphhpphhhh
+               pppppphhhhpphhhh   hhhhh
+                     hhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-01 48 15
+                       oooo
+                   mooooom
+                 ooommhmmmh
+            hh@@hhh@@@hhhhhhhhhh
+             h@@@@@@@@hhhhhhhhhhh
+              h  hh  hhhhhhhhhhhh
+               l@@@@l@hhhhhhhhhhhhh
+               p@@@hh@hhhhhhhhhhhhh
+               ppppppppppppppphhhhh
+                     hhhhhhhh  hhh
+
+
+=END
+
+=FRAME ONI-WALK60-02 48 15
+                       oooo
+                    moooo m
+                 ooommmhmmm
+            hh@@@hhh@@hhhhhhhhhhh
+             hh@@@@@@@hhhhhhhhhhh
+               h hhh hhhhhhhhhhhhh
+               l@@@@l@hhhhhhhhhhhh
+               ph@@hh@hhhhhhhhhhhhh
+                pppppppppppppphhhhh
+                     hhhhhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-03 48 15
+                         oo
+                      ooooo
+                    mmoo  m
+             hhhhooohmmmmmmhh
+             h@@@@hh@@@hhhhhhhhhh
+              hh@@@@@@hhhhhhhhhhh
+               hhhhh hhhhhhhhhhhhh
+               l@@@@l@hhhhhhhhhhhh
+               pphhhh@hhhhhhhhhhhh
+                   pppppppppphhhhh
+                      hhhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-04 48 15
+                         ooo
+                      ooooo
+                   oomm   m
+             hhhhhhhhmmmmmmhhh
+             h@@@@h@@@@hhhhhhhhhh
+               h @@@@@hhhhhhhhhhhh
+               hhhhh hhhhhhhhhhhhh
+               l@@@l@@hhhhhhhhhhhh
+               ppppphhhhhhhhhhhhhp
+                    phppppphhhhhh
+                      hhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-05 48 15
+                        oooo
+                      oooo
+                   oomm   m
+             hhhhhhhhhhmmmmhhh
+              @@@@@@@@hhhhhhhhhhh
+               h @@@@hhhhhhhhhhhh
+               hhhhh hhhhhhhhhhhhh
+               l@@@l@hhhhhhhhhhhhh
+               ppppphhhhhhhhhhhhhp
+                    phppphhhhhh
+                      hhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-06 48 15
+                        ooo
+                     ooooo
+                   oomm  m
+             hhhhhhhhhmmmmhhhh
+              @@@@@@@@hhhhhhhhhhh
+                @@@@@hhhhhhhhhhhh
+               hhhh hhhhhhhhhhhhh
+               l@@@l@hhhhhhhhhhhhh
+               ppppphhhhhhhhhhhhhp
+                    phhhhhhhhh
+                     hhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-07 48 15
+                        ooo
+                     oooo
+                   ommo  m
+              hhhooohmmmmmhhh
+             h@@@hh@@hhhhhhhhhhh
+                @@@@@hhhhhhhhhhhh
+               hhhh hhhhhhhhhhhhh
+               l@@@l@hhhhhhhhhhhh
+               pphhh@hhhhhhhhhhhhp
+                   pphhhhhhhhhp
+                   hhhhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-08 48 15
+                       ooo
+                     oooo
+                   ommo m
+                 ooohmmmmhhhh
+             h@@@h@@@hhhhhhhhhhh
+               @@@@@hhhhhhhhhhhhh
+               hhhh hhhhhhhhhhhhh
+               l@@l@@hhhhhhhhhhhh
+               phhhhhhhhhhhhhhhhpp
+                  phhhpppphhhhh
+                 hhhhhh  hhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-09 48 15
+                     oooo
+                   omoo m
+                  oommmmm
+             h@@hh@@@hhhhhhhhhhh
+             h@@@@@@hhhhhhhhhhhh
+                 h  hhhhhhhhhhhhh
+               l@@l@hhhhhhhhhhhhh
+               p@@hhhhhhhhhhhhhhpp
+                ppppppppppphhhp
+               hhhhhhh    hhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-10 48 15
+                     oooo
+                   mooomm
+                 ooommmmmhhhh
+             h@@h@@@hhhhhhhhhhhh
+             h@@@@@hhhhhhhhhhhhh
+                hh hhhhhhhhhhhhhh
+               l@@l@hhhhhhhhhhhhh
+               p@@hhhhhhhhhhhhhhpp
+                ppppppphphhhhhh
+               hhhhhhh    hhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-11 48 15
+                     ooo
+                   mooom
+                 oommmmmhhhhhh
+             @@@h@@@hhhhhhhhhhhh
+            h@@@@@@hhhhhhhhhhhhh
+              h hhhhhhhhhhhhhhhhh
+              l@@@l@@hhhhhhhhhhhh
+               p@@hhhhhhhhhppppppp
+                ppppphhhhhhhhhh
+                hhhhhhh     h
+
+
+=END
+
+=FRAME ONI-WALK60-12 48 15
+                     ooo
+                  mmoomm
+                 oommmmmhhhhhh
+             @@@@@@@hhhhhhhhhhhh
+            h@@@@@  hhhhhhhhhhhh
+              h hhhhhhhhhhhhhhhhh
+              l@@@@l@hhhhhhhhhhhhp
+               phhhhppphhhhhpppppp
+                pppphhhhhhhhhhh
+                 hhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-13 48 15
+                     ooo
+                  mooomm
+                 ohmmhmhhhhhhh
+            h@@@@@@@@hhhhhhhhhhh
+           hhh@@@@  hhhhhhhhhhhh
+              h hhhhhhhhhhhhhhhhh
+              l@@@@l@hhhhhhhhhhhhp
+               phhhhppppphhhhhhppp
+                ppppphhhhhhhhhh
+                   hhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-14 48 15
+                     oooo
+                  moooomm
+                 ohmmhmmhhhhhh
+            h@@@@@@@@hhhhhhhhhhh
+           hh@@@@@  hhhhhhhhhhhh
+             hh hhhhhhhhhhhhhhhhh
+              l@@@@l@@hhhhhhhhhhhh
+               hhhhhhpppppphhhhhhp
+                ppppphhhhhhhhhh
+                    hhhhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-15 48 15
+                      ooo
+                  moooomm
+                 oommhmmmhhhhh
+            h@@@hh@@@hhhhhhhhhhh
+           hh@@@@@@ hhhhhhhhhhhhh
+             hh hhhhhhhhhhhhhhhhh
+              hl@@@l@@hhhhhhhhhhhh
+               h@@hhhhhpppphhhhhhh
+               ppppppphhhhhhhhhhh
+                      hhhhhhhh
+
+
+=END
+
+=FRAME ONI-WALK60-16 48 15
+                      oooo
+                   moooomm
+                 oommmhmmhhhhh
+           hh@@@@h@@@@hhhhhhhhhh
+            hh@@@@@@ hhhhhhhhhhhh
+              h  hhhhhhhhhhhhhhhh
+               l@@@@l@hhhhhhhhhhhhh
+               ph@hhhhhppphhhhhhhhh
+               ppppppphhhhhhhhhhhhh
+                      hhhhhhh
+
+
+=END
