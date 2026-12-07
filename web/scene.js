@@ -232,7 +232,7 @@
     const rand = opts.seed != null ? seeded(opts.seed) : Math.random;
     const path = makePath(rand);
     const state = { k: 0, x: 0, z: 6, heading: 0, turn: 0, turnLeft: 0, t: 0, move: 0, take: 'idle', act: null, crash: 0,
-      fight: null, clear: null, toOni: 0 };
+      fight: null, clear: null, toOni: 0, wipe: null };
 
     // ---------- obstacles ----------
     // Each stretch holds one or two obstacles, OBST_MIN apart and clear of its
@@ -366,9 +366,13 @@
     //   (the hero is 30 degrees or more off its facing), it cuts air; otherwise it
     //   is blocked if the hero is guarding (and not mid-blow), else the hero
     //   loses. A blow landing on the chop's frame wins.
-    // Winning, the oni reels (ONI-HIT) and flies off while the hero circles
-    // back to where the duel began, on the road; the clearing stays and the
-    // hero runs on. Losing, the stretch starts over, trees and all.
+    // Winning, the oni reels (ONI-HIT) and flies off while the hero stands.
+    // Then a curtain rises from the bottom of the screen over WIPE frames,
+    // stays up HOLD frames and rises off the top over WIPE more. While it
+    // covers the screen the forest comes back, every tree where it stood, and
+    // the hero is put on the road where they stand, facing along it. Once the
+    // curtain is gone the hero runs on by themselves. Losing, the stretch
+    // starts over, trees and all.
     const oniAnim = opts.oni ? parseAnim(opts.oni) : null;
     const oniTakes = {};
     let oniFoot = 0, oniMid = 0;
@@ -394,6 +398,7 @@
     const OVER = 24;                             // frames before a lost stretch starts over
     const CLEAR_R = 12, WAVE = 8, FLY = 10;      // clearing radius m; frames the wind takes to reach it; a tree's flight
     const BLOW_V = 0.6, BLOW_UP = 0.05;          // sideways and upward pull, m per frame squared
+    const WIPE = 8, HOLD = 2;                    // frames the curtain takes to rise over the screen; up
     const CIRCLE = 10 * Math.PI / 180, GUARD_F = 8;   // circling, radians per frame
     const DEG = Math.PI / 180;
     const GUARD_TURN = 90 * DEG / 12, CHARGE_TURN = 75 * DEG / 12;   // the oni's turn, radians per frame
@@ -429,7 +434,7 @@
       state.clear = { x: ox, z: oz, n: 0, sx: dz, sz: -dx };   // the wind starts on landing
       state.toOni = oniRun();
       Object.assign(state, { move: 0, act: null, turnLeft: 0, heading: phi, take: 'idle', t: 0 });
-      state.fight = { ox, oz, r: ONI_GAP, phi, phi0: phi, face: phi,
+      state.fight = { ox, oz, r: ONI_GAP, phi, face: phi,
         phase: 'drop', n: 0, act: null, circle: 0, guard: 0, result: null };
     }
 
@@ -483,15 +488,10 @@
         }
         if (f.n >= oniTakes.charge.length) toPhase('stand');
       } else if (f.phase === 'won') {
-        // Circle back to where the duel began, on the road.
-        const back = wrap(f.phi0 - f.phi);
         f.circle = 0;
-        f.phi = Math.abs(back) <= CIRCLE ? f.phi0 : wrap(f.phi + Math.sign(back) * CIRCLE);
-        if (f.n >= oniTakes.hit.length + LEAVE && !f.act && f.phi === f.phi0) {
+        if (f.n >= oniTakes.hit.length + LEAVE && !f.act) {   // the oni gone, the blow done
           placeOnRing(f);
-          state.fight = null;
-          state.take = 'idle';
-          state.t = 0;
+          Object.assign(state, { fight: null, take: 'idle', t: 0, wipe: { n: 0 } });
           return;
         }
       }
@@ -569,6 +569,47 @@
       return null;
     }
 
+    // Under the curtain: the forest back as it was and the hero on the road
+    // of their stretch, where they stand, facing along it.
+    function backOnRoad() {
+      const g = path.segs[state.k], [dx, dz] = DIRS[g.dir];
+      const rx = state.x - g.x, rz = state.z - g.z;
+      const a = Math.min(g.len, Math.max(0, rx * dx + rz * dz));
+      const edge = KEEP_OUT - 0.01;              // just inside: a step must stay strictly within KEEP_OUT
+      const side = Math.min(edge, Math.max(-edge, rx * dz - rz * dx));
+      state.x = g.x + dx * a + dz * side;
+      state.z = g.z + dz * a - dx * side;
+      Object.assign(state, { heading: g.dir * Math.PI / 2, clear: null, take: 'idle', t: 0 });
+    }
+
+    function wipeStep() {
+      const w = state.wipe;
+      w.n++;
+      if (w.n === WIPE) backOnRoad();
+      if (w.n >= 2 * WIPE + HOLD) { state.wipe = null; state.move = 1; }
+    }
+
+    // The curtain: solid, with a fringe fading upwards above its top edge and
+    // downwards below its bottom edge. Both edges rise from the bottom of the
+    // screen and leave by the top, the bottom one HOLD frames after the top
+    // one has gone.
+    function drawWipe(n) {
+      const fr = Math.max(2, Math.round(H / 10));
+      const edge = (k) => Math.round(H - (H + fr) * Math.min(1, Math.max(0, k / WIPE)));
+      const top = edge(n), bottom = edge(n - WIPE - HOLD);
+      for (let row = 0; row < H; row++) {
+        let v = 0;
+        if (row >= top && row < bottom) v = 6;
+        else if (row < top && top - row <= fr) v = 1 + Math.floor(5 * (fr - (top - row)) / fr);
+        else if (row >= bottom && row - bottom < fr) v = 1 + Math.floor(5 * (fr - 1 - (row - bottom)) / fr);
+        if (!v) continue;
+        for (let col = 0; col < W; col++) {
+          const i = row * W + col, d = dark[i] === STAR ? 0 : dark[i];
+          dark[i] = v === 6 ? 6 : Math.max(d, v);
+        }
+      }
+    }
+
     function startOver() {
       const g = path.segs[state.k];
       state.x = g.x + DIRS[g.dir][0] * 2;
@@ -581,7 +622,7 @@
 
     // A tap: 'W', 'S', 'A', 'D', or a blow 'U', 'J', 'I' or 'K'.
     function press(key) {
-      if (state.crash) return;
+      if (state.crash || state.wipe) return;
       if (state.fight) { fightPress(key); return; }
       if (BLOWS[key]) { if (!state.act) state.act = { key, n: 0, locked: false, target: null }; }
       else if (key === 'W') state.move = state.move < 0 ? 0 : 1;
@@ -606,6 +647,7 @@
 
     // Advance dt seconds.
     function update(dt) {
+      if (state.wipe) { wipeStep(); return; }
       if (state.fight) { fightStep(dt); return; }
       if (state.crash) {
         if (--state.crash === 0) startOver();
@@ -826,6 +868,7 @@
         }
         else rasterProp(PROPS[it.kind], it.scale, it.sx, it.sy, it.d);
       }
+      if (state.wipe) drawWipe(state.wipe.n);
       return toRows();
     }
 
