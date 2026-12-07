@@ -368,6 +368,8 @@
     //   blow breaks through and wins, a light one is turned aside and the oni
     //   cuts the hero down; in the air only a vertical blow reaches it (a
     //   horizontal one misses); crouching or landing it is open to anything.
+    //   A light blow turned aside: the oni turns square to the hero and plays
+    //   its charge from the leap (frame AIR0) to the chop, half a second.
     //   The oni's chop, on frame CHOP only: if its view is not the front
     //   (the hero is 30 degrees or more off its facing), it cuts air; otherwise it
     //   is blocked if the hero is guarding (and not mid-blow), else the hero
@@ -458,7 +460,9 @@
         if (f.act.n + 1 === blow && !f.result) {   // the landing frame, and only it
           const r = blowResult(FIGHT_BLOWS[f.act.key]);
           if (r) { f.result = r; toPhase(r); }
-          if (r === 'lost') { f.chopAt = CHOP - 1; placeOnRing(f); return; }
+          // Turned aside: the oni rounds on the hero and leaps, chopping it
+          // down from the top of its charge rather than snapping to the chop.
+          if (r === 'lost') { f.chopAt = AIR0 - 1; f.face = f.phi; placeOnRing(f); return; }
         }
         if (f.act && f.act.n >= takes[take].length) f.act = null;
       }
