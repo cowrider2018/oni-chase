@@ -1,0 +1,43 @@
+# BASIC 武士追鬼
+
+一個寫成 GW-BASIC 程式的遊戲，參加 itch.io 的 **Jam for All BASIC Dialects #8**（2026-12-31 16:00 截止，主題 Chasing）。
+
+## 從這裡開始
+
+依序讀：
+
+1. **[TODOS.md](TODOS.md) 的「目前階段目標」**：現在要做出什麼、做到什麼程度算完成、步驟順序。
+2. **[docs/architecture.md](docs/architecture.md)**：
+   - 「不變式」和「`GAME.BAS` 合約」：能用哪些語法，預算多少。
+   - 「Jam 版方向」：已定的玩法。
+   - 「Jam 版外殼」：網頁外殼可以做什麼、不能做什麼。
+3. **[docs/philosophy.md](docs/philosophy.md)**：為什麼這樣設計。遇到取捨時，用它的「自洽檢查」判斷。
+4. 要動美術時，再讀 **[docs/silhouette-to-text.md](docs/silhouette-to-text.md)**：Blender 拍剪影、轉成字元圖的流程。
+
+最重要的一條線：**遊戲規則只能寫在 `game/GAME.BAS`**。JS 只有直譯器（`tools/basic.js`）和外殼（顯示、節拍、送鍵）。jam 規則要求寫明用哪種 BASIC 方言開發，遊戲邏輯若在 JS 就不算數。
+
+## 常用指令
+
+| 做什麼 | 指令 |
+|---|---|
+| 檢查引擎 | `node tools/basic.test.js` |
+| 重轉字元圖（需要 `art/ref/anim/` 的 PNG，不進 git） | `python tools/sil2art.py` |
+| 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
+
+## 目錄
+
+| 路徑 | 內容 |
+|---|---|
+| `game/` | `GAME.BAS`，遊戲本體（還沒建立，見 TODOS.md） |
+| `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
+| `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
+| `art/hero2d.txt`、`art/oni2d.txt` | 2D 追逐用的側面字元圖 |
+| `art/hero80.txt`、`art/oni80*.txt` 等 | 3D 單挑用的背面／正面字元圖 |
+| `web/index.html` | 網頁外殼（目前還在跑舊的 `ANIM.BAS` 展示） |
+| `web/scene.js`、`web/play*.html`、`web/keys.js` | JS 原型：3D 路和單挑的規則參考，jam 版不會用，最後會移除 |
+| `docs/` | 理念、規格、美術管線 |
+
+## 工作規則
+
+- 每完成一個能跑、檢查通過的功能就 commit。
+- 已定的決定記在 `docs/architecture.md`；還沒定的寫成「暫定」並註明預設值。
