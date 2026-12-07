@@ -1,0 +1,68 @@
+10 REM ONI CHASE - a GW-BASIC game for the Jam for All BASIC Dialects #8
+20 REM theme: Chasing. Lines 9000 and up are the art (ART.BAS).
+30 WIDTH 80
+40 KEY OFF
+50 CLS
+60 DIM H$(14)
+70 DIM O$(14)
+80 LET B$ = ""
+90 FOR I = 1 TO 80
+100 LET B$ = B$ + " "
+110 NEXT I
+120 LET U$ = ""
+130 FOR I = 1 TO 80
+140 LET U$ = U$ + "_"
+150 NEXT I
+160 LET G$ = ""
+170 FOR I = 1 TO 10
+180 LET G$ = G$ + ".     .  .      "
+190 NEXT I
+200 LET Q = 45
+210 LET P = 0
+220 LET A = 1
+230 LET F = 1
+240 LET R = 1
+250 LET S = 0
+260 REM ---- one frame
+270 LOCATE 1, 1
+280 LET R = R + 1
+290 IF R <= 12 THEN 310
+300 LET R = 1
+310 LET S = S + 1
+320 IF S < 16 THEN 340
+330 LET S = 0
+340 LET X = -4 + INT(P * 24 / 100)
+350 GOSUB 4000
+360 GOTO 270
+4000 REM ---- draw the screen
+4010 PRINT " ONI CHASE"
+4020 PRINT
+4030 FOR I = 3 TO 8
+4040 PRINT B$;
+4050 NEXT I
+4060 LET A9 = 1
+4070 LET F9 = INT((R - 1) / 2) + 1
+4080 GOSUB 9000
+4090 READ T1, N1
+4100 FOR I = T1 TO T1 + N1 - 1
+4110 READ H$(I)
+4120 NEXT I
+4130 LET N1 = T1 + N1 - 1
+4140 FOR J = 1 TO 14
+4150 LET R$ = B$
+4160 IF J < T1 THEN 4200
+4170 IF J > N1 THEN 4200
+4180 LET S$ = H$(J)
+4185 LET C9 = X
+4190 GOSUB 6000
+4200 PRINT R$;
+4210 NEXT J
+4220 PRINT U$;
+4230 PRINT MID$(G$, S + 1, 80);
+4240 PRINT MID$(G$, 2 * S + 1, 79);
+4250 RETURN
+6000 REM ---- draw art row S$ with its canvas at column C9 into R$
+6010 LET C = C9 + ASC(S$) - 65
+6020 LET R$ = LEFT$(R$, C - 1) + MID$(S$, 2) + MID$(R$, C + LEN(S$) - 1)
+6030 LET R$ = LEFT$(R$, 80)
+6040 RETURN
