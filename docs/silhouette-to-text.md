@@ -33,6 +33,8 @@ Blender 模型 + 骨架 ──► 逐格算姿勢 ──► 平塗剪影 PNG ─
 | `CHARGE-V` | 24 | 蓄力跳劈 |
 | `IDLE` | 12 | 站立，刀直立握在右手（同跑步的手臂姿勢），微微呼吸 |
 | `GUARD` | 12 | 後退防禦：刀柄在右太陽穴旁，刀身水平、刃朝上，由右向左橫在額頭前（往前偏 25°）；左手收在胸前；腳走後退步 |
+| `JUMP` | 12 | 2D 用的跳躍：`root` 的高度和雙腿取自 `CHARGE-V` 第 8、10–18、21 格（蹲、起跳、最高 0.51 m、落地），`root` 的旋轉和上半身固定成 `RUN` 第 1 格 |
+| `GUARD-S` | 12 | 2D 用的側面格擋：`GUARD` 的腳和左手，右手用 IK 解到刀在身前豎起、刀尖往前傾 30°（刀柄約在 (−0.28, −0.42, 0.95)），刀不會穿過斗笠 |
 
 曾經做過翻滾（`ROLL`）和趴下（`DOWN`），已從文字檔捨棄，但 `.blend` 裡還留著它們對 `Rig` 物件打的位置和旋轉關鍵格（旋轉模式改成 XYZ），所以渲染其他動作前要先把 `Rig` 的位置和旋轉歸零。當時為了讓褲裙和手臂跟著物件轉，`Arm.L`、`Arm.R`、`Hakama.L`、`Hakama.R` 改成掛在 `Rig` 底下（`Rig` 在原點時渲染結果完全不變，已逐像素比對）。
 
@@ -47,6 +49,12 @@ Blender 模型 + 骨架 ──► 逐格算姿勢 ──► 平塗剪影 PNG ─
 | 輸出 | `art/ref/anim/<動作>_<視角>_NN.png` |
 
 平塗光照讓每種材質只剩一種顏色。透明度決定剪影外形，裡面的顏色決定用哪個字元。
+
+### 側面（2D 追逐）
+
+- 相機 `SilCamRight`，位置 (−6, 0, 1.2)，在主角的右側，其他設定和 `SilCam` 相同。主角在畫面上臉朝右，拿刀的手靠鏡頭。不能用左右翻轉代替，翻轉會讓刀換到左手。
+- 拍了 `RUN` `JUMP` `GUARD-S` `SLASH-H` `SLASH-V` `CHARGE-H` `CHARGE-V`，輸出 `<動作>_right_NN.png`。
+- `JUMP`、`GUARD-S` 是用 Blender 從現有動作組出來的，存在 `samurai_kasa_v14_side.blend`（v13 沒有改）。
 
 ## 4. 轉換（`tools/sil2art.py`）
 
@@ -128,6 +136,10 @@ Blender 模型 + 骨架 ──► 逐格算姿勢 ──► 平塗剪影 PNG ─
 - **側面**：`ONI-WALK` 和 `ONI-CHARGE` 另外用 `SilCamFront30`、`SilCamFront60` 拍，是把 `SilCamFront` 繞鬼的中心往鬼的左邊（+X）轉 30°、60°，距離和高度不變，所以鬼在畫面上臉朝左。輸出到 `ONI-WALK30_front_NN.png`、`ONI-WALK60_front_NN.png`、`ONI-CHARGE30_front_NN.png`、`ONI-CHARGE60_front_NN.png`，在 sheet 裡是 `ONI-WALK30`、`ONI-WALK60`、`ONI-CHARGE30`、`ONI-CHARGE60` 四個動作，和正面圖用同一套格子。鬼的右側也實拍（不能左右翻轉，翻轉後狼牙棒會換到左手）：`SilCamFrontR30`、`SilCamFrontR60` 往鬼的右邊（−X）轉 30°、60°，輸出 `ONI-WALK30R`、`ONI-WALK60R`、`ONI-CHARGE30R`、`ONI-CHARGE60R`，鬼在畫面上臉朝右。
 - **轉換**：`sil2art.py` 用鬼自己的配色表 `ONI`。眉骨、眼睛、嘴和角只要佔一格 30% 就搶下那一格（`ONI_SHARES`），表情和兩隻角才不會被皮膚蓋掉。尖牙是標記（`ONI_TUSK`）：尖牙像素算進剪影但不投票，左右兩團各取重心畫成剛好一格，所以每一格畫面都是左右各一根。格子大小直接沿用對應的主角 sheet（`CELLS_FROM`），所以鬼和主角在畫面上比例一致。第一個動作（`ONI-WALK`）的中心對準格子中心，腳底對齊格線。
 - **配色**：紅色皮膚和鼻子為 `#`；眉骨、嘴、狼牙刺為 `@`；眼睛留白（露出紙色）；狼牙棒為 `:`；腰布為 `+`；角為 `*`；尖牙為 `.`。
+- **側面（2D 追逐）**：檔案是 `oni_v8_side.blend`（v7 加上新動作和側面相機）。
+  - `ONI-RUN`（12 格）：逃跑循環，走路的腿部循環加大步幅（50°）、膝蓋（110°），身體前傾 18°，兩腳落地之間往上彈 0.06 m，雙手前後擺。
+  - `ONI-THROW`（12 格）：腳照跑，右手（側面看得到的那一隻）把狼牙棒舉到前上方（1–4 格），從頭頂往後掃到身後低處（5–7 格，第 7 格滾木飛出），再回到跑步的擺手（8–12 格）。滾木由遊戲畫。
+  - 相機 `SilCamOniRight`（−6, 0, 1.2）拍 `ONI-RUN`、`ONI-THROW`，鬼臉朝右；`SilCamOniLeft`（6, 0, 1.2）拍 `ONI-CHARGE`，鬼臉朝左撲向主角。輸出 `<動作>_right_NN.png` 和 `ONI-CHARGE_left_NN.png`。
 - **輸出**：`art/oni40.txt`、`oni80.txt`、`oni40s.txt`、`oni80s.txt`。`build.py` 會把它們複製到 `web/`，`hero40.html` / `hero80.html` 把鬼排在主角的動作後面一起預覽。
 
 ## 已知限制

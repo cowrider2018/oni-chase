@@ -114,7 +114,7 @@
 - 開場在最遠距離。追近到開打距離，就轉成 3D 單挑。
 - 單挑照現況（A / D 繞圈、S 格擋）。贏了是結局畫面；輸了回到 2D，從 80% 的進度重新追。
 - 待確認：D（前進）在已經會自動拉近的情況下做什麼；兩種攻擊各用哪些招式化解。
-- 美術：側面相機是 `SilCamRight`，在主角的右側（−X），主角在畫面上臉朝右、拿刀的手靠鏡頭。舊動作已重拍側面（`RUN` `SLASH-H` `SLASH-V` `GUARD` `CHARGE-H` `CHARGE-V`，存成 `<動作>_right_NN.png`）。`GUARD` 原本為背面設計，刀橫在額頭前指向鏡頭，從側面看不到，要另做側面的格擋。還要新做：主角的跳躍、鬼的側面逃跑和丟滾木；鬼的跳劈可以用 `ONI-CHARGE` 從側面拍。
+- 美術：`art/hero2d.txt`（主角 `RUN` `JUMP` `GUARD-S` `SLASH-H` `SLASH-V` `CHARGE-H` `CHARGE-V`，臉朝右，`RUN` 10 格高，畫布 37×15）和 `art/oni2d.txt`（鬼 `ONI-RUN` `ONI-THROW` 臉朝右、`ONI-CHARGE` 臉朝左，用主角的格子，畫布 36×15）。拍法見 [silhouette-to-text.md](silhouette-to-text.md)。原本的 `GUARD` 刀橫在額頭前指向鏡頭，從側面看不到，所以另做了 `GUARD-S`。
 
 ## 已知遊戲規則（玩法暫停在現況）
 

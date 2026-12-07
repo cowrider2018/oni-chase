@@ -25,8 +25,11 @@ height without re-rendering), art/anim_side.txt (side view RUN, kept for
 later) and art/oni40.txt, oni80.txt, oni40s.txt, oni80s.txt, oni80x6.txt (the oni's front
 view ONI-WALK, ONI-HIT and ONI-CHARGE, and ONI-WALK30 / 60 and ONI-CHARGE30 / 60 shot 30 and 60
 degrees round to the oni's left, the same with R round to its right, on the matching hero
-sheet's cells).
+sheet's cells), and art/hero2d.txt and art/oni2d.txt (the side views for the
+2D chase on the 80x25 screen, RUN 10 cells tall: the hero and the fleeing oni
+face right, the oni's leaping chop faces left).
 Frames are named TAKE-01 ...
+A take written TAKE@view is loaded from that view instead of the sheet's.
 """
 import pathlib
 import sys
@@ -89,7 +92,13 @@ ONI_TAKES = ['ONI-WALK', 'ONI-HIT', 'ONI-CHARGE', 'ONI-WALK30', 'ONI-WALK60', 'O
 # scale: the first take's centre sits on a cell centre and its lowest row (the
 # soles of its feet) on a cell boundary.
 CELLS_FROM = {'oni40.txt': 'hero40.txt', 'oni80.txt': 'hero80.txt',
-              'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt', 'oni80x6.txt': 'hero80x6.txt'}
+              'oni40s.txt': 'hero40s.txt', 'oni80s.txt': 'hero80s.txt', 'oni80x6.txt': 'hero80x6.txt',
+              'oni2d.txt': 'hero2d.txt'}
+# The 2D chase is shot from the side: SilCamRight for the hero (facing right),
+# SilCamOniRight for the fleeing oni and SilCamOniLeft for its leaping chop
+# back at the hero (facing left).
+SIDE_TAKES = ['RUN', 'JUMP', 'GUARD-S', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V']
+ONI_SIDE_TAKES = ['ONI-RUN', 'ONI-THROW', 'ONI-CHARGE@left']
 SHEETS = {
     'anim.txt': ('back', BACK_TAKES, None, HERO, HERO_SHARES, None),
     'hero40.txt': ('back', BACK_TAKES, (13, 1.2, 1), HERO, HERO_SHARES, None),
@@ -105,6 +114,8 @@ SHEETS = {
     'oni40s.txt': ('front', ONI_TAKES, (13, 1.2, 0.75), ONI, ONI_SHARES, ONI_TUSK),
     'oni80s.txt': ('front', ONI_TAKES, (13, 2.4, 0.75), ONI, ONI_SHARES, ONI_TUSK),
     'oni80x6.txt': ('front', ONI_TAKES, (26, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
+    'hero2d.txt': ('right', SIDE_TAKES, (10, 2.4, 1), HERO, HERO_SHARES, None),
+    'oni2d.txt': ('right', ONI_SIDE_TAKES, (10, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
 }
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
@@ -223,10 +234,12 @@ def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 32
     cache, sizes = {}, {}
     for out, (view, names, text, palette, shares, mark) in SHEETS.items():
-        for t in names:
-            if (t, view) not in cache:
-                cache[t, view] = load(t, view)
-        takes = [(t, cache[t, view]) for t in names]
+        specs = [(t.split('@')[0], t.split('@')[1] if '@' in t else view) for t in names]
+        for t, v in specs:
+            if (t, v) not in cache:
+                cache[t, v] = load(t, v)
+        takes = [(t, cache[t, v]) for t, v in specs]
+        names = [t for t, _ in specs]
         cell = sizes[CELLS_FROM[out]] if out in CELLS_FROM else None
         cw, ch, top, left, w, h, ground = grid_for(takes, n, text, cell)
         sizes[out] = cw, ch

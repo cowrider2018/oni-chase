@@ -100,6 +100,65 @@ def walk(f, n=16):
     return out
 
 
+RUN_STRIDE = 50            # running: thighs swing further
+RUN_KNEE = 110             # and knees fold higher
+RUN_BOUNCE = 0.06          # hips rise this far (metres) between foot strikes
+RUN_LEAN = 18              # the whole body tips forward, degrees
+
+
+def run(f, n=12):
+    """Fleeing run in place, for the side view of the 2D chase: the walk's
+    leg cycle with a longer stride, higher knees and half the frames, the body
+    tipped forward and bouncing up between foot strikes; the arms pump, the
+    club hand swinging in step."""
+    p = 2 * math.pi * (f - 1) / n
+    out, depth = {}, []
+    sp = math.radians(SPLAY)
+    for s, sx, q in (('L', 1, p), ('R', -1, p + math.pi)):
+        th = RUN_STRIDE * math.cos(q)
+        k = RUN_KNEE * max(0.0, -math.sin(q))
+        axis = Vector((-math.cos(sp), -math.sin(sp) * sx, 0))
+        out['thigh.' + s] = Quaternion(axis, math.radians(th))
+        out['shin.' + s] = Quaternion(axis, math.radians(-k))
+        depth.append(THIGH * math.cos(math.radians(th)) + SHIN * math.cos(math.radians(th - k)))
+    s, c = math.sin(p), math.cos(p)
+    out.update({
+        'loc': (0, 0, max(depth) - LEG + RUN_BOUNCE * abs(math.sin(2 * p))),
+        'body': (RUN_LEAN, 0, 6 * c),
+        'upperarm.L': (45 * c, 0, 0),
+        'forearm.L': (-40, 0, 0),
+        'upperarm.R': (-35 * c, 0, 0),
+        'forearm.R': (-30, 0, 0),
+    })
+    return out
+
+
+# Knocking a log back while running: the legs keep the run cycle; the club
+# arm (the right, the side the 2D camera sees) winds forward and up (1-4),
+# sweeps down and back past the hip (5-7, the log flies off at 7) and comes
+# back to the run swing (8-12). The log itself is drawn by the game.
+# Per key: frame, upper arm, forearm.
+THROW_ARM = [
+    (1, (-35, 0, 0), (-30, 0, 0)),
+    (4, (100, 0, 0), (-40, 0, 0)),
+    (7, (-80, 0, 0), (-10, 0, 0)),
+    (9, (-60, 0, 0), (-30, 0, 0)),
+    (12, (-35, 0, 0), (-30, 0, 0)),
+]
+
+
+def throw(f, n=12):
+    out = run(f, n)
+    for (a, ua, wa), (b, ub, wb) in zip(THROW_ARM, THROW_ARM[1:]):
+        if a <= f <= b:
+            t = (f - a) / (b - a)
+            t = t * t * (3 - 2 * t)
+            out['upperarm.R'] = tuple(x + (y - x) * t for x, y in zip(ua, ub))
+            out['forearm.R'] = tuple(x + (y - x) * t for x, y in zip(wa, wb))
+            break
+    return out
+
+
 def keyed(keys, n):
     """Frames 1..n from (frame, pose) key poses, smoothstep between them."""
     out = []
@@ -182,6 +241,8 @@ TAKES = {
     'ONI-WALK': [walk(f) for f in range(1, 17)],
     'ONI-HIT': keyed(HIT, 12),
     'ONI-CHARGE': keyed(CHARGE, 24),
+    'ONI-RUN': [run(f) for f in range(1, 13)],
+    'ONI-THROW': [throw(f) for f in range(1, 13)],
 }
 
 
