@@ -2,7 +2,7 @@
 /*
  * Tools for game/GAME.BAS (the utilitarian route).
  *
- *   node tools/cli.js pack    art/hero2d50.txt + art/oni2d50.txt -> game/ART.BAS
+ *   node tools/cli.js pack    art/hero2d50.txt, oni2d50.txt, hero80x6.txt, oni80x6.txt -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *
@@ -18,19 +18,30 @@ const ROOT = path.join(__dirname, '..');
 const GAME = (f) => path.join(ROOT, 'game', f);
 
 // Clips in table order: the clip number is the position in this list (1-based).
-// Side views for the 240x50 screen, every frame (12 a second).
+// Every frame is kept (12 a second). 1-6: the 2D chase (side views);
+// 7-14: the hero in the duel (back view); 15-21: the oni in the duel (front
+// view, and 30 degrees round to its left and to its right).
 const CLIPS = [
   ['hero2d50.txt', 'RUN'], ['hero2d50.txt', 'JUMP'], ['hero2d50.txt', 'SLASH-V'],
   ['oni2d50.txt', 'ONI-RUN'], ['oni2d50.txt', 'ONI-THROW'], ['oni2d50.txt', 'ONI-CHARGE'],
+  ['hero80x6.txt', 'IDLE'], ['hero80x6.txt', 'TURN-L'], ['hero80x6.txt', 'TURN-R'], ['hero80x6.txt', 'GUARD'],
+  ['hero80x6.txt', 'SLASH-V'], ['hero80x6.txt', 'SLASH-H'], ['hero80x6.txt', 'CHARGE-V'], ['hero80x6.txt', 'CHARGE-H'],
+  ['oni80x6.txt', 'ONI-WALK'], ['oni80x6.txt', 'ONI-WALK30'], ['oni80x6.txt', 'ONI-WALK30R'],
+  ['oni80x6.txt', 'ONI-CHARGE'], ['oni80x6.txt', 'ONI-CHARGE30'], ['oni80x6.txt', 'ONI-CHARGE30R'],
+  ['oni80x6.txt', 'ONI-HIT'],
 ];
 const SHADE = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
-// Every sheet's last row is the ground (never drawn on); the rows above it are
-// bottom-aligned into a canvas of CANVAS_ROWS, whose last row is just above the ground.
-const CANVAS_ROWS = 28;
-const TABLE_LINE = 9000;  // ON A9 GOTO: one line per clip
-const CLIP_LINE = 9010;   // clip c: ON F9 GOTO at CLIP_LINE + 10 * (c - 1)
-const ENTRY_LINE = 9200;  // frame k (0-based): RESTORE at 9200 + 2k, RETURN after
-const DATA_LINE = 10000;
+// The canvas of each sheet, in rows. The 2D sheets' last row is the ground
+// (never drawn on): the rows above it are bottom-aligned into 28, so the
+// hero's and the oni's ground lines meet. The duel sheets keep all their rows.
+const CANVAS = {
+  'hero2d50.txt': { rows: 28, ground: true }, 'oni2d50.txt': { rows: 28, ground: true },
+  'hero80x6.txt': { rows: 38 }, 'oni80x6.txt': { rows: 39 },
+};
+const TABLE_LINE = 9000;  // ON A9 GOTO: the clip lines
+const CLIP_LINE = 9100;   // clip c: ON F9 GOTO at CLIP_LINE + c
+const ENTRY_LINE = 10000; // frame k (0-based): RESTORE at 10000 + 2k, RETURN after
+const DATA_LINE = 20000;
 const MAX_LINE = 255;
 const BUDGET = { stmts: 3000, frames: 600 };
 const SCREEN = { cols: 240, rows: 50 };
@@ -49,24 +60,29 @@ function loadSheet(file) {
   return frames;
 }
 
-// One frame as DATA items: top row, row count, then each row as one
-// character for its leading spaces (CHR$(65 + n)) followed by its content.
-function frameItems(f) {
+// One frame as DATA items: top row, row count, the frame's leftmost column
+// (0-based), then each row as one character for its leading spaces counted
+// from that column (CHR$(65 + n)) followed by its content.
+function frameItems(f, canvas) {
   const rows = new Array(f.h - f.rows.length).fill('').concat(f.rows);
-  if (rows[f.h - 1].trim()) throw new Error(f.name + ': something on the ground row');
-  const above = rows.slice(0, f.h - 1);
-  for (let i = 0; i < above.length - CANVAS_ROWS; i++) {
-    if (above[i].trim()) throw new Error(f.name + ': row ' + (i + 1) + ' is above the canvas');
-  }
-  const used = new Array(Math.max(0, CANVAS_ROWS - above.length)).fill('')
-    .concat(above.slice(-CANVAS_ROWS)).map((r) => r.replace(/\s+$/, ''));
+  let used = rows;
+  if (canvas.ground) {
+    if (rows[f.h - 1].trim()) throw new Error(f.name + ': something on the ground row');
+    const above = rows.slice(0, f.h - 1);
+    for (let i = 0; i < above.length - canvas.rows; i++) {
+      if (above[i].trim()) throw new Error(f.name + ': row ' + (i + 1) + ' is above the canvas');
+    }
+    used = new Array(Math.max(0, canvas.rows - above.length)).fill('').concat(above.slice(-canvas.rows));
+  } else if (f.h !== canvas.rows) throw new Error(f.name + ': not ' + canvas.rows + ' rows tall');
+  used = used.map((r) => r.replace(/\s+$/, ''));
   const top = used.findIndex((r) => r);
   let bottom = used.length - 1;
   while (!used[bottom]) bottom--;
-  const items = [String(top + 1), String(bottom - top + 1)];
+  const left = Math.min(...used.filter((r) => r).map((r) => r.length - r.trimStart().length));
+  const items = [String(top + 1), String(bottom - top + 1), String(left)];
   for (let i = top; i <= bottom; i++) {
     const r = used[i];
-    const lead = r.length - r.trimStart().length;
+    const lead = r ? r.length - r.trimStart().length - left : 0;
     if (lead > 61) throw new Error(f.name + ': too many leading spaces');
     const text = String.fromCharCode(65 + lead) + [...r.trimStart()].map((c) => {
       if (c === ' ') return ' ';
@@ -94,7 +110,7 @@ function pack() {
       list.push(entries.length);
       entries.push(ln);
       let line = '';
-      for (const item of frameItems(sheet.get(name))) {
+      for (const item of frameItems(sheet.get(name), CANVAS[file])) {
         const head = ln + ' DATA ';
         if (line && (head + line + ',' + item).length > MAX_LINE) {
           dataLines.push(head + line);
@@ -108,22 +124,24 @@ function pack() {
     });
     clipFrames.push(list);
   }
-  out.push(TABLE_LINE + ' ON A9 GOTO ' + CLIPS.map((c, i) => CLIP_LINE + 10 * i).join(','));
+  if (CLIPS.length > 99) throw new Error('too many clips');
+  out.push(TABLE_LINE + ' ON A9 GOTO ' + CLIPS.map((c, i) => CLIP_LINE + i + 1).join(','));
   clipFrames.forEach((list, i) => {
-    out.push((CLIP_LINE + 10 * i) + ' ON F9 GOTO ' + list.map((k) => ENTRY_LINE + 2 * k).join(','));
+    out.push((CLIP_LINE + i + 1) + ' ON F9 GOTO ' + list.map((k) => ENTRY_LINE + 2 * k).join(','));
   });
   entries.forEach((dl, k) => {
     out.push((ENTRY_LINE + 2 * k) + ' RESTORE ' + dl);
     out.push((ENTRY_LINE + 2 * k + 1) + ' RETURN');
   });
   if (ENTRY_LINE + 2 * entries.length > DATA_LINE) throw new Error('frame table runs into the DATA lines');
+  if (ln > 65529) throw new Error('DATA lines run past line 65529');
   out.push(...dataLines);
   for (const l of out) if (l.length > MAX_LINE) throw new Error('line too long: ' + l);
   fs.mkdirSync(GAME(''), { recursive: true });
   fs.writeFileSync(GAME('ART.BAS'), out.join('\r\n') + '\r\n');
   const bytes = fs.statSync(GAME('ART.BAS')).size;
   console.log(`ART.BAS: ${entries.length} frames in ${CLIPS.length} clips, ${dataLines.length} DATA lines, ${bytes} bytes`);
-  CLIPS.forEach(([, c], i) => console.log(`  clip ${i + 1} ${c}: ${clipFrames[i].length} frames`));
+  CLIPS.forEach(([f, c], i) => console.log(`  clip ${i + 1} ${f} ${c}: ${clipFrames[i].length} frames`));
 }
 
 function numbered(file) {

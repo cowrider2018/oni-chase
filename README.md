@@ -36,7 +36,7 @@
 | `tools/cli.js` | `pack`、`build`、`check` |
 | `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
 | `art/hero2d50.txt`、`art/oni2d50.txt` | 2D 追逐用的側面字元圖（240×50 畫面；`hero2d.txt`、`oni2d.txt` 是舊的 80×25 版） |
-| `art/hero80.txt`、`art/oni80*.txt` 等 | 3D 單挑用的背面／正面字元圖 |
+| `art/hero80x6.txt`、`art/oni80x6.txt` | 一對一用的背面／正面字元圖（打包進 `ART.BAS`；`hero80.txt`、`oni80*.txt` 等是較早的版本） |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`（舊的 `ANIM.BAS` 展示在 `web/anim.html`） |
 | `web/scene.js`、`web/play*.html`、`web/keys.js` | JS 原型：3D 路和單挑的規則參考，jam 版不會用，最後會移除 |
 | `docs/` | 理念、規格、美術管線 |
