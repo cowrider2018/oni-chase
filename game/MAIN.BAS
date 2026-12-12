@@ -355,11 +355,12 @@
 2320 IF E < Q5 THEN 2190
 2322 LET O5 = Q6
 2324 GOTO 2480
-2400 REM ---- start a hop, one level up (two when the hero is close), onto a
-2402 REM random ledge there
-2404 LET Q6 = O5 + 1
-2406 IF O2 - Y > 36 THEN 2410
-2408 LET Q6 = O5 + 2
+2400 REM ---- start a hop two levels up, onto a random ledge there; with the
+2402 REM hero within 3 levels below (or above it), to 4 levels over the hero
+2404 LET Q6 = O5 + 2
+2406 IF O2 - Y > 3 * D9 THEN 2410
+2407 IF INT(Y / D9) + 4 <= Q6 THEN 2410
+2408 LET Q6 = INT(Y / D9) + 4
 2410 LET N9 = Q6
 2412 GOSUB 1800
 2414 LET Z1 = 1 + INT(RND * W3)
@@ -367,15 +368,15 @@
 2418 LET Q1 = O1
 2420 LET Q2 = O2
 2422 LET Q4 = D9 * Q6
-2424 LET Q5 = 20
+2424 LET Q5 = 12 + 2 * (Q6 - O5)
 2426 LET O3 = SGN(Q3 - Q1 + .1)
 2428 LET O = 3
 2430 LET E = 0
 2432 RETURN
-2480 REM ---- rest for 0.75 to 1.75 seconds
+2480 REM ---- rest for 0.5 to 1.25 seconds
 2482 LET O = 1
 2484 LET E = 0
-2486 LET T = 18 + INT(RND * 24)
+2486 LET T = 12 + INT(RND * 18)
 2488 RETURN
 2500 REM ---- the logs: L5 0 none, 1 bouncing, 2 knocked flying. L1 the middle
 2502 REM of its foot, L2 the row under it, L3 and L4 its speed, L6 its age; it
