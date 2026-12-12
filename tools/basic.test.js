@@ -60,6 +60,7 @@ err('MID$ start 0', '10 LET A$ = MID$("AB",0,1)', /ILLEGAL FUNCTION CALL/);
 err('LOCATE 25 with keys on', '10 LOCATE 25,1', /ILLEGAL FUNCTION CALL/);
 err('WIDTH 60', '10 WIDTH 60', /ILLEGAL FUNCTION CALL/);
 err('WIDTH 160 needs 50 rows', '10 WIDTH 160, 25', /ILLEGAL FUNCTION CALL/);
+err('WIDTH 240 is gone', '10 WIDTH 240, 50', /ILLEGAL FUNCTION CALL/);
 // the 160 x 50 screen: 50 rows of 160, and 159 chars on the last row do not scroll
 m = B.create(['10 WIDTH 160, 50', '20 KEY OFF', '30 LOCATE 1,1', '40 PRINT "TOP";', '50 LOCATE 50,1', '60 PRINT S$;', '70 LOCATE 1,1'].join('\n'));
 m.v['S$'] = 'x'.repeat(159); m.run(1e4); f = m.takeFrame();
