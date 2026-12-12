@@ -2,7 +2,7 @@
 /*
  * Tools for game/GAME.BAS (the utilitarian route).
  *
- *   node tools/cli.js pack    art/hero2d50.txt, oni2d50.txt, hero80x6.txt, oni80x6.txt -> game/ART.BAS
+ *   node tools/cli.js pack    art/hero2d.txt, art/oni2d.txt (and their mirror images) -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *
@@ -18,33 +18,29 @@ const ROOT = path.join(__dirname, '..');
 const GAME = (f) => path.join(ROOT, 'game', f);
 
 // Clips in table order: the clip number is the position in this list (1-based).
-// Every frame is kept (12 a second). 1-6: the 2D chase (side views);
-// 7-14: the hero in the duel (back view); 15-21: the oni in the duel (front
-// view, and 30 degrees round to its left and to its right).
+// Every frame is kept (drawn 12 a second). The side views face as drawn
+// (hero right, ONI-RUN and ONI-THROW right, ONI-CHARGE left); clips 8-14 are
+// clips 1-7 mirrored. The anchor is the column (0-based, in the sheet) that
+// stands on the game's X: the middle of the feet.
 const CLIPS = [
-  ['hero2d50.txt', 'RUN'], ['hero2d50.txt', 'JUMP'], ['hero2d50.txt', 'SLASH-V'],
-  ['oni2d50.txt', 'ONI-RUN'], ['oni2d50.txt', 'ONI-THROW'], ['oni2d50.txt', 'ONI-CHARGE'],
-  ['hero80x6.txt', 'IDLE'], ['hero80x6.txt', 'TURN-L'], ['hero80x6.txt', 'TURN-R'], ['hero80x6.txt', 'GUARD'],
-  ['hero80x6.txt', 'SLASH-V'], ['hero80x6.txt', 'SLASH-H'], ['hero80x6.txt', 'CHARGE-V'], ['hero80x6.txt', 'CHARGE-H'],
-  ['oni80x6.txt', 'ONI-WALK'], ['oni80x6.txt', 'ONI-WALK30'], ['oni80x6.txt', 'ONI-WALK30R'],
-  ['oni80x6.txt', 'ONI-CHARGE'], ['oni80x6.txt', 'ONI-CHARGE30'], ['oni80x6.txt', 'ONI-CHARGE30R'],
-  ['oni80x6.txt', 'ONI-HIT'],
+  ['hero2d.txt', 'RUN', 16], ['hero2d.txt', 'JUMP', 16], ['hero2d.txt', 'SLASH-V', 16], ['hero2d.txt', 'SLASH-H', 16],
+  ['oni2d.txt', 'ONI-RUN', 24], ['oni2d.txt', 'ONI-THROW', 24], ['oni2d.txt', 'ONI-CHARGE', 21],
 ];
+const MIRRORED = true;
 const SHADE = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
-// The canvas of each sheet, in rows. The 2D sheets' last row is the ground
-// (never drawn on): the rows above it are bottom-aligned into 28, so the
-// hero's and the oni's ground lines meet. The duel sheets keep all their rows.
-const CANVAS = {
-  'hero2d50.txt': { rows: 28, ground: true }, 'oni2d50.txt': { rows: 28, ground: true },
-  'hero80x6.txt': { rows: 38 }, 'oni80x6.txt': { rows: 39 },
-};
+// Every frame is dropped to the bottom of a 14-row canvas, so its lowest row
+// stands on the ledge whatever the shot did (the jumps and charges were shot
+// with the leap in them; in the game the leap is the physics).
+const CANVAS_ROWS = 14;
 const TABLE_LINE = 9000;  // ON A9 GOTO: the clip lines
 const CLIP_LINE = 9100;   // clip c: ON F9 GOTO at CLIP_LINE + c
 const ENTRY_LINE = 10000; // frame k (0-based): RESTORE at 10000 + 2k, RETURN after
 const DATA_LINE = 20000;
 const MAX_LINE = 255;
-const BUDGET = { stmts: 3000, frames: 600 };
-const SCREEN = { cols: 240, rows: 50 };
+// 600 frames is 25 seconds at 24 a second. The statement limit is only there
+// to keep the web page smooth (the engine runs about 19 million a second).
+const BUDGET = { stmts: 8000, frames: 600 };
+const SCREEN = { cols: 160, rows: 50 };
 
 function loadSheet(file) {
   const frames = new Map();
@@ -60,28 +56,24 @@ function loadSheet(file) {
   return frames;
 }
 
-// One frame as DATA items: top row, row count, the frame's leftmost column
-// (0-based), then each row as one character for its leading spaces counted
-// from that column (CHR$(65 + n)) followed by its content.
-function frameItems(f, canvas) {
-  const rows = new Array(f.h - f.rows.length).fill('').concat(f.rows);
-  let used = rows;
-  if (canvas.ground) {
-    if (rows[f.h - 1].trim()) throw new Error(f.name + ': something on the ground row');
-    const above = rows.slice(0, f.h - 1);
-    for (let i = 0; i < above.length - canvas.rows; i++) {
-      if (above[i].trim()) throw new Error(f.name + ': row ' + (i + 1) + ' is above the canvas');
-    }
-    used = new Array(Math.max(0, canvas.rows - above.length)).fill('').concat(above.slice(-canvas.rows));
-  } else if (f.h !== canvas.rows) throw new Error(f.name + ': not ' + canvas.rows + ' rows tall');
-  used = used.map((r) => r.replace(/\s+$/, ''));
-  const top = used.findIndex((r) => r);
-  let bottom = used.length - 1;
-  while (!used[bottom]) bottom--;
-  const left = Math.min(...used.filter((r) => r).map((r) => r.length - r.trimStart().length));
-  const items = [String(top + 1), String(bottom - top + 1), String(left)];
-  for (let i = top; i <= bottom; i++) {
-    const r = used[i];
+// One frame as DATA items: its top row on the canvas (1-14), the row count,
+// its leftmost column counted from the anchor (negative to the left), then each
+// row as one character for its leading spaces counted from that column
+// (CHR$(65 + n)) followed by its content. `mirror` flips it left to right
+// about the anchor.
+function frameItems(f, anchor, mirror) {
+  let rows = f.rows.map((r) => r.replace(/\s+$/, ''));
+  while (rows.length && !rows[rows.length - 1]) rows.pop();
+  while (rows.length && !rows[0]) rows.shift();
+  if (!rows.length) throw new Error(f.name + ': empty');
+  if (rows.length > CANVAS_ROWS) throw new Error(f.name + ': taller than ' + CANVAS_ROWS + ' rows');
+  if (mirror) {
+    rows = rows.map((r) => [...r.padEnd(f.w)].reverse().join('').replace(/\s+$/, ''));
+    anchor = f.w - 1 - anchor;
+  }
+  const left = Math.min(...rows.filter((r) => r).map((r) => r.length - r.trimStart().length));
+  const items = [String(CANVAS_ROWS - rows.length + 1), String(rows.length), String(left - anchor)];
+  for (const r of rows) {
     const lead = r ? r.length - r.trimStart().length - left : 0;
     if (lead > 61) throw new Error(f.name + ': too many leading spaces');
     const text = String.fromCharCode(65 + lead) + [...r.trimStart()].map((c) => {
@@ -101,7 +93,8 @@ function pack() {
   const entries = [];      // per frame: first DATA line
   const clipFrames = [];   // per clip: list of frame numbers (0-based, global)
   let ln = DATA_LINE;
-  for (const [file, clip] of CLIPS) {
+  const all = CLIPS.map((c) => [...c, false]).concat(MIRRORED ? CLIPS.map((c) => [...c, true]) : []);
+  for (const [file, clip, anchor, mirror] of all) {
     const sheet = sheets[file] || (sheets[file] = loadSheet(file));
     const names = [...sheet.keys()].filter((n) => n.replace(/-\d+$/, '') === clip);
     if (!names.length) throw new Error('no frames for ' + clip);
@@ -110,7 +103,7 @@ function pack() {
       list.push(entries.length);
       entries.push(ln);
       let line = '';
-      for (const item of frameItems(sheet.get(name), CANVAS[file])) {
+      for (const item of frameItems(sheet.get(name), anchor, mirror)) {
         const head = ln + ' DATA ';
         if (line && (head + line + ',' + item).length > MAX_LINE) {
           dataLines.push(head + line);
@@ -124,8 +117,8 @@ function pack() {
     });
     clipFrames.push(list);
   }
-  if (CLIPS.length > 99) throw new Error('too many clips');
-  out.push(TABLE_LINE + ' ON A9 GOTO ' + CLIPS.map((c, i) => CLIP_LINE + i + 1).join(','));
+  if (all.length > 99) throw new Error('too many clips');
+  out.push(TABLE_LINE + ' ON A9 GOTO ' + all.map((c, i) => CLIP_LINE + i + 1).join(','));
   clipFrames.forEach((list, i) => {
     out.push((CLIP_LINE + i + 1) + ' ON F9 GOTO ' + list.map((k) => ENTRY_LINE + 2 * k).join(','));
   });
@@ -140,8 +133,8 @@ function pack() {
   fs.mkdirSync(GAME(''), { recursive: true });
   fs.writeFileSync(GAME('ART.BAS'), out.join('\r\n') + '\r\n');
   const bytes = fs.statSync(GAME('ART.BAS')).size;
-  console.log(`ART.BAS: ${entries.length} frames in ${CLIPS.length} clips, ${dataLines.length} DATA lines, ${bytes} bytes`);
-  CLIPS.forEach(([f, c], i) => console.log(`  clip ${i + 1} ${f} ${c}: ${clipFrames[i].length} frames`));
+  console.log(`ART.BAS: ${entries.length} frames in ${all.length} clips, ${dataLines.length} DATA lines, ${bytes} bytes`);
+  all.forEach(([f, c, , m], i) => console.log(`  clip ${i + 1} ${f} ${c}${m ? ' mirrored' : ''}: ${clipFrames[i].length} frames`));
 }
 
 function numbered(file) {
@@ -175,19 +168,23 @@ function seeded(seed) {
   return () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) / 16777216; };
 }
 
-// The fixed keys of the check run: frame number -> key. Starts the game,
-// holds D for a while, jumps and cuts again and again (both cases, and an
-// unused key).
-function scriptKey(i) {
-  if (i === 2) return ' ';
-  const k = i % 97;
-  if (k === 10) return 'w';
-  if (k === 30 || k === 31) return 'u';
-  if (k === 45) return 'U';
-  if (k === 60) return 'W';
-  if (k === 70) return 'a';
-  if (k === 90) return ' ';
-  return i % 3 ? 'd' : '';
+// The fixed keys of the check run: frame number -> the keys held in that
+// frame (the shell sends every held key once a frame). Starts the game, runs
+// right and left, jumps (twice in the air too), strikes, dashes and drops, in
+// both cases and with an unused key.
+function scriptKeys(i) {
+  if (i === 2) return [' '];
+  if (i < 4) return [];
+  const k = i % 120;
+  const keys = [];
+  keys.push(k < 70 ? 'd' : k < 100 ? 'A' : 'd');
+  if (k % 16 < 5) keys.push(k % 32 < 16 ? 'w' : ' ');
+  if (k % 16 === 9 || k % 16 === 10) keys.push('W');
+  if (k % 10 === 3) keys.push(k % 20 === 3 ? 'u' : 'U');
+  if (k % 25 === 7) keys.push('j');
+  if (k === 110) keys.push('s');
+  if (k === 50) keys.push('k');
+  return keys;
 }
 
 function check() {
@@ -195,13 +192,12 @@ function check() {
   const src = fs.readFileSync(file, 'utf8');
   const fails = [];
   const bytes = Buffer.byteLength(src);
-  console.log(`size: ${bytes} bytes`);
+  console.log(`size: ${bytes} bytes (no limit since the 240x50 turn; reported only)`);
   const m = B.create(src, { strict: true, random: seeded(1) });
   console.log('strict compile: ok');
   const counts = [];
   for (let i = 0; i < BUDGET.frames; i++) {
-    const key = scriptKey(i);
-    if (key) m.press(key);
+    for (const key of scriptKeys(i)) m.press(key);
     let r;
     do r = m.run(1e6); while (r === 'budget' && counts.length < 1e6);
     if (r === 'done') { fails.push('program ended at frame ' + i); break; }

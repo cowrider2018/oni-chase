@@ -19,12 +19,12 @@
 <script>
   /*
    * The jam shell for game/GAME.BAS (docs/architecture.md, "Jam 版外殼"):
-   * a 240x50 screen of 1:2.4 cells, sized to whatever the frames are.
+   * a 160x50 screen of 1:2.4 cells, sized to whatever the frames are.
    * It only shows the frames, keeps the beat and sends keys; every game rule
    * is in GAME.BAS.
    */
-  const ASPECT = 2.4, FPS = 12;
-  let COLS = 240, ROWS = 50;           // follows the frames GAME.BAS prints (WIDTH 240, 50)
+  const ASPECT = 2.4, FPS = 24;
+  let COLS = 160, ROWS = 50;           // follows the frames GAME.BAS prints (WIDTH 160, 50)
   const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
   const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
   const TEXT_INK = '#47452a';
@@ -72,28 +72,30 @@
     }
   }
 
-  // Keys: presses queue (up to 15, no browser auto-repeat); each frame sends
-  // at most one, the queue first, else the last pressed key still held.
-  // Releases send nothing.
-  const queue = [], held = [];
+  // Keys: each frame sends every key held down once, in the order they were
+  // pressed, plus any key pressed and let go since the last frame (a quick
+  // tap still counts). The game reads the whole buffer each frame, so it sees
+  // which keys are down and can tell a new press (down now, not last frame)
+  // and a let-go (not down now). Never more than the 15-key buffer.
+  const held = [], tapped = [];
   addEventListener('keydown', (e) => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : '';
     if (!KEYS.has(k)) return;
     e.preventDefault();
-    if (e.repeat) return;
-    if (queue.length < QUEUE) queue.push(e.key);
-    const i = held.indexOf(k);
-    if (i >= 0) held.splice(i, 1);
+    if (e.repeat || held.includes(k)) return;
     held.push(k);
+    if (!tapped.includes(k)) tapped.push(k);
   });
   addEventListener('keyup', (e) => {
     const i = held.indexOf(e.key.toLowerCase());
     if (i >= 0) held.splice(i, 1);
   });
   addEventListener('blur', () => { held.length = 0; });
-  function nextKey() {
-    if (queue.length) return queue.shift();
-    return held.length ? held[held.length - 1] : '';
+  function frameKeys() {
+    const keys = held.slice();
+    for (const k of tapped) if (!keys.includes(k)) keys.push(k);
+    tapped.length = 0;
+    return keys.slice(0, QUEUE);
   }
 
   function showError(e) { document.getElementById('err').textContent = String(e.message || e); }
@@ -106,8 +108,7 @@
       let due = performance.now();
       function tick() {
         try {
-          const key = nextKey();
-          if (key) m.press(key);
+          for (const key of frameKeys()) m.press(key);
           let r;
           do r = m.run(200000); while (r === 'budget');
           if (r === 'done') return;

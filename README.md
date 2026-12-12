@@ -1,15 +1,15 @@
 # BASIC 武士追鬼
 
-一個寫成 BASIC 程式的遊戲（GW-BASIC 風格，加上 240×50 的大畫面），參加 itch.io 的 **Jam for All BASIC Dialects #8**（2026-12-31 16:00 截止，主題 Chasing）。
+一個寫成 BASIC 程式的遊戲（GW-BASIC 風格，加上 160×50 的大畫面），參加 itch.io 的 **Jam for All BASIC Dialects #8**（2026-12-31 16:00 截止）。主題是追趕、彈跳、點＋線：武士往上跳平台，追一隻在上方逃跑、一路丟彈跳滾木的鬼。
 
 ## 從這裡開始
 
 依序讀：
 
-1. **[TODOS.md](TODOS.md) 最上面的階段**：現在要做出什麼、做到什麼程度算完成、步驟順序。M1（2D 追逐可試玩）已完成，接著改成 240×50 的大畫面（TODOS「進行中」），再來是 M2。
+1. **[TODOS.md](TODOS.md) 最上面的階段**：現在要做出什麼、做到什麼程度算完成、步驟順序。2026-12-13 起改成純 2D、160×50、往上爬的平台動作遊戲，第一版已做好，待試玩。
 2. **[docs/architecture.md](docs/architecture.md)**：
    - 「不變式」和「`GAME.BAS` 合約」：能用哪些語法，預算多少。
-   - 「Jam 版方向」：已定的玩法。
+   - 「Jam 版方向」：已定的玩法和暫定值。
    - 「Jam 版外殼」：網頁外殼可以做什麼、不能做什麼。
 3. **[docs/philosophy.md](docs/philosophy.md)**：為什麼這樣設計。遇到取捨時，用它的「自洽檢查」判斷。
 4. 要動美術時，再讀 **[docs/silhouette-to-text.md](docs/silhouette-to-text.md)**：Blender 拍剪影、轉成字元圖的流程。
@@ -35,9 +35,9 @@
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check` |
 | `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
-| `art/hero2d50.txt`、`art/oni2d50.txt` | 2D 追逐用的側面字元圖（240×50 畫面；`hero2d.txt`、`oni2d.txt` 是舊的 80×25 版） |
-| `art/hero80x6.txt`、`art/oni80x6.txt` | 一對一用的背面／正面字元圖（打包進 `ART.BAS`；`hero80.txt`、`oni80*.txt` 等是較早的版本） |
-| `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`（舊的 `ANIM.BAS` 展示在 `web/anim.html`） |
+| `art/hero2d.txt`、`art/oni2d.txt` | 遊戲用的側面字元圖（舊的 80×25 版，在 160×50 上剛好是平台遊戲的大小；`pack` 會另外產生鏡像） |
+| `art/hero2d50.txt`、`art/oni2d50.txt`、`art/hero80x6.txt`、`art/oni80x6.txt` | 240×50 時期的側面圖和一對一的圖，現在不打包 |
+| `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格（舊的 `ANIM.BAS` 展示在 `web/anim.html`） |
 | `web/scene.js`、`web/play*.html`、`web/keys.js` | JS 原型：3D 路和單挑的規則參考，jam 版不會用，最後會移除 |
 | `docs/` | 理念、規格、美術管線 |
 
