@@ -6,7 +6,7 @@
 40 KEY OFF
 50 CLS
 60 DIM V$(50), K(9), M(9), W1(3), W2(3)
-70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4), L7(4), L8(4)
+70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4), L7(4), L8(4), L9(4)
 80 DIM P1(6), P2(6), P3(6), N1(3), N2(3), N3(3), N4(3), N5(3)
 90 LET B$ = ""
 100 LET E$ = ""
@@ -17,7 +17,12 @@
 150 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
 165 LET G9 = 1
-170 LET W = 1
+166 REM rows between ledges, the jump's speed (about 10.5 rows high) and the
+167 REM fall per tick for the hero and the logs alike
+168 LET D9 = 7
+169 LET J8 = 2.57
+170 LET F7 = .28
+172 LET W = 1
 180 GOSUB 300
 190 GOTO 400
 300 REM ---- start a chase: the hero on the ground, the oni three ledges up
@@ -26,7 +31,6 @@
 314 LET U = 0
 316 LET V = 0
 318 LET G = 1
-320 LET J1 = 1
 322 LET F1 = 1
 324 LET A = 0
 326 LET A1 = 0
@@ -36,9 +40,9 @@
 334 LET C1 = 48
 336 LET O5 = 3
 338 LET N9 = O5
-340 GOSUB 1900
+340 GOSUB 1800
 342 LET O1 = INT((W1(W3) + W2(W3)) / 2)
-344 LET O2 = 12 * O5
+344 LET O2 = D9 * O5
 346 LET O3 = -1
 348 LET O4 = 0
 350 LET O6 = 0
@@ -123,7 +127,7 @@
 1082 LET U = U * .85
 1084 IF A1 < 10 THEN 1200
 1086 LET A = 0
-1100 REM ---- A / D run, W or space jumps (once more in the air), S drops
+1100 REM ---- A / D run, W or space jumps (from the ground only), S drops
 1102 REM through a ledge, U strikes the boxed log, J dashes to the marked point
 1110 LET Z = 1.6 * (K(2) - K(1))
 1112 LET U = U + (Z - U) * .5
@@ -131,15 +135,9 @@
 1116 LET F1 = K(2) - K(1)
 1120 IF K(3) = 0 THEN 1150
 1122 IF M(3) = 1 THEN 1160
-1124 IF G > 0 THEN 1140
-1126 IF J1 = 0 THEN 1160
-1128 LET J1 = J1 - 1
-1130 LET V = 2.4
-1131 LET J9 = 1
-1132 GOTO 1160
-1140 LET V = 2.7
+1124 IF G = 0 THEN 1160
+1140 LET V = J8
 1142 LET G = 0
-1144 LET J1 = 1
 1145 LET J9 = 1
 1146 GOTO 1160
 1150 REM let go of the jump while rising: a short hop
@@ -185,8 +183,8 @@
 1226 LET R = 0
 1228 LET Z4 = X
 1230 IF G = 2 THEN 1260
-1232 LET N9 = INT(Y / 12 + .5)
-1234 GOSUB 1900
+1232 LET N9 = INT(Y / D9 + .5)
+1234 GOSUB 1800
 1236 GOSUB 1950
 1238 IF Z = 1 THEN 1490
 1240 LET G = 0
@@ -198,7 +196,7 @@
 1266 LET Y = Z
 1268 GOTO 1490
 1300 REM in the air: fall, and land on a ledge or a sword line crossed
-1302 LET V = V - .28
+1302 LET V = V - F7
 1304 IF V >= -3 THEN 1310
 1306 LET V = -3
 1310 LET Z2 = Y
@@ -206,15 +204,14 @@
 1314 IF V > 0 THEN 1490
 1316 IF D1 > 0 THEN 1490
 1318 LET Z4 = X
-1320 LET N9 = INT(Z2 / 12)
-1322 IF Y > 12 * N9 THEN 1340
-1324 GOSUB 1900
+1320 LET N9 = INT(Z2 / D9)
+1322 IF Y > D9 * N9 THEN 1340
+1324 GOSUB 1800
 1326 GOSUB 1950
 1328 IF Z = 0 THEN 1340
-1330 LET Y = 12 * N9
+1330 LET Y = D9 * N9
 1332 LET V = 0
 1334 LET G = 1
-1336 LET J1 = 1
 1338 GOTO 1490
 1340 FOR Z1 = 1 TO 3
 1342 GOSUB 1980
@@ -225,7 +222,6 @@
 1352 LET V = 0
 1354 LET G = 2
 1356 LET G1 = Z1
-1358 LET J1 = 1
 1360 NEXT Z1
 1490 RETURN
 1600 REM ---- the blow knocks the locked log away in a straight line
@@ -272,30 +268,40 @@
 1722 LET V = 1
 1723 LET J9 = 0
 1724 LET G = 0
-1726 LET J1 = 1
 1730 RETURN
-1900 REM ---- the ledges on level N9 (world row 12 * N9): W3 of them, W1() to
-1902 REM W2(); level 0 is the ground. One per third of the width; one third
-1904 REM may be empty. Small whole numbers only, so it comes out the same anywhere.
-1906 IF N9 > 0 THEN 1912
-1908 LET W3 = 1
-1909 LET W1(1) = 1
-1910 LET W2(1) = 160
-1911 RETURN
-1912 LET W3 = 0
-1914 FOR Z5 = 0 TO 2
-1916 LET Z6 = N9 * 73 + Z5 * 151 + 13
-1918 LET Z6 = Z6 - INT(Z6 / 1009) * 1009
-1920 LET Z7 = Z6 * Z6 + 31
-1922 LET Z7 = Z7 - INT(Z7 / 1009) * 1009
-1924 IF Z5 <> N9 - INT(N9 / 3) * 3 THEN 1930
-1926 IF Z7 - INT(Z7 / 4) * 4 = 0 THEN 1940
-1930 LET W3 = W3 + 1
-1932 LET Z8 = 14 + Z6 - INT(Z6 / 17) * 17
-1934 LET W1(W3) = 1 + 53 * Z5 + Z7 - INT(Z7 / (54 - Z8)) * (54 - Z8)
-1936 LET W2(W3) = W1(W3) + Z8 - 1
-1940 NEXT Z5
-1942 RETURN
+1800 REM ---- the ledges on level N9 (world row D9 * N9): W3 pieces, W1() to W2().
+1802 REM Level 0 is the ground. Each level above is 20 cells of 8 columns with one
+1804 REM gap of 6 cells (30%) that may wrap round the sides; whatever touches a
+1806 REM side, ledge or gap, is at least 3 cells (15%). Small whole numbers only.
+1810 IF N9 > 0 THEN 1820
+1812 LET W3 = 1
+1814 LET W1(1) = 1
+1816 LET W2(1) = 160
+1818 RETURN
+1820 LET Z6 = N9 * 73 + 13
+1822 LET Z6 = Z6 - INT(Z6 / 1009) * 1009
+1824 LET Z7 = Z6 * Z6 + 31
+1826 LET Z7 = Z7 - INT(Z7 / 1009) * 1009
+1828 REM the gap starts at cell 0, 3 to 11, 14 or 17 (12 choices)
+1830 LET Z8 = Z7 - INT(Z7 / 12) * 12
+1832 LET Z5 = Z8 + 2
+1834 IF Z8 > 0 THEN 1838
+1836 LET Z5 = 0
+1838 IF Z8 < 10 THEN 1842
+1840 LET Z5 = 14 + 3 * (Z8 - 10)
+1842 REM the ledge: the 14 cells after the gap, cut in two where it wraps
+1844 LET Z5 = Z5 + 6
+1846 IF Z5 < 20 THEN 1850
+1848 LET Z5 = Z5 - 20
+1850 LET W3 = 1
+1852 LET W1(1) = 8 * Z5 + 1
+1854 LET W2(1) = 8 * Z5 + 112
+1856 IF W2(1) <= 160 THEN 1866
+1858 LET W3 = 2
+1860 LET W1(2) = 1
+1862 LET W2(2) = W2(1) - 160
+1864 LET W2(1) = 160
+1866 RETURN
 1950 REM ---- Z = 1 when column Z4 is over one of the ledges W1() to W2()
 1952 LET Z = 0
 1954 FOR Z5 = 1 TO W3
@@ -356,12 +362,12 @@
 2406 IF O2 - Y > 36 THEN 2410
 2408 LET Q6 = O5 + 2
 2410 LET N9 = Q6
-2412 GOSUB 1900
+2412 GOSUB 1800
 2414 LET Z1 = 1 + INT(RND * W3)
 2416 LET Q3 = W1(Z1) + 2 + INT(RND * (W2(Z1) - W1(Z1) - 3))
 2418 LET Q1 = O1
 2420 LET Q2 = O2
-2422 LET Q4 = 12 * Q6
+2422 LET Q4 = D9 * Q6
 2424 LET Q5 = 20
 2426 LET O3 = SGN(Q3 - Q1 + .1)
 2428 LET O = 3
@@ -373,13 +379,15 @@
 2486 LET T = 18 + INT(RND * 24)
 2488 RETURN
 2500 REM ---- the logs: L5 0 none, 1 bouncing, 2 knocked flying. L1 the middle
-2502 REM of its foot, L2 the row under it, L3 and L4 its speed, L6 its age
+2502 REM of its foot, L2 the row under it, L3 and L4 its speed, L6 its age; it
+2503 REM bounces one jump high off each ledge and then falls through every level
 2504 FOR I = 1 TO 4
+2505 REM from that one up (L9 is the lowest level it has bounced off)
 2506 ON L5(I) + 1 GOTO 2590, 2510, 2560
 2510 LET L6(I) = L6(I) + 1
-2512 LET L4(I) = L4(I) - .2
-2514 IF L4(I) >= -2.5 THEN 2518
-2516 LET L4(I) = -2.5
+2512 LET L4(I) = L4(I) - F7
+2514 IF L4(I) >= -3 THEN 2518
+2516 LET L4(I) = -3
 2518 LET L1(I) = L1(I) + L3(I)
 2520 IF L1(I) >= 3 THEN 2524
 2522 LET L3(I) = ABS(L3(I))
@@ -388,14 +396,17 @@
 2528 LET Z2 = L2(I)
 2530 LET L2(I) = L2(I) + L4(I)
 2532 IF L4(I) > 0 THEN 2550
+2533 IF Z2 < 0 THEN 2546
 2534 LET Z4 = L1(I)
-2536 LET N9 = INT(Z2 / 12)
-2538 IF L2(I) > 12 * N9 THEN 2546
-2540 GOSUB 1900
-2542 GOSUB 1950
-2543 IF Z = 0 THEN 2546
-2544 LET L2(I) = 12 * N9
-2545 GOSUB 2580
+2535 LET N9 = INT(Z2 / D9)
+2536 IF N9 >= L9(I) THEN 2546
+2537 IF L2(I) > D9 * N9 THEN 2546
+2538 GOSUB 1800
+2539 GOSUB 1950
+2540 IF Z = 0 THEN 2546
+2541 LET L9(I) = N9
+2542 LET Z = D9 * N9
+2543 GOSUB 2580
 2546 FOR Z1 = 1 TO 3
 2547 GOSUB 1980
 2548 GOSUB 2800
@@ -421,10 +432,9 @@
 2575 IF L2(I) > C1 + 60 THEN 2578
 2576 GOTO 2590
 2578 LET L5(I) = 0
-2580 REM ---- bounce back up at 75%, but always at least about 5 rows high
-2581 LET L4(I) = -L4(I) * .75
-2582 IF L4(I) >= 1.4 THEN 2584
-2583 LET L4(I) = 1.4
+2580 REM ---- log I bounces off a floor at height Z, as high as a jump
+2581 LET L2(I) = Z
+2582 LET L4(I) = J8
 2584 RETURN
 2590 NEXT I
 2592 RETURN
@@ -447,6 +457,7 @@
 2630 LET L4(Z2) = .8
 2632 LET L5(Z2) = 1
 2634 LET L6(Z2) = 0
+2636 LET L9(Z2) = O5 + 1
 2640 RETURN
 2650 REM ---- a point where the hop tops out, for 10 seconds
 2652 LET P4 = P4 + 1
@@ -499,8 +510,7 @@
 2804 IF L4(I) > 0 THEN 2810
 2806 IF Z2 < Z THEN 2810
 2807 IF L2(I) > Z THEN 2810
-2808 LET L2(I) = Z
-2809 GOSUB 2580
+2808 GOSUB 2580
 2810 RETURN
 2850 REM ---- bouncing log I meets the hero: stamped on from above (a spring
 2852 REM up), or a hit (knocked back, 1.5 seconds blinking and safe)
@@ -513,7 +523,6 @@
 2866 IF Y < L2(I) + 1 THEN 2880
 2868 LET V = 3.2
 2870 LET G = 0
-2872 LET J1 = 1
 2873 LET J9 = 0
 2874 LET L4(I) = -1.5
 2876 RETURN
@@ -541,7 +550,7 @@
 2958 RETURN
 2990 RETURN
 4000 REM ---- draw. The camera keeps the hero's feet near screen row 34;
-4002 REM screen row J shows world row C1 - J + 2, and every 12th row has ledges
+4002 REM screen row J shows world row C1 - J + 2, and every D9th row has ledges
 4010 LET Z = INT(Y) + 32 - C1
 4012 LET C1 = C1 + SGN(Z) * INT((ABS(Z) + 1) / 2)
 4014 IF C1 >= 48 THEN 4020
@@ -549,9 +558,9 @@
 4020 FOR J = 2 TO 50
 4022 LET V$(J) = B$
 4024 LET Z1 = C1 - J + 2
-4026 IF Z1 - INT(Z1 / 12) * 12 <> 0 THEN 4040
-4028 LET N9 = Z1 / 12
-4030 GOSUB 1900
+4026 IF Z1 - INT(Z1 / D9) * D9 <> 0 THEN 4040
+4028 LET N9 = Z1 / D9
+4030 GOSUB 1800
 4032 FOR Z5 = 1 TO W3
 4034 LET V$(J) = LEFT$(V$(J), W1(Z5) - 1) + LEFT$(E$, W2(Z5) - W1(Z5) + 1) + MID$(V$(J), W2(Z5) + 1)
 4036 NEXT Z5
@@ -703,7 +712,7 @@
 4712 LET Z$ = " ^ ONI ^ "
 4714 GOSUB 6000
 4800 REM the status row, and the messages of the title and the end
-4802 LET Z = INT(Y / 12)
+4802 LET Z = INT(Y / D9)
 4804 GOSUB 6300
 4806 LET M$ = " ONI CHASE   |   YOU: LEDGE " + Z$
 4808 LET Z = O5
@@ -713,7 +722,7 @@
 4816 GOSUB 6300
 4818 LET M$ = M$ + "   STUNS " + Z$ + "   TIME "
 4820 GOSUB 6400
-4822 LET M$ = M$ + Z$ + "   |   A/D MOVE   W/SPACE JUMP (AGAIN IN AIR)   S DROP   U STRIKE BOXED LOG   J DASH TO (*)"
+4822 LET M$ = M$ + Z$ + "   |   A/D MOVE   W/SPACE JUMP   S DROP   U STRIKE BOXED LOG   J DASH TO (*)"
 4824 IF LEN(M$) >= 160 THEN 4828
 4826 LET M$ = M$ + LEFT$(B$, 160 - LEN(M$))
 4828 LET V$(1) = LEFT$(M$, 160)
