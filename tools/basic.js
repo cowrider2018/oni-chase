@@ -4,13 +4,13 @@
  * Dialect: a GW-BASIC subset, one statement per numbered line.
  *   LET  PRINT  GOTO  GOSUB  RETURN  IF..THEN <line>  ON..GOTO
  *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE [line]  DIM  REM  END  STOP
- *   WIDTH 40|80|240,50  KEY OFF  CLS  LOCATE row[,col]
+ *   WIDTH 40|80|160,50|240,50  KEY OFF  CLS  LOCATE row[,col]
  *   Numeric functions: INT ABS SGN SQR SIN COS TAN ATN EXP LOG RND
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
  *   Variables: a letter plus an optional digit (A, A1), with $ for strings.
  *
  * Output has two modes:
- *   - screen (default): a text screen of 25 rows (50 after WIDTH 240,50). `LOCATE 1,1` after
+ *   - screen (default): a text screen of 25 rows (50 after WIDTH 160,50). `LOCATE 1,1` after
  *     something was printed closes a frame; the host reads it with takeFrame().
  *   - teletype (opts.frameLines): finished lines are handed over in groups.
  * Input: the host calls press(ch); INKEY$ takes one key from a 15-key buffer.
@@ -24,7 +24,7 @@
 
   const KEY_BUFFER = 15, MAX_STR = 255, MAX_LINE = 255;
   // Screen sizes WIDTH accepts: columns -> allowed row counts (first is the default).
-  const SCREENS = { 40: [25], 80: [25], 240: [50] };
+  const SCREENS = { 40: [25], 80: [25], 160: [50], 240: [50] };
 
   function BasicError(line, msg) {
     const e = new Error((line != null ? 'LINE ' + line + ': ' : '') + msg);
@@ -355,8 +355,8 @@
         break;
       }
       case 'WIDTH': {
-        // WIDTH cols[,rows]: 40 and 80 as in GW-BASIC (25 rows); 240,50 is
-        // this engine's own large screen, which the original does not have.
+        // WIDTH cols[,rows]: 40 and 80 as in GW-BASIC (25 rows); 160,50 and 240,50 are
+        // this engine's own large screens, which the original does not have.
         const w = P.num();
         let h = SCREENS[w] ? SCREENS[w][0] : 0;
         if (P.isOp(',')) { P.p++; h = P.num(); }

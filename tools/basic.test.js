@@ -59,10 +59,10 @@ err('bad numeric DATA', '10 READ A\n20 DATA HELLO', /SYNTAX ERROR/);
 err('MID$ start 0', '10 LET A$ = MID$("AB",0,1)', /ILLEGAL FUNCTION CALL/);
 err('LOCATE 25 with keys on', '10 LOCATE 25,1', /ILLEGAL FUNCTION CALL/);
 err('WIDTH 60', '10 WIDTH 60', /ILLEGAL FUNCTION CALL/);
-err('WIDTH 240 needs 50 rows', '10 WIDTH 240, 25', /ILLEGAL FUNCTION CALL/);
-// the 240 x 50 screen: 50 rows of 240, and 239 chars on the last row do not scroll
-m = B.create(['10 WIDTH 240, 50', '20 KEY OFF', '30 LOCATE 1,1', '40 PRINT "TOP";', '50 LOCATE 50,1', '60 PRINT S$;', '70 LOCATE 1,1'].join('\n'));
-m.v['S$'] = 'x'.repeat(239); m.run(1e4); f = m.takeFrame();
-ok('240x50 screen', f.rows.length === 50 && f.rows[0].length === 240 && f.rows[0].startsWith('TOP') && f.rows[49].startsWith('xxx'));
+err('WIDTH 160 needs 50 rows', '10 WIDTH 160, 25', /ILLEGAL FUNCTION CALL/);
+// the 160 x 50 screen: 50 rows of 160, and 159 chars on the last row do not scroll
+m = B.create(['10 WIDTH 160, 50', '20 KEY OFF', '30 LOCATE 1,1', '40 PRINT "TOP";', '50 LOCATE 50,1', '60 PRINT S$;', '70 LOCATE 1,1'].join('\n'));
+m.v['S$'] = 'x'.repeat(159); m.run(1e4); f = m.takeFrame();
+ok('160x50 screen', f.rows.length === 50 && f.rows[0].length === 160 && f.rows[0].startsWith('TOP') && f.rows[49].startsWith('xxx'));
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exitCode = fails ? 1 : 0;
