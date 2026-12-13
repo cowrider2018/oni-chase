@@ -317,8 +317,8 @@
 1964 RETURN
 2000 REM ---- the oni stands on its ledge until the hero comes nearer than
 2001 REM INT(O7) levels below it (O7 starts at 3 and drops .5 with each stun).
-2002 REM If the hero is still that near 8 ticks later, it hops one level up and
-2003 REM throws a log at the top of the hop. O1, O2 where it is, O3 its facing,
+2002 REM If the hero is still that near 8 ticks later, it hops in one go up to
+2003 REM INT(O7) levels above the hero, throwing a log at the top of the hop. O1, O2 where it is, O3 its facing,
 2004 REM O5 its level, O6 ticks left reeling, O8 ticks left in the throwing
 2005 REM pose, O9 which way it threw, Q7 ticks the hero has been near, E ticks
 2006 REM into the hop (0 while it stands)
@@ -348,8 +348,9 @@
 2322 LET O5 = Q6
 2324 LET E = 0
 2390 RETURN
-2400 REM ---- a hop one level up, onto a random ledge there
-2404 LET Q6 = O5 + 1
+2400 REM ---- a hop up to the level INT(O7) above the hero's, onto a random
+2402 REM ledge there (always up: the hero is nearer than that)
+2404 LET Q6 = INT(Y / D9) + INT(O7)
 2418 LET N9 = Q6
 2420 GOSUB 1800
 2422 LET Z1 = 1 + INT(RND * W3)
