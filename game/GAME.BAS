@@ -231,38 +231,62 @@
 1684 LET D8 = Z2 / Z3
 1690 RETURN
 1800 REM ---- the ledges on level N9 (world row D9 * N9): W3 pieces, W1() to W2().
-1802 REM Level 0 is the ground. Each level above is 20 cells of 8 columns with one
-1804 REM gap of 6 cells (30%) that may wrap round the sides; whatever touches a
-1806 REM side, ledge or gap, is at least 3 cells (15%). Small whole numbers only.
-1810 IF N9 > 0 THEN 1820
-1812 LET W3 = 1
-1814 LET W1(1) = 1
-1816 LET W2(1) = 160
-1818 RETURN
-1820 LET Z6 = N9 * 73 + 13
-1822 LET Z6 = Z6 - INT(Z6 / 1009) * 1009
-1824 LET Z7 = Z6 * Z6 + 31
-1826 LET Z7 = Z7 - INT(Z7 / 1009) * 1009
-1828 REM the gap starts at cell 0, 3 to 11, 14 or 17 (12 choices)
-1830 LET Z8 = Z7 - INT(Z7 / 12) * 12
-1832 LET Z5 = Z8 + 2
-1834 IF Z8 > 0 THEN 1838
-1836 LET Z5 = 0
-1838 IF Z8 < 10 THEN 1842
-1840 LET Z5 = 14 + 3 * (Z8 - 10)
-1842 REM the ledge: the 14 cells after the gap, cut in two where it wraps
-1844 LET Z5 = Z5 + 6
-1846 IF Z5 < 20 THEN 1850
-1848 LET Z5 = Z5 - 20
-1850 LET W3 = 1
-1852 LET W1(1) = 8 * Z5 + 1
-1854 LET W2(1) = 8 * Z5 + 112
-1856 IF W2(1) <= 160 THEN 1866
-1858 LET W3 = 2
-1860 LET W1(2) = 1
-1862 LET W2(2) = W2(1) - 160
-1864 LET W2(1) = 160
-1866 RETURN
+1802 REM Level 0 is the ground. Each level above has one or two ledges of 3 to 6
+1804 REM cells, a cell being 8 columns (5% of the width). The first always holds
+1806 REM cell W8 of a path winding up the tower at most 2 cells a level (straight
+1808 REM between random cells every 8 levels), so the way up is never cut. The
+1810 REM second, on about half the levels, goes in the wider room beside it, a
+1812 REM cell or more away. Uses W4 to W9 only, and small whole numbers.
+1814 IF N9 > 0 THEN 1824
+1816 LET W3 = 1
+1818 LET W1(1) = 1
+1820 LET W2(1) = 160
+1822 RETURN
+1824 REM the path: cell W7 at level 8k, cell W8 at level 8k + 8, a line between
+1826 LET W4 = INT(N9 / 8)
+1828 LET W9 = W4 * 151 + 29
+1830 GOSUB 1940
+1832 LET W7 = 2 + W9 - INT(W9 / 16) * 16
+1834 LET W9 = W4 * 151 + 180
+1836 GOSUB 1940
+1838 LET W8 = 2 + W9 - INT(W9 / 16) * 16
+1840 LET W8 = W7 + INT((W8 - W7) * (N9 - 8 * W4) / 8 + .5)
+1842 REM the first ledge: W5 cells from cell W4, over cell W8 of the path
+1844 LET W9 = N9 * 73 + 13
+1846 GOSUB 1940
+1848 LET W5 = 3 + W9 - INT(W9 / 4) * 4
+1850 GOSUB 1940
+1852 LET W4 = W8 - (W9 - INT(W9 / W5) * W5)
+1854 IF W4 >= 0 THEN 1858
+1856 LET W4 = 0
+1858 IF W4 + W5 <= 20 THEN 1862
+1860 LET W4 = 20 - W5
+1862 LET W3 = 1
+1864 LET W1(1) = 8 * W4 + 1
+1866 LET W2(1) = 8 * (W4 + W5)
+1868 REM the second: W6 cells of room from cell W7, left or right of the first
+1870 GOSUB 1940
+1872 IF W9 - INT(W9 / 2) * 2 = 0 THEN 1910
+1874 LET W6 = W4 - 1
+1876 LET W7 = 0
+1878 IF 19 - W4 - W5 <= W6 THEN 1884
+1880 LET W6 = 19 - W4 - W5
+1882 LET W7 = W4 + W5 + 1
+1884 IF W6 < 3 THEN 1910
+1886 GOSUB 1940
+1888 LET W5 = 3 + W9 - INT(W9 / 4) * 4
+1890 IF W5 <= W6 THEN 1894
+1892 LET W5 = W6
+1894 GOSUB 1940
+1896 LET W7 = W7 + W9 - INT(W9 / (W6 - W5 + 1)) * (W6 - W5 + 1)
+1898 LET W3 = 2
+1900 LET W1(2) = 8 * W7 + 1
+1902 LET W2(2) = 8 * (W7 + W5)
+1910 RETURN
+1940 REM the next small random number W9 (0 to 1008), the same on any machine
+1942 LET W9 = W9 * 263 + 71
+1944 LET W9 = W9 - INT(W9 / 1009) * 1009
+1946 RETURN
 1950 REM ---- Z = 1 when column Z4 is over one of the ledges W1() to W2()
 1952 LET Z = 0
 1954 FOR Z5 = 1 TO W3
