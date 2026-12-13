@@ -49,6 +49,7 @@
 362 LET L5(I) = 0
 364 NEXT I
 376 LET L = 0
+378 LET T5 = 0
 380 LET S9 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
@@ -190,6 +191,12 @@
 1624 LET L5(A2) = 2
 1626 LET L7(A2) = L1(A2)
 1628 LET L8(A2) = L2(A2)
+1630 REM the cut: a line from the hero to the log, for 4 ticks
+1632 LET T1 = X
+1634 LET T2 = Y + 5
+1636 LET T3 = L1(A2)
+1638 LET T4 = L2(A2) + 1
+1639 LET T5 = 4
 1640 RETURN
 1650 REM ---- D7, D8: which way a blow sends log B9 (in column widths, length
 1652 REM 1): straight away from the hero, or at the oni if within 25 degrees
@@ -390,9 +397,11 @@
 2634 LET L6(Z2) = 0
 2636 LET L9(Z2) = O5 + 1
 2640 RETURN
-2700 REM ---- the lock (L): the nearest bouncing log within
+2700 REM ---- the cut fades; then the lock (L): the nearest bouncing log within
 2702 REM half the screen of the hero's middle (80 columns across, 25 rows up
 2703 REM or down)
+2704 IF T5 = 0 THEN 2722
+2706 LET T5 = T5 - 1
 2722 LET L = 0
 2724 LET Z3 = 99999
 2726 FOR I = 1 TO 4
@@ -462,7 +471,7 @@
 4034 LET V$(J) = LEFT$(V$(J), W1(Z5) - 1) + LEFT$(E$, W2(Z5) - W1(Z5) + 1) + MID$(V$(J), W2(Z5) + 1)
 4036 NEXT Z5
 4040 NEXT J
-4100 REM knocked logs' trails, the aim of the lock
+4100 REM knocked logs' trails, the aim of the lock, the cut
 4130 FOR I = 1 TO 4
 4132 IF L5(I) <> 2 THEN 4141
 4134 LET G5 = L7(I)
@@ -473,7 +482,7 @@
 4139 LET G9 = 2
 4140 GOSUB 6100
 4141 NEXT I
-4150 IF L = 0 THEN 4300
+4150 IF L = 0 THEN 4170
 4152 LET G5 = L1(L) + 4 * D7
 4154 LET G6 = L2(L) + 1 + 4 * D8 / 2.4
 4156 LET G7 = L1(L) + 40 * D7
@@ -481,6 +490,13 @@
 4160 LET G$ = "."
 4162 LET G9 = 3
 4164 GOSUB 6100
+4170 IF T5 = 0 THEN 4300
+4172 LET G5 = T1
+4174 LET G6 = T2
+4176 LET G7 = T3
+4178 LET G8 = T4
+4180 LET G$ = ""
+4182 GOSUB 6100
 4300 REM the logs, 4 wide and 2 high, turning as they go
 4302 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
