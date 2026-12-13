@@ -2,7 +2,7 @@
 /*
  * Tools for game/GAME.BAS (the utilitarian route).
  *
- *   node tools/cli.js pack    art/hero2d.txt, art/oni2d.txt (and their mirror images) -> game/ART.BAS
+ *   node tools/cli.js pack    art/tengu2d.txt + tengu2dl.txt, art/oni2d.txt (and its mirror image) -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *
@@ -18,14 +18,16 @@ const ROOT = path.join(__dirname, '..');
 const GAME = (f) => path.join(ROOT, 'game', f);
 
 // Clips in table order: the clip number is the position in this list (1-based).
-// Every frame is kept (drawn 12 a second). The side views face as drawn
-// (hero right, ONI-RUN and ONI-THROW right, ONI-CHARGE left); clips 8-14 are
-// clips 1-7 facing the other way. The anchor is the column (0-based, in the
+// Every frame is kept. The side views face as drawn (the tengu hero right,
+// ONI-RUN and ONI-THROW right, ONI-CHARGE left); clips 7-12 are clips 1-6
+// facing the other way: the tengu shot from its left, the oni mirrored. The anchor is the column (0-based, in the
 // sheet) that stands on the game's X: the middle of the feet. A clip may name a
 // second sheet and anchor shot from the other side, used for its other-way
 // clip as drawn; without one, the other way is the clip mirrored.
 const CLIPS = [
-  ['hero2d.txt', 'RUN', 16], ['hero2d.txt', 'JUMP', 16], ['hero2d.txt', 'SLASH-V', 16], ['hero2d.txt', 'SLASH-H', 16],
+  ['tengu2d.txt', 'TENGU-RUN', 14, 'tengu2dl.txt', 17],
+  ['tengu2d.txt', 'TENGU-HIT', 14, 'tengu2dl.txt', 17],
+  ['tengu2d.txt', 'TENGU-IAI', 14, 'tengu2dl.txt', 17],
   ['oni2d.txt', 'ONI-RUN', 24], ['oni2d.txt', 'ONI-THROW', 24], ['oni2d.txt', 'ONI-CHARGE', 21],
 ];
 const MIRRORED = true;

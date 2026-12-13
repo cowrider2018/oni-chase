@@ -155,10 +155,11 @@
 1169 LET D1 = 4
 1200 REM ---- move; walk off the end of a ledge and fall
 1210 LET X = X + U
-1212 IF X >= 3 THEN 1216
-1214 LET X = 3
-1216 IF X <= 158 THEN 1220
-1218 LET X = 158
+1202 REM the walls keep the hero's box (24 columns, 12 either side) on screen
+1212 IF X >= 13 THEN 1216
+1214 LET X = 13
+1216 IF X <= 148 THEN 1220
+1218 LET X = 148
 1220 IF G = 0 THEN 1300
 1222 LET R = R + 1
 1224 IF ABS(U) > .3 THEN 1228
@@ -469,9 +470,9 @@
 2850 REM ---- bouncing log I meets the hero: stamped on from above (a spring
 2852 REM up), or a hit (knocked back, 1.5 seconds blinking and safe)
 2854 IF L5(I) <> 1 THEN 2898
-2858 IF ABS(L1(I) - X) > 4 THEN 2898
+2858 IF ABS(L1(I) - X) > 12 THEN 2898
 2860 IF L2(I) + 2 < Y THEN 2898
-2862 IF L2(I) > Y + 9 THEN 2898
+2862 IF L2(I) > Y + 10 THEN 2898
 2864 IF V >= 0 THEN 2880
 2866 IF Y < L2(I) + 1 THEN 2880
 2868 LET V = 3.2
@@ -490,8 +491,8 @@
 2900 REM ---- caught: the hero touches the oni while it reels (any other time
 2901 REM it slips away)
 2902 IF O6 = 0 THEN 2990
-2903 IF ABS(O1 - X) > 8 THEN 2990
-2904 IF O2 > Y + 9 THEN 2990
+2903 IF ABS(O1 - X) > 16 THEN 2990
+2904 IF O2 > Y + 10 THEN 2990
 2906 IF O2 + 9 < Y THEN 2990
 2908 LET W = 2
 2910 LET Y9 = 36
@@ -593,21 +594,21 @@
 4404 IF O6 = 0 THEN 4410
 4406 IF O6 - INT(O6 / 4) * 4 < 1 THEN 4470
 4410 IF O8 = 0 THEN 4440
-4430 LET A9 = 6
+4430 LET A9 = 5
 4432 LET F9 = 7
 4434 IF O9 < 0 THEN 4460
-4436 LET A9 = 13
+4436 LET A9 = 11
 4438 GOTO 4460
 4440 IF E > 0 THEN 4450
-4441 LET A9 = 5
+4441 LET A9 = 4
 4442 LET F9 = INT(S9 / 2) - INT(S9 / 24) * 12 + 1
 4443 IF O3 > 0 THEN 4460
-4444 LET A9 = 12
+4444 LET A9 = 10
 4445 GOTO 4460
-4450 LET A9 = 7
+4450 LET A9 = 6
 4452 LET F9 = 10 + INT(5 * E / Q5)
 4454 IF O3 < 0 THEN 4460
-4456 LET A9 = A9 + 7
+4456 LET A9 = A9 + 6
 4460 LET Z6 = O1
 4462 LET Z7 = O2
 4464 GOSUB 6200
@@ -616,30 +617,34 @@
 4474 LET C = INT(O1 + .5) - 5
 4476 LET Z$ = MID$("*  .  *  .  *  .  ", 1 + INT(S9 / 3) - INT(S9 / 9) * 3, 11)
 4478 GOSUB 6000
-4500 REM the hero: stands, runs, leaps, strikes (SLASH-V), is hit (JUMP 10);
-4502 REM blinking while it is safe after a hit
+4500 REM the hero, the tengu: stands and runs (TENGU-RUN, a frame a tick),
+4501 REM in the air the run's flight frames 7, 8, 16; crouches on the hilt
+4502 REM while charging (TENGU-IAI 1), strikes (TENGU-IAI 5, 7-10), is hit
+4503 REM (TENGU-HIT 1-10); blinking while it is safe after a hit
 4504 IF H - INT(H / 2) * 2 = 1 THEN 4600
 4506 LET A9 = 1
 4508 LET F9 = 1
-4510 ON A + 1 GOTO 4520, 4540, 4560
+4510 ON A + 1 GOTO 4514, 4540, 4560
+4514 IF T9 = 0 THEN 4520
+4516 LET A9 = 3
+4518 GOTO 4570
 4520 IF G > 0 THEN 4532
-4522 LET A9 = 2
-4524 LET F9 = 6
+4524 LET F9 = 8
 4526 IF V < .5 THEN 4528
-4527 LET F9 = 4
+4527 LET F9 = 7
 4528 IF V > -.5 THEN 4570
-4529 LET F9 = 8
+4529 LET F9 = 16
 4530 GOTO 4570
 4532 IF R = 0 THEN 4570
-4534 LET F9 = INT(R / 2) - INT(R / 24) * 12 + 1
+4534 LET F9 = R - INT(R / 16) * 16 + 1
 4536 GOTO 4570
 4540 LET A9 = 3
-4542 LET F9 = 4 + A1
+4542 LET F9 = 4 + A1 + SGN(A1 - 1)
 4544 GOTO 4570
 4560 LET A9 = 2
-4562 LET F9 = 10
+4562 LET F9 = 1 + A1
 4570 IF F1 > 0 THEN 4580
-4572 LET A9 = A9 + 7
+4572 LET A9 = A9 + 6
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
