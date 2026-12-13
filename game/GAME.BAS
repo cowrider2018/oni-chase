@@ -17,10 +17,10 @@
 150 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
 165 LET G9 = 1
-166 REM rows between ledges, the jump's speed (about 10.5 rows high) and the
-167 REM fall per tick for the hero and the logs alike
-168 LET D9 = 7
-169 LET J8 = 2.57
+166 REM rows between ledges, the jump's speed (15 rows high) and the fall per
+167 REM tick for the hero and the logs alike
+168 LET D9 = 13
+169 LET J8 = 3.04
 170 LET F7 = .28
 172 LET W = 1
 180 GOSUB 300
@@ -356,12 +356,14 @@
 2320 IF E < Q5 THEN 2190
 2322 LET O5 = Q6
 2324 GOTO 2480
-2400 REM ---- start a hop two levels up, onto a random ledge there; with the
-2402 REM hero within 3 levels below (or above it), to 4 levels over the hero
-2404 LET Q6 = O5 + 2
-2406 IF O2 - Y > 3 * D9 THEN 2410
-2407 IF INT(Y / D9) + 4 <= Q6 THEN 2410
-2408 LET Q6 = INT(Y / D9) + 4
+2400 REM ---- start a hop to the first level at least 12 rows up, onto a random
+2402 REM ledge there; with the hero within 21 rows below (or above it), to the
+2403 REM first level at least 26 rows over the hero
+2404 LET Z = O2 + 12
+2405 IF O2 - Y > 21 THEN 2409
+2406 IF Y + 26 <= Z THEN 2409
+2407 LET Z = Y + 26
+2409 LET Q6 = -INT(-Z / D9)
 2410 LET N9 = Q6
 2412 GOSUB 1800
 2414 LET Z1 = 1 + INT(RND * W3)
@@ -369,7 +371,7 @@
 2418 LET Q1 = O1
 2420 LET Q2 = O2
 2422 LET Q4 = D9 * Q6
-2424 LET Q5 = 12 + 2 * (Q6 - O5)
+2424 LET Q5 = 12 + INT((Q4 - Q2) / 3.5)
 2426 LET O3 = SGN(Q3 - Q1 + .1)
 2428 LET O = 3
 2430 LET E = 0
