@@ -31,7 +31,8 @@ face right, the oni's leaping chop faces left), and art/hero2d50.txt and
 art/oni2d50.txt (the same side views for the 240x50 screen, RUN 20 cells tall),
 and art/tengu2d.txt and art/tengu2dl.txt (the tengu samurai's TENGU-RUN,
 TENGU-IAI and TENGU-HIT shot from its right and its left, all of them, sword
-swings included, 32 cells wide, cut at the ground).
+swings included, 32 cells wide, cut at the ground, each part's shade moved
+by a lighting pass in art/ref/anim/light/).
 Frames are named TAKE-01 ...
 A take written TAKE@view is loaded from that view instead of the sheet's.
 """
@@ -76,40 +77,44 @@ ONI = [
     ((250, 246, 231), 'l'),  # tusks
 ]
 # The tengu samurai (tengu_v5.blend): Workbench flat colours
-# of its materials. Dark cloth, plates and hair are @; the red face, nose, cape,
-# armour and scabbard #; the gold fittings *; blade and hilt +; skin :; the hat .
+# of its materials, each at the shade it starts from before the lighting pass
+# (LIGHT) moves it. Shades darkest to lightest: @ h m p o l. Spread over all
+# six and kept light, since the paper is light: only the hair, soles, gloves
+# and rivets start at @; the dark cloth and plates at h or m; the reds at p
+# (the face too, between the dark hair and the light hat); the gold, blade,
+# hilt, skin and hat at o.
 TENGU = [
     ((30, 28, 37), '@'),     # 0 hair
-    ((80, 34, 45), '@'),     # 1 kusazuri plates
-    ((89, 22, 29), '@'),     # 2 hakama, knee backs
-    ((63, 53, 63), '@'),     # 3 cape lining
-    ((56, 39, 60), '@'),     # 4 sode rims
-    ((89, 44, 53), '@'),     # 5 straps, knots
-    ((77, 56, 53), '@'),     # 6 hat underside
+    ((80, 34, 45), 'm'),     # 1 kusazuri plates
+    ((89, 22, 29), 'h'),     # 2 hakama, knee backs
+    ((63, 53, 63), 'h'),     # 3 cape lining
+    ((56, 39, 60), 'h'),     # 4 sode rims
+    ((89, 44, 53), 'm'),     # 5 straps, knots
+    ((77, 56, 53), 'm'),     # 6 hat underside
     ((45, 40, 55), '@'),     # 7 soles
-    ((69, 33, 48), '@'),     # 8 sode tops
+    ((69, 33, 48), 'm'),     # 8 sode tops
     ((44, 41, 48), '@'),     # 9 gloves
-    ((75, 53, 66), '@'),     # 10 knee guards
-    ((60, 45, 50), '@'),     # 11 collar
+    ((75, 53, 66), 'm'),     # 10 knee guards
+    ((60, 45, 50), 'h'),     # 11 collar
     ((48, 29, 34), '@'),     # 12 rivets
-    ((80, 85, 80), '@'),     # 13 moustache
-    ((206, 56, 60), 'h'),    # 14 face, nose
-    ((190, 45, 52), 'h'),    # 15 cape
-    ((184, 48, 56), 'h'),    # 16 sash
-    ((188, 48, 56), 'h'),    # 17 feet
-    ((170, 44, 53), 'h'),    # 18 bracers
-    ((139, 34, 38), 'h'),    # 19 chest plate
-    ((124, 36, 44), 'h'),    # 20 shins
-    ((150, 40, 45), 'h'),    # 21 scabbard
-    ((149, 56, 63), 'h'),    # 22 knee rivets
-    ((205, 160, 95), 'm'),   # 23 gold
-    ((115, 66, 33), 'm'),    # 24 collar gold
-    ((237, 149, 48), 'm'),   # 25 eyes
-    ((206, 212, 221), 'p'),  # 26 blade
-    ((231, 231, 231), 'p'),  # 27 hilt
-    ((200, 200, 190), 'p'),  # 28 fangs
+    ((80, 85, 80), 'h'),     # 13 moustache
+    ((206, 56, 60), 'p'),    # 14 face, nose
+    ((190, 45, 52), 'p'),    # 15 cape
+    ((184, 48, 56), 'p'),    # 16 sash
+    ((188, 48, 56), 'p'),    # 17 feet
+    ((170, 44, 53), 'p'),    # 18 bracers
+    ((139, 34, 38), 'm'),    # 19 chest plate
+    ((124, 36, 44), 'm'),    # 20 shins
+    ((150, 40, 45), 'm'),    # 21 scabbard
+    ((149, 56, 63), 'p'),    # 22 knee rivets
+    ((205, 160, 95), 'o'),   # 23 gold
+    ((115, 66, 33), 'p'),    # 24 collar gold
+    ((237, 149, 48), 'o'),   # 25 eyes
+    ((206, 212, 221), 'o'),  # 26 blade
+    ((231, 231, 231), 'o'),  # 27 hilt
+    ((200, 200, 190), 'o'),  # 28 fangs
     ((231, 155, 139), 'o'),  # 29 skin, ears
-    ((162, 104, 100), 'l'),  # 30 hat
+    ((162, 104, 100), 'o'),  # 30 hat
 ]
 # The thin blade claims a cell at 15% like the old hero's; the face and its long
 # nose at 30%, so the nose stays a line.
@@ -185,16 +190,31 @@ FPS = {'tengu2d.txt': 24, 'tengu2dl.txt': 24}
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
 REVERSED = {'SLASH-H'}
 ALPHA_MIN = 128
+# The shade chars, darkest to lightest.
+SHADES = '@hmpol'
+# Sheets shaded by a lighting pass: the same takes shot again from the same
+# cameras in Workbench Studio light, every surface one grey, into
+# art/ref/anim/light/. A pixel starts at its colour's shade in the palette and
+# moves one shade darker where that pass is darker than the first value
+# (surfaces turned from the light) and one lighter where it is brighter than
+# the second (surfaces facing it), so a part keeps its shade but shows its form.
+LIGHT_SRC = SRC / 'light'
+LIGHT = {'tengu2d.txt': (90, 150), 'tengu2dl.txt': (90, 150)}
 
 
-def load(take, view):
-    paths = sorted(SRC.glob(f'{take}_{view}_*.png'))
+def load(take, view, src=SRC):
+    paths = sorted(src.glob(f'{take}_{view}_*.png'))
     if not paths:
-        sys.exit(f'no frames for {take} {view} in {SRC}')
+        sys.exit(f'no frames for {take} {view} in {src}')
     if take in REVERSED:
         paths = paths[:1] + paths[:0:-1]
     imgs = [np.asarray(Image.open(p).convert('RGBA')) for p in paths]
     return [(im[..., :3].astype(float), im[..., 3] >= ALPHA_MIN) for im in imgs]
+
+
+def load_light(take, view):
+    """The lighting pass of a take: one grey per pixel (0-255)."""
+    return [rgb.mean(-1) for rgb, _ in load(take, view, LIGHT_SRC)]
 
 
 def bbox(masks):
@@ -243,9 +263,14 @@ def grid_for(takes, n, text, cell=None, fit=None, clip=False):
     return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0, y1
 
 
-def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, sq=1):
+def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, sq=1, light=None):
     """Sample one frame. With sq < 1 the picture is first flattened towards
     the ground row: an output row y shows source row ground - (ground - y) / sq.
+
+    `light` is (lighting pass, (dark, lit)) or None: with it every figure pixel
+    gets its palette shade moved by the lighting (see LIGHT), and a cell shows
+    the shade most of its figure pixels have (a claimed cell: most of the
+    claiming colour's pixels), not the shade of its most common colour.
 
     `mark` is a palette index (or None) drawn as markers, not sampled: its
     pixels count towards the figure but do not vote (a cell with no other
@@ -259,6 +284,13 @@ def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, s
     labels[mask] = np.argmin(((rgb[mask][:, None, :] - colours[None]) ** 2).sum(-1), axis=1)
     marked = labels == mark if mark is not None else np.zeros_like(mask)
     labels[marked] = -2
+    shade = None
+    if light is not None:
+        grey, (dark, lit) = light
+        base = np.array([SHADES.index(c) for _, c in palette])
+        shade = np.full((ih, iw), -1)
+        step = (grey[mask] > lit).astype(int) - (grey[mask] < dark).astype(int)
+        shade[mask] = np.clip(base[labels[mask]] + step, 0, len(SHADES) - 1)
     grid = []
     for gy in range(h):
         row = []
@@ -271,7 +303,11 @@ def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, s
             figure = np.count_nonzero(block != -1)
             claim = next((i for i, s in sorted(shares.items(), key=lambda kv: kv[1])
                           if np.count_nonzero(on == i) >= s * len(block)), None)
-            if claim is not None:
+            if shade is not None and (claim is not None or figure >= FIGURE_SHARE * len(block)):
+                tone = shade[ya:yb, xa:xb].ravel()
+                tone = tone[block == claim] if claim is not None else tone[block >= 0]
+                row.append(SHADES[int(np.bincount(tone).argmax())])
+            elif claim is not None:
                 row.append(palette[claim][1])
             elif figure >= FIGURE_SHARE * len(block):
                 row.append(palette[int(np.bincount(on).argmax()) if len(on) else 0][1])
@@ -332,13 +368,16 @@ def main():
             size += f', squashed to {sq:g} of its height'
         lines = [f'; GENERATED by tools/sil2art.py from art/ref/anim/*_{view}_*.png',
                  f'; {view} view, {FPS.get(out, 12)} fps, {size}', '']
-        for take, frames in takes:
-            for k, (rgb, mask) in enumerate(frames, 1):
+        for (take, frames), (_, v) in zip(takes, specs):
+            greys = load_light(take, v) if out in LIGHT else [None] * len(frames)
+            for k, ((rgb, mask), grey) in enumerate(zip(frames, greys), 1):
                 if clip:
                     mask = mask.copy()
                     mask[int(ground):] = False
+                light = (grey, LIGHT[out]) if grey is not None else None
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
-                lines += cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
+                lines += cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground, sq,
+                               light) + ['=END', '']
         path = ROOT / 'art' / out
         path.write_text('\n'.join(lines), encoding='utf-8')
         print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')

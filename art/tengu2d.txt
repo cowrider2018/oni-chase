@@ -2,866 +2,866 @@
 ; right view, 24 fps, 22.3 x 53.6 px per cell, every take 32 cells wide, cut at the ground
 
 =FRAME TENGU-RUN-01 32 13
-             hhhhhh
-         lllllllllllllll
-            m@@oo@@@@l
-          h@mm@mmhhhhhhhhhhhhh
-         hhoh@@@@@hhh
-        hhooooooo@hm
-      hh  h@@hhhhm@@pppp
-   hhh     hhhhhhhhmm
-  hh      @@@@@@@@@@h
-        m@@h@@@@@@@@
-        @hhhh@@@@hhh
-         @h    h@hh@@
+             oooopp
+         ooooooooooooooo
+            ohhoohh@@o
+          phhmmmoopppooooooopp
+         pp@mhhhhhppm
+        ppoollllohhp
+      oo  pppppppoh@lllo
+   ppo     oooooppmoo
+  pp      mmpmmpmmhhp
+        homppppphmhh
+        hopmmmmhhmhp
+         @m    ohpp@@
 =END
 
 =FRAME TENGU-RUN-02 32 13
-             hhhhhh
-         lllllllllllllll
-            @@@o@@@@@
-           @@@@mmhhhhhhhhhhhhh
-         h@@@@@@@hhhh
-        @@ ooooo@hmh
-     hh@   hhhhh@@@hppp
-   hh      hhhhhhhhmh
- hh      h@@@@@@@@@@h
-          @h@@@@@@@
-           @hhh@@@
-            @h@h@h@
+             oooopp
+         ooooooooooooooo
+            ohhoohh@@
+           hmmmooopppooooooopp
+         o@hhhhmhmppm
+        @@ ollophmph
+     oom   poppph@mhlll
+   pp      pooooppmpp
+ pp      pmmmmmppmmpp
+          hoppppphm
+           hopmmmh
+            @mmp@p@
 =END
 
 =FRAME TENGU-RUN-03 32 13
-             hhhhhh
-         lllllllllllllll
-            @@@o@@@@@
-          @@@@mmmhhhhhhhhhhhhh
-         @@@@@@@@hhhh
-       h@@ooooohhhmh
-     hh@  hhhhm@@hhhppp
-   h@@    hhhhhhhhhh
- h@     hh@@@@@@@@@@h
-          @@@@@@@@@@
-           h@hhhh@m
-           h@@@h
+             pooopp
+         ooooooooooooooo
+            @hoohhh@@
+          hmmmoooopppooooooopp
+         @@hhhmmmmppm
+       p@@ollohpmmop
+     pp@  pppooh@mmhlll
+   p@@    ppooooppmp
+ p@     ppmmmmmhpphhm
+          mmhppppphh
+           mhoppmmh
+           pm@@m
 =END
 
 =FRAME TENGU-RUN-04 32 13
-             hhhhhh
-         lllllllllllllll
-           m@@@o@@@@@
-          @@@@mmmhhhhhhhhhhhhh
-         @oo@@@@@hhhh
-       h@hhooohhhhmh@  m
-     hh@@ hhm@@hhhhhpp
-   h@@@   hhhhhhhhhh
- h@@   hhh@@@@@@@@@@@
-          @@@@@@@@@@@
-          hhh@@hhh@@
-         hhh@h @@h
+             mooopp
+         ooooooooooooooo
+           o@hoohhh@@
+          mmmmoooopppooooooopp
+         @lhhmmmmmppm
+       o@ollooppmmoh@  l
+     pp@@ ppoh@ppmmhll
+   p@@@   ppooooppmm
+ @@@   pppmpphmhpphhm
+          mphhppppphh
+          pmmhooommm
+         opp@p @@m
 =END
 
 =FRAME TENGU-RUN-05 32 13
-             hllllhl
-        lllllllllllllllll
-           mm@@o@@@@@h
-         @@@@@@mmhhhhhhhhhhhhh
-        hooo@@@@hhhhh
-       hhhhhohhhhhhh@@mm
-     h@@@ hm@@@hhhhhp
-   @@@@   hhhhhhhhh@
- h@@@mmhh@@@@@@@@@@@@
-         @@@@@@@@@h@@
-        hhhhh@@@@hhh
-        @@@@h     @@
+             ooooooo
+        ooooooooooooooooo
+           oohhohhh@@h
+         hmmmmmopopppooooooopp
+        oolohmmmpmmpm
+       oooooopppmmmhh@lo
+     p@@@ pp@@pppmmhl
+   @@@@   pppoooppph
+ @@@@loppmmpphmhmmphh
+         hmmhhhpppmmm
+        opmmh@hppoop
+        @@@@p     h@
 =END
 
 =FRAME TENGU-RUN-06 32 13
-            lllllllll
-        lllllllllllhlllll
-           mm@@oo@@@@hh
-         @@@@@@@mhhhhhhhhhhhhh
-        hhooo@@@hhhhh
-       h@hhh@@hhhhhh@@mm
-     @@@@ hh@@hh@hhhp
-   @@@@   @@hhhhhhh@
-  @@@mmhh@@@@@@@@@@@@
-        h@@@@@@@@hhhm@
-      @@hhhh@   h@@hhh
-        @@h
+            ooooooooo
+        ooooooooooooooooo
+           moohoohh@@oo
+         hhmmmmmmopppmoooooopp
+        ooloohmmpmmpm
+       m@ooohppppmmhh@oo
+     @@@@ pp@@pppmmho
+   @@@@   mppomoppph
+  @@@@pppmmpphppppphm
+        pmmmhhhppppmhm
+      h@pmmhh   oppoop
+        @@m
 =END
 
 =FRAME TENGU-RUN-07 32 13
-            lllllllll
-        lllllllllll@llllll
-           @mm@ooh@@@hhhhhhhh
-         @@@@@@@mhhhhhhhhhhhhh
-        hhooo@@hhhmhh
-       @@hhhm@hhhhhh@@mm
-     @@@@ hh@@hhh@hhp
-   @@@@   @@@@@@@@h@
-   @@mmhh@@@@@@@@@@@@
-      @@hh@@@@@@@hhhh
-      @@h@ h@    hh@hhh
+            ooooooooo
+        ooooooooooooooooop
+           moohoooh@@oooooooo
+         hhhmmmmmopppmppoooopp
+        ooloohmppmmpm
+       p@poohhpppmmhh@lo
+     @@@@ pp@@oppmmho
+   @@@@   mppmmhpphh
+   @@@oppmmpmhppppphm
+      @@ppmmhhhhpppmh
+      @@mm hh    oopoo@
       @@
 =END
 
 =FRAME TENGU-RUN-08 32 13
-             hlllllll
-        lllllllllllllllll
-            m@@oo@@@@h
-         @@@@@@@mhhhhhhhhhhhhh
-        h@ooo@@@hh@hh
-       h@hhhhohhhhhh@  m
-     h@@@ hhh@@@hhhhpp
-   h@@@   hh@@@@hhhh
-  @@@   hh@@@@@@@@@@@
-      m@@hh@@@@@@hhh@
-      @@hhhh@@  hhhhhhh
-                 @@
+             oooooooo
+        ooooooooooooooooo
+            oohoohh@@m
+         hhmmmmmmopppoooooooop
+        oollohhmmmmpm
+       p@ooooopppmmh@  l
+     p@@@ ppo@@@pmmhll
+   p@@@   pppmmoppmo
+  @@@   ppmphpppppphm
+      @@@ppmhhhhppmmm
+      @@pmmmhh  mpoooo@
+                 hh
 =END
 
 =FRAME TENGU-RUN-09 32 13
-             hhhhhh
-         lllllllllllllll
-            m@@o@@@@@l
-          @@@@@mmhhhhhhhhhhhhh
-         @@oo@@@@hhhh
-       h@@ooooo@hhmh
-     hh@  hhhhm@@hhhpppm
-   h@@     hhhhhhhhmp
-  @@      @@@@@@@@@@h
-       mh@h@@@@@@@@@
-        @@h@h@@hhhhh
-         @h    h@@@@@
+             oooopp
+         ooooooooooooooo
+            ohhoohh@@o
+          hmmmmooopppooooooopp
+         @@hohhmhmppm
+       p@@ollophpmop
+     pp@  ppppoh@mmhlllo
+   p@@     pooooppmpo
+  @@      mmhpppppmpp
+       ophphhhpmmmmm
+        @@pmmhhppmmp
+         @p    oo@oh@
 =END
 
 =FRAME TENGU-RUN-10 32 13
-             hhhhhh
-         lllllllllllllll
-            m@@o@@@@@
-           @@@@mmhhhhhhhhhhhhh
-         h@@@o@@@@hhh
-       hh@ ooooo@hmh
-     hh@   hhhhhm@@h ppp
-   hh      hhhhhhhhmm
- h@       @@@@@@@@@@h
-        mh@h@@@@@@@
-           @hhhhhh
-            @@@@@@@
+             oooopp
+         ooooooooooooooo
+            ohhoohh@@
+           hmmmooopppooooooopp
+         o@hhhhhhhppm
+       pp@ olllohmph
+     ppm   popppoh@h llo
+   pp      oooooppmpp
+ @@       mmpppppmmpp
+        ophohppmmmm
+           @ppppmm
+            @h@@@@@
 =END
 
 =FRAME TENGU-RUN-11 32 13
-             hhhhhh
-         lllllllllllllll
-            @@@o@@@@@
-          h@mm@mmhhhhhhhhhhhhh
-         hh@h@@@@@hhh
-        hhohooooo@@@
-      hh  h@@ohhhhm@@ ppm
-   hhh    hhhhhhhhhmmp
- hh       @@@@@@@@@@hh
-         m@@@@@@@@@@
-           hhhh@@@@
+             pooopp
+         ooooooooooooooo
+            @hhoohh@@
+          phopmooopppooooooopp
+         p@@mhhhhhppm
+        ppoollllohhh
+      oo  pppppoppo@@ loo
+   ppp    poooopppmooo
+ pp       mpppppmmhpop
+         ohhpmmmmmhh
+           pppmmmh@
            @@@@@
 =END
 
 =FRAME TENGU-RUN-12 32 13
-             hhhhhh
-         lllllllllllllll
-           m@@@oo@@@@
-          hmmmm@mhhhhhhhhhhhhh
-         hhhh@o@@@@hh
-       hhhohhooooo@@@
-      hhhhh@h@ohhhhm@@pp
-   hhhh   hhhhhhhhhmmm
- hhh      @@@@@@@@@@hh
-         m@@@@@@@@@@@
-          hhhh@hhh@@
-         @@@@@ @@h
+             oooopp
+         ooooooooooooooo
+           o@hhoo@h@@
+          phhppmoopppooooooopp
+         ppmmhhohhhpm
+       pppoppllllohh@
+      poopppppppoppo@@lo
+   pppo   pooooppmmmoo
+ ppp      pppppmm@mhhp
+         lhmmmmhm@mh@
+          pppmmpmhhh
+         @@@@@ @@p
 =END
 
 =FRAME TENGU-RUN-13 32 13
-             hlhhhhh
-        lllllllllllllllll
-           mm@@@o@@@@h
-         @hh@@mmmhhhhhhhhhhhhh
-         hhhhhooo@@hh
-       hhhohhhoooooh@@  m
-     hhhh@hhh@@ohhhhmppp
-   hhhh   hh@hhhhhh@mh
- hhhh    @@@@@@@@@@@@h
-         h@@@@@@@@@@@
-        @hhhh@@hhhhh
-        @@@@h     @@
+             ooooopo
+        ooooooooooooooooo
+           op@hoo@h@@o
+         hpphhppoopppooooooopp
+         ppmmplohhhpm
+       pppppppllloohh@  o
+     ppoomppppppppppoloo
+   pppo   pmmmoppmmhoo
+ pppo    ppppppmm@mhhp
+         ppmmmhh@mmhh
+        oppmmmhopmmp
+        @hh@p     @@
 =END
 
 =FRAME TENGU-RUN-14 32 13
-            lhllllhll
-        lllllllllllllllll
-           mm@@@o@@@@hh
-         @hh@@@@@@hhhhhhhhhhhh
-        hhhhhhooo@@@h
-       hhhhhhhooooohm@@mm
-     hhhh@hhhhh@hhhhmpp
-   hhhh   @@@@@hhhh@mh
-  hhh    @@@@@@@@@@@@h
-        hh@@@@@@@hhh@m
-      @hhhhh@   h@hhhh
-        @hh
+            ooooooooo
+        ooooooooooooooooo
+           oo@h@ooh@@@o
+         hpphhhhhhppppppoooppp
+        ppppmploomhhp
+       ppppppplllooph@@lo
+     ppoompooppppppmooo
+   pppo   pmmmpmpmmhoo
+  ppo    pppppmmmmmhhp
+        ppmmmhh@@mmmhh
+      hoopmmm   oppppp
+        @@m
 =END
 
 =FRAME TENGU-RUN-15 32 13
-            lllllllll
-         lllllllllllllllll
-           mm@m@o@@@@@hhhhhhh
-         @hhh@@@@@hhhhhhhhhhhh
-        hhhohhoooh@@h
-       hhhhhhhoooohh@@@pm
-     hhhh hhhhhhhhhmmp
-   hhhh   @@@@@hhhh@hh
-   hh    @@@@@@@@@@@@h
-      @hhhh@@@@@@@hh@
-      hh@h @@    h@h@hh
-      @h
+            ooooooooo
+         ooooooooooooooooo
+           ho@h@ooh@@@ooooooo
+         hppmhhhhhpppppppppppp
+        ppppmploomhhm
+       ppppppplllooph@@lo
+     ppoo pooopppppmoo
+   pppo   pmmmpmm@mmop
+   po    ppppppmm@mhhp
+      hoppmmmhh@@hmmh
+      opmm mm    opopop
+      @m
 =END
 
 =FRAME TENGU-RUN-16 32 13
-             hllhlhhl
-         llllllllllllllll
-            m@@@o@@@@@
-          hh@@@@mmhhhhhhhhhhhh
-         hhohoooo@@hh
-       hhhohhoooooh@@  mm
-     hhhh hhhhhhhhhm@pp
-   hhhh   hhhhhhhhhhmh
-  hhh     @@@@@@@@@@@
-       @hhh@@@@@@@@@m
-      @hh@h@@m  hhhh@hh
-                 @@
+             ooooopoo
+         oooooooooooooooo
+            o@hho@h@@@
+          pphhmmppppppoooooopp
+         ppomolohhhpm
+       ppppppllloooh@  lo
+     ppom popppppppo@oo
+   ppoo   poooooppmmop
+  ppo     pppppmmmhhh
+       hopppmmhhhmmhh
+      hpmmmmmh  mmmpmp@
+                 hh
 =END
 
 =FRAME TENGU-IAI-01 32 13
-            h@@@@@hll
-          @@@@@@@@@hh@@@@h
-           @m@@@@@@@o@@@@@@@
-          hhhhhhhh@@@m@@@@@@
-       hhhhhhhhhhhooo@@@@@hh
-   hhhhhhhhhhhhhh@@oooo@@@hhhh
-         @@@@hhhhhhhoooo
-        @@@@@@@@@@@@hhh  m
-          @@@@@@@@hhm@@p
-        h@h@@@@@@@@hhh@
+            hhhhhhooo
+          hhhhhhhhhmmmhhho
+           hoh@hhh@@p@@@mmhh
+          pooooooophmmmmmmmm
+       pppppppppmpllohmhm@pp
+   pppppppppppoommmoloohh@pppm
+         mmmmooopppmooop
+        hhhhppppmmhmppp  o
+          hhhhhhmmmmoo@@
+        ophhhhhhmhpoop@
 =END
 
 =FRAME TENGU-IAI-02 32 13
-               hh
-         lllllllllllhl
-       @@@@@@@@@o@@@@@@@@
-         mm@@@@@mm@hhhhhhhhhh
-        hhhhhhh@@@@@@@@  h
-       hhhhhhhhhooooo@@@
-     hhhhhhhhh@hh@oooo
-   hhhhhhhhhhhhhhhhhhhhpm
- hhhhhhhh@@@@@@@@@@@hmm@
-          @@@@@@@hhh@h
-        h@hhh@@@ @@hhh@
+               op
+         ooooooooooooo
+       hhhhh@hhoo@h@hhhhh
+         oo@@h@@pppppppppoppp
+        oooooopphmmmhmm  m
+       oooooopppllooohh@
+     ooooooooppppmlooo
+   oooooooooooooppmmpppoo
+ oooooooohhpppppmmmmmoo@
+          hpppphmmmmho
+        opommhh@ mpoop@
 =END
 
 =FRAME TENGU-IAI-03 32 13
-           hhhh
-        hllllllllllll   hh
-     lllllllll@@@@hhhhhhhh
-    h    @@@@ommmhh
-       hhh@@@@@@@@@@@
-      hhhhhhhhooooooo   m
-     hhhhhhhhhhhoooohhh@@
-    hhhhhhhhhhhhhhhhhmm@
-   hhhhhh@@@@@@@@@@@hh
-  hhhhhh @h@@@@@@@hh
- hhhhh  h@hhh@@@ @@hhh@
+           oopo
+        ooooooooooooo   op
+     ooolllloo@h@@oooooopp
+    o    @@@@oppppp
+       oop@@mmpmmmmm@
+      ooopomppooolloo   o
+     ooopooppppppooppppo@
+    ooopoopooooopmmmooo@
+   oooooophhmpppmmhmmp
+  oooooo pppppphmmmm
+ ooooo  opommhh@ mpoop@
 =END
 
 =FRAME TENGU-IAI-04 32 13
-           hhh
-       hhllllllhllll  hhhh
-      lllllll@@@@hhhhhhhh
-    ll   @@@ommmhhh
-       mmm@@@@@@@@@@@
-       hhhhhhoooooooo   m
-      hhhhohhhh@oooohhm@
-     hhhh  hhhhhh@hhpp
-    hhhhh @@@@@@@@@@@@
-  hhhhh  @@h@@@@@@hhh
- hhhh   h@hhh@@h@@@hhh@
+           opp
+       poooooooooooo  oopp
+      oollllohh@@oooooppm
+    oo   @@@ooppppm
+       oop@mmpppmpm@@
+       pppmmpoooollop   o
+      poppompppppoopppo@
+     oppo  oooooommmoo
+    ppoom phmmpppmmhmh
+  pppoo  pppppppmmmmp
+ pppp   opommhhmm@poop@
 =END
 
 =FRAME TENGU-IAI-05 32 13
-        lllllll@@@@ hhhh
-      lllll@@@@hhhhhhh
-    l@@@@@oohhhhhh
-   @   mmm@@@oooohm
-       @@@@oooooohh@@m
-      h@@@ooooooh@hhm pp
-      @@@  hhhhhh@hhh   pp
-    h@@@   @@@@@@@@@@@
-   h@@@  hh@@@@@@hhhhh
-  @@@@  h@hhh@@@@@@hhh@
+        ooooooohhhh ooop
+      ooooohhh@poooopp
+    ohhhhhoooooppm
+   h   opmmhhllloml
+       @mhhllllopppp@l
+      o@@@oppppppmmhm pp
+      @@@  pooooommmm   pp
+    pm@@   phmpppmmhmm
+   p@@@  ppppppp@mmmhp
+  @@@@  opomhhhmm@poop@
 =END
 
 =FRAME TENGU-IAI-06 32 13
-               l@@  hhh
-       hllhll@@@@hhhhhh
-     hllll@@@@hhhhhh
-    ll@@@oo@hhhhhh m
-   @@@@mmm@@@ooohhhm@
-       @@@@ooooohhhmp
-      h@@@ooooooh@hhpp
-      @@@@ hhhhhh@hhhp
-     @@@@  @@@@@@@@@@@@
-   h@@@@ hh@@@@@@hhhhh
-  @@@@  h@hhh@@@@@@hhh@
+               ohh  oop
+       oooooohhhhoooopm
+     ooooohhh@oooopm
+    oohhhoohoopppm l
+   hhhhopmmhhlloopoo@
+       @mmhllllopmmop
+      o@@@opoopppmmhpp
+      @@@@ pooooommmmp
+     m@@@  phmpppmmmmmh
+   p@@@@ pppmppp@mmmhp
+  @@@@  opomhhhmm@poop@
 =END
 
 =FRAME TENGU-IAI-07 32 13
-              l@@@ hhhh
-       hlhhll@@@@hhhhh
-     hlll@@@@@hhhhh
-     l@@oo@@@hhhh@@mppppppppp
-   l@@@@@@@@@oohhhmm
-    @  @@@ooooohhhhh
-      h@@@oohhhhh@hhh
-     h@@@@ hhhhhh@hhh
-    h@@@@  @@@@@@@@@@@@
-   h@@@@ hh@@@@@@hhhh
- h@@@@  h@hhh@@@@@@hhh@
+              ohhh oopm
+       ooooohhhhhooopm
+     pooohhhh@ooopp
+     ohhoommmoppph@looooooooo
+   ohhhhmm@mlllooopp
+    h  @@mlolloppmmh
+      o@@@oppppppmmhh
+     o@@@@ pooooommmm
+    o@@@@  phmpppmmmhmm
+   p@@@@ pppmppppmmmh
+ p@@@@  ohomhhhmm@poop@
 =END
 
 =FRAME TENGU-IAI-08 32 13
-              l@@@ hhh
-       hhhhl@@@@@hhhhppp
-     hlll@@@@@hhhhppp
-     l@@o@@@@hmmpp
-    @@@@@@omp@@mmhh
-   @@  @@@ooohhhhhhh
-      h@@@oohhhhh@hhh
-      @@@@@hhhhhh@@hh@
-     @@@@@ @@@@@@@@@@@@
-    @@@@@@h@@@@@@hhhh
-  h@@@@ h@hhh@@@@@@hhh@
+              ohhh oop
+       ooooohhhhhoopplll
+     pooohhhh@pooplll
+     ohhommmholpll
+    hhhmm@lll@@oomh
+   hh  @@@ooopppmmmh
+      o@@@oppppppmmhh
+      @@@@@pooooommmm@
+     o@@@@ phmpppmmmhmh
+    @@@@@pppmppppmmmh
+  p@@@@ ohomhhh@m@poop@
 =END
 
 =FRAME TENGU-IAI-09 32 13
-                 p
-              lpp@ hhh
-       hhhhl@@pp@hhhh
-     hlll@@@mphhhhh
-     l@@@@@@@mhhhh
-    @@@@@mohhhhmohh
-   @@  @@oooohhhhhhh
-      h@@@oohhhhh@hhh
-      @@@@@hhhhhh@@hh@
-     @@@@@ @@@@@@@@@@@@
-    @@@@@@h@@@@@@hhhh
-  h@@@@@h@hhh@@@@@@hhh@
+                 l
+              ollh oop
+       ooooohhllhoopp
+     pooohhholpoopm
+     ohhmm@h@opppm
+    hhm@@llppmmoomh
+   hh  @@oopppppmmmh
+      o@@@pppppppmmhh
+      @@@@@pooooommmm@
+     o@@@@ phmpppmmmhmh
+    @@@@@pppmppppmmmh
+  p@@@@@ohomhhh@m@poop@
 =END
 
 =FRAME TENGU-IAI-10 32 13
-            h  lll@@   h
-        lllll@@@@@@hpphh
-      llloo@@@@hhhhpp
-    l@@@@@o@@hhhhhp
-    @  m@@@o@hmhmpm
-       @@@oohhhmhhhh
-      h@@@@ooo@hh@hhh
-      @@@@@hhhhhh@@hh
-     h@@@@@@@@@@@@@@@@@
-    h@@@@@h@@@@@@hhhh
-   h@@@@@@hhh@@ @@@hhh@
+            p  ooohh   o
+        ooooohhhhhhooopp
+      ooooohhh@oooooo
+    ohhhhhoo@oppppo
+    h  ommmlmoloooo
+       mmholoooopmmh
+      o@h@pppppppmmhh
+      @@@@@pooooommmm
+     o@@@@hphmpppmmmmmh
+    o@@@@@pppppp@mmmm
+   p@@@@@homhhh @@poop@
 =END
 
 =FRAME TENGU-IAI-11 32 13
-              hhhhhhh
-          lllllllllllllll
-           lll@lol@@@lllll
-           @mm@@o@hhhhhhhhhhhhh
-         h@@@@@@@@@hhh
-        h@@@hoooooooo@
-       @@@@h@h@ooohhhm@
-     @@@@  hhhhhh@@hh  pppp
-   h@@@   @@@@@@@@@m@@    pppp
-          hh@@@@@hhhh         pp
-        h@hhh@@  @@hhh@
+              poooppo
+          ooooooooooooooo
+           oolhooooh@ooooo
+           @mmmoo@ppppooooooopp
+         o@@hhhhhhhppm
+        o@@@pllllooop@
+       p@@@ppppppopppo@
+     @@@@  ooooopmmmm  llll
+   @@@@   pmppppmmmmmm    olll
+          pmppp@mmmmp         ll
+        ooomhhh  hpoop@
 =END
 
 =FRAME TENGU-IAI-12 32 13
-               hhhhhh
-          llllllllllllllll
-             llllllll@lllll
-            h@@mmomhhhhhhhhhhhhh
-          hh ho@@@@@@hh
-        hh  hhooooooooh   m
-     hhhh  hh@hhhhhoohhm@p
-   hhh     hhhhhh@@hppp
-          @@@@@@@@@@@@
-          hh@@@@@hhh
-        h@hhh@@  @@hhh@
+               oopppp
+          oooooooooooooooo
+             lohloooo@ooooo
+            phmppooppppooooooopp
+          pp mlpmmmm@pm
+        pp  pppollllopp   o
+     ppom  pppppppmmpppo@o
+   ppp     ooooopmmmlll
+          pmppppmmmmmm
+          pppph@mmmm
+        ooomhhh  mpoop@
 =END
 
 =FRAME TENGU-IAI-13 32 13
-              hhhhhhhh
-          llllllllllllllll
-             m@@@oo@@@@llll
-           hhh@@mm@hhhhhhhhhhhhh
-         hhhhhhoo@@@@@@@
-      hhhhh hhhoooooooh@ m
-   hhhhhh  hhh@hhhhhmhhh@@
-  hhhh     hhhhhh@@h@p
-         @@@@@@@@@@@@hh
-          hh@@@@@hhh
-         @hhh@@  @@hhh@
+              pooooppo
+          oooooooooooooooo
+             oohhoo@h@@oopo
+           pppmmppoopppooooooopp
+         ppppmpllhhhh@@@
+      pppoo pppppllloopm o
+   ppppoo  oopppppmhppmm@@
+  pppo     omooopmmm@o
+         pppppppmmmmhhp
+          ppphhhmmmm
+         oomhhh  hooop@
 =END
 
 =FRAME TENGU-IAI-14 32 13
-             lllllllll
-         lllllllllllhlllll
-            m@@@oo@@@@hhhhhhhh
-          hhh@@m@@mhhhhhhhhhhh
-        hhh hho@@@@@@@
-       hhh @hhhooooooh@pm
-    hhhhh  hhhhh@@@hhh@p
-  hhhhh   @@@@h@hh@h@hh
-   h     @@@@@@@@m@@@
-          hhh@@@@hhh
-         @hh@h@  @@hhh@
+             ooooooooo
+         ooooooooooooooooo
+            o@hpoohh@@ooooooop
+          ppmmmppmpppppppppppp
+        ppp mplmopmmm@
+       poo pppppoooopm@oo
+    pppoo  oooppppmhmp@o
+  pppoo   phmmppmmhm@oo
+   p     hpmppppmmmmh
+          pmmhhhmmmm
+         ooohh@  mpoop@
 =END
 
 =FRAME TENGU-IAI-15 32 13
-            llllllllll
-         lllllllllllhlllll
-            m@m@oo@@@hhhhhhhhh
-          hhh@@@@@mhhhhhhhhhhh
-        hhh hhoo@@@@@h
-       hhh @hhhoooooo  pm
-    hhhhh  hhhhhhoohhh@
-  hhhh     @@@h@hhh@m@@
-   h      @@@@@@@@@@@
-           @@@@@@h@
-          hhhhhhhh
-           @    @hhh
+            oooooooooo
+         ooooooooooooooooo
+            o@ppoohh@oooooooop
+          ppmmppmmpppppppppppp
+        ppp mpllommm@m
+       pop ppppllllop  lo
+    pppom  oooppppppmm@
+  pppo     pmmmpmmm@m@@
+   p      pmppppmmmph
+           mmhmmmmm
+          opmmhmmm
+           h    hopm
 =END
 
 =FRAME TENGU-IAI-16 32 13
-           lllllllllll
-         lllllllllllhlllll
-            mmm@o@@@hhhhhhhhhh
-          h@@@@@@mhhhhhhhhhhhh
-        hhhohoooo@@@h
-       hh  @hooooooh   pm
-    hhhh   hhhhhhhhh@@
-  hhh      @@@@hhh@mhh
-  h      m@@@@@@@@@@@
-           @hh@@@@@
-          @hhhh@@@h
-           @hh@@@@@
+           ooooooooooo
+         ooooooooooooooooo
+            opppooh@poooooooop
+          p@mmmmmmpppmpppppppm
+        pppoplloohhhm
+       pp  ppplloooh   lo
+    ppoo   ooooooppp@@
+  ppp      mmmmpmmmp@p
+  p      lmpppppmmmph
+           pppmmhhh
+          hopmmmmpp
+           @pmhhhh@
 =END
 
 =FRAME TENGU-IAI-17 32 13
-             hhhhhh
-         lllllllllllllll
-            m@@oo@@@@l
-          h@mm@mmhhhhhhhhhhhhh
-         hhoh@@@@@hhh
-        hhooooooo@hm
-      hh  h@@hhhhm@@pppp
-   hhh     hhhhhhhhmm
-  hh      @@@@@@@@@@h
-        m@@h@@@@@@@@
-        @hhhh@@@@hhh
-         @h    h@hh@@
+             oooopp
+         ooooooooooooooo
+            ohhoohh@@o
+          phhmmmoopppooooooopp
+         pp@mhhhhhppm
+        ppoollllohhp
+      oo  pppppppoh@lllo
+   ppo     oooooppmoo
+  pp      mmpmmpmmhhp
+        homppppphmhh
+        hopmmmmhhmhp
+         @m    ohpp@@
 =END
 
 =FRAME TENGU-HIT-01 32 13
-         hhhlllllll   hh
-      hlllllll@llhhhhhhh
-    lllllllo@@@hhhhh
-   ll   @@@@mm@@hh
-      mmhhh@@@@@@@m
-     @hhhhhhooooohhh   p
-      hhhhhhoooo@@hh mmm
-     hhhhhhhhhh@@@@@hhhh
-     hhhhhh@@@@@@@@@@@
-    hhhhhhh @@@hhh@@
-    hhhhhh h@@@@@hhh
+         oooooooooo   op
+      oolllllloooooooopp
+    oolllloo@h@ppppp
+   oo   @@@oppmmpm
+      ooopommhhhhhh
+     hooopomlloopmmh   o
+      ooopopoolopmmm lll
+     ooopoommmph@@mmmmhp
+     oooooohppppmmmhmh
+    ooooooo pppppmmm
+    oooooo oppoopoo@
 =END
 
 =FRAME TENGU-HIT-02 32 13
-         hlllllll  hhh
-      hllllhll  hhhhhh
-    llllll@@@@hhhh
-   llll@@oomhhhhh
-  l    @@@@@@@hmm
-       @@oo@@@hhhh   pm
-       hohh@@@hhh@mpp
-       h@hhhhhhhhhmh
-       hh @@@@@@@@@h
-       mhh@@@@@@@@@
-        h   hhhhhh
-           h@hh@@hhh
+         pooooooo  oop
+      oooooooo  oooopm
+    oolllohhh@popp
+   oolo@hoooppppm
+  o    pppmmmmmmo
+       hhlhhhhmmmh   lo
+       poooh@@ppmmoll
+       pmppooooopmoo
+       pp mmpmpppmhp
+       ppmmhpppmmmm
+        p   pmmmmm
+           opphopoo@
 =END
 
 =FRAME TENGU-HIT-03 32 13
-            h hhh
-       llllllllllllll
-           @@@o@@@@lllll
-          @@@@@@@@@hhhhhhhhh
-         @@@@oohhhhh  hhhhhh
-        h@ oooohhmh
-       h@ hhhhhhhhh ppp
-       h  hhhhhhhhhm
-      h   @@@@@@@@@hh
-     h mhh@@@@@@@@@@
-            @@hhhhh
-           h@hh@@hhh
+            p ppp
+       oooooooooooooo
+           @hoohhh@oooop
+          ommmmmmh@oooooooop
+         @mmmlloopmm  pppppm
+        o@ ooppomph
+       p@ ppppppmmh llo
+       p  poooooppmp
+      p   mmmmmppmhpp
+     p lpmmhppppmmmm
+            phmpmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-04 32 13
-           llllllllllh
-              @@@lllllll
-            mm@@@@@@@@llll
-          @@@@@@@@@@@@hhh
-        h@  oooooohhh  hhhhhhh
-      hh@  hhhhhhhhh  pm
-     h    hhhhhhhh@mp
-   h       @@@@@@@@@h
-        mh@@@@@@@@@@
-            @@@hhhh@
-           h@hh@@hhh
+           oooooooooop
+              @hoooooooo
+            pohhhhhh@@ooop
+          @@hhmm@hhhh@ooo
+        p@  oollllopp  ppooopp
+      opm  ppppppmpm  ll
+     p    pooooppmmhp
+   p       mmmmppmmhp
+        opmmhppppmmh
+            phhppmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-05 32 13
-             lllllllhhh
-                @@llllll
-             mm@@@o@@@llll
-          h@ @@@@@@@@@@h  ll
-        h@  hoooooohh@hhhhhh
-      hh   @hhhhhhhhh pmmhhhhh
-   hh      hhhhhh@hhmp
-           @@@@@@h@@h
-        mh@@@@@@@@@@@
-            @@@hhhh@
-           h@hh@@hhh
+             oooooooopp
+                hhoooooo
+             pohhhohhhooop
+          o@ hhmmhhhh@@p  pp
+        p@  pollllopp@poooop
+      po   ppppppmppm lloppopp
+   pp      ooooppmmhol
+           mmmmppmmho
+        opmmhpppppmhp
+            phhppmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-06 32 13
-             lllllllhhh
-                @@lllllll
-             @m@@@o@@@@lll
-          h@ @o@@@@@@@hh  ll
-        h@  hoooooohh@hhhhhh
-     hhh   @hhhhhhhhh pmmhhhhh
-   hh      hhhhhh@hhmp
-           @@@@@@@@@h
-        mh@@@@@@@@@@
-            h@@hhhh@
-           h@hh@@hhh
+             oooooooopp
+                hhoooooop
+             hohhhohhhooop
+          o@ hhmmhhhh@op  pp
+        p@  pollllopp@@ooooo
+     ppo   ppppppmppm lloppppp
+   pp      ooooppmmhpo
+           mmmmppmmho
+        opmmhpppppmh
+            phhppmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-07 32 13
-          llllllhhhhlh
-           llllllllhhhhllh
-           mmllllllllllllll
-         h@@@@@mmlllllllllll
-       h@@@oooo@@@@hhhhhhh
-      h@@@@hoohhhhhhh hhhhhhh
-   h@@@@  hhhh@hhhhhmmp
-  @@      @@@@@h@@@h h
-          @@@@@@@@@@@@
-            hhhhhh@
-           h@@@@@hhh
+          oooooooopppp
+           llllllllopppopp
+           pollllloooooooop
+         @hhmmmopooooooooooo
+       p@@@olllhh@@pmpoooo
+      p@@@ppploopmhhm moooopp
+   p@@@@  ooppppmmhhooo
+  @@      phmmppmmhm o
+          hpppppmmhmmh
+            ppmmmmm
+           opmoopoo@
 =END
 
 =FRAME TENGU-HIT-08 32 13
-          lllllhhhhllll
-         llllllllhhhhhlllh
-          lllllllllllllllll
-         @@@lllhlllllllllll
-       h@@@@@@@@@llllhhhh
-      h@@@oooh@h@@hhh hhhhh
-    h@@@@hhhhhhhhhhhmmp
-   @@     h@@hhh@@@h h
-         @@@@@@@@@@@@h
-           @hhhhhh@
-           h@h@@@hhh
+          looooooppoooo
+         llllllllooppooooo
+          llllllllllooooooo
+         hmmlllollllooooooo
+       p@@hhhmmhhllllooop
+      p@@@pllohp@mmmm pooop
+    p@@@@@oppppmmmhhooo
+   @@     hmmppmmhmm o
+         phppppmmmhmmp
+           pppmmmmm
+           oppohpoo@
 =END
 
 =FRAME TENGU-HIT-09 32 13
-          llllllhhhhlh
-           llllllllhhhhllh
-           mmllllllllllllll
-         h@@@@@mmlllllllllll
-       h@@@oooo@@@@hhhhhhh
-      h@@@@hoohhhhhhh hhhhhhh
-   h@@@@  hhhh@hhhhhmmp
-  @@      @@@@@h@@@h h
-          @@@@@@@@@@@@
-            hhhhhh@
-           h@@@@@hhh
+          oooooooopppp
+           llllllllopppopp
+           pollllloooooooop
+         @hhmmmopooooooooooo
+       p@@@olllhh@@pmpoooo
+      p@@@ppploopmhhm moooopp
+   p@@@@  ooppppmmhhooo
+  @@      phmmppmmhm o
+          hpppppmmhmmh
+            ppmmmmm
+           opmoopoo@
 =END
 
 =FRAME TENGU-HIT-10 32 13
-             lllllllhhh
-                @@lllllll
-             @m@@@o@@@@lll
-          h@ @o@@@@@@@hh  ll
-        h@  hoooooohh@hhhhhh
-     hhh   @hhhhhhhhh pmmhhhhh
-   hh      hhhhhh@hhmp
-           @@@@@@@@@h
-        mh@@@@@@@@@@
-            h@@hhhh@
-           h@hh@@hhh
+             oooooooopp
+                hhoooooop
+             hohhhohhhooop
+          o@ hhmmhhhh@op  pp
+        p@  pollllopp@@ooooo
+     ppo   ppppppmppm lloppppp
+   pp      ooooppmmhpo
+           mmmmppmmho
+        opmmhpppppmh
+            phhppmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-11 32 13
-          @@@@@@@@@h@@
-           @@@@@@@@ho@@@@h
-           m@@@@m@@@@@@@@@@
-          hhhhh@o@@@o@@@@@@@
-        hhhhhhhoooooohhhhh
-      hhhhhhhhhhhhhhmhmmhhhhh
-   hhhhh  hhhhhhhhh@p
-  hh      @@@@@@@@@@
-     mhhhh@@@@@@@@@@@
-            h@@hhhh@@
-           h@hh@@hhh
+          hhhhhhhhhphh
+           hhhh@hh@mommhho
+           pmm@hphmmmhhmmmm
+          pppmphhh@lhhhhmmmm
+        ppommpploolloopppp
+      pppommmppmmmmmllopppppp
+   ppppp  ppooooppmmh
+  pp      mmpmmmppph
+     lppppmpphhpppphh
+            phhpppmmm
+           oppoopoop
 =END
 
 =FRAME TENGU-HIT-12 32 13
-          @@@@@@@@@@@@@
-         @@@@@@@@@@ho@@@@@
-          @@@@@@mm@@@@@@@@@
-         hhhhhhh@@o@oo@@@@@
-        hhhhhhhooooooohhh
-      hhhhhhhhhhhhhhmpmhhhh
-    hhhhhhhhhhhhhhh@@
-   hh     @@@@@@@@@h
-      hhh@@@@@@@@@@@@
-            h@@@hhh@@
-           h@hh@@hhh
+          hhhhhhhhhhhhh
+         hhhhhhhhh@ppmmhhh
+          mmm@hhpp@m@@@@mmm
+         ooopopphhhllohhhmm
+        oopooppploooooopp
+      pppppppppmmmmmllppppp
+    ppppppppoooopppmh
+   pp     mmppmmhmmm
+      pppmmmpphmpppph
+            phhhppmhh
+           oppoopoop
 =END
 
 =FRAME TENGU-HIT-13 32 13
-          @@@@@@@@@h@@
-           @@@@@@@@ho@@@@h
-           m@@@@m@@@@@@@@@@
-          hhhhh@o@@@o@@@@@@@
-        hhhhhhhoooooohhhhh
-      hhhhhhhhhhhhhhmhmmhhhhh
-   hhhhh  hhhhhhhhh@p
-  hh      @@@@@@@@@@
-     mhhhh@@@@@@@@@@@
-            h@@hhhh@@
-           h@hh@@hhh
+          hhhhhhhhhphh
+           hhhh@hh@mommhho
+           pmm@hphmmmhhmmmm
+          pppmphhh@lhhhhmmmm
+        ppommpploolloopppp
+      pppommmppmmmmmllopppppp
+   ppppp  ppooooppmmh
+  pp      mmpmmmppph
+     lppppmpphhpppphh
+            phhpppmmm
+           oppoopoop
 =END
 
 =FRAME TENGU-HIT-14 32 13
-             lllllllhhh
-                @@lllllll
-             @m@@@o@@@@lll
-          h@ @o@@@@@@@hh  ll
-        h@  hoooooohh@hhhhhh
-     hhh   @hhhhhhhhh pmmhhhhh
-   hh      hhhhhh@hhmp
-           @@@@@@@@@h
-        mh@@@@@@@@@@
-            h@@hhhh@
-           h@hh@@hhh
+             oooooooopp
+                hhoooooop
+             hohhhohhhooop
+          o@ hhmmhhhh@op  pp
+        p@  pollllopp@@ooooo
+     ppo   ppppppmppm lloppppp
+   pp      ooooppmmhpo
+           mmmmppmmho
+        opmmhpppppmh
+            phhppmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-15 32 13
-          llllllhhhhlh
-           llllllllhhhhllh
-           mmllllllllllllll
-         h@@@@@mmlllllllllll
-       h@@@oooo@@@@hhhhhhh
-      h@@@@hoohhhhhhh hhhhhhh
-   h@@@@  hhhh@hhhhhmmp
-  @@      @@@@@h@@@h h
-          @@@@@@@@@@@@
-            hhhhhh@
-           h@@@@@hhh
+          oooooooopppp
+           llllllllopppopp
+           pollllloooooooop
+         @hhmmmopooooooooooo
+       p@@@olllhh@@pmpoooo
+      p@@@ppploopmhhm moooopp
+   p@@@@  ooppppmmhhooo
+  @@      phmmppmmhm o
+          hpppppmmhmmh
+            ppmmmmm
+           opmoopoo@
 =END
 
 =FRAME TENGU-HIT-16 32 13
-          lllllhhhhllll
-         llllllllhhhhhlllh
-          lllllllllllllllll
-         @@@lllhlllllllllll
-       h@@@@@@@@@llllhhhh
-      h@@@oooh@h@@hhh hhhhh
-    h@@@@hhhhhhhhhhhmmp
-   @@     h@@hhh@@@h h
-         @@@@@@@@@@@@h
-           @hhhhhh@
-           h@h@@@hhh
+          looooooppoooo
+         llllllllooppooooo
+          llllllllllooooooo
+         hmmlllollllooooooo
+       p@@hhhmmhhllllooop
+      p@@@pllohp@mmmm pooop
+    p@@@@@oppppmmmhhooo
+   @@     hmmppmmhmm o
+         phppppmmmhmmp
+           pppmmmmm
+           oppohpoo@
 =END
 
 =FRAME TENGU-HIT-17 32 13
-          llllllhhhhlh
-           llllllllhhhhllh
-           mmllllllllllllll
-         h@@@@@mmlllllllllll
-       h@@@oooo@@@@hhhhhhh
-      h@@@@hoohhhhhhh hhhhhhh
-   h@@@@  hhhh@hhhhhmmp
-  @@      @@@@@h@@@h h
-          @@@@@@@@@@@@
-            hhhhhh@
-           h@@@@@hhh
+          oooooooopppp
+           llllllllopppopp
+           pollllloooooooop
+         @hhmmmopooooooooooo
+       p@@@olllhh@@pmpoooo
+      p@@@ppploopmhhm moooopp
+   p@@@@  ooppppmmhhooo
+  @@      phmmppmmhm o
+          hpppppmmhmmh
+            ppmmmmm
+           opmoopoo@
 =END
 
 =FRAME TENGU-HIT-18 32 13
-             lllllllhhh
-                @@lllllll
-             @m@@@o@@@@lll
-          h@ @o@@@@@@@hh  ll
-        h@  hoooooohh@hhhhhh
-     hhh   @hhhhhhhhh pmmhhhhh
-   hh      hhhhhh@hhmp
-           @@@@@@@@@h
-        mh@@@@@@@@@@
-            h@@hhhh@
-           h@hh@@hhh
+             oooooooopp
+                hhoooooop
+             hohhhohhhooop
+          o@ hhmmhhhh@op  pp
+        p@  pollllopp@@ooooo
+     ppo   ppppppmppm lloppppp
+   pp      ooooppmmhpo
+           mmmmppmmho
+        opmmhpppppmh
+            phhppmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-19 32 13
-          @@@@@@@@@h@@
-           @@@@@@@@ho@@@@h
-           m@@@@m@@@@@@@@@@
-          hhhhh@o@@@o@@@@@@@
-        hhhhhhhoooooohhhhh
-      hhhhhhhhhhhhhhmhmmhhhhh
-   hhhhh  hhhhhhhhh@p
-  hh      @@@@@@@@@@
-     mhhhh@@@@@@@@@@@
-            h@@hhhh@@
-           h@hh@@hhh
+          hhhhhhhhhphh
+           hhhh@hh@mommhho
+           pmm@hphmmmhhmmmm
+          pppmphhh@lhhhhmmmm
+        ppommpploolloopppp
+      pppommmppmmmmmllopppppp
+   ppppp  ppooooppmmh
+  pp      mmpmmmppph
+     lppppmpphhpppphh
+            phhpppmmm
+           oppoopoop
 =END
 
 =FRAME TENGU-HIT-20 32 13
-          @@@@@@@@@@@@@
-         @@@@@@@@@@ho@@@@@
-          @@@@@@mm@@@@@@@@@
-         hhhhhhh@@o@oo@@@@@
-        hhhhhhhooooooohhh
-      hhhhhhhhhhhhhhmpmhhhh
-    hhhhhhhhhhhhhhh@@
-   hh     @@@@@@@@@h
-      hhh@@@@@@@@@@@@
-            h@@@hhh@@
-           h@hh@@hhh
+          hhhhhhhhhhhhh
+         hhhhhhhhh@ppmmhhh
+          mmm@hhpp@m@@@@mmm
+         ooopopphhhllohhhmm
+        oopooppploooooopp
+      pppppppppmmmmmllppppp
+    ppppppppoooopppmh
+   pp     mmppmmhmmm
+      pppmmmpphmpppph
+            phhhppmhh
+           oppoopoop
 =END
 
 =FRAME TENGU-HIT-21 32 13
-          @@@@@@@@@h@@
-           @@@@@@@@ho@@@@h
-           m@@@@m@@@@@@@@@@
-          hhhhh@o@@@o@@@@@@@
-        hhhhhhhoooooohhhhh
-      hhhhhhhhhhhhhhmhmmhhhhh
-   hhhhh  hhhhhhhhh@p
-  hh      @@@@@@@@@@
-     mhhhh@@@@@@@@@@@
-            h@@hhhh@@
-           h@hh@@hhh
+          hhhhhhhhhphh
+           hhhh@hh@mommhho
+           pmm@hphmmmhhmmmm
+          pppmphhh@lhhhhmmmm
+        ppommpploolloopppp
+      pppommmppmmmmmllopppppp
+   ppppp  ppooooppmmh
+  pp      mmpmmmppph
+     lppppmpphhpppphh
+            phhpppmmm
+           oppoopoop
 =END
 
 =FRAME TENGU-HIT-22 32 13
-             lllllllhhh
-                @@lllllll
-             @m@@@o@@@@lll
-          h@ @o@@@@@@@hh  ll
-        h@  hoooooohh@hhhhhh
-     hhh   @hhhhhhhhh pmmhhhhh
-   hh      hhhhhh@hhmp
-           @@@@@@@@@h
-        mh@@@@@@@@@@
-            h@@hhhh@
-           h@hh@@hhh
+             oooooooopp
+                hhoooooop
+             hohhhohhhooop
+          o@ hhmmhhhh@op  pp
+        p@  pollllopp@@ooooo
+     ppo   ppppppmppm lloppppp
+   pp      ooooppmmhpo
+           mmmmppmmho
+        opmmhpppppmh
+            phhppmmm
+           oppoopoo@
 =END
 
 =FRAME TENGU-HIT-23 32 13
-                  h
-              llllllllh
-               @@@ollllll
-            @@@@@@@@@@@llll
-          @@ oooo@@@@hhhh
-       hh@  hooooohhh@ hhhhhhh
-     hhh   hhhhhhhhh ppp    hh
-   h       hhhhhhhhmm
-          @@@@@@@@@@hh
-        mh@ @@@@@@@@
-            hhhhhh@@
-           h@@@@hhh
+                  p
+              oooooooop
+               hhhoooooop
+            @hhhhhhhh@@oopp
+          @@ llomhhhhpooo
+       op@  poplllopp@ ppoooop
+     pom   ppppppmpm llo    pp
+   p       pooooppmhp
+          mmmmmppmmhpp
+        opm hppppmmh
+            ppppmmmm
+           phhhhoop
 =END
 
 =FRAME TENGU-HIT-24 32 13
-           lllllllhhh
-              llllllllll
-             mm@@o@@@@llll
-           @@@@@@@@@hhhh
-         h@ hooooo@@@@hhhhhhhh
-       hh  @hhooohhhm@ mm  hhh
-    hhh    hhh@hhh@hppp
-  hh       hhhhhhhh h
-         h@@@@@@@@@@@
-            @@h@@@@
-            @hhhh@
-            @@@hh@
+           ooooooooop
+              oooooooooo
+             ophhoohhooooo
+           @hhhhhhhhppoo
+         p@ mllllohhh@ppooooop
+       op  pppplloppp@ lo  ppp
+    ppo    ooppppmmhlll
+  pp       mooooppm o
+         pmmpppppmhhp
+            hppmmmh
+            opommm
+            @hhom@
 =END
 
 =FRAME TENGU-HIT-25 32 13
-            llllllhhh
-           lllllllllllll
-             m@@oo@@@@llll
-           @@@@@@@hhhhhhhhhhhh
-         h@ hoooo@@hhh  hhhhhh
-       hh  hhooohhhm@  mm
-    hhh@   hhh@hhh@mppp
-  hhh      hhhhhhhh h
-        mh@@@@@@@@@@@
-           @hh@@@@@
-          @hhhh@@@h
-            @hh@@@@
+            ooooooopp
+           ooooooooooooo
+             phhoohh@@ooop
+           @hhhhhhopppooooooop
+         p@ mloophhppm  pppppp
+       pp  pplllpppo@  lo
+    ppom   opppppmmholo
+  ppp      mooooppm o
+        lpmhpppppmmpp
+           ppppmhhh
+          hoopmmmpp
+            @mhhp@@
 =END
 
 =FRAME TENGU-HIT-26 32 13
-             hhhhhhh
-         llllllllllllll
-             @@@o@@@@lllll
-           @@m@@mhhhhhhhhhhhhh
-         hhohoo@@@hhh     hhh
-       hhhooooooo@@@
-     hhh   @@ohhhhm@@ppp
-   hhh     hhhhhhhhmm
-  hh      @@@@@@@@@@h
-        m@@h@@@@@@@@
-         @h@hh@@@h@
-          hh  @h@h@h@
+             poooopp
+         oooooooooooooo
+             @hoohhh@oooop
+           hhmmmooppppooooooop
+         p@@mhohhhmpp     ppp
+       pppoollllohhh
+     poo   pppppppo@@llo
+   ppo     oooooppmoo
+  po      mmpmmpmm@pp
+        lhmppppphmhh
+         hopmmmmmmh
+          @m  mopp@@@
 =END
 
 =FRAME TENGU-HIT-27 32 13
-             hhhhhh
-         lllllllllllllll
-            m@@oo@@@@l
-          h@mm@mmhhhhhhhhhhhhh
-         hhoh@@@@@hhh
-        hhooooooo@hm
-      hh  h@@hhhhm@@pppp
-   hhh     hhhhhhhhmm
-  hh      @@@@@@@@@@h
-        m@@h@@@@@@@@
-        @hhhh@@@@hhh
-         @h    h@hh@@
+             oooopp
+         ooooooooooooooo
+            ohhoohh@@o
+          phhmmmoopppooooooopp
+         pp@mhhhhhppm
+        ppoollllohhp
+      oo  pppppppoh@lllo
+   ppo     oooooppmoo
+  pp      mmpmmpmmhhp
+        homppppphmhh
+        hopmmmmhhmhp
+         @m    ohpp@@
 =END
