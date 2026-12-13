@@ -621,30 +621,13 @@
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
-4600 REM the lock: four corners round the log U would strike
+4600 REM the lock: four corners round the log U would strike, 12 by 6
 4602 IF L = 0 THEN 4700
-4604 LET J = C1 - INT(L2(L) + .5) - 2
-4606 LET C = INT(L1(L) + .5) - 5
-4608 LET Z$ = "+--      --+"
-4610 GOSUB 6000
-4612 LET J = J + 1
-4614 LET C = INT(L1(L) + .5) - 5
-4616 LET Z$ = "|"
-4618 GOSUB 6000
-4620 LET C = INT(L1(L) + .5) + 6
-4622 LET Z$ = "|"
-4624 GOSUB 6000
-4626 LET J = J + 3
-4628 LET C = INT(L1(L) + .5) - 5
-4630 LET Z$ = "|"
-4632 GOSUB 6000
-4634 LET C = INT(L1(L) + .5) + 6
-4636 LET Z$ = "|"
-4638 GOSUB 6000
-4640 LET J = J + 1
-4642 LET C = INT(L1(L) + .5) - 5
-4644 LET Z$ = "+--      --+"
-4646 GOSUB 6000
+4604 LET N1 = INT(L1(L) + .5) - 5
+4606 LET N2 = N1 + 11
+4608 LET N3 = C1 - INT(L2(L) + .5) - 2
+4610 LET N4 = N3 + 5
+4612 GOSUB 6700
 4700 REM an oni above the screen shows as a mark on row 2
 4702 IF O2 < C1 - 6 THEN 4800
 4704 LET J = 2
@@ -780,3 +763,27 @@
 6608 IF O7 - INT(O7) < .25 THEN 6612
 6610 LET M$ = LEFT$(M$, LEN(M$) - 1) + "5"
 6612 RETURN
+6700 REM ---- four corners of a box: columns N1 to N2, screen rows N3 to N4
+6702 LET J = N3
+6704 GOSUB 6720
+6706 LET J = N4
+6708 GOSUB 6720
+6710 LET J = N3 + 1
+6712 GOSUB 6730
+6714 LET J = N4 - 1
+6716 GOSUB 6730
+6718 RETURN
+6720 LET C = N1
+6722 LET Z$ = "+--"
+6724 GOSUB 6000
+6726 LET C = N2 - 2
+6727 LET Z$ = "--+"
+6728 GOSUB 6000
+6729 RETURN
+6730 LET C = N1
+6732 LET Z$ = "|"
+6734 GOSUB 6000
+6736 LET C = N2
+6737 LET Z$ = "|"
+6738 GOSUB 6000
+6739 RETURN
