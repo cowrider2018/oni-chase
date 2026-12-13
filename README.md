@@ -35,6 +35,7 @@
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check` |
 | `tools/sil2art.py`、`tools/oni_anim.py` | 美術管線：剪影轉字元圖、鬼的動作腳本 |
+| `art/tengu2d.txt`、`art/tengu2dl.txt` | 新主角天狗武士的側面字元圖（臉朝右、臉朝左各實拍一份），32 欄寬，站姿 12 列 |
 | `art/hero2d.txt`、`art/oni2d.txt` | 遊戲用的側面字元圖（舊的 80×25 版，在 160×50 上剛好是平台遊戲的大小；`pack` 會另外產生鏡像） |
 | `art/hero2d50.txt`、`art/oni2d50.txt`、`art/hero80x6.txt`、`art/oni80x6.txt` | 240×50 時期的側面圖和一對一的圖，現在不打包 |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格（舊的 `ANIM.BAS` 展示在 `web/anim.html`） |

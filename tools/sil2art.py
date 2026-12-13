@@ -28,7 +28,10 @@ degrees round to the oni's left, the same with R round to its right, on the matc
 sheet's cells), and art/hero2d.txt and art/oni2d.txt (the side views for the
 2D chase on the 80x25 screen, RUN 10 cells tall: the hero and the fleeing oni
 face right, the oni's leaping chop faces left), and art/hero2d50.txt and
-art/oni2d50.txt (the same side views for the 240x50 screen, RUN 20 cells tall).
+art/oni2d50.txt (the same side views for the 240x50 screen, RUN 20 cells tall),
+and art/tengu2d.txt and art/tengu2dl.txt (the tengu samurai's TENGU-RUN,
+TENGU-IAI and TENGU-HIT shot from its right and its left, all of them, sword
+swings included, 32 cells wide, cut at the ground).
 Frames are named TAKE-01 ...
 A take written TAKE@view is loaded from that view instead of the sheet's.
 """
@@ -72,6 +75,45 @@ ONI = [
     ((179, 137, 89), 'o'),   # club
     ((250, 246, 231), 'l'),  # tusks
 ]
+# The tengu samurai (tengu_v5.blend): Workbench flat colours
+# of its materials. Dark cloth, plates and hair are @; the red face, nose, cape,
+# armour and scabbard #; the gold fittings *; blade and hilt +; skin :; the hat .
+TENGU = [
+    ((30, 28, 37), '@'),     # 0 hair
+    ((80, 34, 45), '@'),     # 1 kusazuri plates
+    ((89, 22, 29), '@'),     # 2 hakama, knee backs
+    ((63, 53, 63), '@'),     # 3 cape lining
+    ((56, 39, 60), '@'),     # 4 sode rims
+    ((89, 44, 53), '@'),     # 5 straps, knots
+    ((77, 56, 53), '@'),     # 6 hat underside
+    ((45, 40, 55), '@'),     # 7 soles
+    ((69, 33, 48), '@'),     # 8 sode tops
+    ((44, 41, 48), '@'),     # 9 gloves
+    ((75, 53, 66), '@'),     # 10 knee guards
+    ((60, 45, 50), '@'),     # 11 collar
+    ((48, 29, 34), '@'),     # 12 rivets
+    ((80, 85, 80), '@'),     # 13 moustache
+    ((206, 56, 60), 'h'),    # 14 face, nose
+    ((190, 45, 52), 'h'),    # 15 cape
+    ((184, 48, 56), 'h'),    # 16 sash
+    ((188, 48, 56), 'h'),    # 17 feet
+    ((170, 44, 53), 'h'),    # 18 bracers
+    ((139, 34, 38), 'h'),    # 19 chest plate
+    ((124, 36, 44), 'h'),    # 20 shins
+    ((150, 40, 45), 'h'),    # 21 scabbard
+    ((149, 56, 63), 'h'),    # 22 knee rivets
+    ((205, 160, 95), 'm'),   # 23 gold
+    ((115, 66, 33), 'm'),    # 24 collar gold
+    ((237, 149, 48), 'm'),   # 25 eyes
+    ((206, 212, 221), 'p'),  # 26 blade
+    ((231, 231, 231), 'p'),  # 27 hilt
+    ((200, 200, 190), 'p'),  # 28 fangs
+    ((231, 155, 139), 'o'),  # 29 skin, ears
+    ((162, 104, 100), 'l'),  # 30 hat
+]
+# The thin blade claims a cell at 15% like the old hero's; the face and its long
+# nose at 30%, so the nose stays a line.
+TENGU_SHARES = {26: 0.15, 14: 0.3}
 # Palette index -> share of a cell at which that colour claims the cell over
 # the majority, lowest share first. The thin blade claims a cell at 15%, so it
 # stays one unbroken line.
@@ -99,6 +141,7 @@ CELLS_FROM = {'oni40.txt': 'hero40.txt', 'oni80.txt': 'hero80.txt',
 # SilCamOniRight for the fleeing oni and SilCamOniLeft for its leaping chop
 # back at the hero (facing left).
 SIDE_TAKES = ['RUN', 'JUMP', 'GUARD-S', 'SLASH-H', 'SLASH-V', 'CHARGE-H', 'CHARGE-V']
+TENGU_TAKES = ['TENGU-RUN', 'TENGU-IAI', 'TENGU-HIT']
 ONI_SIDE_TAKES = ['ONI-RUN', 'ONI-THROW', 'ONI-CHARGE@left']
 SHEETS = {
     'anim.txt': ('back', BACK_TAKES, None, HERO, HERO_SHARES, None),
@@ -120,7 +163,24 @@ SHEETS = {
     # The same side views for the 240x50 screen: twice the detail, RUN 20 cells tall.
     'hero2d50.txt': ('right', SIDE_TAKES, (20, 2.4, 1), HERO, HERO_SHARES, None),
     'oni2d50.txt': ('right', ONI_SIDE_TAKES, (20, 2.4, 1), ONI, ONI_SHARES, ONI_TUSK),
+    # The tengu samurai (the new hero) for the 160x50 screen, shot from both
+    # sides: Cam2D_P90 facing right and Cam2D_M90 facing left, real left-facing
+    # frames so the sword stays in the right hand. The cells are sized by FIT,
+    # not by a row count.
+    'tengu2d.txt': ('right', TENGU_TAKES, (None, 2.4, 1), TENGU, TENGU_SHARES, None),
+    'tengu2dl.txt': ('left', TENGU_TAKES, (None, 2.4, 1), TENGU, TENGU_SHARES, None),
 }
+CELLS_FROM['tengu2dl.txt'] = 'tengu2d.txt'
+# Sheets whose cells are sized so all their takes together, sword swings
+# included, are exactly this many cells wide. The grid's left edge is on that
+# union's left edge and the first take's lowest row (the ground) on a cell
+# boundary.
+FIT = {'tengu2d.txt': 32, 'tengu2dl.txt': 32}
+# Sheets cut at the ground (the first take's lowest row): what dips below it in
+# the shot (a cape hem, a scabbard tip) is hidden by the ledge, and would
+# otherwise lift the frame when it is dropped onto the ledge.
+GROUND_CLIP = {'tengu2d.txt', 'tengu2dl.txt'}
+FPS = {'tengu2d.txt': 24, 'tengu2dl.txt': 24}
 # Takes played backwards: SLASH-H was shot swinging right to left, and is used
 # left to right. Frame 1 (the run pose) stays first so the take still joins RUN.
 REVERSED = {'SLASH-H'}
@@ -142,7 +202,7 @@ def bbox(masks):
     return ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 
 
-def grid_for(takes, n, text, cell=None):
+def grid_for(takes, n, text, cell=None, fit=None, clip=False):
     """Cell size from the first take, or `cell` (cw, ch) when given; canvas
     covering every take.
 
@@ -150,12 +210,19 @@ def grid_for(takes, n, text, cell=None):
     (rows, aspect, squash): the unsquashed first take is exactly `rows` cells
     tall, cells are `aspect` times taller than wide, and its centre sits on a
     cell centre. Squashing keeps the first take's lowest row (the ground line)
-    on a cell boundary. Returns the cell size, grid origin, canvas size and
-    the ground line (pixel row) that squashing pivots on.
+    on a cell boundary. With `fit`, every take together is exactly `fit` cells
+    wide instead (or `cell` sized), the grid starts at their left edge and the
+    first take's lowest row is on a cell boundary; with `clip`, nothing below
+    that row counts. Returns the cell size, grid origin, canvas size and the
+    ground line (pixel row) that squashing pivots on.
     """
     y0, y1, x0, x1 = bbox([m for _, m in takes[0][1]])
     sq = text[2] if text else 1
-    if cell:
+    if fit:
+        a0, a1, b0, b1 = bbox([m for _, frames in takes for _, m in frames])
+        cw, ch = cell if cell else ((b1 - b0) / fit, (b1 - b0) / fit * text[1])
+        top, left = y1, b0
+    elif cell:
         cw, ch = cell
         top, left = y1, (x0 + x1) / 2 - cw / 2
     elif text:
@@ -168,6 +235,8 @@ def grid_for(takes, n, text, cell=None):
         ch = cw = side / n
         top, left = (y0 + y1) / 2 - side / 2, (x0 + x1) / 2 - side / 2
     a0, a1, b0, b1 = bbox([m for _, frames in takes for _, m in frames])
+    if clip:
+        a1 = min(a1, y1)
     a0, a1 = y1 - (y1 - a0) * sq, y1 - (y1 - a1) * sq
     gy0, gx0 = int(np.floor((a0 - top) / ch + 1e-6)), int(np.floor((b0 - left) / cw + 1e-6))
     gy1, gx1 = int(np.ceil((a1 - top) / ch - 1e-6)), int(np.ceil((b1 - left) / cw - 1e-6))
@@ -245,10 +314,15 @@ def main():
         takes = [(t, cache[t, v]) for t, v in specs]
         names = [t for t, _ in specs]
         cell = sizes[CELLS_FROM[out]] if out in CELLS_FROM else None
-        cw, ch, top, left, w, h, ground = grid_for(takes, n, text, cell)
+        clip = out in GROUND_CLIP
+        cw, ch, top, left, w, h, ground = grid_for(takes, n, text, cell, FIT.get(out), clip)
         sizes[out] = cw, ch
         sq = text[2] if text else 1
-        if cell:
+        if out in FIT:
+            size = f'{cw:.1f} x {ch:.1f} px per cell, every take {w} cells wide'
+            if clip:
+                size += ', cut at the ground'
+        elif cell:
             size = f'{cw:.1f} x {ch:.1f} px per cell, the cells of {CELLS_FROM[out]}'
         elif text:
             size = f'{cw:.1f} x {ch:.1f} px per cell, {names[0]} {text[0]} cells tall'
@@ -257,9 +331,12 @@ def main():
         if sq != 1:
             size += f', squashed to {sq:g} of its height'
         lines = [f'; GENERATED by tools/sil2art.py from art/ref/anim/*_{view}_*.png',
-                 f'; {view} view, 12 fps, {size}', '']
+                 f'; {view} view, {FPS.get(out, 12)} fps, {size}', '']
         for take, frames in takes:
             for k, (rgb, mask) in enumerate(frames, 1):
+                if clip:
+                    mask = mask.copy()
+                    mask[int(ground):] = False
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
                 lines += cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground, sq) + ['=END', '']
         path = ROOT / 'art' / out
