@@ -5,7 +5,7 @@
 30 WIDTH 160, 50
 40 KEY OFF
 50 CLS
-60 DIM V$(50), K(9), M(9), W1(3), W2(3)
+60 DIM V$(50), K(9), M(9), W1(3), W2(3), P$(6)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4), L7(4), L8(4), L9(4)
 90 LET B$ = ""
 100 LET E$ = ""
@@ -13,7 +13,20 @@
 120 LET B$ = B$ + " "
 130 LET E$ = E$ + "="
 140 NEXT I
-150 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
+142 REM the fill of a ledge's layer below it, for even and odd world rows:
+143 REM P$(1), P$(2) the front layer, P$(3) to P$(6) two layers further back
+144 FOR I = 1 TO 6
+145 LET P$(I) = ""
+146 NEXT I
+147 FOR I = 1 TO 5
+148 LET P$(1) = P$(1) + ".       .       .       .       "
+149 LET P$(2) = P$(2) + "    .       .       .       .   "
+150 LET P$(3) = P$(3) + ".               .               "
+151 LET P$(4) = P$(4) + "        .               .       "
+152 LET P$(5) = P$(5) + ".                               "
+153 LET P$(6) = P$(6) + "                .               "
+154 NEXT I
+155 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
 165 LET G9 = 1
 166 REM rows between ledges, the jump's speed (15 rows high) and the fall per
@@ -433,21 +446,55 @@
 2910 LET Y9 = 36
 2990 RETURN
 4000 REM ---- draw. The camera keeps the hero's feet near screen row 34;
-4002 REM screen row J shows world row C1 - J + 2, and every D9th row has ledges
+4002 REM screen row J shows world row C1 - J + 2, and every D9th row has ledges.
+4004 REM Each ledge's layer reaches down to the bottom of the screen, the lower
+4006 REM layers in front: a row below level U9 shows layer U9, where it has its
+4008 REM gap layer U9 + 1 behind, then U9 + 2 (the band, made once in 4050)
 4010 LET Z = INT(Y) + 32 - C1
 4012 LET C1 = C1 + SGN(Z) * INT((ABS(Z) + 1) / 2)
 4014 IF C1 >= 48 THEN 4020
 4016 LET C1 = 48
 4020 FOR J = 2 TO 50
-4022 LET V$(J) = B$
 4024 LET Z1 = C1 - J + 2
-4026 IF Z1 - INT(Z1 / D9) * D9 <> 0 THEN 4040
-4028 LET N9 = Z1 / D9
-4030 GOSUB 1800
-4032 FOR Z5 = 1 TO W3
-4034 LET V$(J) = LEFT$(V$(J), W1(Z5) - 1) + LEFT$(E$, W2(Z5) - W1(Z5) + 1) + MID$(V$(J), W2(Z5) + 1)
-4036 NEXT Z5
+4025 LET Z = INT(Z1 / D9) + 1
+4026 IF Z = U9 THEN 4029
+4027 LET U9 = Z
+4028 GOSUB 4050
+4029 LET V$(J) = U1$
+4030 IF Z1 - INT(Z1 / 2) * 2 = 0 THEN 4032
+4031 LET V$(J) = U2$
+4032 IF Z1 - INT(Z1 / D9) * D9 <> 0 THEN 4040
+4033 LET N9 = Z1 / D9
+4034 GOSUB 1800
+4035 FOR Z5 = 1 TO W3
+4036 LET V$(J) = LEFT$(V$(J), W1(Z5) - 1) + LEFT$(E$, W2(Z5) - W1(Z5) + 1) + MID$(V$(J), W2(Z5) + 1)
+4037 NEXT Z5
 4040 NEXT J
+4042 GOTO 4100
+4050 REM ---- the band below level U9: U1$ for even world rows, U2$ for odd.
+4052 REM Layers U9 + 2, U9 + 1, U9 from the back, each over the one behind;
+4054 REM the front layer's ends are edged with ':' (not at the sides)
+4056 LET U1$ = B$
+4058 LET U2$ = B$
+4060 FOR U8 = 2 TO 0 STEP -1
+4062 LET N9 = U9 + U8
+4064 GOSUB 1800
+4066 FOR Z5 = 1 TO W3
+4068 LET Z3 = W1(Z5)
+4070 LET Z4 = W2(Z5) - Z3 + 1
+4072 LET U1$ = LEFT$(U1$, Z3 - 1) + MID$(P$(2 * U8 + 1), Z3, Z4) + MID$(U1$, Z3 + Z4)
+4074 LET U2$ = LEFT$(U2$, Z3 - 1) + MID$(P$(2 * U8 + 2), Z3, Z4) + MID$(U2$, Z3 + Z4)
+4076 IF U8 > 0 THEN 4092
+4078 IF Z3 = 1 THEN 4084
+4080 LET U1$ = LEFT$(U1$, Z3 - 1) + ":" + MID$(U1$, Z3 + 1)
+4082 LET U2$ = LEFT$(U2$, Z3 - 1) + ":" + MID$(U2$, Z3 + 1)
+4084 LET Z3 = W2(Z5)
+4086 IF Z3 = 160 THEN 4092
+4088 LET U1$ = LEFT$(U1$, Z3 - 1) + ":" + MID$(U1$, Z3 + 1)
+4090 LET U2$ = LEFT$(U2$, Z3 - 1) + ":" + MID$(U2$, Z3 + 1)
+4092 NEXT Z5
+4094 NEXT U8
+4096 RETURN
 4100 REM knocked logs' trails, the aim of the lock, the cut
 4130 FOR I = 1 TO 4
 4132 IF L5(I) <> 2 THEN 4141
