@@ -39,6 +39,7 @@
 | `art/hero2d.txt`、`art/oni2d.txt` | 遊戲用的側面字元圖（舊的 80×25 版，在 160×50 上剛好是平台遊戲的大小；`pack` 會另外產生鏡像） |
 | `art/hero2d50.txt`、`art/oni2d50.txt`、`art/hero80x6.txt`、`art/oni80x6.txt` | 240×50 時期的側面圖和一對一的圖，現在不打包 |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格（舊的 `ANIM.BAS` 展示在 `web/anim.html`） |
+| `web/tengu.html` | 天狗的預覽頁：遊戲裡的 6 個動作（站立、跑步、空中、蓄力、出刀、被打中）× 朝右、朝左，照 `MAIN.BAS` 的用法播放，可畫出碰撞箱、放慢 |
 | `web/scene.js`、`web/play*.html`、`web/keys.js` | JS 原型：3D 路和單挑的規則參考，jam 版不會用，最後會移除 |
 | `docs/` | 理念、規格、美術管線 |
 
