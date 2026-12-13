@@ -65,5 +65,17 @@ err('WIDTH 240 is gone', '10 WIDTH 240, 50', /ILLEGAL FUNCTION CALL/);
 m = B.create(['10 WIDTH 160, 50', '20 KEY OFF', '30 LOCATE 1,1', '40 PRINT "TOP";', '50 LOCATE 50,1', '60 PRINT S$;', '70 LOCATE 1,1'].join('\n'));
 m.v['S$'] = 'x'.repeat(159); m.run(1e4); f = m.takeFrame();
 ok('160x50 screen', f.rows.length === 50 && f.rows[0].length === 160 && f.rows[0].startsWith('TOP') && f.rows[49].startsWith('xxx'));
+// COLOR: each cell keeps the colour it was printed in; 7 until COLOR says
+// otherwise; overprinting takes the new colour; scrolling moves colours too
+m = B.create(['10 LOCATE 1,1', '20 PRINT "AB";', '30 COLOR 4', '40 PRINT "CD";', '50 LOCATE 1,2', '60 COLOR 14',
+  '70 PRINT "X";', '80 COLOR 7', '90 LOCATE 1,1'].join('\n'), { strict: true });
+m.run(1e4); f = m.takeFrame();
+ok('COLOR per cell', f.rows[0].startsWith('AXCD') && f.colors[0].startsWith('7e44') && f.colors[1] === '7'.repeat(80),
+  JSON.stringify([f.rows[0].slice(0, 4), f.colors[0].slice(0, 4)]));
+m = B.create(['10 KEY OFF', '20 COLOR 2', '30 LOCATE 25,1', '40 PRINT "G"', '50 LOCATE 1,1'].join('\n'));
+m.run(1e4); f = m.takeFrame();
+ok('colours scroll with the text', f.rows[23].startsWith('G') && f.colors[23][0] === '2', JSON.stringify(f.colors[23].slice(0, 2)));
+err('COLOR 16', '10 COLOR 16', /ILLEGAL FUNCTION CALL/);
+err('COLOR with a background', '10 COLOR 4, 1', /EXTRA TEXT/);
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exitCode = fails ? 1 : 0;

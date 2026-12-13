@@ -4,7 +4,7 @@
  * Dialect: a GW-BASIC subset, one statement per numbered line.
  *   LET  PRINT  GOTO  GOSUB  RETURN  IF..THEN <line>  ON..GOTO
  *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE [line]  DIM  REM  END  STOP
- *   WIDTH 40|80|160,50  KEY OFF  CLS  LOCATE row[,col]
+ *   WIDTH 40|80|160,50  KEY OFF  CLS  LOCATE row[,col]  COLOR fg (0-15)
  *   Numeric functions: INT ABS SGN SQR SIN COS TAN ATN EXP LOG RND
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
  *   Variables: a letter plus an optional digit (A, A1), with $ for strings.
@@ -12,6 +12,8 @@
  * Output has two modes:
  *   - screen (default): a text screen of 25 rows (50 after WIDTH 160,50). `LOCATE 1,1` after
  *     something was printed closes a frame; the host reads it with takeFrame().
+ *     A frame carries each cell's colour too: what PRINT wrote it in, as set
+ *     by COLOR (GW-BASIC's 16 foreground colours; 7, the default, is plain).
  *   - teletype (opts.frameLines): finished lines are handed over in groups.
  * Input: the host calls press(ch); INKEY$ takes one key from a 15-key buffer.
  * Strict mode (opts.strict) also rejects lines longer than 255 characters.
@@ -22,7 +24,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const KEY_BUFFER = 15, MAX_STR = 255, MAX_LINE = 255;
+  const KEY_BUFFER = 15, MAX_STR = 255, MAX_LINE = 255, PLAIN = 7;
   // Screen sizes WIDTH accepts: columns -> allowed row counts (first is the default).
   const SCREENS = { 40: [25], 80: [25], 160: [50] };
 
@@ -370,6 +372,13 @@
         break;
       }
       case 'CLS': st = { run: (s) => s.cls() }; break;
+      case 'COLOR': {
+        // COLOR fg: the foreground for what PRINT writes next. The background
+        // stays the paper, so GW-BASIC's ",background" is not taken.
+        const c = P.want(P.expr(), 'n');
+        st = { run: (s) => s.color(c(s), ln) };
+        break;
+      }
       case 'LOCATE': {
         const r = P.want(P.expr(), 'n');
         let c = null;
@@ -451,6 +460,7 @@
     this.frames = [];    // finished screen frames: { rows, stmts }
     this.lastRnd = 0;
     this.keyOff = false;
+    this.fg = PLAIN;
     this.width(80);
   }
 
@@ -504,7 +514,11 @@
   };
   Machine.prototype.cls = function () {
     this.grid = [];
-    for (let r = 0; r < this.rows; r++) this.grid.push(new Array(this.cols).fill(' '));
+    this.ink = [];   // each cell's colour, beside grid
+    for (let r = 0; r < this.rows; r++) {
+      this.grid.push(new Array(this.cols).fill(' '));
+      this.ink.push(new Array(this.cols).fill(this.fg));
+    }
     this.row = 0;
     this.col = 0;
     this.dirty = false;
@@ -516,10 +530,13 @@
     // Scroll the text window up by one row.
     this.grid.splice(0, 1);
     this.grid.splice(this.bottom(), 0, new Array(this.cols).fill(' '));
+    this.ink.splice(0, 1);
+    this.ink.splice(this.bottom(), 0, new Array(this.cols).fill(this.fg));
   };
   Machine.prototype.put = function (text) {
     for (let i = 0; i < text.length; i++) {
       if (this.col >= this.cols) this.newline();
+      this.ink[this.row][this.col] = this.fg;
       this.grid[this.row][this.col++] = text[i];
     }
     // Filling the last column moves the cursor to the next line at once.
@@ -535,8 +552,15 @@
     this.row = r - 1;
     this.col = c - 1;
   };
+  Machine.prototype.color = function (c, ln) {
+    c = Math.floor(c);
+    if (c < 0 || c > 15) throw illegal(ln);
+    this.fg = c;
+  };
+  // A frame: its rows of text, and its rows of colours, one hex digit a cell.
   Machine.prototype.closeFrame = function () {
-    this.frames.push({ rows: this.screenText(), stmts: this.count - this.frameStart });
+    this.frames.push({ rows: this.screenText(), colors: this.ink.map((r) => r.map((c) => c.toString(16)).join('')),
+      stmts: this.count - this.frameStart });
     this.frameStart = this.count;
     this.dirty = false;
   };

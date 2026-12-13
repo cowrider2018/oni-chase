@@ -16,6 +16,7 @@
 <canvas id="cv"></canvas>
 <div id="err"></div>
 <script src="../tools/basic.js"></script>
+<script src="ink.js"></script>
 <script>
   /*
    * The jam shell for game/GAME.BAS (docs/architecture.md, "Jam 版外殼"):
@@ -26,14 +27,12 @@
   const ASPECT = 2.4, FPS = 24;
   let COLS = 160, ROWS = 50;           // follows the frames GAME.BAS prints (WIDTH 160, 50)
   const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
-  const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
-  const TEXT_INK = '#47452a';
   const KEYS = new Set(['w', 'a', 's', 'd', 'u', 'i', 'j', 'k', ' ']);
   const QUEUE = 15;
 
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
-  let cw, lastRows;
+  let cw, lastFrame;
 
   function fit() {
     cw = Math.max(2, Math.min(innerWidth * 0.98 / COLS, innerHeight * 0.98 / (ROWS * ASPECT)));
@@ -48,25 +47,27 @@
     ctx.font = `700 ${cw * GLYPH}px Consolas, "Courier New", monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if (lastRows) draw(lastRows);        // resizing clears the canvas
+    if (lastFrame) draw(lastFrame);      // resizing clears the canvas
   }
   addEventListener('resize', fit);
 
-  function draw(rows) {
+  // A frame: its rows of text and, per cell, the colour it was printed in.
+  function draw(frame) {
+    const rows = frame.rows, colors = frame.colors;
     if (rows.length !== ROWS || rows[0].length !== COLS) {
       ROWS = rows.length;
       COLS = rows[0].length;
-      lastRows = null;
+      lastFrame = null;
       fit();
     }
-    lastRows = rows;
+    lastFrame = frame;
     const ch = cw * ASPECT;
     ctx.clearRect(0, 0, COLS * cw, ROWS * ch / STRETCH);
     for (let y = 0; y < rows.length; y++) {
       const r = rows[y];
       for (let x = 0; x < r.length; x++) {
         if (r[x] === ' ') continue;
-        ctx.fillStyle = INK[r[x]] || TEXT_INK;
+        ctx.fillStyle = Ink.ink(r[x], colors[y][x]);
         ctx.fillText(r[x], x * cw + cw / 2, (y * ch + ch / 2) / STRETCH);
       }
     }
@@ -112,7 +113,7 @@
           let r;
           do r = m.run(200000); while (r === 'budget');
           if (r === 'done') return;
-          draw(m.takeFrame().rows);
+          draw(m.takeFrame());
           due += 1000 / FPS;
           const now = performance.now();
           if (due < now) due = now;
