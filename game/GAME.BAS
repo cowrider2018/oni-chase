@@ -7,7 +7,6 @@
 50 CLS
 60 DIM V$(50), K(9), M(9), W1(3), W2(3)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4), L7(4), L8(4), L9(4)
-80 DIM P1(6), P2(6), P3(6), N1(3), N2(3), N3(3), N4(3), N5(3)
 90 LET B$ = ""
 100 LET E$ = ""
 110 FOR I = 1 TO 160
@@ -47,19 +46,10 @@
 348 LET O4 = 0
 350 LET O6 = 0
 352 GOSUB 2480
-354 FOR I = 1 TO 6
-356 LET P3(I) = 0
-358 NEXT I
 360 FOR I = 1 TO 4
 362 LET L5(I) = 0
 364 NEXT I
-366 FOR I = 1 TO 3
-368 LET N5(I) = 0
-370 NEXT I
-372 LET P4 = 0
-374 LET N = 0
 376 LET L = 0
-378 LET P = 0
 380 LET S9 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
@@ -102,33 +92,27 @@
 600 GOSUB 4000
 610 GOTO 400
 1000 REM ---- the hero: X the middle of the feet, Y the row it stands on (up is
-1002 REM +), U and V its speed; G 0 in the air, 1 on a ledge, 2 on sword line G1
+1002 REM +), U and V its speed; G 0 in the air, 1 on a ledge
 1004 IF H = 0 THEN 1010
 1006 LET H = H - 1
 1010 IF D1 = 0 THEN 1020
 1012 LET D1 = D1 - 1
-1020 REM the action: A 1 strike, 2 dash, 3 hurt; A1 counts its ticks
+1020 REM the action: A 1 strike, 2 hurt; A1 counts its ticks
 1022 IF A = 0 THEN 1100
 1024 LET A1 = A1 + 1
-1026 ON A GOTO 1030, 1050, 1080
+1026 ON A GOTO 1030, 1080
 1030 REM strike: the blow lands on tick 2, the swing ends after tick 6
 1032 IF A1 <> 2 THEN 1036
 1034 GOSUB 1600
 1036 IF A1 < 6 THEN 1100
 1038 LET A = 0
 1040 GOTO 1100
-1050 REM dash: 4 ticks straight to the point, the body's middle onto it
-1052 LET X = Q7 + (P1(A2) - Q7) * A1 / 4
-1054 LET Y = Q8 + (P2(A2) - 5 - Q8) * A1 / 4
-1056 IF A1 < 4 THEN 1490
-1058 GOSUB 1700
-1060 GOTO 1490
 1080 REM hurt: knocked back, no control for 10 ticks
 1082 LET U = U * .85
 1084 IF A1 < 10 THEN 1200
 1086 LET A = 0
 1100 REM ---- A / D run, W or space jumps (from the ground only), S drops
-1102 REM through a ledge, U strikes the boxed log, J dashes to the marked point
+1102 REM through a ledge, U strikes the boxed log
 1110 LET Z = 1.6 * (K(2) - K(1))
 1112 LET U = U + (Z - U) * .5
 1114 IF K(1) = K(2) THEN 1120
@@ -152,26 +136,15 @@
 1168 LET V = 0
 1169 LET D1 = 4
 1170 IF A > 0 THEN 1200
-1172 IF K(6) = 0 THEN 1184
-1174 IF M(6) = 1 THEN 1184
+1172 IF K(6) = 0 THEN 1200
+1174 IF M(6) = 1 THEN 1200
 1176 LET A = 1
 1178 LET A1 = 0
 1180 LET A2 = L
 1181 IF L = 0 THEN 1200
 1182 LET F1 = SGN(L1(L) - X + .1)
 1183 GOTO 1200
-1184 IF K(7) = 0 THEN 1200
-1186 IF M(7) = 1 THEN 1200
-1188 IF P = 0 THEN 1200
-1190 LET A = 2
-1191 LET A1 = 0
-1192 LET A2 = P
-1193 LET Q7 = X
-1194 LET Q8 = Y
-1195 LET G = 0
-1196 LET F1 = SGN(P1(P) - X + .1)
-1197 GOTO 1490
-1200 REM ---- move; walk off the end of a ledge or line and fall
+1200 REM ---- move; walk off the end of a ledge and fall
 1210 LET X = X + U
 1212 IF X >= 3 THEN 1216
 1214 LET X = 3
@@ -182,7 +155,6 @@
 1224 IF ABS(U) > .3 THEN 1228
 1226 LET R = 0
 1228 LET Z4 = X
-1230 IF G = 2 THEN 1260
 1232 LET N9 = INT(Y / D9 + .5)
 1234 GOSUB 1800
 1236 GOSUB 1950
@@ -190,12 +162,7 @@
 1240 LET G = 0
 1242 LET V = 0
 1244 GOTO 1300
-1260 LET Z1 = G1
-1262 GOSUB 1980
-1264 IF Z < 0 THEN 1240
-1266 LET Y = Z
-1268 GOTO 1490
-1300 REM in the air: fall, and land on a ledge or a sword line crossed
+1300 REM in the air: fall, and land on a ledge crossed
 1302 LET V = V - F7
 1304 IF V >= -3 THEN 1310
 1306 LET V = -3
@@ -205,24 +172,14 @@
 1316 IF D1 > 0 THEN 1490
 1318 LET Z4 = X
 1320 LET N9 = INT(Z2 / D9)
-1322 IF Y > D9 * N9 THEN 1340
+1322 IF Y > D9 * N9 THEN 1490
 1324 GOSUB 1800
 1326 GOSUB 1950
-1328 IF Z = 0 THEN 1340
+1328 IF Z = 0 THEN 1490
 1330 LET Y = D9 * N9
 1332 LET V = 0
 1334 LET G = 1
 1338 GOTO 1490
-1340 FOR Z1 = 1 TO 3
-1342 GOSUB 1980
-1344 IF Z < 0 THEN 1360
-1346 IF Z2 < Z THEN 1360
-1348 IF Y > Z THEN 1360
-1350 LET Y = Z
-1352 LET V = 0
-1354 LET G = 2
-1356 LET G1 = Z1
-1360 NEXT Z1
 1490 RETURN
 1600 REM ---- the blow knocks the locked log away in a straight line
 1610 IF A2 = 0 THEN 1640
@@ -254,21 +211,6 @@
 1682 LET D7 = Z1 / Z3
 1684 LET D8 = Z2 / Z3
 1690 RETURN
-1700 REM ---- the dash arrives: a sword line from where it started to the point
-1702 LET N = N + 1
-1704 IF N <= 3 THEN 1708
-1706 LET N = 1
-1708 LET N1(N) = Q7
-1710 LET N2(N) = Q8
-1712 LET N3(N) = X
-1714 LET N4(N) = Y
-1716 LET N5(N) = 72
-1718 LET P3(A2) = 0
-1720 LET A = 0
-1722 LET V = 1
-1723 LET J9 = 0
-1724 LET G = 0
-1730 RETURN
 1800 REM ---- the ledges on level N9 (world row D9 * N9): W3 pieces, W1() to W2().
 1802 REM Level 0 is the ground. Each level above is 20 cells of 8 columns with one
 1804 REM gap of 6 cells (30%) that may wrap round the sides; whatever touches a
@@ -310,13 +252,6 @@
 1960 LET Z = 1
 1962 NEXT Z5
 1964 RETURN
-1980 REM ---- Z = the height of sword line Z1 at column Z4, or -1 off it
-1982 LET Z = -1
-1984 IF N5(Z1) = 0 THEN 1998
-1986 IF N3(Z1) = N1(Z1) THEN 1998
-1988 IF (Z4 - N1(Z1)) * (Z4 - N3(Z1)) > 0 THEN 1998
-1990 LET Z = N2(Z1) + (N4(Z1) - N2(Z1)) * (Z4 - N1(Z1)) / (N3(Z1) - N1(Z1))
-1998 RETURN
 2000 REM ---- the oni: O 1 rests, 2 throws, 3 hops; E counts its ticks.
 2002 REM O1, O2 where it stands, O3 its facing, O6 ticks left reeling from a hit
 2004 IF O6 = 0 THEN 2010
@@ -347,12 +282,10 @@
 2212 GOSUB 2600
 2220 IF E < 24 THEN 2190
 2230 GOTO 2480
-2300 REM hop along an arc to the next ledge, leaving a point at its top
+2300 REM hop along an arc to the next ledge
 2302 LET Z1 = E / Q5
 2304 LET O1 = Q1 + (Q3 - Q1) * Z1
 2306 LET O2 = Q2 + (Q4 - Q2) * Z1 + 4 * (6 + ABS(Q4 - Q2) / 2) * Z1 * (1 - Z1)
-2308 IF E <> INT(Q5 / 2) THEN 2320
-2310 GOSUB 2650
 2320 IF E < Q5 THEN 2190
 2322 LET O5 = Q6
 2324 GOTO 2480
@@ -399,21 +332,17 @@
 2528 LET Z2 = L2(I)
 2530 LET L2(I) = L2(I) + L4(I)
 2532 IF L4(I) > 0 THEN 2550
-2533 IF Z2 < 0 THEN 2546
+2533 IF Z2 < 0 THEN 2550
 2534 LET Z4 = L1(I)
 2535 LET N9 = INT(Z2 / D9)
-2536 IF N9 >= L9(I) THEN 2546
-2537 IF L2(I) > D9 * N9 THEN 2546
+2536 IF N9 >= L9(I) THEN 2550
+2537 IF L2(I) > D9 * N9 THEN 2550
 2538 GOSUB 1800
 2539 GOSUB 1950
-2540 IF Z = 0 THEN 2546
+2540 IF Z = 0 THEN 2550
 2541 LET L9(I) = N9
 2542 LET Z = D9 * N9
 2543 GOSUB 2580
-2546 FOR Z1 = 1 TO 3
-2547 GOSUB 1980
-2548 GOSUB 2800
-2549 NEXT Z1
 2550 REM gone when far below the screen, or after 15 seconds
 2552 IF L2(I) < C1 - 60 THEN 2556
 2554 IF L6(I) < 360 THEN 2557
@@ -462,63 +391,29 @@
 2634 LET L6(Z2) = 0
 2636 LET L9(Z2) = O5 + 1
 2640 RETURN
-2650 REM ---- a point where the hop tops out, for 10 seconds
-2652 LET P4 = P4 + 1
-2654 IF P4 <= 6 THEN 2658
-2656 LET P4 = 1
-2658 LET P1(P4) = O1
-2660 LET P2(P4) = O2 + 5
-2662 LET P3(P4) = 240
-2664 RETURN
-2700 REM ---- points and sword lines fade; then what U and J would go for
-2702 FOR I = 1 TO 6
-2704 IF P3(I) = 0 THEN 2708
-2706 LET P3(I) = P3(I) - 1
-2708 NEXT I
-2710 FOR I = 1 TO 3
-2712 IF N5(I) = 0 THEN 2716
-2714 LET N5(I) = N5(I) - 1
-2716 NEXT I
-2720 REM the lock (L): the nearest bouncing log within 30 column widths
+2700 REM ---- the lock (L): the nearest bouncing log within
+2702 REM half the screen of the hero's middle (80 columns across, 25 rows up
+2703 REM or down)
 2722 LET L = 0
-2724 LET Z3 = 900
+2724 LET Z3 = 99999
 2726 FOR I = 1 TO 4
 2728 IF L5(I) <> 1 THEN 2740
 2730 LET Z1 = L1(I) - X
-2732 LET Z2 = (L2(I) - Y - 4) * 2.4
+2731 LET Z2 = L2(I) - Y - 4
+2732 IF Z1 * Z1 / 6400 + Z2 * Z2 / 625 > 1 THEN 2740
+2733 LET Z2 = Z2 * 2.4
 2734 LET Z = Z1 * Z1 + Z2 * Z2
 2736 IF Z >= Z3 THEN 2740
 2738 LET Z3 = Z
 2739 LET L = I
 2740 NEXT I
-2742 IF L = 0 THEN 2750
+2742 IF L = 0 THEN 2790
 2744 LET B9 = L
 2746 GOSUB 1650
-2750 REM the dash (P): the nearest point higher than the feet, within 60
-2752 LET P = 0
-2754 LET Z3 = 3600
-2756 FOR I = 1 TO 6
-2758 IF P3(I) = 0 THEN 2770
-2760 IF P2(I) - 5 <= Y THEN 2770
-2762 LET Z1 = P1(I) - X
-2764 LET Z2 = (P2(I) - Y - 5) * 2.4
-2766 LET Z = Z1 * Z1 + Z2 * Z2
-2767 IF Z >= Z3 THEN 2770
-2768 LET Z3 = Z
-2769 LET P = I
-2770 NEXT I
 2790 RETURN
-2800 REM ---- falling log I across sword line Z1 (its height Z there): bounce
-2802 IF Z < 0 THEN 2810
-2804 IF L4(I) > 0 THEN 2810
-2806 IF Z2 < Z THEN 2810
-2807 IF L2(I) > Z THEN 2810
-2808 GOSUB 2580
-2810 RETURN
 2850 REM ---- bouncing log I meets the hero: stamped on from above (a spring
 2852 REM up), or a hit (knocked back, 1.5 seconds blinking and safe)
 2854 IF L5(I) <> 1 THEN 2898
-2856 IF A = 2 THEN 2898
 2858 IF ABS(L1(I) - X) > 4 THEN 2898
 2860 IF L2(I) + 2 < Y THEN 2898
 2862 IF L2(I) > Y + 9 THEN 2898
@@ -530,7 +425,7 @@
 2874 LET L4(I) = -1.5
 2876 RETURN
 2880 IF H > 0 THEN 2898
-2882 LET A = 3
+2882 LET A = 2
 2884 LET A1 = 0
 2886 LET H = 36
 2888 LET U = -1.5 * SGN(L1(I) - X + .1)
@@ -568,19 +463,7 @@
 4034 LET V$(J) = LEFT$(V$(J), W1(Z5) - 1) + LEFT$(E$, W2(Z5) - W1(Z5) + 1) + MID$(V$(J), W2(Z5) + 1)
 4036 NEXT Z5
 4040 NEXT J
-4100 REM sword lines (blinking out), knocked logs' trails, the aim of the lock
-4102 FOR I = 1 TO 3
-4104 IF N5(I) = 0 THEN 4120
-4106 IF N5(I) > 24 THEN 4110
-4108 IF S9 - INT(S9 / 4) * 4 < 2 THEN 4120
-4110 LET G5 = N1(I)
-4112 LET G6 = N2(I)
-4114 LET G7 = N3(I)
-4116 LET G8 = N4(I)
-4117 LET G$ = ""
-4118 LET G9 = 1
-4119 GOSUB 6100
-4120 NEXT I
+4100 REM knocked logs' trails, the aim of the lock
 4130 FOR I = 1 TO 4
 4132 IF L5(I) <> 2 THEN 4141
 4134 LET G5 = L7(I)
@@ -591,7 +474,7 @@
 4139 LET G9 = 2
 4140 GOSUB 6100
 4141 NEXT I
-4150 IF L = 0 THEN 4200
+4150 IF L = 0 THEN 4300
 4152 LET G5 = L1(L) + 4 * D7
 4154 LET G6 = L2(L) + 1 + 4 * D8 / 2.4
 4156 LET G7 = L1(L) + 40 * D7
@@ -599,19 +482,6 @@
 4160 LET G$ = "."
 4162 LET G9 = 3
 4164 GOSUB 6100
-4200 REM the oni's points (the one J would dash to in brackets)
-4202 FOR I = 1 TO 6
-4204 IF P3(I) = 0 THEN 4220
-4206 IF P3(I) > 48 THEN 4210
-4208 IF S9 - INT(S9 / 4) * 4 < 2 THEN 4220
-4210 LET J = C1 - INT(P2(I) + .5) + 2
-4212 LET C = INT(P1(I) + .5)
-4214 LET Z$ = "*"
-4215 IF I <> P THEN 4218
-4216 LET Z$ = "(*)"
-4217 LET C = C - 1
-4218 GOSUB 6000
-4220 NEXT I
 4300 REM the logs, 4 wide and 2 high, turning as they go
 4302 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
@@ -654,12 +524,12 @@
 4474 LET C = INT(O1 + .5) - 5
 4476 LET Z$ = MID$("*  .  *  .  *  .  ", 1 + INT(S9 / 3) - INT(S9 / 9) * 3, 11)
 4478 GOSUB 6000
-4500 REM the hero: stands, runs, leaps, strikes (SLASH-V), dashes (SLASH-H);
+4500 REM the hero: stands, runs, leaps, strikes (SLASH-V), is hit (JUMP 10);
 4502 REM blinking while it is safe after a hit
 4504 IF H - INT(H / 2) * 2 = 1 THEN 4600
 4506 LET A9 = 1
 4508 LET F9 = 1
-4510 ON A + 1 GOTO 4520, 4540, 4550, 4560
+4510 ON A + 1 GOTO 4520, 4540, 4560
 4520 IF G > 0 THEN 4532
 4522 LET A9 = 2
 4524 LET F9 = 6
@@ -674,9 +544,6 @@
 4540 LET A9 = 3
 4542 LET F9 = 4 + A1
 4544 GOTO 4570
-4550 LET A9 = 4
-4552 LET F9 = 6
-4554 GOTO 4570
 4560 LET A9 = 2
 4562 LET F9 = 10
 4570 IF F1 > 0 THEN 4580
@@ -725,7 +592,7 @@
 4816 GOSUB 6300
 4818 LET M$ = M$ + "   STUNS " + Z$ + "   TIME "
 4820 GOSUB 6400
-4822 LET M$ = M$ + Z$ + "   |   A/D MOVE   W/SPACE JUMP   S DROP   U STRIKE BOXED LOG   J DASH TO (*)"
+4822 LET M$ = M$ + Z$ + "   |   A/D MOVE   W/SPACE JUMP   S DROP THROUGH   U STRIKE THE BOXED LOG"
 4824 IF LEN(M$) >= 160 THEN 4828
 4826 LET M$ = M$ + LEFT$(B$, 160 - LEN(M$))
 4828 LET V$(1) = LEFT$(M$, 160)
@@ -736,14 +603,11 @@
 4846 LET M$ = "IT HOPS FROM LEDGE TO LEDGE AND THROWS LOGS THAT BOUNCE DOWN AT YOU. JUMP THEM, OR STAMP ON THEM TO SPRING UP."
 4848 LET J = 13
 4850 GOSUB 6500
-4852 LET M$ = "U STRIKES THE LOG IN THE BOX AND KNOCKS IT AWAY IN A STRAIGHT LINE. KNOCK IT INTO THE ONI TO STUN IT."
+4852 LET M$ = "U STRIKES THE NEAREST LOG (IN THE BOX), UP TO HALF THE SCREEN AWAY, AND KNOCKS IT OFF IN A STRAIGHT LINE. KNOCK IT INTO THE ONI TO STUN IT."
 4854 LET J = 15
 4856 GOSUB 6500
-4858 LET M$ = "WHERE IT HOPS IT LEAVES A POINT (*). J DASHES TO THE POINT IN ( ) AND LEAVES A LINE YOU CAN STAND ON."
-4860 LET J = 17
-4862 GOSUB 6500
-4864 LET M$ = "CATCH THE ONI.          PRESS ANY KEY TO GIVE CHASE"
-4866 LET J = 20
+4864 LET M$ = "CATCH THE ONI WHILE IT IS STUNNED.          PRESS ANY KEY TO GIVE CHASE"
+4866 LET J = 18
 4868 GOTO 4898
 4870 LET M$ = "*   YOU CAUGHT THE ONI!   *"
 4872 LET J = 12
