@@ -25,7 +25,7 @@
 <div id="controls">
   <label>大小 <input id="size" type="range" min="3" max="16" step="1"></label>
   <label>速度 <select id="speed"><option value="1">1&times;</option><option value="2">1/2</option><option value="4">1/4</option><option value="8">1/8</option></select></label>
-  <label><input id="box" type="checkbox" checked> 碰撞箱（24 欄 &times; 22 列，腳底到帽緣）</label>
+  <label><input id="box" type="checkbox" checked> 碰撞箱（24 欄 &times; 11 列，腳底到帽緣）</label>
 </div>
 <div id="sheet"></div>
 <script>
@@ -41,11 +41,11 @@
   const SHOW = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
   const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
   const LEDGE_INK = '#47452a', BOX_INK = 'rgba(160, 40, 40, .7)';
-  const CANVAS_ROWS = 27;                 // cli.js CANVAS_ROWS
-  const BOX_HALF = 12, BOX_ROWS = 22;     // game/MAIN.BAS 1002: 24 columns, Y to Y + 21
+  const CANVAS_ROWS = 14;                 // cli.js CANVAS_ROWS
+  const BOX_HALF = 12, BOX_ROWS = 11;     // game/MAIN.BAS 1002: 24 columns, Y to Y + 10
   const SIDES = [
-    { name: '朝右', file: '../art/tengu2d.txt', anchor: 31 },
-    { name: '朝左', file: '../art/tengu2dl.txt', anchor: 36 },
+    { name: '朝右', file: '../art/tengu2d.txt', anchor: 15 },
+    { name: '朝左', file: '../art/tengu2dl.txt', anchor: 18 },
   ];
 
   const pad = (k) => String(k).padStart(2, '0');
@@ -123,7 +123,7 @@
     }
   }
 
-  // One canvas: a top margin row, the 27-row canvas, then the ledge row
+  // One canvas: a top margin row, the 14-row canvas, then the ledge row
   // (world row Y); the frame's lowest row stands on it at world row Y + 1.
   function draw(s) {
     const ctx = s.ctx, ch = cw * ASPECT, name = s.anim.seq[f % s.anim.seq.length];

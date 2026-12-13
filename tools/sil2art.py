@@ -31,7 +31,7 @@ face right, the oni's leaping chop faces left), and art/hero2d50.txt and
 art/oni2d50.txt (the same side views for the 240x50 screen, RUN 20 cells tall),
 and art/tengu2d.txt and art/tengu2dl.txt (the tengu samurai's TENGU-RUN,
 TENGU-IAI and TENGU-HIT shot from its right and its left, all of them, sword
-swings included, 64 cell widths (27 rows) tall, cut at the ground, each part's shade moved
+swings included, 32 cell widths (14 rows) tall, cut at the ground, each part's shade moved
 by a lighting pass in art/ref/anim/light/).
 Frames are named TAKE-01 ...
 A take written TAKE@view is loaded from that view instead of the sheet's.
@@ -180,10 +180,10 @@ CELLS_FROM['tengu2dl.txt'] = 'tengu2d.txt'
 # Sheets whose cells are sized so all their takes together, sword swings
 # included (and cut at the ground, see GROUND_CLIP), are exactly this many
 # cell widths tall: a box this many cells wide would be a square on the screen.
-# On the 1:2.4 text screen 64 widths are 26.7 rows; the width follows from the
+# On the 1:2.4 text screen 32 widths are 13.3 rows; the width follows from the
 # shot. The grid's left edge is on that union's left edge and the first take's
 # lowest row (the ground) on a cell boundary.
-FIT = {'tengu2d.txt': 64, 'tengu2dl.txt': 64}
+FIT = {'tengu2d.txt': 32, 'tengu2dl.txt': 32}
 # Sheets cut at the ground (the first take's lowest row): what dips below it in
 # the shot (a cape hem, a scabbard tip) is hidden by the ledge, and would
 # otherwise lift the frame when it is dropped onto the ledge.

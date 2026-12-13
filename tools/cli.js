@@ -25,17 +25,17 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // second sheet and anchor shot from the other side, used for its other-way
 // clip as drawn; without one, the other way is the clip mirrored.
 const CLIPS = [
-  ['tengu2d.txt', 'TENGU-RUN', 31, 'tengu2dl.txt', 36],
-  ['tengu2d.txt', 'TENGU-HIT', 31, 'tengu2dl.txt', 36],
-  ['tengu2d.txt', 'TENGU-IAI', 31, 'tengu2dl.txt', 36],
+  ['tengu2d.txt', 'TENGU-RUN', 15, 'tengu2dl.txt', 18],
+  ['tengu2d.txt', 'TENGU-HIT', 15, 'tengu2dl.txt', 18],
+  ['tengu2d.txt', 'TENGU-IAI', 15, 'tengu2dl.txt', 18],
   ['oni2d.txt', 'ONI-RUN', 24], ['oni2d.txt', 'ONI-THROW', 24], ['oni2d.txt', 'ONI-CHARGE', 21],
 ];
 const MIRRORED = true;
 const SHADE = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
-// Every frame is dropped to the bottom of a 27-row canvas (the tengu's height),
+// Every frame is dropped to the bottom of a 14-row canvas (the tengu's height),
 // so its lowest row stands on the ledge whatever the shot did (the jumps and
 // charges were shot with the leap in them; in the game the leap is the physics).
-const CANVAS_ROWS = 27;   // game/MAIN.BAS 6208 counts on it
+const CANVAS_ROWS = 14;   // game/MAIN.BAS 6208 counts on it
 const TABLE_LINE = 9000;  // ON A9 GOTO: the clip lines
 const CLIP_LINE = 9100;   // clip c: ON F9 GOTO at CLIP_LINE + c
 const ENTRY_LINE = 10000; // frame k (0-based): RESTORE at 10000 + 2k, RETURN after
