@@ -15,6 +15,20 @@
              pppmmh@@@oh@
              ppppmhhmmp@@
             h@@@@@     @@
+=COLOR
+               44
+          6666666666666
+       6666600006d6066666
+  cccccccccccc0cdd6666
+   cccccccccccc665550004
+            cd54500dddd00
+        e8   44444e4444  04
+          88ee4400e4444   004
+           4e 444444554     0004
+           4555555554444e     004
+             555555555440
+             444445544400
+            000000     00
 =END
 
 =FRAME TENGU-RUN-02 35 14
@@ -31,6 +45,20 @@
               pphmmh@pp@
                oppmmp@@
               @@@@@@@@
+=COLOR
+               44
+          6666666666666
+       6666600066660666666
+  cccccccccccc0c0d6666
+   cccccccccccc655500004
+            cd4400dddd 04
+        e8   400e4444dd  44
+           8ee00e444444    44
+            4 444444444       44
+            4555555554444e      0
+              5555555400
+               44444400
+              00000000
 =END
 
 =FRAME TENGU-RUN-03 35 14
@@ -47,6 +75,20 @@
              mmmppmmmhm
               hhmmppmm
                  @@@@@@
+=COLOR
+                4
+           666666666666
+       6666660666666666664
+   ccccccccccc0cdd0666
+   cccccccccccc665000044
+            cc000dddd4d44
+        ee8 00044dddd4dd 44
+           880e44444444   444
+            44444444444      444
+            45555555554444e     4
+             5555555555
+              55554444
+                 000000
 =END
 
 =FRAME TENGU-RUN-04 35 14
@@ -63,6 +105,20 @@
             hhmhmmpmmhm
              mhmmpmmpmmm
                p@@ @@@@@@
+=COLOR
+               44
+          6666666666666
+       6666666666666666664
+  ccccccccccc00cdd06060
+   cccccccccccc6000000444
+            c000dddd44d444
+         e800e44dddd44dd444
+            0e444444444  4444
+             4444444444     4444
+            555555555554444e   44
+            55555555554
+             55444554445
+               400 000000
 =END
 
 =FRAME TENGU-RUN-05 35 14
@@ -79,6 +135,20 @@
            mhhhmhhmpmmmm
              opoop@mmmmpmm
              hh      @h@@
+=COLOR
+             4444444
+         6666666666666664
+       6666600006600666
+  ccccccccccc0ccd6660644
+    cccc   ccc00000044444
+           0000ddddd444444
+         e00e4444ddd44444444
+             4e44444444  44444
+             44555544444   44444
+            555555555555444ee 44
+           5555455555544
+             4544445544455
+             00      0000
 =END
 
 =FRAME TENGU-RUN-06 35 14
@@ -95,6 +165,20 @@
            mmmmmhhhmmmmmmm
           oopoopp      mop@@
                        p@@
+=COLOR
+             4444464
+        66666666666666666
+       666 60000d00006
+  ccccccccccccc6666604440
+           ccc00000444444
+           000dddddd444444
+          00e4444dd444444444
+             4e44444444  44444
+            5445555444444  44444
+           5555555555555444ee44
+           544445555555444
+          0444454      44400
+                       400
 =END
 
 =FRAME TENGU-RUN-07 35 14
@@ -111,6 +195,20 @@
            pmmmmhhmhmmmmmmp@
           oooopp     m  moo@
                          pm@
+=COLOR
+            644446644
+        66666666666666664
+           00000d00066
+  ccccccccccccc666600444
+           ccc000dd444444
+           000dddddd44d444
+          00e4444dd444444444
+             ee44444444  44444
+             455555444444  44444
+           e555555555555444ee44
+           54444555555544540
+          040454     5  5440
+                         440
 =END
 
 =FRAME TENGU-RUN-08 35 14
@@ -127,6 +225,20 @@
              mmhhmmmmhmmmp@@
           oopommh  hmmh ppp@
               h@
+=COLOR
+             4444444
+         6666666666666666
+       666660000d00066
+  cccccccccccccc66666444
+   ccccc   ccc60000044444
+            c00ddddd44d444
+         e800e4444dd44444444
+            0e444444444   4444
+            44554444444     4444
+            55555555554444ee  44
+             445555555445400
+          4454444  5554 5440
+              00
 =END
 
 =FRAME TENGU-RUN-09 35 14
@@ -143,6 +255,20 @@
              mmpmmmpmmmm@ml
              pmmmmmmmmmo@
             hhoopp     m@
+=COLOR
+               44
+          6666666666666
+       6666606666666666664
+  ccccccccccc00cdd0666
+   cccccccccccc655500044
+            cc400dddd4d44
+        ee   00e4dddddd  44
+          88800e4444444   444
+            4e444444444     4444
+            455555554444      444
+             5555555545404e
+             544555544540
+            004404     40
 =END
 
 =FRAME TENGU-RUN-10 35 14
@@ -159,6 +285,20 @@
               mmmpppppmpml
                mmmmmop@
               oohohpp@
+=COLOR
+               44
+          6666666666666
+       6666600006d60666664
+  cccccccccccc0cdd0666
+   cccccccccccc665550004
+            cd5400dddd 04
+        e    45444444dd  04
+          88ee000e44444    44
+            e4444444444       44
+           4455555444444        4
+              55555554044e
+               55544440
+              04040440
 =END
 
 =FRAME TENGU-RUN-11 35 14
@@ -175,6 +315,20 @@
              mmppppppppmo
               mmmmop@@
                  p@@hp@
+=COLOR
+                4
+           666666666666
+       6666600006660666666
+   ccccccccccc0c0dd066
+   ccccccccccccc65555000
+            cc544500dddd0
+        e   044444e4444d 04
+         888ee44000e444   004
+           ee4444444444      044
+           4455554444555        4
+             55555554444e
+              e5e44404
+                 400044
 =END
 
 =FRAME TENGU-RUN-12 35 14
@@ -191,6 +345,20 @@
             mmppppp@hpml
              mmmop@@@mmm
                p@@ @@p@p@
+=COLOR
+               44
+          6666666666666
+       6666600000d60066666
+  cccccccccccc0c0d60665
+   ccccccccccccc655555000
+            cc444550ddddd
+        e  0044444404444404
+         888e5444400044  0000
+           ee4444444444     0004
+           4555554444555       00
+            55555555544e
+             55444000444
+               400 404040
 =END
 
 =FRAME TENGU-RUN-13 35 14
@@ -207,6 +375,20 @@
            pmhpppp@@hhlm
              oppp@@hmmmmop
              h@      @@@h
+=COLOR
+             4444444
+         6666666666666666
+       6666600000dd0066
+  cccccccccccccc06665555
+    cccc   ccccc0555500d0
+           0cd4e4440ddd444
+        e800044444400444400
+          8ee5444440044  00004
+           455444445555    00004
+           4555555444555      00
+           55544555555ee
+             4445005544444
+             00      0000
 =END
 
 =FRAME TENGU-RUN-14 35 14
@@ -223,6 +405,20 @@
            mpppmmp@hhmhmmm
           @oppmmp      mpo@@
                        p@@
+=COLOR
+             4464664
+        66666666666666666
+       666 000000d0066
+  cccccccccccccc666555500
+           cccc5455500ddd
+           00d4e4444dd4444
+        e8000444444000e40004
+           ee4444444444  00004
+           4554444455555   00000
+           55555555444555    00
+           544444555555444
+          0444554      54400
+                       400
 =END
 
 =FRAME TENGU-RUN-15 35 14
@@ -239,6 +435,20 @@
            pmppmh@@hhmhmmo@@
           oopmpp     h  pp@@
                          p@@
+=COLOR
+            666666646
+        66666466666666666
+           00000dd0066
+  cccccccccccccc66555550
+           cccc445550dddd
+           004e44444d44440
+        e880044444400e440004
+           ee4444444444  00004
+           4555544445555   00004
+           5e555555554ee4    00
+           54444455555544400
+          444544     5  5400
+                         400
 =END
 
 =FRAME TENGU-RUN-16 35 14
@@ -255,6 +465,20 @@
              pppmh@@@hmpp@@
           oopppmh  hhhh p@@@
               @@
+=COLOR
+             4464444
+         6666666666666666
+       666600000dd0066
+  cccccccccccccc66655550
+   ccccc   cccc4555500dd
+            cde4440ddd4404
+        e8800444440044440004
+           ee4444440444  00004
+           4 5554444455     0004
+            5e555555544ee     00
+             44445555545400
+          4445454  5554 4000
+              00
 =END
 
 =FRAME TENGU-IAI-01 35 14
@@ -269,6 +493,18 @@
        olhhpphhmmmpmpp@mm
          @@ppppppppppppm
           opppo@ mmmmoopp
+=COLOR
+              44
+         64444446666666
+     666666666666666666
+    666666666664666660
+      66cccc6c0c066555500
+   ccccccccccccd4555555500000
+   ccc 00dde44444055d4400000000
+         dd44444444dd4555
+       e800ee000444555555
+         0ee444444455554
+          404440 5544ee40
 =END
 
 =FRAME TENGU-IAI-02 35 14
@@ -283,6 +519,18 @@
          ooppppmppmppmmmhhhhhhhhh
           pppppmppppppmm
           opooo@ homooppp
+=COLOR
+             664444464
+        6666666666666666666
+    ccccccccc600006d60  6
+    cccccccccccccc0666e66
+         500ccccd455555554
+          ddd444405555550004
+       e  44444444ddd44000000
+        00ee0004444444400000000
+         ee4444455555555500000000
+          44544445555444
+          404040 5ee44540
 =END
 
 =FRAME TENGU-IAI-03 35 14
@@ -298,6 +546,19 @@
            pppppmmpppmmhhhhhhhh
            p pmpppmmmpmmm hhhhhhp
           opooo@ hooooppp   hhhhh
+=COLOR
+                     6
+           666666666666644
+      ccccccc  6000066666666
+        cccccccccc0c0dd0066666
+             0cccccc6666666
+           000444ee55555554
+       e8  4444444dddd005004
+        0eee445444ddddd000004
+         e 9400044444440000004
+           45444555555550000000
+           4 454445554445 0000004
+          404040 eee44540   00000
 =END
 
 =FRAME TENGU-IAI-04 35 14
@@ -312,6 +573,18 @@
            hppp@pppmmmhh  hhhh
             pmmppmmmmpmm   hhhhh
           opooo@mpmoooppp    hhhh
+=COLOR
+       cc   66666666666444
+       cccccccc 00006666666
+           ccccccc0c0dd0066666
+             0cccccc666666
+            0d44ee55555555
+        800e4444440dd005504
+        ee9e44444dddddd 0004
+           994004444444 00004
+           5444055555555  0000
+            454445555444   00004
+          404040444e44540    0000
 =END
 
 =FRAME TENGU-IAI-05 35 14
@@ -326,6 +599,18 @@
           po@@pppppmhhh   pmmm
            pmmmpppmmmpmm   pmmm
           opooo@hpplooppp   ppmmm
+=COLOR
+        cccc  66666666444
+         cccccccc64666666644
+              cccc000d6666664
+               ccccc6d000666666
+            0ee45555555606
+          99e44000055000444
+        99  4444ddddd44 4444
+      99    4e4444d4444  4444
+          5400445555555   4444
+           4555444555444   4444
+          404040544e44540   44444
 =END
 
 =FRAME TENGU-IAI-06 35 14
@@ -341,6 +626,19 @@
           pp@@pppppmhhh  pmmp
            pmpphppmmmpmm  ppmmm
           opooo@h pmooppp   pmmm
+=COLOR
+          c
+          cccc 66666664446
+            cccccc6666666444
+                cc00066666664
+            ee ccccced006666646
+           eeee455555560066  46
+           9944000555504444
+           9444dddddd4444444
+          9 0e4444d4444 44444
+          5400445555555  4444
+           4555544555444  44444
+          4040405 44e4540   4444
 =END
 
 =FRAME TENGU-IAI-07 35 14
@@ -356,6 +654,19 @@
           p@@ppmppmmhhh  pmppp
             mpphppmmmpmm  ppmmm
           opooo@hmpoooppp   pmmmm
+=COLOR
+          ccc
+          ccccc66666666446
+             ccccc666666644
+  9999999      0cc00666666644
+           99e0cccccdd06666646
+              e4555556000666646
+             40005555004444
+            44dddddd44444444
+           0e4444d44445 44444
+          4004445555555  44444
+            555444555444  44444
+          404040544e44040   44444
 =END
 
 =FRAME TENGU-IAI-08 35 14
@@ -371,6 +682,19 @@
           p@mppmppmmhhh pmppp
             mpphppmmmpmmmppmppm
           opooo@hmpoooppp ppmmmm
+=COLOR
+          ccc   6
+         99ccccc666666644
+           999cccc466666444
+              99cc00666666644
+               cccccdd06666646
+              e5555556000666666
+            500055550044444
+            44dddddd44444444
+           0e444dd44445444444
+          4004445555555 44444
+            5554445554445444444
+          404040544e44040 444444
 =END
 
 =FRAME TENGU-IAI-09 35 14
@@ -387,6 +711,20 @@
           p@mppmppmmhhh pmppp
             mpphppmmmpmmmpppppm
           opooo@hmpoooppp ppmmmm
+=COLOR
+              99
+          ccc  69
+           ccccc666666644
+             ccccc466666444
+                cc00666666644
+               cccccdd06666646
+              e5555556000666666
+            500055550044444
+            44dddddd44444444
+           0e444dd44445444444
+          4004445555555 44444
+            5554445554445444444
+          404040544e44040 444444
 =END
 
 =FRAME TENGU-IAI-10 35 14
@@ -401,6 +739,18 @@
           ppmppppppmhhhpppppm
             mpphhpmmmpmmppmpmm
           opooo@  mlooppppmmmmm
+=COLOR
+        ccccc666666664444
+          cccccc66666666664
+             99cc000d66666644
+              cc66666000066666
+             e555555500006
+            400d00004444444
+            44dddddd44444444
+           00444444444444444
+          4405445555555444444
+            555544455444444444
+          404040  5ee4544444444
 =END
 
 =FRAME TENGU-IAI-11 35 14
@@ -416,6 +766,19 @@
   ooo     popmpppppmmmmh   pmmm
 oo          pmmhhmmmlmmm
           opooo@  moooppp
+=COLOR
+              44
+         6666666666666
+      666660000dd00666664
+ ccccccccccc000d660066
+  ccccccccccc65555044444
+           c45000d4444444
+          0004ddddd4444444
+        99e044444d4444444444
+     9999   0e445455555  44444
+  999     54455444555555   4444
+99          45555554ee44
+          404040  5444540
 =END
 
 =FRAME TENGU-IAI-12 35 14
@@ -431,6 +794,19 @@ ooooooooooooholloppp
            hh@@ppppmmmmh
             ppmhhmmmpomm
           opooo@  moooppp
+=COLOR
+             44
+        66646666666666
+     6666600000d00666666
+cccccccccccc0c666665
+ cccccccccccc655555000
+          cce5000ddd  00
+     e800e4444dddddd44  004
+       ee99444444444444   004
+           990044555555     000
+           5540444455555
+            444555544e44
+          404040  5444504
 =END
 
 =FRAME TENGU-IAI-13 35 14
@@ -446,6 +822,19 @@ ooooooooopoohpplopppho
           pphmpppppmmmmh
              pmmhmmmmmmm
           opoho@  moooppp
+=COLOR
+             444 4
+        66666666666666
+     6666600000dd066666
+cccccccccccc0c0d666504
+ ccccccccccccc6555500004
+         0ccd500dddd4 0004
+      e00e4444dddddd44 000004
+       0e990e4444444444   00000
+          0044455555555     0000
+          45555445555555
+             44455e55444
+          404040  5444404
 =END
 
 =FRAME TENGU-IAI-14 35 14
@@ -461,6 +850,19 @@ ooooooooopoohpplopppho
            phhmppmmommmm
              pmmhhmhmmmm
           ohoho@  @oopppp
+=COLOR
+            66666664
+       666666666666666666
+          c00000dd006
+ cccccccccccccc66655554
+           cccc555550000
+          00d400ddddd4 000
+        8000e4dddddd44  0004
+         0e0e4444444444   0004
+          4 044445555555    0004
+           55555544e5555
+             44455555444
+          404040  4444404
 =END
 
 =FRAME TENGU-IAI-15 35 14
@@ -477,6 +879,20 @@ ooooooooopoohpplopppho
               mmmmhmmmh
               mopoopppp
              oh@@
+=COLOR
+            66666664
+       666666666666666666
+           00000dd006
+  cccccccccccccc6655554
+           ccc5555550000
+           0d4e0ddddd4 000
+        888ee444ddddd44 0004
+         0ee00e44444444   0000
+          44 55444455555    0000
+            55555555ee55
+              445554444
+              545444545
+             4000
 =END
 
 =FRAME TENGU-IAI-16 35 14
@@ -493,6 +909,20 @@ ooooooooopoohpplopppho
               mpppmhmop@
               oppmmmpp@@
                @ @@@p@@
+=COLOR
+            666666646
+       666666466666666666
+           00000dd006
+  cccccccccccccc6655550
+           ccc545500d0004
+             4e40dddddd 00
+        e888e444e444444  004
+           ee4400e44444    0004
+           4 5555444445      000
+            55555555554e
+              5e44444440
+              4445545400
+               0 000400
 =END
 
 =FRAME TENGU-IAI-17 35 14
@@ -509,6 +939,20 @@ ooooooooopoohpplopppho
              pppmmh@@@oh@
              ppppmhhmmp@@
             h@@@@@     @@
+=COLOR
+               44
+          6666666666666
+       6666600006d6066666
+  cccccccccccc0cdd6666
+   cccccccccccc665550004
+            cd54500dddd00
+        e8   44444e4444  04
+          88ee4400e4444   004
+           4e 444444554     0004
+           4555555554444e     004
+             555555555440
+             444445544400
+            000000     00
 =END
 
 =FRAME TENGU-HIT-01 35 14
@@ -524,6 +968,19 @@ ooooooooopoohpplopppho
             pppppphmmmhhhhhhh
              ommmmmmmm hhhhhhp
             oohhmopp@@p hhhhhh
+=COLOR
+              66666666446
+        cccccc  666666666644
+           ccccccc00000666666
+               cccccc0dd0066666
+               ccdd440666666
+        e8    44444444555555
+         ee  444444444d0dd000
+         e44 444444444e4ddd0
+         4 445555555000444004
+            44555555555000000
+             ee5555445 0000004
+            04005444004 000000
 =END
 
 =FRAME TENGU-HIT-02 35 14
@@ -540,6 +997,20 @@ ooooooooopoohpplopppho
               mmmmmmm@ pmlo
                mmmmmmm   m
             oopopopp@@p
+=COLOR
+          ccc   6666
+          cccccc   664666444
+             cccccc00006666664
+                 ccccc0dd006666
+                cccc6655566   64
+                4e405550550
+          e88  44444000ddd4
+             ee444440044444
+            44 444444444 4
+             55555554444 4
+              55555555 44ee
+               45e4444   4
+            04044444004
 =END
 
 =FRAME TENGU-HIT-03 35 14
@@ -556,6 +1027,20 @@ ooooooooopoohpplopppho
              mmmmmmpp@ pmlo m
               mmmommmm
             oopopopp@@p
+=COLOR
+                 6
+             666666666666
+         6666646666666666
+           ccc000000000
+    cccccccccc00400000004
+             cc444dddd4 4
+         e    44444ddd4 04
+           88ee44444444  44
+            4e444444444   4
+            445555544444   4
+             555555555 44ee 4
+              445e5444
+            04044444004
 =END
 
 =FRAME TENGU-HIT-04 35 14
@@ -571,6 +1056,19 @@ ooooooooopoohpplopppho
              mppmpppp@ppml
              mmmmmmmmm
             oopopopp@@p
+=COLOR
+           444666666666
+         6666666666
+       66660000dd0066
+      6   c000000000004
+    ccccccc040ddddddd 04
+  cccccce   444ddddd44  04
+         8888e444444444   44
+            ee444444444     44
+           445555544444       44
+             555555555444e
+             545555444
+            04040444004
 =END
 
 =FRAME TENGU-HIT-05 35 14
@@ -586,6 +1084,19 @@ ooooooooopoohpplopppho
             mmppppppp@ppml
              mmmmmmmm
             oopopopp@@p
+=COLOR
+          64446666666
+        446666666
+       6666660d0006
+     66660000000000004
+       ccc0000dddddd4 44
+  cccccccc 4444ddddd44  044
+  cccc  e88844444444444   444
+            ee444444444       44
+           445555444444
+            5555555555444e
+             54555544
+            04040444004
 =END
 
 =FRAME TENGU-HIT-06 35 14
@@ -601,6 +1112,19 @@ ooooooooopoohpplopppho
             mmppmpppp@ppml
              mmmmmmmmm
             oopopopp@@p
+=COLOR
+          64466666666
+        466666666
+       6666600d0006
+     66660000000000004
+       ccc0000dddddd4 44
+  ccccccc  4444dddd444  044
+  cccc   888e4444444444    44
+            e4444444444       44
+           445555544444
+            5555555555444e
+             545555444
+            04040444004
 =END
 
 =FRAME TENGU-HIT-07 35 14
@@ -616,6 +1140,19 @@ ooooooooopoohpplopppho
              mppppph@moh
               mmmmmmmm
             oophpopp@@p
+=COLOR
+            66666666666
+       4666444006666666
+     66666000000600666
+    66660000000000044444
+     666044ddddddd4444444
+    ccccc444dd4dd4444444444
+   ccccee88 e4444444444444444
+          ee444444444444   4444
+          44 5554444555        4
+             55555554ee5
+              45555444
+            04000444004
 =END
 
 =FRAME TENGU-HIT-08 35 14
@@ -631,6 +1168,19 @@ ooooooooopoohpplopppho
            phppppmmplphh
               mmmmmmmm
             oopmpopp@@p
+=COLOR
+           666666666666
+       666666400666666666
+     6666000d00600006666
+     6600000000000444444
+      6644ddddddd444444444
+      ccc44dd44d44444444444
+     ccce88 4444444444444444
+          ee444444444444 44444
+          44 55444455555      4
+           555555544e555
+              55554445
+            04050444004
 =END
 
 =FRAME TENGU-HIT-09 35 14
@@ -646,6 +1196,19 @@ ooooooooopoohpplopppho
              mppppph@moh
               mmmmmmmm
             oophpopp@@p
+=COLOR
+            66666666666
+       4666444006666666
+     66666000000600666
+    66660000000000044444
+     666044ddddddd4444444
+    ccccc444dd4dd4444444444
+   ccccee88 e4444444444444444
+          ee444444444444   4444
+          44 5554444555        4
+             55555554ee5
+              45555444
+            04000444004
 =END
 
 =FRAME TENGU-HIT-10 35 14
@@ -661,6 +1224,19 @@ ooooooooopoohpplopppho
             mmppmpppp@ppml
              mmmmmmmmm
             oopopopp@@p
+=COLOR
+          64466666666
+        466666666
+       6666600d0006
+     66660000000000004
+       ccc0000dddddd4 44
+  ccccccc  4444dddd444  044
+  cccc   888e4444444444    44
+            e4444444444       44
+           445555544444
+            5555555555444e
+             545555444
+            04040444004
 =END
 
 =FRAME TENGU-HIT-11 35 14
@@ -676,6 +1252,19 @@ ooooooooopoohpplopppho
             mmmpmmmmmmmmmpmlo
             mmmmmmmmmh
             ooho@opp@@p
+=COLOR
+            64444466666
+       4664444466666666
+     66666666666666666
+    6666666666646665650
+     66666666ccc650000004
+    cccccccccc0000dddd40004
+   ccccc e88844e444d444400004
+             4e444444444   0000
+            544555544444       0
+            555555555554444ee
+            5544555444
+            04004444004
 =END
 
 =FRAME TENGU-HIT-12 35 14
@@ -691,6 +1280,19 @@ ooooooooopoohpplopppho
             mmmhppmmmmmmmmmml
             mhmmmmmmmm
             oohh@opp@@p
+=COLOR
+           666646644666
+       466644444466666666
+     6666666666666666666
+     6666666666666666665
+      6666666666666555500
+      ccccccccc000500dd0004
+     cccc e88444e4444d440000
+             48e44444444 00000
+            544455544444      0
+            5555555555554444e
+            5544555444
+            04004444004
 =END
 
 =FRAME TENGU-HIT-13 35 14
@@ -706,6 +1308,19 @@ ooooooooopoohpplopppho
             mmmpmmmmmmmmmpmlo
             mmmmmmmmmh
             ooho@opp@@p
+=COLOR
+            64444466666
+       4664444466666666
+     66666666666666666
+    6666666666646665650
+     66666666ccc650000004
+    cccccccccc0000dddd40004
+   ccccc e88844e444d444400004
+             4e444444444   0000
+            544555544444       0
+            555555555554444ee
+            5544555444
+            04004444004
 =END
 
 =FRAME TENGU-HIT-14 35 14
@@ -721,6 +1336,19 @@ ooooooooopoohpplopppho
             mmppmpppp@ppml
              mmmmmmmmm
             oopopopp@@p
+=COLOR
+          64466666666
+        466666666
+       6666600d0006
+     66660000000000004
+       ccc0000dddddd4 44
+  ccccccc  4444dddd444  044
+  cccc   888e4444444444    44
+            e4444444444       44
+           445555544444
+            5555555555444e
+             545555444
+            04040444004
 =END
 
 =FRAME TENGU-HIT-15 35 14
@@ -736,6 +1364,19 @@ ooooooooopoohpplopppho
              mppppph@moh
               mmmmmmmm
             oophpopp@@p
+=COLOR
+            66666666666
+       4666444006666666
+     66666000000600666
+    66660000000000044444
+     666044ddddddd4444444
+    ccccc444dd4dd4444444444
+   ccccee88 e4444444444444444
+          ee444444444444   4444
+          44 5554444555        4
+             55555554ee5
+              45555444
+            04000444004
 =END
 
 =FRAME TENGU-HIT-16 35 14
@@ -751,6 +1392,19 @@ ooooooooopoohpplopppho
            phppppmmplphh
               mmmmmmmm
             oopmpopp@@p
+=COLOR
+           666666666666
+       666666400666666666
+     6666000d00600006666
+     6600000000000444444
+      6644ddddddd444444444
+      ccc44dd44d44444444444
+     ccce88 4444444444444444
+          ee444444444444 44444
+          44 55444455555      4
+           555555544e555
+              55554445
+            04050444004
 =END
 
 =FRAME TENGU-HIT-17 35 14
@@ -766,6 +1420,19 @@ ooooooooopoohpplopppho
              mppppph@moh
               mmmmmmmm
             oophpopp@@p
+=COLOR
+            66666666666
+       4666444006666666
+     66666000000600666
+    66660000000000044444
+     666044ddddddd4444444
+    ccccc444dd4dd4444444444
+   ccccee88 e4444444444444444
+          ee444444444444   4444
+          44 5554444555        4
+             55555554ee5
+              45555444
+            04000444004
 =END
 
 =FRAME TENGU-HIT-18 35 14
@@ -781,6 +1448,19 @@ ooooooooopoohpplopppho
             mmppmpppp@ppml
              mmmmmmmmm
             oopopopp@@p
+=COLOR
+          64466666666
+        466666666
+       6666600d0006
+     66660000000000004
+       ccc0000dddddd4 44
+  ccccccc  4444dddd444  044
+  cccc   888e4444444444    44
+            e4444444444       44
+           445555544444
+            5555555555444e
+             545555444
+            04040444004
 =END
 
 =FRAME TENGU-HIT-19 35 14
@@ -796,6 +1476,19 @@ ooooooooopoohpplopppho
             mmmpmmmmmmmmmpmlo
             mmmmmmmmmh
             ooho@opp@@p
+=COLOR
+            64444466666
+       4664444466666666
+     66666666666666666
+    6666666666646665650
+     66666666ccc650000004
+    cccccccccc0000dddd40004
+   ccccc e88844e444d444400004
+             4e444444444   0000
+            544555544444       0
+            555555555554444ee
+            5544555444
+            04004444004
 =END
 
 =FRAME TENGU-HIT-20 35 14
@@ -811,6 +1504,19 @@ ooooooooopoohpplopppho
             mmmhppmmmmmmmmmml
             mhmmmmmmmm
             oohh@opp@@p
+=COLOR
+           666646644666
+       466644444466666666
+     6666666666666666666
+     6666666666666666665
+      6666666666666555500
+      ccccccccc000500dd0004
+     cccc e88444e4444d440000
+             48e44444444 00000
+            544455544444      0
+            5555555555554444e
+            5544555444
+            04004444004
 =END
 
 =FRAME TENGU-HIT-21 35 14
@@ -826,6 +1532,19 @@ ooooooooopoohpplopppho
             mmmpmmmmmmmmmpmlo
             mmmmmmmmmh
             ooho@opp@@p
+=COLOR
+            64444466666
+       4664444466666666
+     66666666666666666
+    6666666666646665650
+     66666666ccc650000004
+    cccccccccc0000dddd40004
+   ccccc e88844e444d444400004
+             4e444444444   0000
+            544555544444       0
+            555555555554444ee
+            5544555444
+            04004444004
 =END
 
 =FRAME TENGU-HIT-22 35 14
@@ -841,6 +1560,19 @@ ooooooooopoohpplopppho
             mmppmpppp@ppml
              mmmmmmmmm
             oopopopp@@p
+=COLOR
+          64466666666
+        466666666
+       6666600d0006
+     66660000000000004
+       ccc0000dddddd4 44
+  ccccccc  4444dddd444  044
+  cccc   888e4444444444    44
+            e4444444444       44
+           445555544444
+            5555555555444e
+             545555444
+            04040444004
 =END
 
 =FRAME TENGU-HIT-23 35 14
@@ -856,6 +1588,19 @@ ooooooooopoohpplopppho
              mmmmmmm@    l
              hmpmommmm
              oop@@p@@@
+=COLOR
+          44466666666
+        6666666600
+      66660000dd0066
+     66  c0c00000000044
+    ccccccc040dddddd4  44
+  cccccce   4444dd4444   04
+          88ee444444444     44
+            e4444444444       44
+           4455555544444
+             55555555    e
+             5455e4445
+             440044000
 =END
 
 =FRAME TENGU-HIT-24 35 14
@@ -872,6 +1617,20 @@ ooooooooopoohpplopppho
               mmmmmm@
                opmmmm@
                h@@@@@
+=COLOR
+            4444466
+         666666666666
+       66666660d000
+     666  0000cd000004
+    cccccccccc000ddd4 04
+  cccccc   0044dddddd4  04
+        e88 ee44444444   044
+           8ee444444444     044
+           44 554444455        04
+             55555555444ee
+              5555445
+               4445440
+               000000
 =END
 
 =FRAME TENGU-HIT-25 35 14
@@ -888,6 +1647,20 @@ ooooooooopoohpplopppho
               popmmm@op
               oppmmmph@
               h@@@@@@@
+=COLOR
+             444444
+          66666666666666
+      6666600000d000
+        ccc0c0c0666000
+  ccccccccccccc600ddd 04
+           0c0004ddddd  04
+        e880000e4444444  004
+           8e4444444444    004
+           44 555444445       00
+            555555555444ee
+              5e5444544
+              444444400
+              00000000
 =END
 
 =FRAME TENGU-HIT-26 35 14
@@ -904,6 +1677,20 @@ ooooooooopoohpplopppho
              pphmmh@@@oh@
              pppmmhmmmp@@
             @h@@@@p   @@
+=COLOR
+              444
+          66666666666666
+       6666600606d006
+   cccccccccc00cdd0665
+  ccccccccccccc65550000
+            cd5400ddddd00
+        e8  04500e4444d  04
+          88ee400444444   000
+           44 444444554      004
+           4555555554444e      04
+             555555555400
+             444444445400
+            0000004   00
 =END
 
 =FRAME TENGU-HIT-27 35 14
@@ -920,4 +1707,18 @@ ooooooooopoohpplopppho
              pppmmh@@@oh@
              ppppmhhmmp@@
             h@@@@@     @@
+=COLOR
+               44
+          6666666666666
+       6666600006d6066666
+  cccccccccccc0cdd6666
+   cccccccccccc665550004
+            cd54500dddd00
+        e8   44444e4444  04
+          88ee4400e4444   004
+           4e 444444554     0004
+           4555555554444e     004
+             555555555440
+             444445544400
+            000000     00
 =END

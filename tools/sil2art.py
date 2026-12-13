@@ -32,7 +32,8 @@ art/oni2d50.txt (the same side views for the 240x50 screen, RUN 20 cells tall),
 and art/tengu2d.txt and art/tengu2dl.txt (the tengu samurai's TENGU-RUN,
 TENGU-IAI and TENGU-HIT shot from its right and its left, all of them, sword
 swings included, 32 cell widths (14 rows) tall, cut at the ground, each part's shade moved
-by a lighting pass in art/ref/anim/light/).
+by a lighting pass in art/ref/anim/light/, each cell given its part's
+colour).
 Frames are named TAKE-01 ...
 A take written TAKE@view is loaded from that view instead of the sheet's.
 """
@@ -120,6 +121,16 @@ TENGU = [
 # The thin blade claims a cell at 15% like the old hero's; the face and its long
 # nose at 30%, so the nose stays a line.
 TENGU_SHARES = {26: 0.15, 14: 0.3}
+# Each tengu material's colour (GW-BASIC's COLOR 0-15; web/ink.js turns them
+# into inks), by TENGU index, so the parts are told apart by colour and the
+# shade characters show light and shade: 12 light red the face and nose, 4 red
+# the cape, sash, armour, feet and scabbard, 5 magenta (a wine ink) the
+# hakama, kusazuri, straps, sode tops and knee guards, 0 black the hair, cape
+# lining, sode rims, gloves, soles, collar and rivets, 6 brown the hat, 14
+# yellow (gold) the gold fittings and eyes, 13 light magenta (flesh) the skin,
+# 9 light blue (steel) the blade, 8 grey the hilt and moustache, 15 white the
+# fangs.
+TENGU_COLOURS = [0, 5, 5, 0, 0, 5, 6, 0, 5, 0, 5, 0, 0, 8, 12, 4, 4, 4, 4, 4, 4, 4, 4, 14, 6, 14, 9, 8, 15, 13, 6]
 # Palette index -> share of a cell at which that colour claims the cell over
 # the majority, lowest share first. The thin blade claims a cell at 15%, so it
 # stays one unbroken line.
@@ -203,6 +214,10 @@ SHADES = '@hmpol'
 # the second (surfaces facing it), so a part keeps its shade but shows its form.
 LIGHT_SRC = SRC / 'light'
 LIGHT = {'tengu2d.txt': (90, 150), 'tengu2dl.txt': (90, 150)}
+# Sheets that give every cell a colour too (a palette index -> colour list):
+# the colour of the material that picks the cell, written after the frame's
+# rows as =COLOR and a hex digit a cell.
+COLOURS = {'tengu2d.txt': TENGU_COLOURS, 'tengu2dl.txt': TENGU_COLOURS}
 
 
 def load(take, view, src=SRC):
@@ -268,7 +283,7 @@ def grid_for(takes, n, text, cell=None, fit=None, clip=False):
     return cw, ch, top + gy0 * ch, left + gx0 * cw, gx1 - gx0, gy1 - gy0, y1
 
 
-def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, sq=1, light=None):
+def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, sq=1, light=None, inks=None):
     """Sample one frame. With sq < 1 the picture is first flattened towards
     the ground row: an output row y shows source row ground - (ground - y) / sq.
 
@@ -276,6 +291,10 @@ def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, s
     gets its palette shade moved by the lighting (see LIGHT), and a cell shows
     the shade most of its figure pixels have (a claimed cell: most of the
     claiming colour's pixels), not the shade of its most common colour.
+
+    With `inks` (a colour for each palette index) it returns the rows and,
+    as many, rows of colours: a hex digit a cell, the colour of the claiming
+    material or else the most common one, a space where the row is blank.
 
     `mark` is a palette index (or None) drawn as markers, not sampled: its
     pixels count towards the figure but do not vote (a cell with no other
@@ -296,9 +315,10 @@ def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, s
         shade = np.full((ih, iw), -1)
         step = (grey[mask] > lit).astype(int) - (grey[mask] < dark).astype(int)
         shade[mask] = np.clip(base[labels[mask]] + step, 0, len(SHADES) - 1)
-    grid = []
+    grid, tint = [], []
     for gy in range(h):
-        row = []
+        row, hue = [], []
+        tint.append(hue)
         for gx in range(w):
             ya, yb = int(round(src(top + gy * ch))), int(round(src(top + (gy + 1) * ch)))
             xa, xb = int(round(left + gx * cw)), int(round(left + (gx + 1) * cw))
@@ -308,6 +328,9 @@ def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, s
             figure = np.count_nonzero(block != -1)
             claim = next((i for i, s in sorted(shares.items(), key=lambda kv: kv[1])
                           if np.count_nonzero(on == i) >= s * len(block)), None)
+            if inks is not None:
+                pick = claim if claim is not None else (int(np.bincount(on).argmax()) if len(on) else 0)
+                hue.append('%x' % inks[pick])
             if shade is not None and (claim is not None or figure >= FIGURE_SHARE * len(block)):
                 tone = shade[ya:yb, xa:xb].ravel()
                 tone = tone[block == claim] if claim is not None else tone[block >= 0]
@@ -325,9 +348,11 @@ def cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground=0, s
         if 0 <= gy < h and 0 <= gx < w:
             grid[gy][gx] = palette[mark][1]
     rows = [''.join(r).rstrip() for r in grid]
+    hues = [''.join(c if s != ' ' else ' ' for s, c in zip(r, t)).rstrip() for r, t in zip(grid, tint)]
     while rows and not rows[0]:
         rows.pop(0)
-    return rows
+        hues.pop(0)
+    return (rows, hues) if inks is not None else rows
 
 
 def blobs(marked, gap=3):
@@ -381,8 +406,10 @@ def main():
                     mask[int(ground):] = False
                 light = (grey, LIGHT[out]) if grey is not None else None
                 lines += [f'=FRAME {take}-{k:02d} {w} {h}']
-                lines += cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground, sq,
-                               light) + ['=END', '']
+                got = cells(rgb, mask, palette, shares, mark, cw, ch, top, left, w, h, ground, sq,
+                            light, COLOURS.get(out))
+                lines += got[0] + ['=COLOR'] + got[1] if out in COLOURS else got
+                lines += ['=END', '']
         path = ROOT / 'art' / out
         path.write_text('\n'.join(lines), encoding='utf-8')
         print(f'{path.relative_to(ROOT)}: {view}, {len(takes)} takes, {w}x{h} cells')

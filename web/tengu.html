@@ -28,6 +28,7 @@
   <label><input id="box" type="checkbox" checked> 碰撞箱（24 欄 &times; 11 列，腳底到帽緣）</label>
 </div>
 <div id="sheet"></div>
+<script src="ink.js"></script>
 <script>
   /*
    * The tengu hero's six in-game animations, facing right (the sheet shot
@@ -39,7 +40,6 @@
   const ASPECT = 2.4, FPS = 24;
   const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // as web/index.html
   const SHOW = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
-  const INK = { '@': '#2c2b1a', '#': '#47452a', '*': '#5c5935', '+': '#6f6b42', ':': '#8a8558', '.': '#a29d72' };
   const LEDGE_INK = '#47452a', BOX_INK = 'rgba(160, 40, 40, .7)';
   const CANVAS_ROWS = 14;                 // cli.js CANVAS_ROWS
   const BOX_HALF = 12, BOX_ROWS = 11;     // game/MAIN.BAS 1002: 24 columns, Y to Y + 10
@@ -74,16 +74,24 @@
     { name: '被打中', hint: 'HIT 1–10（不能操作的 10 格）→ 站立<br>（遊戲裡會閃爍，這裡不閃）', seq: Array.from({ length: 10 }, (_, k) => hit(k + 1)).concat(hold(run(1), 14)) },
   ];
 
-  // name -> rows, trailing blanks and blank rows at either end trimmed
+  // name -> rows, trailing blanks and blank rows at either end trimmed, with
+  // rows.colors beside them: the =COLOR rows, a hex digit a cell (7 without)
   function parse(txt) {
     const lines = txt.split(/\r?\n/), out = new Map();
     for (let i = 0; i < lines.length; i++) {
       const m = /^=FRAME (\S+) \d+ \d+/.exec(lines[i]);
       if (!m) continue;
-      let rows = [];
-      while (lines[++i].trim() !== '=END') rows.push(lines[i].replace(/\s+$/, ''));
-      while (rows.length && !rows[rows.length - 1]) rows.pop();
-      while (rows.length && !rows[0]) rows.shift();
+      const text = [], colors = [];
+      let into = text;
+      while (lines[++i].trim() !== '=END') {
+        if (lines[i].startsWith('=COLOR')) into = colors;
+        else into.push(lines[i].replace(/\s+$/, ''));
+      }
+      let a = 0, b = text.length;
+      while (b > a && !text[b - 1]) b--;
+      while (a < b && !text[a]) a++;
+      const rows = text.slice(a, b);
+      rows.colors = rows.map((r, k) => colors[a + k] || '');
       out.set(m[1], rows);
     }
     return out;
@@ -135,7 +143,7 @@
       const y = ground - rows.length + i;
       for (let x = 0; x < r.length; x++) {
         const c = SHOW[r[x]];
-        if (c) put(c, s.ax - s.anchor + x, y, INK[c]);
+        if (c) put(c, s.ax - s.anchor + x, y, Ink.ink(c, rows.colors[i][x] || '7'));
       }
     });
     if (showBox) {
