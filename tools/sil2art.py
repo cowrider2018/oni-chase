@@ -31,7 +31,7 @@ face right, the oni's leaping chop faces left), and art/hero2d50.txt and
 art/oni2d50.txt (the same side views for the 240x50 screen, RUN 20 cells tall),
 and art/tengu2d.txt and art/tengu2dl.txt (the tengu samurai's TENGU-RUN,
 TENGU-IAI and TENGU-HIT shot from its right and its left, all of them, sword
-swings included, 32 cells wide, cut at the ground, each part's shade moved
+swings included, 64 cell widths (27 rows) tall, cut at the ground, each part's shade moved
 by a lighting pass in art/ref/anim/light/).
 Frames are named TAKE-01 ...
 A take written TAKE@view is loaded from that view instead of the sheet's.
@@ -81,8 +81,9 @@ ONI = [
 # (LIGHT) moves it. Shades darkest to lightest: @ h m p o l. Spread over all
 # six and kept light, since the paper is light: only the hair, soles, gloves
 # and rivets start at @; the dark cloth and plates at h or m; the reds at p
-# (the face too, between the dark hair and the light hat); the gold, blade,
-# hilt, skin and hat at o.
+# (the face too, between the dark hair and the light hat), and the blade, so
+# it is still a line where the light turns it a shade lighter; the gold, hilt,
+# skin and hat at o.
 TENGU = [
     ((30, 28, 37), '@'),     # 0 hair
     ((80, 34, 45), 'm'),     # 1 kusazuri plates
@@ -110,7 +111,7 @@ TENGU = [
     ((205, 160, 95), 'o'),   # 23 gold
     ((115, 66, 33), 'p'),    # 24 collar gold
     ((237, 149, 48), 'o'),   # 25 eyes
-    ((206, 212, 221), 'o'),  # 26 blade
+    ((206, 212, 221), 'p'),  # 26 blade
     ((231, 231, 231), 'o'),  # 27 hilt
     ((200, 200, 190), 'o'),  # 28 fangs
     ((231, 155, 139), 'o'),  # 29 skin, ears
@@ -177,10 +178,12 @@ SHEETS = {
 }
 CELLS_FROM['tengu2dl.txt'] = 'tengu2d.txt'
 # Sheets whose cells are sized so all their takes together, sword swings
-# included, are exactly this many cells wide. The grid's left edge is on that
-# union's left edge and the first take's lowest row (the ground) on a cell
-# boundary.
-FIT = {'tengu2d.txt': 32, 'tengu2dl.txt': 32}
+# included (and cut at the ground, see GROUND_CLIP), are exactly this many
+# cell widths tall: a box this many cells wide would be a square on the screen.
+# On the 1:2.4 text screen 64 widths are 26.7 rows; the width follows from the
+# shot. The grid's left edge is on that union's left edge and the first take's
+# lowest row (the ground) on a cell boundary.
+FIT = {'tengu2d.txt': 64, 'tengu2dl.txt': 64}
 # Sheets cut at the ground (the first take's lowest row): what dips below it in
 # the shot (a cape hem, a scabbard tip) is hidden by the ledge, and would
 # otherwise lift the frame when it is dropped onto the ledge.
@@ -230,17 +233,19 @@ def grid_for(takes, n, text, cell=None, fit=None, clip=False):
     (rows, aspect, squash): the unsquashed first take is exactly `rows` cells
     tall, cells are `aspect` times taller than wide, and its centre sits on a
     cell centre. Squashing keeps the first take's lowest row (the ground line)
-    on a cell boundary. With `fit`, every take together is exactly `fit` cells
-    wide instead (or `cell` sized), the grid starts at their left edge and the
-    first take's lowest row is on a cell boundary; with `clip`, nothing below
-    that row counts. Returns the cell size, grid origin, canvas size and the
+    on a cell boundary. With `fit`, every take together is exactly `fit` cell
+    widths tall instead (or `cell` sized), the grid starts at their left edge
+    and the first take's lowest row is on a cell boundary; with `clip`, nothing
+    below that row counts. Returns the cell size, grid origin, canvas size and the
     ground line (pixel row) that squashing pivots on.
     """
     y0, y1, x0, x1 = bbox([m for _, m in takes[0][1]])
     sq = text[2] if text else 1
     if fit:
         a0, a1, b0, b1 = bbox([m for _, frames in takes for _, m in frames])
-        cw, ch = cell if cell else ((b1 - b0) / fit, (b1 - b0) / fit * text[1])
+        if clip:
+            a1 = min(a1, y1)
+        cw, ch = cell if cell else ((a1 - a0) / fit, (a1 - a0) / fit * text[1])
         top, left = y1, b0
     elif cell:
         cw, ch = cell
@@ -355,7 +360,7 @@ def main():
         sizes[out] = cw, ch
         sq = text[2] if text else 1
         if out in FIT:
-            size = f'{cw:.1f} x {ch:.1f} px per cell, every take {w} cells wide'
+            size = f'{cw:.1f} x {ch:.1f} px per cell, every take {FIT[out]} cell widths tall'
             if clip:
                 size += ', cut at the ground'
         elif cell:

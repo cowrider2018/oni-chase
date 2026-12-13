@@ -115,7 +115,8 @@
 600 GOSUB 4000
 610 GOTO 400
 1000 REM ---- the hero: X the middle of the feet, Y the row it stands on (up is
-1002 REM +), U and V its speed; G 0 in the air, 1 on a ledge
+1002 REM +), U and V its speed; G 0 in the air, 1 on a ledge. Its box is 24
+1003 REM columns (12 either side) by world rows Y to Y + 21; its middle Y + 11
 1004 IF H = 0 THEN 1010
 1006 LET H = H - 1
 1010 IF D1 = 0 THEN 1020
@@ -203,7 +204,7 @@
 1628 LET L8(A2) = L2(A2)
 1630 REM the cut: a line from the hero to the log, for 4 ticks
 1632 LET T1 = X
-1634 LET T2 = Y + 5
+1634 LET T2 = Y + 11
 1636 LET T3 = L1(A2)
 1638 LET T4 = L2(A2) + 1
 1639 LET T5 = 4
@@ -211,7 +212,7 @@
 1650 REM ---- D7, D8: which way a blow sends log B9 (in column widths, length
 1652 REM 1): straight away from the hero, or at the oni if within 25 degrees
 1654 LET Z1 = L1(B9) - X
-1656 LET Z2 = (L2(B9) - Y - 4) * 2.4
+1656 LET Z2 = (L2(B9) - Y - 10) * 2.4
 1658 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
 1660 IF Z3 > .5 THEN 1668
 1662 LET Z1 = 0
@@ -455,7 +456,7 @@
 2726 FOR I = 1 TO 4
 2728 IF L5(I) <> 1 THEN 2740
 2730 LET Z1 = L1(I) - X
-2731 LET Z2 = L2(I) - Y - 4
+2731 LET Z2 = L2(I) - Y - 10
 2732 IF Z1 * Z1 / 6400 + Z2 * Z2 / 625 > 1 THEN 2740
 2733 LET Z2 = Z2 * 2.4
 2734 LET Z = Z1 * Z1 + Z2 * Z2
@@ -472,7 +473,7 @@
 2854 IF L5(I) <> 1 THEN 2898
 2858 IF ABS(L1(I) - X) > 12 THEN 2898
 2860 IF L2(I) + 2 < Y THEN 2898
-2862 IF L2(I) > Y + 10 THEN 2898
+2862 IF L2(I) > Y + 21 THEN 2898
 2864 IF V >= 0 THEN 2880
 2866 IF Y < L2(I) + 1 THEN 2880
 2868 LET V = 3.2
@@ -492,7 +493,7 @@
 2901 REM it slips away)
 2902 IF O6 = 0 THEN 2990
 2903 IF ABS(O1 - X) > 16 THEN 2990
-2904 IF O2 > Y + 10 THEN 2990
+2904 IF O2 > Y + 21 THEN 2990
 2906 IF O2 + 9 < Y THEN 2990
 2908 LET W = 2
 2910 LET Y9 = 36
@@ -758,10 +759,10 @@
 6152 LET G9 = 1
 6154 RETURN
 6200 REM ---- draw frame F9 of clip A9 with its feet at column Z6 on world row Z7
-6202 REM (the canvas is 14 rows; its row 14 is world row Z7 + 1)
+6202 REM (the canvas is 27 rows; its row 27 is world row Z7 + 1)
 6204 GOSUB 9000
 6206 READ T7, T8, T6
-6208 LET Z8 = C1 - INT(Z7 + .5) - 13 + T7
+6208 LET Z8 = C1 - INT(Z7 + .5) - 26 + T7
 6210 FOR Z5 = 1 TO T8
 6212 READ S$
 6214 LET J = Z8 + Z5 - 1
