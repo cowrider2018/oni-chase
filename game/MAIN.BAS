@@ -67,13 +67,14 @@
 364 NEXT I
 376 LET L = 0
 378 LET T5 = 0
+379 LET T9 = 0
 380 LET S9 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
-402 REM once a frame), then play one tick (24 a second)
+402 REM once a frame), then play one tick (24 a second). While U is held the
+404 REM world moves one tick in 3. M() holds the keys of the last tick played
 410 LOCATE 1, 1
 420 FOR I = 1 TO 9
-422 LET M(I) = K(I)
 424 LET K(I) = 0
 426 NEXT I
 428 LET Y8 = 0
@@ -89,23 +90,28 @@
 448 GOTO 430
 470 IF K(4) = 0 THEN 480
 472 LET K(3) = 1
-480 IF W = 0 THEN 520
+480 IF W = 0 THEN 510
 482 REM the title, or the end: wait for a key
 484 LET Z = RND
 486 IF Y9 = 0 THEN 492
 488 LET Y9 = Y9 - 1
-490 GOTO 600
-492 IF Y8 = 0 THEN 600
+490 GOTO 580
+492 IF Y8 = 0 THEN 580
 494 IF W = 1 THEN 498
 496 GOSUB 300
 498 LET W = 0
-499 GOTO 600
+499 GOTO 580
+510 GOSUB 1700
+512 IF T9 - INT(T9 / 3) * 3 <> 0 THEN 600
 520 LET S9 = S9 + 1
 530 GOSUB 1000
 540 GOSUB 2000
 550 GOSUB 2500
 560 GOSUB 2700
 570 GOSUB 2900
+580 FOR I = 1 TO 9
+582 LET M(I) = K(I)
+584 NEXT I
 600 GOSUB 4000
 610 GOTO 400
 1000 REM ---- the hero: X the middle of the feet, Y the row it stands on (up is
@@ -129,7 +135,7 @@
 1084 IF A1 < 10 THEN 1200
 1086 LET A = 0
 1100 REM ---- A / D run, W or space jumps (from the ground only), S drops
-1102 REM through a ledge, U strikes the boxed log
+1102 REM through a ledge (U, the strike, is in 1700)
 1110 LET Z = 1.6 * (K(2) - K(1))
 1112 LET U = U + (Z - U) * .5
 1114 IF K(1) = K(2) THEN 1120
@@ -140,22 +146,13 @@
 1124 IF G = 0 THEN 1160
 1140 LET V = J8
 1142 LET G = 0
-1160 IF K(5) = 0 THEN 1170
-1162 IF M(5) = 1 THEN 1170
-1164 IF G = 0 THEN 1170
-1166 IF Y < 1 THEN 1170
+1160 IF K(5) = 0 THEN 1200
+1162 IF M(5) = 1 THEN 1200
+1164 IF G = 0 THEN 1200
+1166 IF Y < 1 THEN 1200
 1167 LET G = 0
 1168 LET V = 0
 1169 LET D1 = 4
-1170 IF A > 0 THEN 1200
-1172 IF K(6) = 0 THEN 1200
-1174 IF M(6) = 1 THEN 1200
-1176 LET A = 1
-1178 LET A1 = 0
-1180 LET A2 = L
-1181 IF L = 0 THEN 1200
-1182 LET F1 = SGN(L1(L) - X + .1)
-1183 GOTO 1200
 1200 REM ---- move; walk off the end of a ledge and fall
 1210 LET X = X + U
 1212 IF X >= 3 THEN 1216
@@ -229,6 +226,30 @@
 1682 LET D7 = Z1 / Z3
 1684 LET D8 = Z2 / Z3
 1690 RETURN
+1700 REM ---- the charged strike, every tick: press U to start (when the hero is
+1702 REM free), hold it while the world slows to a third and the hero lines up
+1704 REM the blow, let go to strike the boxed log; after 30 ticks (1.25 s) it
+1706 REM strikes by itself. T9 counts the ticks held, 0 when not charging
+1708 IF T9 > 0 THEN 1720
+1710 IF A > 0 THEN 1790
+1712 IF K(6) = 0 THEN 1790
+1714 IF M(6) = 1 THEN 1790
+1716 LET T9 = 1
+1718 RETURN
+1720 IF A <> 2 THEN 1726
+1722 LET T9 = 0
+1724 RETURN
+1726 IF K(6) = 0 THEN 1734
+1728 IF T9 >= 30 THEN 1734
+1730 LET T9 = T9 + 1
+1732 RETURN
+1734 LET T9 = 0
+1736 LET A = 1
+1738 LET A1 = 0
+1740 LET A2 = L
+1742 IF L = 0 THEN 1790
+1744 LET F1 = SGN(L1(L) - X + .1)
+1790 RETURN
 1800 REM ---- the ledges on level N9 (world row D9 * N9): W3 pieces, W1() to W2().
 1802 REM Level 0 is the ground. Each level above has one or two ledges of 3 to 6
 1804 REM cells, a cell being 8 columns (5% of the width). The first always holds
@@ -621,13 +642,21 @@
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
-4600 REM the lock: four corners round the log U would strike, 12 by 6
+4600 REM the lock: four corners round the log U would strike, 12 by 6; while
+4601 REM charging, a second box round it shrinks from twice that to the same
 4602 IF L = 0 THEN 4700
 4604 LET N1 = INT(L1(L) + .5) - 5
 4606 LET N2 = N1 + 11
 4608 LET N3 = C1 - INT(L2(L) + .5) - 2
 4610 LET N4 = N3 + 5
 4612 GOSUB 6700
+4614 IF T9 = 0 THEN 4700
+4616 LET Z = 2 - T9 / 30
+4618 LET N1 = INT(INT(L1(L) + .5) + 1 - 6 * Z)
+4620 LET N2 = N1 + INT(12 * Z + .5) - 1
+4622 LET N3 = INT(C1 - INT(L2(L) + .5) + 1 - 3 * Z)
+4624 LET N4 = N3 + INT(6 * Z + .5) - 1
+4626 GOSUB 6700
 4700 REM an oni above the screen shows as a mark on row 2
 4702 IF O2 < C1 - 6 THEN 4800
 4704 LET J = 2
@@ -646,7 +675,7 @@
 4816 GOSUB 6300
 4818 LET M$ = M$ + "   STUNS " + Z$ + "   TIME "
 4820 GOSUB 6400
-4822 LET M$ = M$ + Z$ + "   |   A/D MOVE   W/SPACE JUMP   S DROP THROUGH   U STRIKE THE BOXED LOG"
+4822 LET M$ = M$ + Z$ + "   |   A/D MOVE   W/SPACE JUMP   S DROP THROUGH   HOLD U, LET GO: STRIKE"
 4824 IF LEN(M$) >= 160 THEN 4828
 4826 LET M$ = M$ + LEFT$(B$, 160 - LEN(M$))
 4828 LET V$(1) = LEFT$(M$, 160)
@@ -657,7 +686,7 @@
 4846 LET M$ = "IT WAITS 3 LEDGES ABOVE YOU. COME NEARER AND IT HOPS UP ONE, THROWING A LOG THAT BOUNCES DOWN. JUMP IT, OR STAMP ON IT TO SPRING UP."
 4848 LET J = 13
 4850 GOSUB 6500
-4852 LET M$ = "U STRIKES THE NEAREST LOG (IN THE BOX), UP TO HALF THE SCREEN AWAY, AND KNOCKS IT OFF IN A STRAIGHT LINE."
+4852 LET M$ = "HOLD U AND TIME SLOWS (1.25 S AT MOST) TO LINE UP; LET GO TO KNOCK THE BOXED LOG, UP TO HALF THE SCREEN AWAY, IN A STRAIGHT LINE."
 4854 LET J = 15
 4856 GOSUB 6500
 4858 LET M$ = "KNOCK IT INTO THE ONI TO STUN IT. EACH STUN BRINGS IT HALF A LEDGE NEARER (THE GAP)."
