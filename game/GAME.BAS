@@ -58,7 +58,7 @@
 346 LET O3 = -1
 348 LET O4 = 0
 350 LET O6 = 0
-351 LET O7 = 5
+351 LET O7 = 3
 352 LET O8 = 0
 353 LET O9 = -1
 355 GOSUB 2400
@@ -271,7 +271,7 @@
 1962 NEXT Z5
 1964 RETURN
 2000 REM ---- the oni hops on and on and never waits for the hero. Each hop
-2002 REM heads for the level INT(O7) above the hero's (O7 starts at 5 and drops
+2002 REM heads for the level INT(O7) above the hero's (O7 starts at 3 and drops
 2003 REM .5 with each stun), at most 2 levels up or 1 down a hop, and throws a
 2004 REM log at its top. O1, O2 where it is, O3 its facing, O5 its level, O6
 2005 REM ticks left reeling, O8 ticks left in the throwing pose, O9 which way
@@ -635,7 +635,7 @@
 4840 LET M$ = "THE ONI IS GETTING AWAY UP THE TOWER!"
 4842 LET J = 10
 4844 GOSUB 6500
-4846 LET M$ = "IT NEVER STOPS HOPPING, KEEPS 5 LEDGES ABOVE YOU AND THROWS LOGS THAT BOUNCE DOWN. JUMP THEM, OR STAMP ON THEM TO SPRING UP."
+4846 LET M$ = "IT NEVER STOPS HOPPING, KEEPS 3 LEDGES ABOVE YOU AND THROWS LOGS THAT BOUNCE DOWN. JUMP THEM, OR STAMP ON THEM TO SPRING UP."
 4848 LET J = 13
 4850 GOSUB 6500
 4852 LET M$ = "U STRIKES THE NEAREST LOG (IN THE BOX), UP TO HALF THE SCREEN AWAY, AND KNOCKS IT OFF IN A STRAIGHT LINE."
