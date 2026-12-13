@@ -20,8 +20,10 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // Clips in table order: the clip number is the position in this list (1-based).
 // Every frame is kept (drawn 12 a second). The side views face as drawn
 // (hero right, ONI-RUN and ONI-THROW right, ONI-CHARGE left); clips 8-14 are
-// clips 1-7 mirrored. The anchor is the column (0-based, in the sheet) that
-// stands on the game's X: the middle of the feet.
+// clips 1-7 facing the other way. The anchor is the column (0-based, in the
+// sheet) that stands on the game's X: the middle of the feet. A clip may name a
+// second sheet and anchor shot from the other side, used for its other-way
+// clip as drawn; without one, the other way is the clip mirrored.
 const CLIPS = [
   ['hero2d.txt', 'RUN', 16], ['hero2d.txt', 'JUMP', 16], ['hero2d.txt', 'SLASH-V', 16], ['hero2d.txt', 'SLASH-H', 16],
   ['oni2d.txt', 'ONI-RUN', 24], ['oni2d.txt', 'ONI-THROW', 24], ['oni2d.txt', 'ONI-CHARGE', 21],
@@ -93,7 +95,9 @@ function pack() {
   const entries = [];      // per frame: first DATA line
   const clipFrames = [];   // per clip: list of frame numbers (0-based, global)
   let ln = DATA_LINE;
-  const all = CLIPS.map((c) => [...c, false]).concat(MIRRORED ? CLIPS.map((c) => [...c, true]) : []);
+  const all = CLIPS.map(([f, c, a]) => [f, c, a, false]).concat(MIRRORED
+    ? CLIPS.map(([f, c, a, of, oa]) => (of ? [of, c, oa, false] : [f, c, a, true]))
+    : []);
   for (const [file, clip, anchor, mirror] of all) {
     const sheet = sheets[file] || (sheets[file] = loadSheet(file));
     const names = [...sheet.keys()].filter((n) => n.replace(/-\d+$/, '') === clip);
