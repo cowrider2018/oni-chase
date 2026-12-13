@@ -118,17 +118,12 @@
 1112 LET U = U + (Z - U) * .5
 1114 IF K(1) = K(2) THEN 1120
 1116 LET F1 = K(2) - K(1)
-1120 IF K(3) = 0 THEN 1150
+1118 REM a jump starts on the press only, and always goes the full height
+1120 IF K(3) = 0 THEN 1160
 1122 IF M(3) = 1 THEN 1160
 1124 IF G = 0 THEN 1160
 1140 LET V = J8
 1142 LET G = 0
-1145 LET J9 = 1
-1146 GOTO 1160
-1150 REM let go of the jump while rising: a short hop
-1151 IF J9 = 0 THEN 1160
-1152 IF V <= 1 THEN 1160
-1154 LET V = 1
 1160 IF K(5) = 0 THEN 1170
 1162 IF M(5) = 1 THEN 1170
 1164 IF G = 0 THEN 1170
@@ -430,7 +425,6 @@
 2866 IF Y < L2(I) + 1 THEN 2880
 2868 LET V = 3.2
 2870 LET G = 0
-2873 LET J9 = 0
 2874 LET L4(I) = -1.5
 2876 RETURN
 2880 IF H > 0 THEN 2898
