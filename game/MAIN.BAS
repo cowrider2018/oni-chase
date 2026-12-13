@@ -6,6 +6,11 @@
 50 CLS
 60 DIM V$(50), K(9), M(9), W1(3), W2(3), P$(6)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4), L7(4), L8(4), L9(4)
+80 REM what is printed over the screen in colour (6030): B1 pieces, each at
+81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
+82 REM lays in, 7 (plain) but while art of another colour is drawn
+84 DIM B2(250), B3(250), B4(250), F$(250)
+86 LET B5 = 7
 90 LET B$ = ""
 100 LET E$ = ""
 110 FOR I = 1 TO 160
@@ -721,8 +726,18 @@
 4904 PRINT V$(J);
 4906 NEXT J
 4908 PRINT LEFT$(V$(50), 159);
-4910 RETURN
-6000 REM ---- lay Z$ into screen row J at column C, cut to the screen
+4910 IF B1 = 0 THEN 4930
+4912 REM then each piece laid in colour, and all laid after one, over them
+4914 FOR J = 1 TO B1
+4916 LOCATE B2(J), B3(J)
+4918 COLOR B4(J)
+4920 PRINT F$(J);
+4922 NEXT J
+4924 COLOR 7
+4926 LET B1 = 0
+4930 RETURN
+6000 REM ---- lay Z$ into screen row J at column C, cut to the screen; in a
+6001 REM colour B5 other than 7, or after anything was, keep it for 4910 too
 6002 IF J < 2 THEN 6020
 6004 IF J > 50 THEN 6020
 6006 IF C >= 1 THEN 6012
@@ -731,7 +746,20 @@
 6011 LET C = 1
 6012 IF C > 160 THEN 6020
 6014 LET V$(J) = LEFT$(LEFT$(V$(J), C - 1) + Z$ + MID$(V$(J), C + LEN(Z$)), 160)
+6016 IF B1 > 0 THEN 6030
+6018 IF B5 <> 7 THEN 6030
 6020 RETURN
+6030 REM keep it: cut at the right edge, and on the last row short of the
+6031 REM corner, or the screen scrolls
+6032 IF B1 >= 250 THEN 6020
+6034 LET B1 = B1 + 1
+6036 LET B2(B1) = J
+6038 LET B3(B1) = C
+6040 LET B4(B1) = B5
+6042 LET F$(B1) = LEFT$(Z$, 161 - C)
+6044 IF J < 50 THEN 6020
+6046 LET F$(B1) = LEFT$(Z$, 160 - C)
+6048 GOTO 6020
 6100 REM ---- a straight line from (G5, G6) to (G7, G8), in world columns and
 6102 REM rows, drawn with G$ (by its slope when G$ is "") at every G9th step
 6104 LET Z1 = G7 - G5
@@ -759,18 +787,29 @@
 6152 LET G9 = 1
 6154 RETURN
 6200 REM ---- draw frame F9 of clip A9 with its feet at column Z6 on world row Z7
-6202 REM (the canvas is 14 rows; its row 14 is world row Z7 + 1)
+6202 REM (the canvas is 14 rows; its row 14 is world row Z7 + 1). A row is
+6203 REM runs of one colour: its first item has its indent and run count too
 6204 GOSUB 9000
 6206 READ T7, T8, T6
 6208 LET Z8 = C1 - INT(Z7 + .5) - 13 + T7
 6210 FOR Z5 = 1 TO T8
 6212 READ S$
 6214 LET J = Z8 + Z5 - 1
-6216 LET C = INT(Z6 + .5) + T6 + ASC(S$) - 65
-6218 LET Z$ = MID$(S$, 2)
-6220 GOSUB 6000
-6222 NEXT Z5
-6224 RETURN
+6216 LET B7 = INT(Z6 + .5) + T6 + ASC(S$) - 65
+6218 LET B6 = ASC(MID$(S$, 2)) - 65
+6220 LET S$ = MID$(S$, 3)
+6222 FOR B8 = 1 TO B6
+6224 IF B8 = 1 THEN 6228
+6226 READ S$
+6228 LET B5 = ASC(S$) - 97
+6230 LET Z$ = MID$(S$, 2)
+6232 LET C = B7
+6234 LET B7 = B7 + LEN(Z$)
+6236 GOSUB 6000
+6238 NEXT B8
+6240 NEXT Z5
+6242 LET B5 = 7
+6244 RETURN
 6300 REM ---- Z$ = the whole number Z (0 or more) in digits
 6302 LET Z$ = ""
 6304 LET Z = INT(Z)

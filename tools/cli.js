@@ -46,46 +46,67 @@ const MAX_LINE = 255;
 const BUDGET = { stmts: 8000, frames: 600 };
 const SCREEN = { cols: 160, rows: 50 };
 
+// A frame is its rows of shade characters, then optionally `=COLOR` and as
+// many rows of colours (a hex digit a cell, GW-BASIC's COLOR 0-15); without
+// them every cell is colour 7, plain.
 function loadSheet(file) {
   const frames = new Map();
-  let cur = null;
+  let cur = null, into = null;
   for (const l of fs.readFileSync(path.join(ROOT, 'art', file), 'utf8').split(/\r?\n/)) {
     if (l.startsWith('=FRAME')) {
       const [, name, w, h] = l.split(' ');
-      cur = { name, w: +w, h: +h, rows: [] };
+      cur = { name, w: +w, h: +h, rows: [], colors: null };
+      into = cur.rows;
       frames.set(name, cur);
-    } else if (l.startsWith('=END')) cur = null;
-    else if (cur) cur.rows.push(l);
+    } else if (l.startsWith('=COLOR')) into = cur.colors = [];
+    else if (l.startsWith('=END')) cur = into = null;
+    else if (into) into.push(l);
   }
   return frames;
 }
 
 // One frame as DATA items: its top row on the canvas (1-14), the row count,
 // its leftmost column counted from the anchor (negative to the left), then each
-// row as one character for its leading spaces counted from that column
-// (CHR$(65 + n)) followed by its content. `mirror` flips it left to right
+// row as runs of one colour. A run is CHR$(97 + colour) and its text, the
+// spaces before it included (so they still cover what is behind, as before
+// there were colours); a row's first run is led by its leading spaces counted
+// from that column (CHR$(65 + n)) and its run count (CHR$(65 + n)), and the
+// rest of its runs are items of their own. `mirror` flips it left to right
 // about the anchor.
 function frameItems(f, anchor, mirror) {
-  let rows = f.rows.map((r) => r.replace(/\s+$/, ''));
-  while (rows.length && !rows[rows.length - 1]) rows.pop();
-  while (rows.length && !rows[0]) rows.shift();
+  let rows = f.rows.map((t, i) => ({ t: t.padEnd(f.w), c: (f.colors ? f.colors[i] || '' : '').padEnd(f.w, '7') }));
+  const empty = (r) => !r.t.trim();
+  while (rows.length && empty(rows[rows.length - 1])) rows.pop();
+  while (rows.length && empty(rows[0])) rows.shift();
   if (!rows.length) throw new Error(f.name + ': empty');
   if (rows.length > CANVAS_ROWS) throw new Error(f.name + ': taller than ' + CANVAS_ROWS + ' rows');
   if (mirror) {
-    rows = rows.map((r) => [...r.padEnd(f.w)].reverse().join('').replace(/\s+$/, ''));
+    rows = rows.map((r) => ({ t: [...r.t].reverse().join(''), c: [...r.c].reverse().join('') }));
     anchor = f.w - 1 - anchor;
   }
-  const left = Math.min(...rows.filter((r) => r).map((r) => r.length - r.trimStart().length));
+  const indent = (r) => r.t.length - r.t.trimStart().length;
+  const left = Math.min(...rows.filter((r) => !empty(r)).map(indent));
   const items = [String(CANVAS_ROWS - rows.length + 1), String(rows.length), String(left - anchor)];
+  const quote = (s) => (s.includes(':') ? '"' + s + '"' : s);
   for (const r of rows) {
-    const lead = r ? r.length - r.trimStart().length - left : 0;
-    if (lead > 61) throw new Error(f.name + ': too many leading spaces');
-    const text = String.fromCharCode(65 + lead) + [...r.trimStart()].map((c) => {
-      if (c === ' ') return ' ';
+    const runs = [];
+    let gap = '';
+    for (let x = empty(r) ? r.t.length : indent(r); x < r.t.trimEnd().length; x++) {
+      const c = r.t[x];
+      if (c === ' ') { gap += ' '; continue; }
       if (!SHADE[c]) throw new Error(f.name + ': unknown shade ' + c);
-      return SHADE[c];
-    }).join('');
-    items.push(text.includes(':') ? '"' + text + '"' : text);
+      const colour = parseInt(r.c[x], 16);
+      if (!(colour >= 0 && colour <= 15)) throw new Error(f.name + ': no colour for a cell');
+      const last = runs[runs.length - 1];
+      if (last && last.colour === colour) last.text += gap + SHADE[c];
+      else runs.push({ colour, text: gap + SHADE[c] });
+      gap = '';
+    }
+    const lead = empty(r) ? 0 : indent(r) - left;
+    if (lead > 61 || runs.length > 61) throw new Error(f.name + ': too many leading spaces or runs');
+    const run = (u) => String.fromCharCode(97 + u.colour) + u.text;
+    items.push(quote(String.fromCharCode(65 + lead) + String.fromCharCode(65 + runs.length) + (runs.length ? run(runs[0]) : '')));
+    for (const u of runs.slice(1)) items.push(quote(run(u)));
   }
   return items;
 }
