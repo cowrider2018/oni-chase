@@ -60,7 +60,8 @@
 351 LET O7 = 3
 352 LET O8 = 0
 353 LET O9 = -1
-355 GOSUB 2400
+354 LET E = 0
+355 LET Q7 = 0
 360 FOR I = 1 TO 4
 362 LET L5(I) = 0
 364 NEXT I
@@ -269,18 +270,30 @@
 1960 LET Z = 1
 1962 NEXT Z5
 1964 RETURN
-2000 REM ---- the oni hops on and on and never waits for the hero. Each hop
-2002 REM heads for the level INT(O7) above the hero's (O7 starts at 3 and drops
-2003 REM .5 with each stun), at most 2 levels up or 1 down a hop, and throws a
-2004 REM log at its top. O1, O2 where it is, O3 its facing, O5 its level, O6
-2005 REM ticks left reeling, O8 ticks left in the throwing pose, O9 which way
-2006 IF O6 = 0 THEN 2010
-2007 LET O6 = O6 - 1
-2008 RETURN
-2010 LET E = E + 1
-2012 IF O8 = 0 THEN 2300
-2014 LET O8 = O8 - 1
-2300 REM along the arc; the log at its top; at the end, the next hop at once
+2000 REM ---- the oni stands on its ledge until the hero comes nearer than
+2001 REM INT(O7) levels below it (O7 starts at 3 and drops .5 with each stun).
+2002 REM If the hero is still that near 8 ticks later, it hops one level up and
+2003 REM throws a log at the top of the hop. O1, O2 where it is, O3 its facing,
+2004 REM O5 its level, O6 ticks left reeling, O8 ticks left in the throwing
+2005 REM pose, O9 which way it threw, Q7 ticks the hero has been near, E ticks
+2006 REM into the hop (0 while it stands)
+2007 IF O6 = 0 THEN 2010
+2008 LET O6 = O6 - 1
+2009 RETURN
+2010 IF O8 = 0 THEN 2014
+2012 LET O8 = O8 - 1
+2014 IF E > 0 THEN 2300
+2100 REM standing: facing the hero, counting the ticks the hero has been near
+2102 LET O3 = SGN(X - O1 + .1)
+2104 IF O5 - INT(Y / D9) < INT(O7) THEN 2110
+2106 LET Q7 = 0
+2108 RETURN
+2110 LET Q7 = Q7 + 1
+2112 IF Q7 <= 8 THEN 2390
+2114 LET Q7 = 0
+2116 GOSUB 2400
+2300 REM along the arc; the log at its top; standing again at the end
+2301 LET E = E + 1
 2302 LET Z1 = E / Q5
 2304 LET O1 = Q1 + (Q3 - Q1) * Z1
 2306 LET O2 = Q2 + (Q4 - Q2) * Z1 + 4 * (6 + ABS(Q4 - Q2) / 2) * Z1 * (1 - Z1)
@@ -288,17 +301,10 @@
 2310 GOSUB 2600
 2320 IF E < Q5 THEN 2390
 2322 LET O5 = Q6
-2324 GOSUB 2400
+2324 LET E = 0
 2390 RETURN
-2400 REM ---- the next hop: toward level INT(O7) above the hero's, onto a random
-2402 REM ledge there (on the same level, a hop along it)
-2404 LET Q6 = INT(Y / D9) + INT(O7)
-2406 IF Q6 <= O5 + 2 THEN 2410
-2408 LET Q6 = O5 + 2
-2410 IF Q6 >= O5 - 1 THEN 2414
-2412 LET Q6 = O5 - 1
-2414 IF Q6 >= 0 THEN 2418
-2416 LET Q6 = 0
+2400 REM ---- a hop one level up, onto a random ledge there
+2404 LET Q6 = O5 + 1
 2418 LET N9 = Q6
 2420 GOSUB 1800
 2422 LET Z1 = 1 + INT(RND * W3)
@@ -535,8 +541,9 @@
 4324 LET Z$ = "\" + MID$("#@#", 1 + Z - INT(Z / 2) * 2, 2) + "/"
 4326 GOSUB 6000
 4330 NEXT I
-4400 REM the oni: hops (ONI-CHARGE, leaping frames), with a moment of ONI-THROW
-4402 REM as the log leaves its hand; blinking and seeing stars while it reels
+4400 REM the oni: stands (ONI-RUN), hops (ONI-CHARGE, leaping frames), with a
+4402 REM moment of ONI-THROW as the log leaves its hand; blinking and seeing
+4403 REM stars while it reels
 4404 IF O6 = 0 THEN 4410
 4406 IF O6 - INT(O6 / 4) * 4 < 1 THEN 4470
 4410 IF O8 = 0 THEN 4440
@@ -545,10 +552,16 @@
 4434 IF O9 < 0 THEN 4460
 4436 LET A9 = 13
 4438 GOTO 4460
-4440 LET A9 = 7
-4442 LET F9 = 10 + INT(5 * E / Q5)
-4446 IF O3 < 0 THEN 4460
-4448 LET A9 = A9 + 7
+4440 IF E > 0 THEN 4450
+4441 LET A9 = 5
+4442 LET F9 = INT(S9 / 2) - INT(S9 / 24) * 12 + 1
+4443 IF O3 > 0 THEN 4460
+4444 LET A9 = 12
+4445 GOTO 4460
+4450 LET A9 = 7
+4452 LET F9 = 10 + INT(5 * E / Q5)
+4454 IF O3 < 0 THEN 4460
+4456 LET A9 = A9 + 7
 4460 LET Z6 = O1
 4462 LET Z7 = O2
 4464 GOSUB 6200
@@ -634,7 +647,7 @@
 4840 LET M$ = "THE ONI IS GETTING AWAY UP THE TOWER!"
 4842 LET J = 10
 4844 GOSUB 6500
-4846 LET M$ = "IT NEVER STOPS HOPPING, KEEPS 3 LEDGES ABOVE YOU AND THROWS LOGS THAT BOUNCE DOWN. JUMP THEM, OR STAMP ON THEM TO SPRING UP."
+4846 LET M$ = "IT WAITS 3 LEDGES ABOVE YOU. COME NEARER AND IT HOPS UP ONE, THROWING A LOG THAT BOUNCES DOWN. JUMP IT, OR STAMP ON IT TO SPRING UP."
 4848 LET J = 13
 4850 GOSUB 6500
 4852 LET M$ = "U STRIKES THE NEAREST LOG (IN THE BOX), UP TO HALF THE SCREEN AWAY, AND KNOCKS IT OFF IN A STRAIGHT LINE."
