@@ -44,7 +44,10 @@
 346 LET O3 = -1
 348 LET O4 = 0
 350 LET O6 = 0
-352 GOSUB 2480
+351 LET O7 = 5
+352 LET O8 = 0
+353 LET O9 = -1
+355 GOSUB 2400
 360 FOR I = 1 TO 4
 362 LET L5(I) = 0
 364 NEXT I
@@ -253,68 +256,47 @@
 1960 LET Z = 1
 1962 NEXT Z5
 1964 RETURN
-2000 REM ---- the oni: O 1 rests, 2 throws, 3 hops; E counts its ticks.
-2002 REM O1, O2 where it stands, O3 its facing, O6 ticks left reeling from a hit
-2004 IF O6 = 0 THEN 2010
-2006 LET O6 = O6 - 1
+2000 REM ---- the oni hops on and on and never waits for the hero. Each hop
+2002 REM heads for the level INT(O7) above the hero's (O7 starts at 5 and drops
+2003 REM .5 with each stun), at most 2 levels up or 1 down a hop, and throws a
+2004 REM log at its top. O1, O2 where it is, O3 its facing, O5 its level, O6
+2005 REM ticks left reeling, O8 ticks left in the throwing pose, O9 which way
+2006 IF O6 = 0 THEN 2010
+2007 LET O6 = O6 - 1
 2008 RETURN
 2010 LET E = E + 1
-2012 ON O GOTO 2100, 2200, 2300
-2100 REM rest, facing the hero; flee at once from a hero who comes too near
-2102 LET O3 = SGN(X - O1 + .1)
-2104 GOSUB 2950
-2106 IF Z < 40 THEN 2400
-2108 IF E < T THEN 2190
-2110 REM rested: far ahead it only throws; near, it hops on up or throws
-2112 IF O2 - Y > 60 THEN 2120
-2114 IF O2 < Y THEN 2400
-2116 IF RND < .35 THEN 2400
-2120 LET Z2 = 0
-2122 FOR Z1 = 1 TO 4
-2124 IF L5(Z1) = 0 THEN 2128
-2126 LET Z2 = Z2 + 1
-2128 NEXT Z1
-2130 IF Z2 >= 3 THEN 2480
-2132 LET O = 2
-2134 LET E = 0
-2190 RETURN
-2200 REM throw (ONI-THROW): the log leaves its hand on tick 13
-2210 IF E <> 13 THEN 2220
-2212 GOSUB 2600
-2220 IF E < 24 THEN 2190
-2230 GOTO 2480
-2300 REM hop along an arc to the next ledge
+2012 IF O8 = 0 THEN 2300
+2014 LET O8 = O8 - 1
+2300 REM along the arc; the log at its top; at the end, the next hop at once
 2302 LET Z1 = E / Q5
 2304 LET O1 = Q1 + (Q3 - Q1) * Z1
 2306 LET O2 = Q2 + (Q4 - Q2) * Z1 + 4 * (6 + ABS(Q4 - Q2) / 2) * Z1 * (1 - Z1)
-2320 IF E < Q5 THEN 2190
+2308 IF E <> INT(Q5 / 2) THEN 2320
+2310 GOSUB 2600
+2320 IF E < Q5 THEN 2390
 2322 LET O5 = Q6
-2324 GOTO 2480
-2400 REM ---- start a hop to the first level at least 12 rows up, onto a random
-2402 REM ledge there; with the hero within 21 rows below (or above it), to the
-2403 REM first level at least 26 rows over the hero
-2404 LET Z = O2 + 12
-2405 IF O2 - Y > 21 THEN 2409
-2406 IF Y + 26 <= Z THEN 2409
-2407 LET Z = Y + 26
-2409 LET Q6 = -INT(-Z / D9)
-2410 LET N9 = Q6
-2412 GOSUB 1800
-2414 LET Z1 = 1 + INT(RND * W3)
-2416 LET Q3 = W1(Z1) + 2 + INT(RND * (W2(Z1) - W1(Z1) - 3))
-2418 LET Q1 = O1
-2420 LET Q2 = O2
-2422 LET Q4 = D9 * Q6
-2424 LET Q5 = 12 + INT((Q4 - Q2) / 3.5)
-2426 LET O3 = SGN(Q3 - Q1 + .1)
-2428 LET O = 3
-2430 LET E = 0
-2432 RETURN
-2480 REM ---- rest for 0.5 to 1.25 seconds
-2482 LET O = 1
-2484 LET E = 0
-2486 LET T = 12 + INT(RND * 18)
-2488 RETURN
+2324 GOSUB 2400
+2390 RETURN
+2400 REM ---- the next hop: toward level INT(O7) above the hero's, onto a random
+2402 REM ledge there (on the same level, a hop along it)
+2404 LET Q6 = INT(Y / D9) + INT(O7)
+2406 IF Q6 <= O5 + 2 THEN 2410
+2408 LET Q6 = O5 + 2
+2410 IF Q6 >= O5 - 1 THEN 2414
+2412 LET Q6 = O5 - 1
+2414 IF Q6 >= 0 THEN 2418
+2416 LET Q6 = 0
+2418 LET N9 = Q6
+2420 GOSUB 1800
+2422 LET Z1 = 1 + INT(RND * W3)
+2424 LET Q3 = W1(Z1) + 2 + INT(RND * (W2(Z1) - W1(Z1) - 3))
+2426 LET Q1 = O1
+2428 LET Q2 = O2
+2430 LET Q4 = D9 * Q6
+2432 LET Q5 = 12 + INT(ABS(Q4 - Q2) / 3.5)
+2434 LET O3 = SGN(Q3 - Q1 + .1)
+2436 LET E = 0
+2438 RETURN
 2500 REM ---- the logs: L5 0 none, 1 bouncing, 2 knocked flying. L1 the middle
 2502 REM of its foot, L2 the row under it, L3 and L4 its speed, L6 its age; it
 2503 REM bounces one jump high off each ledge and then falls through every level
@@ -350,21 +332,24 @@
 2556 LET L5(I) = 0
 2557 GOSUB 2850
 2558 GOTO 2590
-2560 REM knocked: straight on through everything, until it hits the oni or leaves
+2560 REM knocked: straight on through everything, until it hits the oni or leaves;
+2561 REM a hit stuns the oni and brings its aim half a level nearer the hero
 2562 LET L1(I) = L1(I) + L3(I)
 2564 LET L2(I) = L2(I) + L4(I)
-2566 IF ABS(L1(I) - O1) > 8 THEN 2572
-2567 IF L2(I) + 2 < O2 THEN 2572
-2568 IF L2(I) > O2 + 10 THEN 2572
+2566 IF ABS(L1(I) - O1) > 8 THEN 2574
+2567 IF L2(I) + 2 < O2 THEN 2574
+2568 IF L2(I) > O2 + 10 THEN 2574
 2569 LET O6 = 60
 2570 LET O4 = O4 + 1
 2571 LET L5(I) = 0
-2572 IF L1(I) < 1 THEN 2578
-2573 IF L1(I) > 160 THEN 2578
-2574 IF L2(I) < C1 - 60 THEN 2578
-2575 IF L2(I) > C1 + 60 THEN 2578
-2576 GOTO 2590
-2578 LET L5(I) = 0
+2572 IF O7 < .5 THEN 2574
+2573 LET O7 = O7 - .5
+2574 IF L1(I) < 1 THEN 2579
+2575 IF L1(I) > 160 THEN 2579
+2576 IF L2(I) < C1 - 60 THEN 2579
+2577 IF L2(I) > C1 + 60 THEN 2579
+2578 GOTO 2590
+2579 LET L5(I) = 0
 2590 NEXT I
 2592 RETURN
 2580 REM ---- log I bounces off a floor at height Z, as high as a jump
@@ -378,7 +363,8 @@
 2608 LET Z2 = Z1
 2610 NEXT Z1
 2612 IF Z2 = 0 THEN 2640
-2614 LET L1(Z2) = O1 + 10 * O3
+2613 LET O9 = SGN(X - O1 + .1)
+2614 LET L1(Z2) = O1 + 10 * O9
 2616 LET L2(Z2) = O2 + 5
 2618 REM toward the hero's column in about 40 ticks, at .5 to 1.5 a tick
 2619 LET Z1 = ABS(X - O1) / 40
@@ -386,11 +372,12 @@
 2621 LET Z1 = .5
 2626 IF Z1 <= 1.5 THEN 2628
 2627 LET Z1 = 1.5
-2628 LET L3(Z2) = O3 * Z1
+2628 LET L3(Z2) = O9 * Z1
 2630 LET L4(Z2) = .8
 2632 LET L5(Z2) = 1
 2634 LET L6(Z2) = 0
-2636 LET L9(Z2) = O5 + 1
+2636 LET L9(Z2) = INT(L2(Z2) / D9) + 1
+2638 LET O8 = 6
 2640 RETURN
 2700 REM ---- the cut fades; then the lock (L): the nearest bouncing log within
 2702 REM half the screen of the hero's middle (80 columns across, 25 rows up
@@ -444,11 +431,6 @@
 2908 LET W = 2
 2910 LET Y9 = 36
 2990 RETURN
-2950 REM ---- Z = how far the hero is from the oni, in column widths
-2952 LET Z1 = O1 - X
-2954 LET Z2 = (O2 - Y) * 2.4
-2956 LET Z = SQR(Z1 * Z1 + Z2 * Z2)
-2958 RETURN
 4000 REM ---- draw. The camera keeps the hero's feet near screen row 34;
 4002 REM screen row J shows world row C1 - J + 2, and every D9th row has ledges
 4010 LET Z = INT(Y) + 32 - C1
@@ -506,23 +488,18 @@
 4324 LET Z$ = "\" + MID$("#@#", 1 + Z - INT(Z / 2) * 2, 2) + "/"
 4326 GOSUB 6000
 4330 NEXT I
-4400 REM the oni: rests (ONI-RUN), throws, hops (ONI-CHARGE, leaping frames);
-4402 REM blinking and seeing stars while it reels
+4400 REM the oni: hops (ONI-CHARGE, leaping frames), with a moment of ONI-THROW
+4402 REM as the log leaves its hand; blinking and seeing stars while it reels
 4404 IF O6 = 0 THEN 4410
 4406 IF O6 - INT(O6 / 4) * 4 < 1 THEN 4470
-4410 ON O GOTO 4420, 4430, 4440
-4420 LET A9 = 5
-4422 LET F9 = INT(S9 / 2) - INT(S9 / 24) * 12 + 1
-4424 IF O3 > 0 THEN 4460
-4426 LET A9 = 12
-4428 GOTO 4460
+4410 IF O8 = 0 THEN 4440
 4430 LET A9 = 6
-4432 LET F9 = INT((E + 1) / 2)
-4434 GOTO 4444
+4432 LET F9 = 7
+4434 IF O9 < 0 THEN 4460
+4436 LET A9 = 13
+4438 GOTO 4460
 4440 LET A9 = 7
 4442 LET F9 = 10 + INT(5 * E / Q5)
-4444 IF F9 >= 1 THEN 4446
-4445 LET F9 = 1
 4446 IF O3 < 0 THEN 4460
 4448 LET A9 = A9 + 7
 4460 LET Z6 = O1
@@ -596,7 +573,8 @@
 4806 LET M$ = " ONI CHASE   |   YOU: LEDGE " + Z$
 4808 LET Z = O5
 4810 GOSUB 6300
-4812 LET M$ = M$ + "   ONI: LEDGE " + Z$
+4812 LET M$ = M$ + "   ONI: LEDGE " + Z$ + "   GAP "
+4813 GOSUB 6600
 4814 LET Z = O4
 4816 GOSUB 6300
 4818 LET M$ = M$ + "   STUNS " + Z$ + "   TIME "
@@ -609,14 +587,17 @@
 4840 LET M$ = "THE ONI IS GETTING AWAY UP THE TOWER!"
 4842 LET J = 10
 4844 GOSUB 6500
-4846 LET M$ = "IT HOPS FROM LEDGE TO LEDGE AND THROWS LOGS THAT BOUNCE DOWN AT YOU. JUMP THEM, OR STAMP ON THEM TO SPRING UP."
+4846 LET M$ = "IT NEVER STOPS HOPPING, KEEPS 5 LEDGES ABOVE YOU AND THROWS LOGS THAT BOUNCE DOWN. JUMP THEM, OR STAMP ON THEM TO SPRING UP."
 4848 LET J = 13
 4850 GOSUB 6500
-4852 LET M$ = "U STRIKES THE NEAREST LOG (IN THE BOX), UP TO HALF THE SCREEN AWAY, AND KNOCKS IT OFF IN A STRAIGHT LINE. KNOCK IT INTO THE ONI TO STUN IT."
+4852 LET M$ = "U STRIKES THE NEAREST LOG (IN THE BOX), UP TO HALF THE SCREEN AWAY, AND KNOCKS IT OFF IN A STRAIGHT LINE."
 4854 LET J = 15
 4856 GOSUB 6500
+4858 LET M$ = "KNOCK IT INTO THE ONI TO STUN IT. EACH STUN BRINGS IT HALF A LEDGE NEARER (THE GAP)."
+4860 LET J = 17
+4862 GOSUB 6500
 4864 LET M$ = "CATCH THE ONI WHILE IT IS STUNNED.          PRESS ANY KEY TO GIVE CHASE"
-4866 LET J = 18
+4866 LET J = 20
 4868 GOTO 4898
 4870 LET M$ = "*   YOU CAUGHT THE ONI!   *"
 4872 LET J = 12
@@ -708,3 +689,10 @@
 6504 LET C = INT((160 - LEN(Z$)) / 2) + 1
 6506 GOSUB 6000
 6508 RETURN
+6600 REM ---- add the oni's gap O7 (a multiple of .5) to M$ as N.N
+6602 LET Z = INT(O7)
+6604 GOSUB 6300
+6606 LET M$ = M$ + Z$ + ".0"
+6608 IF O7 - INT(O7) < .25 THEN 6612
+6610 LET M$ = LEFT$(M$, LEN(M$) - 1) + "5"
+6612 RETURN
