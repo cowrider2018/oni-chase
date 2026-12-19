@@ -78,6 +78,7 @@
 352 LET O8 = 0
 353 LET O9 = 36
 354 LET E = 0
+355 LET K1 = 0
 356 LET N6 = 3
 357 LET N7 = 0
 358 LET N8 = 0
@@ -282,8 +283,11 @@
 1600 REM ---- the blow: on the oni if it is swinging within reach, else it
 1601 REM knocks the rock locked when U was pressed along the line (1650)
 1602 IF Q8 = 0 THEN 1610
+1603 IF K1 = 2 THEN 1607
 1604 GOSUB 2930
 1606 RETURN
+1607 GOSUB 2400
+1608 RETURN
 1610 IF A2 = 0 THEN 1640
 1612 IF L5(A2) <> 1 THEN 1640
 1614 LET B9 = A2
@@ -391,7 +395,8 @@
 2005 REM the hero on the blocks, it turns to fight (2200)
 2006 LET E = E + 1
 2007 IF N7 > 0 THEN 2200
-2008 IF O0 = 0 THEN 2016
+2008 IF K1 > 0 THEN 2300
+2009 IF O0 = 0 THEN 2016
 2010 LET O0 = O0 - 1
 2012 LET O1 = O1 + (X + 144 - O1) * .1
 2014 GOTO 2024
@@ -423,9 +428,21 @@
 2055 RETURN
 2056 LET O9 = O9 - 1
 2057 IF O9 > 0 THEN 2055
-2058 LET O8 = 12
-2059 LET O9 = 36 + INT(RND * 48)
-2060 RETURN
+2058 REM time for an act: a leap in (1 in 3, not while fleeing, and only from
+2059 REM 120 or more ahead), else a rock
+2060 IF O0 > 0 THEN 2069
+2061 IF O1 - X < 120 THEN 2069
+2062 IF RND >= .35 THEN 2069
+2063 LET K1 = 1
+2064 LET K2 = 0
+2065 LET K3 = O1 - X
+2066 LET O3 = -1
+2067 GOTO 2069
+2068 REM a rock
+2069 LET O9 = 36 + INT(RND * 48)
+2070 IF K1 > 0 THEN 2072
+2071 LET O8 = 12
+2072 RETURN
 2100 REM ---- the oni's row: easing to the highest block top under it no more
 2101 REM than 20 above its feet, or over a hole 10 above the next blocks along (a
 2102 REM leap); in the fight to the hero's when the hero stands
@@ -474,6 +491,60 @@
 2287 LET O3 = 1
 2288 LET O9 = 24
 2290 RETURN
+2300 REM ---- the leap: K1 1 the oni leaps in to 44 columns ahead of the hero
+2301 REM (12 ticks, 24 rows up at the top); 2 swings, the club coming down on
+2302 REM tick 10 of 18; 3 knocked back by the hero's blow to K3 ahead, where it
+2303 REM was before the leap (10 ticks), then stunned for 12 ticks, as long as a
+2304 REM throw stops it; 4 leaps back to K3 ahead (12 ticks). K2 counts the
+2305 REM ticks, K4 how high it is off the ground
+2306 LET O7 = (O1 - X - 60) / 2.8
+2307 IF O7 >= 0 THEN 2310
+2308 LET O7 = 0
+2310 LET K2 = K2 + 1
+2312 LET K4 = 0
+2314 ON K1 GOTO 2320, 2340, 2360, 2380
+2320 LET O1 = O1 + (X + 44 - O1) * .25
+2322 LET K4 = K2 * (12 - K2) * 2 / 3
+2324 GOSUB 2100
+2326 IF K2 < 12 THEN 2398
+2328 LET K1 = 2
+2330 LET K2 = 0
+2332 RETURN
+2340 LET O1 = O1 + (X + 44 - O1) * .2
+2342 GOSUB 2100
+2344 IF K2 <> 10 THEN 2348
+2346 GOSUB 2900
+2348 IF K2 < 18 THEN 2398
+2350 LET K1 = 4
+2352 LET K2 = 0
+2354 LET O3 = 1
+2356 RETURN
+2360 LET O1 = O1 + (X + K3 - O1) * .3
+2362 GOSUB 2100
+2364 IF K2 < 10 THEN 2398
+2365 LET O1 = X + K3
+2366 LET K1 = 0
+2368 LET O6 = 12
+2370 LET O3 = 1
+2372 RETURN
+2380 LET O1 = O1 + (X + K3 - O1) * .25
+2382 LET K4 = K2 * (12 - K2) * 2 / 3
+2384 GOSUB 2100
+2386 IF K2 < 12 THEN 2398
+2387 LET O1 = X + K3
+2388 LET K1 = 0
+2398 RETURN
+2400 REM ---- the hero's blow breaks the leaping oni's swing: knocked back (K1
+2401 REM 3), a stun counted
+2402 LET K1 = 3
+2404 LET K2 = 0
+2406 LET O4 = O4 + 1
+2408 LET T1 = X
+2410 LET T2 = Y + 7.5
+2412 LET T3 = O1
+2414 LET T4 = O2 + 8
+2416 LET T5 = 4
+2420 RETURN
 2500 REM ---- the rocks: L5 0 none, 1 bouncing, 2 knocked flying. L1 the middle
 2502 REM of its foot (on screen), L2 the row under it, L3 and L4 its speed; it
 2503 REM bounces 24 rows high off the top of blocks, lost against their side
@@ -538,13 +609,15 @@
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
 2640 RETURN
-2700 REM ---- the cut fades; then the lock: Q8 1 when the swinging oni is within
-2701 REM 64 columns, else L the nearest bouncing rock the way the hero faces
-2702 REM (its middle 16 behind to 72 ahead, and within 24 rows of the hero's middle)
+2700 REM ---- the cut fades; then the lock: Q8 1 when the swinging oni (in the
+2701 REM fight or a leap) is within 64 columns, else L the nearest bouncing rock
+2702 REM the way the hero faces (its middle 16 behind to 72 ahead, and within
+2703 REM 24 rows of the hero's middle)
 2704 IF T5 = 0 THEN 2708
 2706 LET T5 = T5 - 1
 2708 LET Q8 = 0
-2710 IF N7 <> 2 THEN 2722
+2710 IF N7 = 2 THEN 2712
+2711 IF K1 <> 2 THEN 2722
 2712 IF ABS(O1 - X) > 64 THEN 2722
 2714 LET Q8 = 1
 2722 LET L = 0
@@ -726,9 +799,10 @@
 4318 GOSUB 6200
 4330 NEXT I
 4400 REM the oni: m_walk running (a frame every 4 ticks), m_drop lifting the
-4402 REM rock (thrown at the end of frame 3), m_stand stunned or waiting to
-4403 REM fight, m_attack swinging; blinking (and seeing stars when stunned)
-4404 IF O6 = 0 THEN 4408
+4402 REM rock (thrown at the end of frame 3), m_stand stunned, waiting to fight,
+4403 REM leaping or knocked back, m_attack swinging; blinking (and seeing stars
+4404 REM when stunned). K4 lifts it in a leap
+4405 IF O6 = 0 THEN 4408
 4406 IF O6 - INT(O6 / 4) * 4 < 1 THEN 4470
 4407 GOTO 4410
 4408 IF N7 <> 3 THEN 4410
@@ -737,12 +811,14 @@
 4411 LET F9 = 1
 4412 IF N7 = 2 THEN 4424
 4413 IF N7 > 0 THEN 4430
-4414 IF O6 > 0 THEN 4430
-4415 IF O8 < 4 THEN 4420
-4416 LET A9 = 6
-4417 LET F9 = INT((12 - O8) / 3) + 1
-4418 GOTO 4430
-4420 LET A9 = 4
+4414 IF K1 = 2 THEN 4440
+4415 IF K1 > 0 THEN 4430
+4416 IF O6 > 0 THEN 4430
+4417 IF O8 < 4 THEN 4421
+4418 LET A9 = 6
+4419 LET F9 = INT((12 - O8) / 3) + 1
+4420 GOTO 4430
+4421 LET A9 = 4
 4422 LET F9 = INT((E - 1) / 4) - INT((E - 1) / 16) * 4 + 1
 4423 GOTO 4430
 4424 LET A9 = 5
@@ -751,8 +827,14 @@
 4428 LET F9 = 5
 4430 IF O3 > 0 THEN 4460
 4432 LET A9 = A9 + 9
+4433 GOTO 4460
+4440 LET A9 = 5
+4442 LET F9 = INT(K2 / 3) + 1
+4444 IF F9 <= 5 THEN 4430
+4446 LET F9 = 5
+4448 GOTO 4430
 4460 LET Z6 = O1
-4462 LET Z7 = O2
+4462 LET Z7 = O2 + K4
 4464 GOSUB 6200
 4470 IF O6 = 0 THEN 4500
 4472 LET J = C1 - INT(O2 + .5) - 17
