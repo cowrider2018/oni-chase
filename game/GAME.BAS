@@ -7,7 +7,6 @@
 50 CLS
 60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(63), Q$(9), P$(15), M9(17)
 61 DIM W1(2, 12), W2(2, 12), W3(2, 12), W4(2), W5(2)
-62 DIM I$(17, 1), N5(17, 1)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4), L8(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
@@ -51,7 +50,6 @@
 171 LET F7 = .4
 172 LET F8 = .56
 173 LET J9 = 5.5
-174 GOSUB 6900
 176 GOSUB 7000
 177 LET W = 1
 180 GOSUB 300
@@ -756,7 +754,7 @@
 4500 REM the hero: s_run while running (3 pictures, a frame every 4 ticks),
 4502 REM s_jump in the air, s_attack striking (1 on tick 1, 2 on ticks 2-3, 3
 4503 REM on ticks 4-6), s_stand otherwise; blinking while it is safe after a hit
-4504 IF H - INT(H / 2) * 2 = 1 THEN 4586
+4504 IF H - INT(H / 2) * 2 = 1 THEN 4600
 4506 LET A9 = 1
 4508 LET F9 = 1
 4510 IF A = 2 THEN 4570
@@ -778,19 +776,6 @@
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
-4586 REM the crescent of the cut, on ticks 2 to 4 of a strike, the way the
-4587 REM hero faces, round its middle (made in 6900)
-4588 IF A <> 1 THEN 4600
-4589 IF A1 < 2 THEN 4600
-4590 IF A1 > 4 THEN 4600
-4591 LET Z4 = (1 - F1) / 2
-4592 FOR Z5 = 1 TO 17
-4593 IF LEN(I$(Z5, Z4)) = 0 THEN 4598
-4594 LET J = C1 - INT(Y + 8) + 2 + Z5 - 9
-4595 LET C = INT(X + .5) + N5(Z5, Z4)
-4596 LET Z$ = I$(Z5, Z4)
-4597 GOSUB 6000
-4598 NEXT Z5
 4600 REM the lock: four corners round the rock U would strike, 40 by 10, or
 4601 REM round the swinging oni
 4602 IF Q8 = 1 THEN 4630
@@ -1043,35 +1028,6 @@
 6848 IF Z1 <= Z2 THEN 6814
 6850 NEXT P7
 6852 RETURN
-6900 REM ---- the crescent of the cut, made once. Row Z5 (1 to 17) is screen row
-6901 REM Z5 - 9 from the hero's middle: I$(Z5, 0) facing right, starting N5(Z5,
-6902 REM 0) columns from X, I$(Z5, 1) the same facing left. It lies inside a
-6903 REM circle of 20 column widths round the middle and outside one of 17
-6904 REM whose centre is 5 behind: thick ahead, thin at the horns
-6906 FOR Z5 = 1 TO 17
-6908 LET Z2 = (Z5 - 9) * 2.4
-6910 LET I$(Z5, 0) = ""
-6912 LET N5(Z5, 0) = -1
-6914 FOR Z1 = 0 TO 20
-6916 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
-6918 IF Z3 > 20 THEN 6940
-6920 IF (Z1 + 5) * (Z1 + 5) + Z2 * Z2 <= 289 THEN 6940
-6922 IF N5(Z5, 0) >= 0 THEN 6926
-6924 LET N5(Z5, 0) = Z1
-6926 LET Z$ = "."
-6928 IF 20 - Z3 >= 3.5 THEN 6936
-6930 LET Z$ = ":"
-6932 IF 20 - Z3 >= 1.5 THEN 6936
-6934 LET Z$ = "*"
-6936 LET I$(Z5, 0) = I$(Z5, 0) + Z$
-6940 NEXT Z1
-6942 LET I$(Z5, 1) = ""
-6944 FOR Z1 = 1 TO LEN(I$(Z5, 0))
-6946 LET I$(Z5, 1) = MID$(I$(Z5, 0), Z1, 1) + I$(Z5, 1)
-6948 NEXT Z1
-6950 LET N5(Z5, 1) = -N5(Z5, 0) - LEN(I$(Z5, 0)) + 1
-6952 NEXT Z5
-6954 RETURN
 7000 REM ---- the mountains, made once: A$(K) is the row K rows above the ground,
 7001 REM 160 columns that repeat and their first 80 again (so any 160 can be cut
 7002 REM out of it in two halves of 80). Two peaks, filled with j: at column 60,
