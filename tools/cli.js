@@ -29,9 +29,12 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // oni lifts in m_drop_2.
 const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_walk', 'm_attack', 'm_drop', ['log', 'm_drop_2.png', 5, 10]];
 const MIRRORED = true;
-// grey -> [shade character, COLOR]; colour 7 is plain, shaded by character
-const SHADES = { 27: ['@', 7], 51: ['#', 7], 59: ['#', 7], 86: ['*', 7], 100: ['*', 7], 109: ['+', 7],
-  136: ['+', 7], 148: [':', 7], 162: [':', 7] };
+// grey -> [block character, COLOR]: each grey the pictures use has its own
+// letter, a (darkest) to i, which the web shell paints as a solid cell of that
+// grey (web/ink.js BLOCKS, keep the two in step). Nothing else the game prints
+// is lower case.
+const SHADES = { 27: ['a', 7], 51: ['b', 7], 59: ['c', 7], 86: ['d', 7], 100: ['e', 7], 109: ['f', 7],
+  136: ['g', 7], 148: ['h', 7], 162: ['i', 7] };
 const PX_COLS = 2;
 // The samurai's pictures lose their top row (the knob on the hat): the
 // hero goes without it, look and box alike. The PNGs keep it.

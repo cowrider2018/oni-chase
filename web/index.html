@@ -66,6 +66,12 @@
       g = document.createElement('canvas');
       g.width = w; g.height = h;
       const x = g.getContext('2d');
+      if (Ink.BLOCKS[c]) {               // a pixel of the pictures: the whole cell
+        x.fillStyle = Ink.BLOCKS[c];
+        x.fillRect(0, 0, w, h);
+        glyphs.set(key, g);
+        return g;
+      }
       x.setTransform(dpr, 0, 0, dpr * STRETCH, 0, 0);
       x.font = ctx.font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink;
       x.fillText(c, cw / 2, cw * ASPECT / 2 / STRETCH);
@@ -94,7 +100,7 @@
         if (or && or[x] === r[x] && (r[x] === ' ' || ok[x] === k[x])) continue;
         const x0 = Math.round(x * cw * dpr), x1 = Math.round((x + 1) * cw * dpr);
         if (shown) ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
-        if (r[x] !== ' ') ctx.drawImage(glyph(r[x], Ink.ink(r[x], k[x])), x0, y0);
+        if (r[x] !== ' ') ctx.drawImage(glyph(r[x], Ink.BLOCKS[r[x]] ? '' : Ink.ink(r[x], k[x])), x0, y0);
       }
     }
     ctx.restore();
