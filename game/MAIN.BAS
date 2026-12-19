@@ -609,7 +609,7 @@
 4304 IF L5(I) = 0 THEN 4330
 4306 LET A9 = 7
 4308 IF L3(I) >= 0 THEN 4312
-4310 LET A9 = 14
+4310 LET A9 = 16
 4312 LET F9 = 1
 4314 LET Z6 = L1(I)
 4316 LET Z7 = L2(I)
@@ -640,7 +640,7 @@
 4427 IF F9 <= 5 THEN 4430
 4428 LET F9 = 5
 4430 IF O3 > 0 THEN 4460
-4432 LET A9 = A9 + 7
+4432 LET A9 = A9 + 9
 4460 LET Z6 = O1
 4462 LET Z7 = O2
 4464 GOSUB 6200
@@ -649,22 +649,28 @@
 4474 LET C = INT(O1 + .5) - 5
 4476 LET Z$ = MID$("*  .  *  .  *  .  ", 1 + INT(S9 / 3) - INT(S9 / 9) * 3, 11)
 4478 GOSUB 6000
-4500 REM the hero: s_run while running (a frame every 4 ticks), s_run 3 in the
-4502 REM air, s_stand otherwise (striking, hit, the fight: no pictures yet);
-4503 REM blinking while it is safe after a hit
+4500 REM the hero: s_run while running (3 pictures, a frame every 4 ticks),
+4502 REM s_jump in the air, s_attack striking (1 on tick 1, 2 on ticks 2-3, 3
+4503 REM on ticks 4-6), s_stand otherwise; blinking while it is safe after a hit
 4504 IF H - INT(H / 2) * 2 = 1 THEN 4586
 4506 LET A9 = 1
 4508 LET F9 = 1
-4510 IF A > 0 THEN 4570
-4514 IF G > 0 THEN 4520
-4516 LET A9 = 2
-4518 LET F9 = 3
-4519 GOTO 4570
-4520 IF R = 0 THEN 4570
-4522 LET A9 = 2
-4524 LET F9 = INT((R - 1) / 4) - INT((R - 1) / 24) * 6 + 1
+4510 IF A = 2 THEN 4570
+4511 IF A = 0 THEN 4520
+4512 LET A9 = 9
+4513 IF A1 < 2 THEN 4570
+4514 LET F9 = 2
+4515 IF A1 < 4 THEN 4570
+4516 LET F9 = 3
+4517 GOTO 4570
+4520 IF G > 0 THEN 4524
+4521 LET A9 = 8
+4522 GOTO 4570
+4524 IF R = 0 THEN 4570
+4526 LET A9 = 2
+4528 LET F9 = INT((R - 1) / 4) - INT((R - 1) / 12) * 3 + 1
 4570 IF F1 > 0 THEN 4580
-4572 LET A9 = A9 + 7
+4572 LET A9 = A9 + 9
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200

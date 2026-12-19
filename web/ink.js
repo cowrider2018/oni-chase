@@ -16,7 +16,7 @@ const Ink = (function () {
   // Solid cells: a to i the pictures' pixels in the grey they are drawn in (tools/cli.js
   // SHADES gives each grey its letter); j the far mountains (GAME.BAS 7000).
   const BLOCKS = { a: '#1b1b1b', b: '#333333', c: '#3b3b3b', d: '#565656', e: '#646464', f: '#6d6d6d',
-    g: '#888888', h: '#949494', i: '#a2a2a2', j: '#cbc4a0' };
+    g: '#888888', h: '#949494', i: '#a2a2a2', j: '#cbc4a0', k: '#bcbcbc' };
   // 0 black, 1 blue, 2 green, 3 cyan, 4 red, 5 magenta, 6 brown, 7 (plain),
   // 8 grey, 9 light blue, 10 light green, 11 light cyan, 12 light red,
   // 13 light magenta, 14 yellow, 15 bright white

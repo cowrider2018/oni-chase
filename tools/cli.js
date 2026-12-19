@@ -23,18 +23,18 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // pixel is 2 columns by 1 row, which keeps it square (a cell is 1:2.4), and
 // its grey is a shade character, darkest @ to lightest . (see SHADES).
 // Clips in table order: the clip number is the position in this list (1-based);
-// clips 8-14 are clips 1-7 mirrored. The pictures face right (the samurai) or
+// clips 10-18 are clips 1-9 mirrored. The pictures face right (the samurai) or
 // hold the club on the right (the oni). A clip given as [name, picture, first
 // row, last row] is a strip cut out of one picture: the log is the slab the
 // oni lifts in m_drop_2.
-const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_walk', 'm_attack', 'm_drop', ['log', 'm_drop_2.png', 5, 10]];
+const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_walk', 'm_attack', 'm_drop', ['log', 'm_drop_2.png', 5, 10], 's_jump', 's_attack'];
 const MIRRORED = true;
 // grey -> [block character, COLOR]: each grey the pictures use has its own
-// letter, a (darkest) to i, which the web shell paints as a solid cell of that
+// letter, a (darkest) to i, then k for the blade's 188, which the web shell paints as a solid cell of that
 // grey (web/ink.js BLOCKS, keep the two in step). Nothing else the game prints
 // is lower case.
 const SHADES = { 27: ['a', 7], 51: ['b', 7], 59: ['c', 7], 86: ['d', 7], 100: ['e', 7], 109: ['f', 7],
-  136: ['g', 7], 148: ['h', 7], 162: ['i', 7] };
+  136: ['g', 7], 148: ['h', 7], 162: ['i', 7], 188: ['k', 7] };
 const PX_COLS = 2;
 // The samurai's pictures lose their top row (the knob on the hat): the
 // hero goes without it, look and box alike. The PNGs keep it.
