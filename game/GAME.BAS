@@ -45,12 +45,12 @@
 165 LET G9 = 1
 166 REM the hero's jump: its speed and fall per tick (30 rows high, one block
 167 REM up but not two; 78 columns long, over a hole two blocks wide). The
-168 REM rocks' fall per tick and bounce (14 rows high); D9 the rows of a block
+168 REM rocks' fall per tick and bounce (24 rows high); D9 the rows of a block
 169 LET D9 = 16
 170 LET J8 = 4.9
 171 LET F7 = .4
 172 LET F8 = .56
-173 LET J9 = 4
+173 LET J9 = 5.5
 174 GOSUB 6900
 176 GOSUB 7000
 177 LET W = 1
@@ -470,7 +470,7 @@
 2290 RETURN
 2500 REM ---- the rocks: L5 0 none, 1 bouncing, 2 knocked flying. L1 the middle
 2502 REM of its foot (on screen), L2 the row under it, L3 and L4 its speed; it
-2503 REM bounces 14 rows high off the top of blocks, lost against their side
+2503 REM bounces 24 rows high off the top of blocks, lost against their side
 2504 FOR I = 1 TO 4
 2506 ON L5(I) + 1 GOTO 2590, 2510, 2560
 2510 LET L4(I) = L4(I) - F8
