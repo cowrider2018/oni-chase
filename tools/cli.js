@@ -43,8 +43,8 @@ const DATA_LINE = 20000;
 const MAX_LINE = 255;
 // 600 frames is 25 seconds at 24 a second. The statement limit is only there
 // to keep the web page smooth (the engine runs about 19 million a second).
-const BUDGET = { stmts: 8000, frames: 600 };
-const SCREEN = { cols: 320, rows: 100 };
+const BUDGET = { stmts: 16000, frames: 600 };
+const SCREEN = { cols: 640, rows: 200 };
 
 // A PNG as rows of grey levels (null for white): 8-bit RGB or RGBA, not
 // interlaced, as the pictures are drawn. Only zlib, no packages.
