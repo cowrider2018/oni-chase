@@ -4,7 +4,8 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), Q$(2), A$(40), U1(8), U2(8), U3(8)
+60 DIM V$(150, 2), K(9), M(9), A$(40), U5(63), P$(15), M9(17)
+61 DIM W1(2, 12), W2(2, 12), W3(2, 12), W4(2), W5(2)
 62 DIM I$(17, 1), N5(17, 1)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4), L8(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
@@ -12,40 +13,44 @@
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
 86 LET B5 = 7
-88 REM B$ 160 blanks; T$ and E1$ 160 of a platform's top and of a slab under
-89 REM it; I1$ 160 of the mountains. a (darkest) to i are solid grey blocks, j paler
+88 REM B$ 160 blanks; I1$ 160 of the mountains. a (darkest) to i are solid
+89 REM grey blocks, j paler
 90 LET B$ = ""
-100 LET T$ = ""
-102 LET E1$ = ""
 105 LET I1$ = ""
 110 FOR I = 1 TO 160
 120 LET B$ = B$ + " "
-130 LET T$ = T$ + "c"
-132 LET E1$ = E1$ + "e"
 135 LET I1$ = I1$ + "j"
 140 NEXT I
-145 REM the soil under the ground, even and odd rows: a dot every 8 columns,
-146 REM 192 columns (so any 160 can be cut from the first 32)
-147 LET Q$(1) = ""
-148 LET Q$(2) = ""
-149 FOR I = 1 TO 6
-150 LET Q$(1) = Q$(1) + "h       h       h       h       "
-151 LET Q$(2) = Q$(2) + "    h       h       h       h   "
-152 NEXT I
+145 REM the ground's block, 16 by 16 pixels (32 columns by 16 rows): P$(r) is
+146 REM row r (0 the top) of six blocks side by side, 192 columns
+147 FOR I = 0 TO 15
+148 READ Z$
+149 LET P$(I) = ""
+150 FOR J = 1 TO 16
+151 LET P$(I) = P$(I) + MID$(Z$, J, 1) + MID$(Z$, J, 1)
+152 NEXT J
+153 LET P$(I) = P$(I) + P$(I) + P$(I)
+154 LET P$(I) = P$(I) + P$(I)
+156 NEXT I
 155 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
 165 LET G9 = 1
-166 REM the jump's speed (24 rows high) and the fall per tick for the hero and
-167 REM the rocks alike; a rock's bounce (14 rows high); rows between levels
-168 LET D9 = 18
-169 LET J8 = 5.47
-170 LET F7 = .56
-171 LET J9 = 4
-172 LET W = 1
+166 REM the hero's jump: its speed and fall per tick (30 rows high, one block
+167 REM up but not two; 78 columns long, over a hole two blocks wide). The
+168 REM rocks' fall per tick and bounce (14 rows high); D9 the rows of a block
+169 LET D9 = 16
+170 LET J8 = 4.9
+171 LET F7 = .4
+172 LET F8 = .56
+173 LET J9 = 4
 174 GOSUB 6900
 176 GOSUB 7000
+177 LET W = 1
 180 GOSUB 300
 190 GOTO 400
+191 REM the block, a row of 16 pixels each
+192 DATA cccccccccccccccc,cggggggggggggggc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeedeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc
+193 DATA cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeeeeeeeeddeedc,cgeeeeeeeeedeedc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc,cccccccccccccccc
 300 REM ---- start a chase: the hero running at column 100 on the ground, the
 301 REM oni a gap of 60 ahead. The camera is still: world row 0 is screen row 125
 310 LET X = 100
@@ -75,10 +80,13 @@
 359 LET Q8 = 0
 360 LET Q9 = 0
 362 GOSUB 2990
-363 LET U4 = 0
-364 FOR I = 1 TO 8
-365 GOSUB 1800
-366 NEXT I
+363 REM the ground from world column -128 on, plain for the first 20 blocks
+364 LET U4 = -4
+365 LET U6 = 1
+366 LET U7 = 20
+367 LET U8 = 20
+368 LET U9 = 0
+369 GOSUB 1800
 376 LET L = 0
 378 LET T5 = 0
 380 LET S9 = 0
@@ -156,52 +164,65 @@
 1136 LET A = 1
 1138 LET A1 = 0
 1140 LET A2 = L
-1200 REM ---- move: back to column 100 after a knock; run off the end of a
-1201 REM platform and fall, land on one crossed from above (they are passed
-1202 REM through from below); a ground platform's side stops the hero
-1203 LET X = X + (100 - X) * .08
-1204 IF G = 0 THEN 1300
-1206 LET Z4 = S8 + X
-1208 GOSUB 1950
-1210 IF Z > 0 THEN 1220
-1212 LET G = 0
-1214 LET V = 0
-1216 GOTO 1300
-1220 LET R = R + 1
-1222 IF P9 > 0 THEN 1490
-1224 LET R = 0
-1226 GOTO 1490
+1200 REM ---- move: back to column 100 after a knock, kept out of the blocks
+1201 REM either side (1250); stand on the highest block under the box (12
+1202 REM columns either side of X), fall off when there is none or it is lower;
+1203 REM land on it from above. Pushed off the screen counts as a fall
+1204 LET X = X + (100 - X) * .08
+1206 GOSUB 1250
+1208 IF X < -8 THEN 1400
+1210 LET Z4 = S8 + X - 12
+1212 GOSUB 1950
+1214 LET P1 = Z
+1216 LET Z4 = S8 + X + 12
+1218 GOSUB 1950
+1220 IF Z <= P1 THEN 1224
+1222 LET P1 = Z
+1224 IF G = 0 THEN 1300
+1226 IF P1 >= Y THEN 1234
+1228 LET G = 0
+1230 LET V = 0
+1232 GOTO 1300
+1234 LET R = R + 1
+1236 IF P9 > 0 THEN 1490
+1238 LET R = 0
+1240 GOTO 1490
+1250 REM ---- the hero's box (12 columns either side) against the blocks: a
+1251 REM column of them higher than its feet pushes it back out
+1252 LET Z4 = S8 + X + 12
+1254 GOSUB 1950
+1256 IF Z <= Y + .5 THEN 1262
+1258 LET X = 32 * INT(Z4 / 32) - S8 - 13
+1260 RETURN
+1262 LET Z4 = S8 + X - 12
+1264 GOSUB 1950
+1266 IF Z <= Y + .5 THEN 1272
+1268 LET X = 32 * INT(Z4 / 32) + 32 - S8 + 13
+1272 RETURN
 1300 LET V = V - F7
 1302 IF V >= -6 THEN 1306
 1304 LET V = -6
 1306 LET Z2 = Y
 1308 LET Y = Y + V
 1310 IF V > 0 THEN 1340
-1312 LET Z4 = S8 + X
-1314 GOSUB 1950
-1316 IF Z = 0 THEN 1340
-1318 LET Z3 = D9 * U3(Z)
-1320 IF Z2 < Z3 THEN 1340
-1322 IF Y > Z3 THEN 1340
-1324 LET Y = Z3
+1316 IF Z2 < P1 THEN 1340
+1318 IF Y > P1 THEN 1340
+1324 LET Y = P1
 1326 LET V = 0
 1328 LET G = 1
 1330 GOTO 1490
 1340 IF Y < -40 THEN 1400
-1342 IF Y > -1 THEN 1490
-1344 LET Z4 = S8 + X + 12
-1346 GOSUB 1950
-1348 IF Z = 0 THEN 1490
-1350 IF U3(Z) > 0 THEN 1490
-1352 LET X = U1(Z) - S8 - 14
-1354 GOTO 1490
-1400 REM ---- fallen out of the world: back above the platform under column 100
-1401 REM (or the next), blinking and safe; the oni 10 further away
-1402 LET Z4 = S8 + 100
-1404 GOSUB 1970
-1406 IF Z8 = 1 THEN 1412
-1408 LET X = U1(Z) - S8 + 24
-1412 LET Y = D9 * U3(Z) + 30
+1342 GOTO 1490
+1400 REM ---- fallen out of the world (or pushed off the screen): back above
+1401 REM the block under column 100 (or the next one along), blinking and safe;
+1402 REM the oni 10 further away
+1403 LET Z4 = S8 + 100
+1404 GOSUB 1950
+1406 IF Z > -999 THEN 1412
+1408 LET Z4 = 32 * INT(Z4 / 32) + 48
+1410 GOTO 1404
+1412 LET X = Z4 - S8
+1413 LET Y = Z + 30
 1414 LET V = 0
 1416 LET G = 0
 1418 LET H = 36
@@ -251,67 +272,61 @@
 1682 LET D7 = Z1 / Z3
 1684 LET D8 = Z2 / Z3
 1690 RETURN
-1800 REM ---- the platforms, in world columns (screen column X is world column
-1801 REM S8 + X): U4 of them in order, U1() to U2() at level U3() (its top at world
-1802 REM row D9 times it). Level 0 is ground down to the bottom of the screen, 1
-1803 REM to 3 slabs 3 rows thick. One behind the screen is dropped; one more is
-1804 REM made while they end less than 560 ahead: a gap of 16 columns (going up
-1805 REM a level), 16 or 32 (on the level) or 16 to 48 (going down), then 64 to
-1806 REM 208 columns, a level up, the same or a level down (a third each)
-1808 IF U4 = 0 THEN 1830
-1810 IF U2(1) >= S8 - 40 THEN 1830
-1812 FOR I = 2 TO U4
-1814 LET U1(I - 1) = U1(I)
-1816 LET U2(I - 1) = U2(I)
-1818 LET U3(I - 1) = U3(I)
-1820 NEXT I
-1822 LET U4 = U4 - 1
-1830 IF U4 > 0 THEN 1836
-1831 LET U4 = 1
-1832 LET U1(1) = -100
-1833 LET U2(1) = 640
-1834 LET U3(1) = 0
-1835 RETURN
-1836 IF U4 >= 8 THEN 1890
-1838 IF U2(U4) > S8 + 560 THEN 1890
-1840 LET Z = U3(U4) + INT(RND * 3) - 1
-1842 IF Z >= 0 THEN 1846
-1844 LET Z = 0
-1846 IF Z <= 3 THEN 1850
-1848 LET Z = 3
-1850 LET Z1 = 16
-1852 IF Z > U3(U4) THEN 1860
-1854 LET Z1 = 16 + 16 * INT(RND * 2)
-1856 IF Z = U3(U4) THEN 1860
-1858 LET Z1 = Z1 + 16 * INT(RND * 2)
-1860 LET U4 = U4 + 1
-1862 LET U1(U4) = U2(U4 - 1) + Z1 + 1
-1864 LET U2(U4) = U1(U4) + 63 + 16 * INT(RND * 10)
-1866 LET U3(U4) = Z
+1800 REM ---- the ground, in blocks of 32 world columns (screen column X is
+1801 REM world column S8 + X; block K is columns 32K to 32K + 31). U5() holds
+1802 REM the last 64 blocks' heights round (block K in U5(K mod 64)): 1 to 4
+1803 REM blocks up from below the screen, 0 a hole. U4 the next block to make,
+1804 REM made while it starts less than 576 ahead. The ground runs at a level
+1805 REM U6 for U7 blocks (3 to 8), then steps a level up, the same or down (a
+1806 REM third each, 1 to 4). Inside a run, from 3 blocks before its end: a
+1807 REM hole (1 in 6; half of them 2 wide) or a bump a block higher (1 in 8,
+1808 REM below level 4); U8 blocks after a step, a hole or a bump are plain,
+1809 REM U9 the hole's blocks still to make
+1810 IF 32 * U4 >= S8 + 576 THEN 1890
+1812 LET Z = U6
+1814 IF U9 = 0 THEN 1822
+1816 LET Z = 0
+1818 LET U9 = U9 - 1
+1820 GOTO 1870
+1822 IF U7 > 0 THEN 1840
+1824 LET U6 = U6 + INT(RND * 3) - 1
+1826 IF U6 >= 1 THEN 1830
+1828 LET U6 = 1
+1830 IF U6 <= 4 THEN 1834
+1832 LET U6 = 4
+1834 LET U7 = 3 + INT(RND * 6)
+1836 LET Z = U6
+1838 LET U8 = 1
+1839 GOTO 1870
+1840 IF U8 = 0 THEN 1846
+1842 LET U8 = U8 - 1
+1844 GOTO 1870
+1846 IF U7 < 3 THEN 1870
+1848 LET Z1 = RND
+1850 IF Z1 >= .16 THEN 1860
+1852 LET Z = 0
+1854 LET U8 = 1
+1856 LET U9 = INT(RND * 2)
+1858 GOTO 1870
+1860 IF Z1 >= .29 THEN 1870
+1862 IF U6 >= 4 THEN 1870
+1864 LET Z = U6 + 1
+1866 LET U8 = 1
+1870 LET U5(U4 - INT(U4 / 64) * 64) = Z
+1872 LET U4 = U4 + 1
+1874 LET U7 = U7 - 1
+1876 GOTO 1810
 1890 RETURN
-1950 REM ---- Z = the platform under world column Z4 (its middle within a
-1951 REM column of it), 0 for none
-1952 LET Z = 0
-1954 FOR Z5 = 1 TO U4
-1956 IF Z4 < U1(Z5) - 1 THEN 1962
-1958 IF Z4 > U2(Z5) + 1 THEN 1962
-1960 LET Z = Z5
-1962 NEXT Z5
+1950 REM ---- Z = the top (world row) of the blocks at world column Z4, -999
+1951 REM over a hole
+1952 LET Z5 = INT(Z4 / 32)
+1954 LET Z5 = Z5 - INT(Z5 / 64) * 64
+1956 LET Z = -999
+1958 IF U5(Z5) = 0 THEN 1964
+1960 LET Z = D9 * (U5(Z5) - 1)
 1964 RETURN
-1970 REM ---- Z = the platform under world column Z4 (Z8 = 1), else the next one
-1971 REM after it (Z8 = 0)
-1972 GOSUB 1950
-1974 LET Z8 = 1
-1976 IF Z > 0 THEN 1990
-1978 LET Z8 = 0
-1980 LET Z = U4
-1982 FOR Z5 = U4 TO 1 STEP -1
-1984 IF U1(Z5) <= Z4 THEN 1988
-1986 LET Z = Z5
-1988 NEXT Z5
-1990 RETURN
 2000 REM ---- the oni runs ahead at column 160 + 2.8 times the gap O7 (easing
-2001 REM there) on the platforms, O1 its column, O2 its row, O3 its facing. Every
+2001 REM there) on the blocks, O1 its column, O2 its row, O3 its facing. Every
 2002 REM O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go); O6
 2003 REM ticks left stunned. At a gap of 0 it turns to fight (2200)
 2004 LET E = E + 1
@@ -324,7 +339,7 @@
 2015 RETURN
 2016 IF O7 > 0 THEN 2030
 2017 IF G = 0 THEN 2030
-2018 REM gap 0, the hero on a platform: the world stops, the oni turns to fight
+2018 REM gap 0, the hero on the blocks: the world stops, the oni turns to fight
 2020 LET N7 = 1
 2022 LET N8 = 0
 2024 LET P9 = 0
@@ -342,18 +357,21 @@
 2054 LET O8 = 12
 2056 LET O9 = 36 + INT(RND * 48)
 2058 RETURN
-2100 REM ---- the oni's row: easing to the top of the platform under it, or
-2101 REM over a gap 10 above the next one (a leap); in the fight to the hero's
-2102 REM when the hero stands
+2100 REM ---- the oni's row: easing to the top of the blocks under it, or over
+2101 REM a hole 10 above the next blocks along (a leap); in the fight to the
+2102 REM hero's when the hero stands
 2104 IF N7 = 0 THEN 2112
 2106 IF G = 0 THEN 2190
 2108 LET Z3 = Y
 2110 GOTO 2124
 2112 LET Z4 = S8 + O1
-2114 GOSUB 1970
-2116 LET Z3 = D9 * U3(Z)
-2118 IF Z8 = 1 THEN 2124
-2120 LET Z3 = Z3 + 10
+2114 GOSUB 1950
+2116 LET Z3 = Z
+2118 IF Z3 > -999 THEN 2124
+2120 LET Z4 = Z4 + 32
+2121 GOSUB 1950
+2122 LET Z3 = Z + 10
+2123 IF Z3 < -900 THEN 2120
 2124 LET O2 = O2 + (Z3 - O2) * .3
 2190 RETURN
 2200 REM ---- the fight (the world stands still): N7 1 the oni steps up to 44
@@ -386,24 +404,22 @@
 2290 RETURN
 2500 REM ---- the rocks: L5 0 none, 1 bouncing, 2 knocked flying. L1 the middle
 2502 REM of its foot (on screen), L2 the row under it, L3 and L4 its speed; it
-2503 REM bounces 14 rows high off a platform it comes down on
+2503 REM bounces 14 rows high off the top of blocks, lost against their side
 2504 FOR I = 1 TO 4
 2506 ON L5(I) + 1 GOTO 2590, 2510, 2560
-2510 LET L4(I) = L4(I) - F7
+2510 LET L4(I) = L4(I) - F8
 2512 IF L4(I) >= -6 THEN 2514
 2513 LET L4(I) = -6
 2514 LET L1(I) = L1(I) + L3(I)
 2515 LET Z2 = L2(I)
 2516 LET L2(I) = L2(I) + L4(I)
-2517 IF L4(I) > 0 THEN 2526
-2518 LET Z4 = S8 + L1(I)
-2519 GOSUB 1950
-2520 IF Z = 0 THEN 2526
-2521 LET Z3 = D9 * U3(Z)
-2522 IF Z2 < Z3 THEN 2526
-2523 IF L2(I) > Z3 THEN 2526
-2524 LET L2(I) = Z3
-2525 LET L4(I) = J9
+2517 LET Z4 = S8 + L1(I)
+2518 GOSUB 1950
+2519 IF L2(I) >= Z THEN 2526
+2520 REM below the top: come down on it (a bounce), or run into its side (lost)
+2521 IF Z2 < Z THEN 2528
+2522 LET L2(I) = Z
+2524 LET L4(I) = J9
 2526 IF L1(I) < -20 THEN 2528
 2527 IF L2(I) > -40 THEN 2530
 2528 LET L5(I) = 0
@@ -531,7 +547,7 @@
 2998 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
-4002 REM platforms. A row is three strings of 160: V$(J, 0) to V$(J, 2)
+4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
 4004 LET Z = INT(S8 / 3)
 4006 LET Z1 = Z - INT(Z / 160) * 160
 4008 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
@@ -551,32 +567,57 @@
 4037 LET V$(J, 1) = B$
 4038 LET V$(J, 2) = B$
 4039 NEXT J
-4040 REM the platforms: a row of c on top; under a slab two rows of e, under
-4041 REM the ground its soil down to the bottom (passing with it)
-4042 FOR I = 1 TO U4
-4046 LET C2 = INT(U1(I) - S8 + .5)
-4048 LET N2 = U2(I) - U1(I) + 1
-4050 IF C2 > 480 THEN 4098
-4052 IF C2 + N2 < 1 THEN 4098
-4054 LET J = C1 - D9 * U3(I) + 2
-4056 LET R$ = T$
-4058 LET Z3 = 0
-4060 GOSUB 6600
-4062 IF U3(I) = 0 THEN 4074
-4064 LET R$ = E1$
-4066 LET J = J + 1
-4068 GOSUB 6600
-4070 LET J = J + 1
-4072 GOSUB 6600
-4073 GOTO 4098
-4074 LET Z = C2 - 1 + INT(S8)
-4076 LET Z3 = Z - INT(Z / 32) * 32
-4078 FOR J = C1 + 3 TO 150
-4080 LET R$ = Q$(1 + J - INT(J / 2) * 2)
-4082 GOSUB 6600
-4092 NEXT J
-4098 NEXT I
-4100 REM knocked rocks' trails, the aim of the lock, the cut
+4040 REM the ground, a layer of blocks B9 at a time (0 the one under the
+4041 REM bottom row of the screen, 1 to 4 those whose tops are at world rows 0 to
+4042 REM 48): which of the 17 blocks on screen reach it (M9, block 0 starting
+4043 REM at screen column P6), then each third of the screen as pieces (6800),
+4044 REM then its 16 rows made of those pieces: P$ where the blocks are, what
+4045 REM was there before elsewhere. A row under the mountains that is the same
+4046 REM as the one above is copied
+4048 LET S7 = INT(S8)
+4050 LET P2 = INT(S7 / 32)
+4052 LET P6 = 32 * P2 - S7
+4054 FOR B9 = 0 TO 4
+4056 LET P3 = B9
+4058 IF P3 >= 1 THEN 4062
+4060 LET P3 = 1
+4062 LET Z8 = 0
+4064 FOR Z6 = 0 TO 16
+4066 LET Z5 = P2 + Z6
+4068 LET M9(Z6) = 0
+4070 IF U5(Z5 - INT(Z5 / 64) * 64) < P3 THEN 4076
+4072 LET M9(Z6) = 1
+4074 LET Z8 = 1
+4076 NEXT Z6
+4078 IF Z8 = 0 THEN 4118
+4079 LET M9(17) = 2
+4080 GOSUB 6800
+4082 LET Z7 = 141 - D9 * B9
+4084 FOR P5 = 0 TO 15
+4086 LET J = Z7 + P5
+4087 IF J > 150 THEN 4118
+4088 LET R$ = P$(P5)
+4089 IF J < 126 THEN 4092
+4090 IF P5 = 0 THEN 4092
+4091 IF R$ = P$(P5 - 1) THEN 4110
+4092 FOR P7 = 0 TO 2
+4093 IF W5(P7) = 0 THEN 4108
+4094 LET Z$ = ""
+4095 FOR P8 = 1 TO W4(P7)
+4096 IF W3(P7, P8) = 0 THEN 4100
+4097 LET Z$ = Z$ + MID$(R$, W1(P7, P8), W2(P7, P8))
+4098 GOTO 4102
+4100 LET Z$ = Z$ + MID$(V$(J, P7), W1(P7, P8), W2(P7, P8))
+4102 NEXT P8
+4104 LET V$(J, P7) = Z$
+4108 NEXT P7
+4109 GOTO 4116
+4110 LET V$(J, 0) = V$(J - 1, 0)
+4112 LET V$(J, 1) = V$(J - 1, 1)
+4114 LET V$(J, 2) = V$(J - 1, 2)
+4116 NEXT P5
+4118 NEXT B9
+4120 REM knocked rocks' trails, the aim of the lock, the cut
 4130 FOR I = 1 TO 4
 4132 IF L5(I) <> 2 THEN 4141
 4134 LET G5 = L7(I)
@@ -722,7 +763,7 @@
 4840 LET M$ = "THE ONI IS RUNNING AWAY!"
 4842 LET J = 30
 4844 GOSUB 6500
-4846 LET M$ = "YOU RUN AFTER IT ON YOUR OWN, PLATFORM TO PLATFORM (W OR SPACE JUMPS; FALL IN A GAP AND IT GETS AWAY). IT THROWS ROCKS BACK THAT BOUNCE: JUMP THEM, OR STAMP ON ONE TO SPRING UP."
+4846 LET M$ = "YOU RUN AFTER IT ON YOUR OWN OVER THE BLOCKS (W OR SPACE JUMPS UP ONE; FALL IN A HOLE AND IT GETS AWAY). IT THROWS ROCKS BACK THAT BOUNCE: JUMP THEM, OR STAMP ON ONE TO SPRING UP."
 4848 LET J = 39
 4850 GOSUB 6500
 4852 LET M$ = "WHEN A ROCK IS BOXED, PRESS U TO KNOCK IT ALONG THE LINE FROM YOU THROUGH IT (THE DOTS). LINE IT UP WITH THE ONI: EACH HIT STUNS IT AND CLOSES THE GAP BY 10."
@@ -910,6 +951,35 @@
 6737 LET Z$ = "|"
 6738 GOSUB 6000
 6739 RETURN
+6800 REM ---- one layer of blocks, each third P7 of the screen as W4(P7)
+6801 REM pieces: piece P8 is W2 columns, W3 1 blocks (W1 its column in P$) or 0
+6802 REM what was there (W1 its column in the third); W5(P7) 1 if any are blocks.
+6803 REM M9() says which blocks reach the layer, M9(17) = 2 ends the last run
+6804 FOR P7 = 0 TO 2
+6806 LET W4(P7) = 0
+6808 LET W5(P7) = 0
+6810 LET Z1 = 160 * P7 + 1
+6812 LET Z2 = 160 * P7 + 160
+6814 LET Z6 = INT((Z1 - P6) / 32)
+6816 LET Z3 = M9(Z6)
+6818 IF M9(Z6 + 1) <> Z3 THEN 6824
+6820 LET Z6 = Z6 + 1
+6822 GOTO 6818
+6824 LET Z4 = P6 + 32 * Z6 + 31
+6826 IF Z4 <= Z2 THEN 6830
+6828 LET Z4 = Z2
+6830 LET W4(P7) = W4(P7) + 1
+6832 LET Z5 = W4(P7)
+6834 LET W2(P7, Z5) = Z4 - Z1 + 1
+6836 LET W3(P7, Z5) = Z3
+6838 LET W1(P7, Z5) = Z1 - 160 * P7
+6840 IF Z3 = 0 THEN 6846
+6842 LET W1(P7, Z5) = Z1 - P6 - 32 * INT((Z1 - P6) / 32) + 1
+6844 LET W5(P7) = 1
+6846 LET Z1 = Z4 + 1
+6848 IF Z1 <= Z2 THEN 6814
+6850 NEXT P7
+6852 RETURN
 6900 REM ---- the crescent of the cut, made once. Row Z5 (1 to 17) is screen row
 6901 REM Z5 - 9 from the hero's middle: I$(Z5, 0) facing right, starting N5(Z5,
 6902 REM 0) columns from X, I$(Z5, 1) the same facing left. It lies inside a
