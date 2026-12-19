@@ -350,7 +350,7 @@
 2112 IF Q7 <= 8 THEN 2390
 2114 LET Q7 = 0
 2116 GOSUB 2400
-2300 REM along the arc; at its end standing on the new level, throwing a log
+2300 REM along the arc; at its end standing on the new level: a log, and a pause
 2301 LET E = E + 1
 2302 LET Z1 = E / Q5
 2304 LET O1 = Q1 + (Q3 - Q1) * Z1
@@ -360,6 +360,7 @@
 2324 LET E = 0
 2326 LET O3 = SGN(X - O1 + .1)
 2328 GOSUB 2600
+2330 LET O8 = 12
 2390 RETURN
 2400 REM ---- a hop up one level, onto a random ledge there
 2404 LET Q6 = O5 + 1
@@ -454,7 +455,6 @@
 2632 LET L5(Z2) = 1
 2634 LET L6(Z2) = 0
 2636 LET L9(Z2) = INT(L2(Z2) / D9) + 1
-2638 LET O8 = 12
 2640 RETURN
 2700 REM ---- the cut fades; then the lock (L): the nearest bouncing log within
 2702 REM half the screen of the hero's middle (160 columns across, 50 rows up
