@@ -104,7 +104,7 @@
       }
     }
     ctx.restore();
-    shown = frame;
+    shown = { rows, colors };   // the frame's rows and colors are made on each read: keep them
   }
 
   // Keys: each frame sends every key held down once, in the order they were

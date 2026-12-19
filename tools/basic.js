@@ -457,7 +457,7 @@
     this.halted = false;
     this.count = 0;      // statements executed in total
     this.frameStart = 0; // value of count when the current frame began
-    this.frames = [];    // finished screen frames: { rows, stmts }
+    this.frames = [];    // finished screen frames (Frame)
     this.lastRnd = 0;
     this.keyOff = false;
     this.fg = PLAIN;
@@ -507,18 +507,19 @@
   };
 
   // ----- screen -----
+  // The screen is two flat buffers, row by row: each cell's character code
+  // (chars) and the COLOR it was printed in (inks).
+  const SPACE = 32;
   Machine.prototype.width = function (w, h) {
     this.cols = w;
     this.rows = h || 25;
+    this.chars = new Uint16Array(this.cols * this.rows);
+    this.inks = new Uint8Array(this.cols * this.rows);
     this.cls();
   };
   Machine.prototype.cls = function () {
-    this.grid = [];
-    this.ink = [];   // each cell's colour, beside grid
-    for (let r = 0; r < this.rows; r++) {
-      this.grid.push(new Array(this.cols).fill(' '));
-      this.ink.push(new Array(this.cols).fill(this.fg));
-    }
+    this.chars.fill(SPACE);
+    this.inks.fill(this.fg);
     this.row = 0;
     this.col = 0;
     this.dirty = false;
@@ -527,17 +528,21 @@
   Machine.prototype.newline = function () {
     this.col = 0;
     if (this.row < this.bottom()) { this.row++; return; }
-    // Scroll the text window up by one row.
-    this.grid.splice(0, 1);
-    this.grid.splice(this.bottom(), 0, new Array(this.cols).fill(' '));
-    this.ink.splice(0, 1);
-    this.ink.splice(this.bottom(), 0, new Array(this.cols).fill(this.fg));
+    // Scroll the text window (rows 1 to bottom) up by one row.
+    const w = this.cols, b = this.bottom() * w;
+    this.chars.copyWithin(0, w, b + w); this.chars.fill(SPACE, b, b + w);
+    this.inks.copyWithin(0, w, b + w); this.inks.fill(this.fg, b, b + w);
   };
   Machine.prototype.put = function (text) {
-    for (let i = 0; i < text.length; i++) {
+    let i = 0;
+    while (i < text.length) {
       if (this.col >= this.cols) this.newline();
-      this.ink[this.row][this.col] = this.fg;
-      this.grid[this.row][this.col++] = text[i];
+      const n = Math.min(text.length - i, this.cols - this.col);
+      const at = this.row * this.cols + this.col;
+      for (let k = 0; k < n; k++) this.chars[at + k] = text.charCodeAt(i + k);
+      this.inks.fill(this.fg, at, at + n);
+      this.col += n;
+      i += n;
     }
     // Filling the last column moves the cursor to the next line at once.
     if (this.col >= this.cols) this.newline();
@@ -557,16 +562,38 @@
     if (c < 0 || c > 15) throw illegal(ln);
     this.fg = c;
   };
-  // A frame: its rows of text, and its rows of colours, one hex digit a cell.
+  // A frame: copies of the two screen buffers, its size and its statement
+  // count. rows and colors (one string a row; a colour is a hex digit) are
+  // made only when asked for.
+  function Frame(m) {
+    this.cols = m.cols;
+    this.height = m.rows;
+    this.chars = m.chars.slice();
+    this.inks = m.inks.slice();
+    this.stmts = m.count - m.frameStart;
+  }
+  Object.defineProperties(Frame.prototype, {
+    rows: { get() {
+      const out = [];
+      for (let r = 0; r < this.height; r++) out.push(String.fromCharCode.apply(null, this.chars.subarray(r * this.cols, (r + 1) * this.cols)));
+      return out;
+    } },
+    colors: { get() {
+      const out = [];
+      for (let r = 0; r < this.height; r++) {
+        let s = '';
+        for (let c = r * this.cols; c < (r + 1) * this.cols; c++) s += this.inks[c].toString(16);
+        out.push(s);
+      }
+      return out;
+    } },
+  });
   Machine.prototype.closeFrame = function () {
-    this.frames.push({ rows: this.screenText(), colors: this.ink.map((r) => r.map((c) => c.toString(16)).join('')),
-      stmts: this.count - this.frameStart });
+    this.frames.push(new Frame(this));
     this.frameStart = this.count;
     this.dirty = false;
   };
-  Machine.prototype.screenText = function () {
-    return this.grid.map((r) => r.join(''));
-  };
+  Machine.prototype.screenText = function () { return new Frame(this).rows; };
 
   function fmtNum(n) {
     let s = Number.isInteger(n) ? String(n) : String(+n.toPrecision(7));

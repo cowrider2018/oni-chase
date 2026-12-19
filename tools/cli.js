@@ -273,8 +273,8 @@ function check() {
     if (r === 'done') { fails.push('program ended at frame ' + i); break; }
     const f = m.takeFrame();
     counts.push(f.stmts);
-    if (f.rows.length !== SCREEN.rows || f.rows[0].length !== SCREEN.cols) {
-      fails.push(`frame ${i} is ${f.rows[0].length}x${f.rows.length}, not ${SCREEN.cols}x${SCREEN.rows}`);
+    if (f.height !== SCREEN.rows || f.cols !== SCREEN.cols) {
+      fails.push(`frame ${i} is ${f.cols}x${f.height}, not ${SCREEN.cols}x${SCREEN.rows}`);
       break;
     }
   }
