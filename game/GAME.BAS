@@ -6,6 +6,7 @@
 40 KEY OFF
 50 CLS
 60 DIM V$(150, 2), K(9), M(9), W1(3), W2(3), P$(6), U$(2, 2)
+62 DIM I$(17, 1), N5(17, 1)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4), L7(4), L8(4), L9(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
@@ -40,6 +41,7 @@
 169 LET J8 = 5.47
 170 LET F7 = .56
 172 LET W = 1
+174 GOSUB 6900
 180 GOSUB 300
 190 GOTO 400
 300 REM ---- start a chase: the hero on the ground, the oni six ledges up
@@ -648,7 +650,7 @@
 4500 REM the hero: s_run while running (a frame every 2 ticks), s_run 3 in the
 4502 REM air, s_stand otherwise (striking, charging, hit: no pictures yet);
 4503 REM blinking while it is safe after a hit
-4504 IF H - INT(H / 2) * 2 = 1 THEN 4600
+4504 IF H - INT(H / 2) * 2 = 1 THEN 4586
 4506 LET A9 = 1
 4508 LET F9 = 1
 4510 IF A > 0 THEN 4570
@@ -665,6 +667,19 @@
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
+4586 REM the crescent of the cut, on ticks 2 to 4 of a strike, the way the
+4587 REM hero faces, round its middle (made in 6900)
+4588 IF A <> 1 THEN 4600
+4589 IF A1 < 2 THEN 4600
+4590 IF A1 > 4 THEN 4600
+4591 LET Z4 = (1 - F1) / 2
+4592 FOR Z5 = 1 TO 17
+4593 IF LEN(I$(Z5, Z4)) = 0 THEN 4598
+4594 LET J = C1 - INT(Y + 8) + 2 + Z5 - 9
+4595 LET C = INT(X + .5) + N5(Z5, Z4)
+4596 LET Z$ = I$(Z5, Z4)
+4597 GOSUB 6000
+4598 NEXT Z5
 4600 REM the lock: four corners round the log U would strike, 40 by 10; while
 4601 REM charging, a second box round it shrinks from twice that to the same
 4602 IF L = 0 THEN 4700
@@ -897,6 +912,35 @@
 6806 LET U$(1, U7) = LEFT$(U$(1, U7), Z4 - 1) + ":" + MID$(U$(1, U7), Z4 + 1)
 6808 LET U$(2, U7) = LEFT$(U$(2, U7), Z4 - 1) + ":" + MID$(U$(2, U7), Z4 + 1)
 6810 RETURN
+6900 REM ---- the crescent of the cut, made once. Row Z5 (1 to 17) is screen row
+6901 REM Z5 - 9 from the hero's middle: I$(Z5, 0) facing right, starting N5(Z5,
+6902 REM 0) columns from X, I$(Z5, 1) the same facing left. It lies inside a
+6903 REM circle of 20 column widths round the middle and outside one of 17
+6904 REM whose centre is 5 behind: thick ahead, thin at the horns
+6906 FOR Z5 = 1 TO 17
+6908 LET Z2 = (Z5 - 9) * 2.4
+6910 LET I$(Z5, 0) = ""
+6912 LET N5(Z5, 0) = -1
+6914 FOR Z1 = 0 TO 20
+6916 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
+6918 IF Z3 > 20 THEN 6940
+6920 IF (Z1 + 5) * (Z1 + 5) + Z2 * Z2 <= 289 THEN 6940
+6922 IF N5(Z5, 0) >= 0 THEN 6926
+6924 LET N5(Z5, 0) = Z1
+6926 LET Z$ = "."
+6928 IF 20 - Z3 >= 3.5 THEN 6936
+6930 LET Z$ = ":"
+6932 IF 20 - Z3 >= 1.5 THEN 6936
+6934 LET Z$ = "*"
+6936 LET I$(Z5, 0) = I$(Z5, 0) + Z$
+6940 NEXT Z1
+6942 LET I$(Z5, 1) = ""
+6944 FOR Z1 = 1 TO LEN(I$(Z5, 0))
+6946 LET I$(Z5, 1) = MID$(I$(Z5, 0), Z1, 1) + I$(Z5, 1)
+6948 NEXT Z1
+6950 LET N5(Z5, 1) = -N5(Z5, 0) - LEN(I$(Z5, 0)) + 1
+6952 NEXT Z5
+6954 RETURN
 9000 ON A9 GOTO 9101,9102,9103,9104,9105,9106,9107,9108,9109,9110,9111,9112,9113,9114
 9101 ON F9 GOTO 10000
 9102 ON F9 GOTO 10002,10004,10006,10008,10010,10012
