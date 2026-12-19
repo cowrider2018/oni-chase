@@ -23,9 +23,11 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // pixel is 2 columns by 1 row, which keeps it square (a cell is 1:2.4), and
 // its grey is a shade character, darkest @ to lightest . (see SHADES).
 // Clips in table order: the clip number is the position in this list (1-based);
-// clips 7-12 are clips 1-6 mirrored. The pictures face right (the samurai) or
-// hold the club on the right (the oni).
-const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_walk', 'm_attack', 'm_drop'];
+// clips 8-14 are clips 1-7 mirrored. The pictures face right (the samurai) or
+// hold the club on the right (the oni). A clip given as [name, picture, first
+// row, last row] is a strip cut out of one picture: the log is the slab the
+// oni lifts in m_drop_2.
+const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_walk', 'm_attack', 'm_drop', ['log', 'm_drop_2.png', 5, 10]];
 const MIRRORED = true;
 // grey -> [shade character, COLOR]; colour 7 is plain, shaded by character
 const SHADES = { 27: ['@', 7], 51: ['#', 7], 59: ['#', 7], 86: ['*', 7], 100: ['*', 7], 109: ['+', 7],
@@ -154,7 +156,9 @@ function pack() {
   let ln = DATA_LINE;
   const all = CLIPS.map((c) => [c, false]).concat(MIRRORED ? CLIPS.map((c) => [c, true]) : []);
   for (const [clip, mirror] of all) {
-    const frames = clipFrames(clip);
+    const frames = Array.isArray(clip)
+      ? [(({ w, h, rows }) => ({ name: clip[0], w, h, rows: rows.slice(clip[2], clip[3] + 1) }))(readPng(path.join(ROOT, 'img', clip[1])))]
+      : clipFrames(clip);
     const anchor = anchorOf(frames[0]);
     const list = [];
     frames.forEach((frame) => {
@@ -192,7 +196,7 @@ function pack() {
   fs.writeFileSync(GAME('ART.BAS'), out.join('\r\n') + '\r\n');
   const bytes = fs.statSync(GAME('ART.BAS')).size;
   console.log(`ART.BAS: ${entries.length} frames in ${all.length} clips, ${dataLines.length} DATA lines, ${bytes} bytes`);
-  all.forEach(([c, m], i) => console.log(`  clip ${i + 1} ${c}${m ? ' mirrored' : ''}: ${clipList[i].length} frames`));
+  all.forEach(([c, m], i) => console.log(`  clip ${i + 1} ${Array.isArray(c) ? c[0] : c}${m ? ' mirrored' : ''}: ${clipList[i].length} frames`));
 }
 
 function numbered(file) {
