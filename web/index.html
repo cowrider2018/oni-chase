@@ -41,22 +41,34 @@
     cv.height = Math.round(ROWS * ch * dpr);
     cv.style.width = COLS * cw + 'px';
     cv.style.height = ROWS * ch + 'px';
+    ctx.imageSmoothingEnabled = false;   // resizing resets it
     // 80-column glyphs are tall and narrow like the PC's: size the font to the
     // cell width, then stretch it vertically to fill the 1:2.4 cell.
-    ctx.setTransform(dpr, 0, 0, dpr * STRETCH, 0, 0);
     ctx.font = `700 ${cw * GLYPH}px Consolas, "Courier New", monospace`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     glyphs.clear();
-    shown = null;
     if (lastFrame) draw(lastFrame);      // resizing clears the canvas
   }
   addEventListener('resize', fit);
 
-  // A frame: its rows of text and, per cell, the colour it was printed in.
-  // Only the cells that changed since the last frame drawn are redrawn, each
-  // from a glyph drawn once and kept (a 640x200 screen is 128,000 cells).
-  let shown = null;
+  // A frame is drawn in two layers. First every cell becomes one pixel of a
+  // COLS x ROWS picture - a block letter its grey, anything else the paper -
+  // and the picture is stretched over the canvas in one go, without smoothing.
+  // Then the few text characters are drawn on top, each from a glyph drawn
+  // once and kept.
+  const PIXEL = new Uint32Array(65536);          // character code -> RGBA, as stored in ImageData
+  const abgr = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  };
+  PIXEL.fill(abgr(Ink.PAPER));
+  for (const c in Ink.BLOCKS) PIXEL[c.charCodeAt(0)] = abgr(Ink.BLOCKS[c]);
+  const BLOCK = new Uint8Array(65536);
+  for (const c in Ink.BLOCKS) BLOCK[c.charCodeAt(0)] = 1;
+  BLOCK[32] = 1;                                   // a space has nothing to draw on top either
+
+  const pic = document.createElement('canvas'), pctx = pic.getContext('2d');
+  let img = null, px = null;
+
   const glyphs = new Map();
   function glyph(c, ink) {
     const key = c + ink;
@@ -66,12 +78,6 @@
       g = document.createElement('canvas');
       g.width = w; g.height = h;
       const x = g.getContext('2d');
-      if (Ink.BLOCKS[c]) {               // a pixel of the pictures: the whole cell
-        x.fillStyle = Ink.BLOCKS[c];
-        x.fillRect(0, 0, w, h);
-        glyphs.set(key, g);
-        return g;
-      }
       x.setTransform(dpr, 0, 0, dpr * STRETCH, 0, 0);
       x.font = ctx.font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = ink;
       x.fillText(c, cw / 2, cw * ASPECT / 2 / STRETCH);
@@ -80,31 +86,28 @@
     return g;
   }
   function draw(frame) {
-    const rows = frame.rows, colors = frame.colors;
-    if (rows.length !== ROWS || rows[0].length !== COLS) {
-      ROWS = rows.length;
-      COLS = rows[0].length;
+    if (frame.height !== ROWS || frame.cols !== COLS) {
+      ROWS = frame.height;
+      COLS = frame.cols;
       lastFrame = null;
       fit();
     }
     lastFrame = frame;
-    const dpr = window.devicePixelRatio || 1, ch = cw * ASPECT;
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (!shown) ctx.clearRect(0, 0, cv.width, cv.height);
-    for (let y = 0; y < rows.length; y++) {
-      const r = rows[y], k = colors[y], or = shown && shown.rows[y], ok = shown && shown.colors[y];
-      if (or === r && ok === k) continue;
-      const y0 = Math.round(y * ch * dpr), y1 = Math.round((y + 1) * ch * dpr);
-      for (let x = 0; x < r.length; x++) {
-        if (or && or[x] === r[x] && (r[x] === ' ' || ok[x] === k[x])) continue;
-        const x0 = Math.round(x * cw * dpr), x1 = Math.round((x + 1) * cw * dpr);
-        if (shown) ctx.clearRect(x0, y0, x1 - x0, y1 - y0);
-        if (r[x] !== ' ') ctx.drawImage(glyph(r[x], Ink.BLOCKS[r[x]] ? '' : Ink.ink(r[x], k[x])), x0, y0);
-      }
+    if (!img || img.width !== COLS || img.height !== ROWS) {
+      pic.width = COLS; pic.height = ROWS;
+      img = pctx.createImageData(COLS, ROWS);
+      px = new Uint32Array(img.data.buffer);
     }
-    ctx.restore();
-    shown = { rows, colors };   // the frame's rows and colors are made on each read: keep them
+    const chars = frame.chars, inks = frame.inks, n = chars.length;
+    for (let i = 0; i < n; i++) px[i] = PIXEL[chars[i]];
+    pctx.putImageData(img, 0, 0);
+    ctx.drawImage(pic, 0, 0, cv.width, cv.height);
+    const dpr = window.devicePixelRatio || 1, ch = cw * ASPECT;
+    for (let i = 0; i < n; i++) {
+      if (BLOCK[chars[i]]) continue;
+      const x = i % COLS, y = (i - x) / COLS, c = String.fromCharCode(chars[i]);
+      ctx.drawImage(glyph(c, Ink.ink(c, inks[i])), Math.round(x * cw * dpr), Math.round(y * ch * dpr));
+    }
   }
 
   // Keys: each frame sends every key held down once, in the order they were
