@@ -496,7 +496,8 @@
 2590 NEXT I
 2592 RETURN
 2600 REM ---- a log leaves the oni's hands above its head, toward the hero
-2602 IF INT(O7) <= 2 THEN 2640
+2601 IF INT(O7) <= 2 THEN 2640
+2602 LET Z2 = 0
 2604 FOR Z1 = 4 TO 1 STEP -1
 2606 IF L5(Z1) <> 0 THEN 2610
 2608 LET Z2 = Z1
@@ -771,9 +772,10 @@
 4596 LET Z$ = I$(Z5, Z4)
 4597 GOSUB 6000
 4598 NEXT Z5
-4600 REM the lock: four corners round the log U would strike, 40 by 10; while
+4600 REM the lock: four corners round the log U would strike, 40 by 10, and while
 4601 IF Q8 = 1 THEN 4630
 4602 IF L = 0 THEN 4700
+4603 REM charging a second box shrinking from twice that; or round the oni
 4604 LET N1 = INT(L1(L) + .5) - 19
 4606 LET N2 = N1 + 39
 4608 LET N3 = C1 - INT(L2(L) + .5) - 6
