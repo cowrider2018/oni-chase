@@ -5,7 +5,7 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), Q$(2), A$(40), S1(2), S2(2)
+60 DIM V$(150, 2), K(9), M(9), Q$(2), A$(40), U1(8), U2(8), U3(8)
 62 DIM I$(17, 1), N5(17, 1)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4), L8(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
@@ -13,32 +13,32 @@
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
 86 LET B5 = 7
-88 REM B$ 160 blanks, D$ 160 of the ground's top, I1$ 160 of the mountains.
-89 REM The letters a (darkest) to i are solid grey blocks; j a paler one
+88 REM B$ 160 blanks; T$ and E1$ 160 of a platform's top and of a slab under
+89 REM it; I1$ 160 of the mountains. a (darkest) to i are solid grey blocks, j paler
 90 LET B$ = ""
-100 LET D$ = ""
+100 LET T$ = ""
+102 LET E1$ = ""
 105 LET I1$ = ""
 110 FOR I = 1 TO 160
 120 LET B$ = B$ + " "
-130 LET D$ = D$ + "c"
+130 LET T$ = T$ + "c"
+132 LET E1$ = E1$ + "e"
 135 LET I1$ = I1$ + "j"
 140 NEXT I
-142 REM the soil under the ground, even and odd rows: a dot every 8 columns,
-143 REM 192 columns (so any 160 can be cut from the first 32)
-144 LET Q$(1) = ""
-145 LET Q$(2) = ""
-146 FOR I = 1 TO 6
-147 LET Q$(1) = Q$(1) + "h       h       h       h       "
-148 LET Q$(2) = Q$(2) + "    h       h       h       h   "
-149 NEXT I
-150 REM the stump: its top row and the rows under it
-152 LET S3$ = "bbbbbbbbbb"
-154 LET S4$ = "cddddeddcc"
+145 REM the soil under the ground, even and odd rows: a dot every 8 columns,
+146 REM 192 columns (so any 160 can be cut from the first 32)
+147 LET Q$(1) = ""
+148 LET Q$(2) = ""
+149 FOR I = 1 TO 6
+150 LET Q$(1) = Q$(1) + "h       h       h       h       "
+151 LET Q$(2) = Q$(2) + "    h       h       h       h   "
+152 NEXT I
 155 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
 165 LET G9 = 1
 166 REM the jump's speed (24 rows high) and the fall per tick for the hero and
-167 REM the rocks alike; a rock's bounce (14 rows high)
+167 REM the rocks alike; a rock's bounce (14 rows high); rows between levels
+168 LET D9 = 18
 169 LET J8 = 5.47
 170 LET F7 = .56
 171 LET J9 = 4
@@ -47,8 +47,8 @@
 176 GOSUB 7000
 180 GOSUB 300
 190 GOTO 400
-300 REM ---- start a chase: the hero running at column 100, the oni a gap of 60
-301 REM ahead. The camera is still: world row 0 (the ground) is screen row 120
+300 REM ---- start a chase: the hero running at column 100 on the ground, the
+301 REM oni a gap of 60 ahead. The camera is still: world row 0 is screen row 125
 310 LET X = 100
 312 LET Y = 0
 316 LET V = 0
@@ -58,7 +58,7 @@
 326 LET A1 = 0
 328 LET H = 0
 332 LET R = 0
-334 LET C1 = 118
+334 LET C1 = 123
 336 LET P9 = 3.2
 338 LET S8 = 0
 340 LET O7 = 60
@@ -76,10 +76,13 @@
 359 LET Q8 = 0
 360 LET Q9 = 0
 362 GOSUB 2990
+363 LET U4 = 0
+364 FOR I = 1 TO 8
+365 GOSUB 1800
+366 NEXT I
 376 LET L = 0
 378 LET T5 = 0
 380 LET S9 = 0
-382 LET S7 = 72
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
 402 REM once a frame), then play one tick (24 a second). M() holds the keys of
@@ -117,7 +120,7 @@
 530 GOSUB 1000
 540 GOSUB 2000
 550 GOSUB 2500
-555 GOSUB 3000
+555 GOSUB 1800
 560 GOSUB 2700
 580 FOR I = 1 TO 9
 582 LET M(I) = K(I)
@@ -154,24 +157,62 @@
 1136 LET A = 1
 1138 LET A1 = 0
 1140 LET A2 = L
-1200 REM ---- move: back to column 100 after a knock; fall, land on the ground
-1202 LET X = X + (100 - X) * .08
+1200 REM ---- move: back to column 100 after a knock; run off the end of a
+1201 REM platform and fall, land on one crossed from above (they are passed
+1202 REM through from below); a ground platform's side stops the hero
+1203 LET X = X + (100 - X) * .08
 1204 IF G = 0 THEN 1300
-1206 LET R = R + 1
-1208 IF P9 > 0 THEN 1490
-1210 LET R = 0
-1212 GOTO 1490
+1206 LET Z4 = S8 + X
+1208 GOSUB 1950
+1210 IF Z > 0 THEN 1220
+1212 LET G = 0
+1214 LET V = 0
+1216 GOTO 1300
+1220 LET R = R + 1
+1222 IF P9 > 0 THEN 1490
+1224 LET R = 0
+1226 GOTO 1490
 1300 LET V = V - F7
 1302 IF V >= -6 THEN 1306
 1304 LET V = -6
-1306 LET Y = Y + V
-1308 IF Y > 0 THEN 1490
-1310 LET Y = 0
-1312 LET V = 0
-1314 LET G = 1
+1306 LET Z2 = Y
+1308 LET Y = Y + V
+1310 IF V > 0 THEN 1340
+1312 LET Z4 = S8 + X
+1314 GOSUB 1950
+1316 IF Z = 0 THEN 1340
+1318 LET Z3 = D9 * U3(Z)
+1320 IF Z2 < Z3 THEN 1340
+1322 IF Y > Z3 THEN 1340
+1324 LET Y = Z3
+1326 LET V = 0
+1328 LET G = 1
+1330 GOTO 1490
+1340 IF Y < -40 THEN 1400
+1342 IF Y > -1 THEN 1490
+1344 LET Z4 = S8 + X + 12
+1346 GOSUB 1950
+1348 IF Z = 0 THEN 1490
+1350 IF U3(Z) > 0 THEN 1490
+1352 LET X = U1(Z) - S8 - 14
+1354 GOTO 1490
+1400 REM ---- fallen out of the world: back above the platform under column 100
+1401 REM (or the next), blinking and safe; the oni 10 further away
+1402 LET Z4 = S8 + 100
+1404 GOSUB 1970
+1406 IF Z8 = 1 THEN 1412
+1408 LET X = U1(Z) - S8 + 24
+1412 LET Y = D9 * U3(Z) + 30
+1414 LET V = 0
+1416 LET G = 0
+1418 LET H = 36
+1419 IF N7 > 0 THEN 1490
+1420 LET O7 = O7 + 10
+1422 IF O7 <= 100 THEN 1490
+1424 LET O7 = 100
 1490 RETURN
 1600 REM ---- the blow: on the oni if it is swinging within reach, else it
-1601 REM knocks the rock locked when U was pressed straight at the oni
+1601 REM knocks the rock locked when U was pressed along the line (1650)
 1602 IF Q8 = 0 THEN 1610
 1604 GOSUB 2930
 1606 RETURN
@@ -191,31 +232,100 @@
 1638 LET T4 = L2(A2) + 3
 1639 LET T5 = 4
 1640 RETURN
-1650 REM ---- D7, D8: the way from rock B9 to the oni's middle (in column widths,
-1652 REM length 1)
-1654 LET Z1 = O1 - L1(B9)
-1656 LET Z2 = (O2 + 5 - L2(B9)) * 2.4
+1650 REM ---- D7, D8: which way a blow sends rock B9 (in column widths, length
+1651 REM 1): along the line from the hero's middle through the rock, or at the
+1652 REM oni's middle if that line is within 15 degrees of it
+1654 LET Z1 = L1(B9) - X
+1656 LET Z2 = (L2(B9) - Y - 4.5) * 2.4
 1658 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
-1660 IF Z3 >= 1 THEN 1668
+1660 IF Z3 > .5 THEN 1668
 1662 LET Z1 = 1
 1664 LET Z2 = 0
 1666 LET Z3 = 1
 1668 LET D7 = Z1 / Z3
 1670 LET D8 = Z2 / Z3
+1672 LET Z1 = O1 - L1(B9)
+1674 LET Z2 = (O2 + 5 - L2(B9)) * 2.4
+1676 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
+1678 IF Z3 < 1 THEN 1690
+1680 IF (D7 * Z1 + D8 * Z2) / Z3 < .966 THEN 1690
+1682 LET D7 = Z1 / Z3
+1684 LET D8 = Z2 / Z3
 1690 RETURN
+1800 REM ---- the platforms, in world columns (screen column X is world column
+1801 REM S8 + X): U4 of them in order, U1() to U2() at level U3() (its top at world
+1802 REM row D9 times it). Level 0 is ground down to the bottom of the screen, 1
+1803 REM to 3 slabs 3 rows thick. One behind the screen is dropped; one more is
+1804 REM made while they end less than 560 ahead: a gap of 16 columns (going up
+1805 REM a level), 16 or 32 (on the level) or 16 to 48 (going down), then 64 to
+1806 REM 208 columns, a level up, the same or a level down (a third each)
+1808 IF U4 = 0 THEN 1830
+1810 IF U2(1) >= S8 - 40 THEN 1830
+1812 FOR I = 2 TO U4
+1814 LET U1(I - 1) = U1(I)
+1816 LET U2(I - 1) = U2(I)
+1818 LET U3(I - 1) = U3(I)
+1820 NEXT I
+1822 LET U4 = U4 - 1
+1830 IF U4 > 0 THEN 1836
+1831 LET U4 = 1
+1832 LET U1(1) = -100
+1833 LET U2(1) = 640
+1834 LET U3(1) = 0
+1835 RETURN
+1836 IF U4 >= 8 THEN 1890
+1838 IF U2(U4) > S8 + 560 THEN 1890
+1840 LET Z = U3(U4) + INT(RND * 3) - 1
+1842 IF Z >= 0 THEN 1846
+1844 LET Z = 0
+1846 IF Z <= 3 THEN 1850
+1848 LET Z = 3
+1850 LET Z1 = 16
+1852 IF Z > U3(U4) THEN 1860
+1854 LET Z1 = 16 + 16 * INT(RND * 2)
+1856 IF Z = U3(U4) THEN 1860
+1858 LET Z1 = Z1 + 16 * INT(RND * 2)
+1860 LET U4 = U4 + 1
+1862 LET U1(U4) = U2(U4 - 1) + Z1 + 1
+1864 LET U2(U4) = U1(U4) + 63 + 16 * INT(RND * 10)
+1866 LET U3(U4) = Z
+1890 RETURN
+1950 REM ---- Z = the platform under world column Z4 (its middle within a
+1951 REM column of it), 0 for none
+1952 LET Z = 0
+1954 FOR Z5 = 1 TO U4
+1956 IF Z4 < U1(Z5) - 1 THEN 1962
+1958 IF Z4 > U2(Z5) + 1 THEN 1962
+1960 LET Z = Z5
+1962 NEXT Z5
+1964 RETURN
+1970 REM ---- Z = the platform under world column Z4 (Z8 = 1), else the next one
+1971 REM after it (Z8 = 0)
+1972 GOSUB 1950
+1974 LET Z8 = 1
+1976 IF Z > 0 THEN 1990
+1978 LET Z8 = 0
+1980 LET Z = U4
+1982 FOR Z5 = U4 TO 1 STEP -1
+1984 IF U1(Z5) <= Z4 THEN 1988
+1986 LET Z = Z5
+1988 NEXT Z5
+1990 RETURN
 2000 REM ---- the oni runs ahead at column 160 + 2.8 times the gap O7 (easing
-2001 REM there), O1 its column, O2 its row (the ground), O3 its facing. Every
+2001 REM there) on the platforms, O1 its column, O2 its row, O3 its facing. Every
 2002 REM O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go); O6
 2003 REM ticks left stunned. At a gap of 0 it turns to fight (2200)
 2004 LET E = E + 1
 2006 IF N7 > 0 THEN 2200
 2008 LET Z = 160 + O7 * 2.8
-2010 LET O1 = O1 + (Z - O1) * .1
+2009 LET O1 = O1 + (Z - O1) * .1
+2010 GOSUB 2100
 2012 IF O6 = 0 THEN 2016
 2014 LET O6 = O6 - 1
 2015 RETURN
 2016 IF O7 > 0 THEN 2030
-2018 REM gap 0: the world stops, the oni turns round to fight
+2017 IF G = 0 THEN 2030
+2018 REM gap 0, the hero on a platform: the world stops, the oni turns to fight
 2020 LET N7 = 1
 2022 LET N8 = 0
 2024 LET P9 = 0
@@ -233,11 +343,26 @@
 2054 LET O8 = 12
 2056 LET O9 = 36 + INT(RND * 48)
 2058 RETURN
+2100 REM ---- the oni's row: easing to the top of the platform under it, or
+2101 REM over a gap 10 above the next one (a leap); in the fight to the hero's
+2102 REM when the hero stands
+2104 IF N7 = 0 THEN 2112
+2106 IF G = 0 THEN 2190
+2108 LET Z3 = Y
+2110 GOTO 2124
+2112 LET Z4 = S8 + O1
+2114 GOSUB 1970
+2116 LET Z3 = D9 * U3(Z)
+2118 IF Z8 = 1 THEN 2124
+2120 LET Z3 = Z3 + 10
+2124 LET O2 = O2 + (Z3 - O2) * .3
+2190 RETURN
 2200 REM ---- the fight (the world stands still): N7 1 the oni steps up to 44
 2201 REM columns ahead of the hero and waits 24 ticks; 2 swings, the club coming
 2202 REM down on tick 10 of 18; 3 reels from the hero's blow for 18 ticks. N8
 2203 REM counts the ticks. A blow taken or given sends it off to a gap of 30
 2204 LET O1 = O1 + (X + 44 - O1) * .2
+2205 GOSUB 2100
 2206 LET N8 = N8 + 1
 2208 ON N7 GOTO 2210, 2220, 2240
 2210 IF N8 < 24 THEN 2290
@@ -262,18 +387,26 @@
 2290 RETURN
 2500 REM ---- the rocks: L5 0 none, 1 bouncing, 2 knocked flying. L1 the middle
 2502 REM of its foot (on screen), L2 the row under it, L3 and L4 its speed; it
-2503 REM bounces 14 rows high off the ground
+2503 REM bounces 14 rows high off a platform it comes down on
 2504 FOR I = 1 TO 4
 2506 ON L5(I) + 1 GOTO 2590, 2510, 2560
 2510 LET L4(I) = L4(I) - F7
-2512 IF L4(I) >= -6 THEN 2516
-2514 LET L4(I) = -6
-2516 LET L1(I) = L1(I) + L3(I)
-2518 LET L2(I) = L2(I) + L4(I)
-2520 IF L2(I) > 0 THEN 2526
-2522 LET L2(I) = 0
-2524 LET L4(I) = J9
-2526 IF L1(I) > -20 THEN 2530
+2512 IF L4(I) >= -6 THEN 2514
+2513 LET L4(I) = -6
+2514 LET L1(I) = L1(I) + L3(I)
+2515 LET Z2 = L2(I)
+2516 LET L2(I) = L2(I) + L4(I)
+2517 IF L4(I) > 0 THEN 2526
+2518 LET Z4 = S8 + L1(I)
+2519 GOSUB 1950
+2520 IF Z = 0 THEN 2526
+2521 LET Z3 = D9 * U3(Z)
+2522 IF Z2 < Z3 THEN 2526
+2523 IF L2(I) > Z3 THEN 2526
+2524 LET L2(I) = Z3
+2525 LET L4(I) = J9
+2526 IF L1(I) < -20 THEN 2528
+2527 IF L2(I) > -40 THEN 2530
 2528 LET L5(I) = 0
 2530 GOSUB 2850
 2532 GOTO 2590
@@ -292,7 +425,7 @@
 2574 LET O7 = 0
 2575 IF L1(I) < -20 THEN 2579
 2576 IF L1(I) > 500 THEN 2579
-2577 IF L2(I) > 150 THEN 2579
+2577 IF ABS(L2(I) - 30) > 130 THEN 2579
 2578 GOTO 2590
 2579 LET L5(I) = 0
 2590 NEXT I
@@ -317,7 +450,7 @@
 2640 RETURN
 2700 REM ---- the cut fades; then the lock: Q8 1 when the swinging oni is within
 2701 REM 64 columns, else L the nearest bouncing rock ahead of the hero (its
-2702 REM middle 16 behind to 72 ahead, and within 20 rows of the hero's middle)
+2702 REM middle 16 behind to 72 ahead, and within 24 rows of the hero's middle)
 2704 IF T5 = 0 THEN 2708
 2706 LET T5 = T5 - 1
 2708 LET Q8 = 0
@@ -331,7 +464,7 @@
 2730 LET Z1 = L1(I) - X
 2731 IF Z1 < -16 THEN 2740
 2732 IF Z1 > 72 THEN 2740
-2733 IF ABS(L2(I) - Y - 4.5) > 20 THEN 2740
+2733 IF ABS(L2(I) - Y - 4.5) > 24 THEN 2740
 2734 IF Z1 >= Z3 THEN 2740
 2736 LET Z3 = Z1
 2738 LET L = I
@@ -392,79 +525,58 @@
 2976 IF O7 <= 100 THEN 2980
 2978 LET O7 = 100
 2980 RETURN
-2990 REM ---- no rocks and no stumps
+2990 REM ---- no rocks
 2992 FOR I = 1 TO 4
 2994 LET L5(I) = 0
 2995 NEXT I
-2996 LET S2(1) = 0
-2997 LET S2(2) = 0
 2998 RETURN
-3000 REM ---- stumps on the ground, 10 columns wide and 8 rows high, coming with
-3001 REM the ground (S1 the middle, S2 1 while there); one every 2 to 5 seconds.
-3002 REM Running into one is a hit (the oni 4 further away)
-3004 IF P9 = 0 THEN 3090
-3006 LET S7 = S7 - 1
-3008 IF S7 > 0 THEN 3020
-3010 LET S7 = 48 + INT(RND * 72)
-3012 LET I = 1
-3014 IF S2(1) = 0 THEN 3017
-3016 LET I = 2
-3017 IF S2(I) = 1 THEN 3020
-3018 LET S2(I) = 1
-3019 LET S1(I) = 490
-3020 FOR I = 1 TO 2
-3022 IF S2(I) = 0 THEN 3040
-3024 LET S1(I) = S1(I) - P9
-3026 IF S1(I) > -10 THEN 3030
-3028 LET S2(I) = 0
-3030 IF H > 0 THEN 3040
-3032 IF ABS(S1(I) - X) >= 17 THEN 3040
-3034 IF Y >= 8 THEN 3040
-3036 LET Z9 = 4
-3038 GOSUB 2960
-3040 NEXT I
-3090 RETURN
-4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 79 sky,
-4001 REM 80 to 119 the mountains (A$, passing at a third of the run), 120 the
-4002 REM ground, 121 to 150 its soil (passing with the run). A row is three
-4003 REM strings of 160: V$(J, 0) to V$(J, 2)
+4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
+4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
+4002 REM platforms. A row is three strings of 160: V$(J, 0) to V$(J, 2)
 4004 LET Z = INT(S8 / 3)
 4006 LET Z1 = Z - INT(Z / 160) * 160
 4008 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
-4010 LET Z3 = INT(S8) - INT(S8 / 32) * 32
-4012 FOR J = 2 TO 79
+4012 FOR J = 2 TO 84
 4014 LET V$(J, 0) = B$
 4016 LET V$(J, 1) = B$
 4018 LET V$(J, 2) = B$
 4020 NEXT J
-4022 FOR J = 80 TO 119
-4024 LET Z$ = MID$(A$(120 - J), Z1 + 1, 80) + MID$(A$(120 - J), Z2 + 1, 80)
+4022 FOR J = 85 TO 124
+4024 LET Z$ = MID$(A$(125 - J), Z1 + 1, 80) + MID$(A$(125 - J), Z2 + 1, 80)
 4026 LET V$(J, 0) = Z$
 4028 LET V$(J, 1) = Z$
 4030 LET V$(J, 2) = Z$
 4032 NEXT J
-4034 LET V$(120, 0) = D$
-4036 LET V$(120, 1) = D$
-4038 LET V$(120, 2) = D$
-4040 FOR J = 121 TO 150
-4042 LET Z$ = MID$(Q$(1 + J - INT(J / 2) * 2), Z3 + 1, 160)
-4044 LET V$(J, 0) = Z$
-4046 LET V$(J, 1) = Z$
-4048 LET V$(J, 2) = Z$
-4050 NEXT J
-4060 REM the stumps
-4062 FOR I = 1 TO 2
-4064 IF S2(I) = 0 THEN 4080
-4066 LET C = INT(S1(I) + .5) - 5
-4068 LET J = C1 - 6
-4070 LET Z$ = S3$
-4072 GOSUB 6000
-4074 FOR J = C1 - 5 TO C1 + 1
-4075 LET C = INT(S1(I) + .5) - 5
-4076 LET Z$ = S4$
-4077 GOSUB 6000
-4078 NEXT J
-4080 NEXT I
+4034 FOR J = 125 TO 150
+4036 LET V$(J, 0) = B$
+4037 LET V$(J, 1) = B$
+4038 LET V$(J, 2) = B$
+4039 NEXT J
+4040 REM the platforms: a row of c on top; under a slab two rows of e, under
+4041 REM the ground its soil down to the bottom (passing with it)
+4042 FOR I = 1 TO U4
+4046 LET C2 = INT(U1(I) - S8 + .5)
+4048 LET N2 = U2(I) - U1(I) + 1
+4050 IF C2 > 480 THEN 4098
+4052 IF C2 + N2 < 1 THEN 4098
+4054 LET J = C1 - D9 * U3(I) + 2
+4056 LET R$ = T$
+4058 LET Z3 = 0
+4060 GOSUB 6600
+4062 IF U3(I) = 0 THEN 4074
+4064 LET R$ = E1$
+4066 LET J = J + 1
+4068 GOSUB 6600
+4070 LET J = J + 1
+4072 GOSUB 6600
+4073 GOTO 4098
+4074 LET Z = C2 - 1 + INT(S8)
+4076 LET Z3 = Z - INT(Z / 32) * 32
+4078 FOR J = C1 + 3 TO 150
+4080 LET R$ = Q$(1 + J - INT(J / 2) * 2)
+4082 GOSUB 6600
+4092 NEXT J
+4098 NEXT I
 4100 REM knocked rocks' trails, the aim of the lock, the cut
 4130 FOR I = 1 TO 4
 4132 IF L5(I) <> 2 THEN 4141
@@ -605,10 +717,10 @@
 4840 LET M$ = "THE ONI IS RUNNING AWAY!"
 4842 LET J = 30
 4844 GOSUB 6500
-4846 LET M$ = "YOU RUN AFTER IT ON YOUR OWN. IT THROWS ROCKS BACK THAT BOUNCE ALONG THE GROUND: JUMP THEM AND THE STUMPS (W OR SPACE), OR STAMP ON A ROCK TO SPRING UP."
+4846 LET M$ = "YOU RUN AFTER IT ON YOUR OWN, PLATFORM TO PLATFORM (W OR SPACE JUMPS; FALL IN A GAP AND IT GETS AWAY). IT THROWS ROCKS BACK THAT BOUNCE: JUMP THEM, OR STAMP ON ONE TO SPRING UP."
 4848 LET J = 39
 4850 GOSUB 6500
-4852 LET M$ = "WHEN A ROCK IS BOXED, PRESS U TO KNOCK IT STRAIGHT BACK AT THE ONI. EACH HIT STUNS IT AND CLOSES THE GAP BY 10; EACH TIME YOU ARE HIT IT GETS AWAY A LITTLE."
+4852 LET M$ = "WHEN A ROCK IS BOXED, PRESS U TO KNOCK IT ALONG THE LINE FROM YOU THROUGH IT (THE DOTS). LINE IT UP WITH THE ONI: EACH HIT STUNS IT AND CLOSES THE GAP BY 10."
 4854 LET J = 45
 4856 GOSUB 6500
 4858 LET M$ = "AT A GAP OF 0 IT TURNS TO FIGHT. STRIKE IT WHILE IT SWINGS ITS CLUB TO BREAK THE BLOW. THREE STRIKES AND IT IS BEATEN."
@@ -757,6 +869,18 @@
 6504 LET C = INT((480 - LEN(Z$)) / 2) + 1
 6506 GOSUB 6000
 6508 RETURN
+6600 REM ---- lay N2 columns of R$, from its column Z3 + 1 on, at screen column
+6601 REM C2 of row J, 160 at a time (R$ repeats every 32, or is all one letter)
+6602 LET Z4 = 0
+6604 LET C = C2 + Z4
+6606 LET Z = N2 - Z4
+6608 IF Z <= 160 THEN 6612
+6610 LET Z = 160
+6612 LET Z$ = MID$(R$, Z3 + 1, Z)
+6614 GOSUB 6000
+6616 LET Z4 = Z4 + 160
+6618 IF Z4 < N2 THEN 6604
+6620 RETURN
 6700 REM ---- four corners of a box: columns N1 to N2, screen rows N3 to N4
 6702 LET J = N3
 6704 GOSUB 6720
