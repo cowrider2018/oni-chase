@@ -2,7 +2,7 @@
 /*
  * Tools for game/GAME.BAS (the utilitarian route).
  *
- *   node tools/cli.js pack    art/tengu2d.txt + tengu2dl.txt, art/oni2d.txt (and its mirror image) -> game/ART.BAS
+ *   node tools/cli.js pack    img/*.png (and their mirror images)  -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *
@@ -17,25 +17,23 @@ const B = require('./basic.js');
 const ROOT = path.join(__dirname, '..');
 const GAME = (f) => path.join(ROOT, 'game', f);
 
-// Clips in table order: the clip number is the position in this list (1-based).
-// Every frame is kept. The side views face as drawn (the tengu hero right,
-// ONI-RUN and ONI-THROW right, ONI-CHARGE left); clips 7-12 are clips 1-6
-// facing the other way: the tengu shot from its left, the oni mirrored. The anchor is the column (0-based, in the
-// sheet) that stands on the game's X: the middle of the feet. A clip may name a
-// second sheet and anchor shot from the other side, used for its other-way
-// clip as drawn; without one, the other way is the clip mirrored.
-const CLIPS = [
-  ['tengu2d.txt', 'TENGU-RUN', 15, 'tengu2dl.txt', 18],
-  ['tengu2d.txt', 'TENGU-HIT', 15, 'tengu2dl.txt', 18],
-  ['tengu2d.txt', 'TENGU-IAI', 15, 'tengu2dl.txt', 18],
-  ['oni2d.txt', 'ONI-RUN', 24], ['oni2d.txt', 'ONI-THROW', 24], ['oni2d.txt', 'ONI-CHARGE', 21],
-];
+// The art is the pixel pictures in img/ (my own): img/<who>_<clip>_<n>.png,
+// or _<n>_<m>.png for one picture used as frames n and m, or no number for a
+// clip of one frame. White is nothing (what is behind shows through). Each
+// pixel is 2 columns by 1 row, which keeps it square (a cell is 1:2.4), and
+// its grey is a shade character, darkest @ to lightest . (see SHADES).
+// Clips in table order: the clip number is the position in this list (1-based);
+// clips 7-12 are clips 1-6 mirrored. The pictures face right (the samurai) or
+// hold the club on the right (the oni).
+const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_walk', 'm_attack', 'm_drop'];
 const MIRRORED = true;
-const SHADE = { '@': '@', h: '#', m: '*', p: '+', o: ':', l: '.' };
-// Every frame is dropped to the bottom of a 14-row canvas (the tengu's height),
-// so its lowest row stands on the ledge whatever the shot did (the jumps and
-// charges were shot with the leap in them; in the game the leap is the physics).
-const CANVAS_ROWS = 14;   // game/MAIN.BAS 6208 counts on it
+// grey -> [shade character, COLOR]; colour 7 is plain, shaded by character
+const SHADES = { 27: ['@', 7], 51: ['#', 7], 59: ['#', 7], 86: ['*', 7], 100: ['*', 7], 109: ['+', 7],
+  136: ['+', 7], 148: [':', 7], 162: [':', 7] };
+const PX_COLS = 2;
+// Every frame stands on the bottom row of a 24-row canvas (the oni's picture),
+// so its lowest row is on the ledge.
+const CANVAS_ROWS = 24;   // game/MAIN.BAS 6208 counts on it
 const TABLE_LINE = 9000;  // ON A9 GOTO: the clip lines
 const CLIP_LINE = 9100;   // clip c: ON F9 GOTO at CLIP_LINE + c
 const ENTRY_LINE = 10000; // frame k (0-based): RESTORE at 10000 + 2k, RETURN after
@@ -44,93 +42,126 @@ const MAX_LINE = 255;
 // 600 frames is 25 seconds at 24 a second. The statement limit is only there
 // to keep the web page smooth (the engine runs about 19 million a second).
 const BUDGET = { stmts: 8000, frames: 600 };
-const SCREEN = { cols: 160, rows: 50 };
+const SCREEN = { cols: 320, rows: 100 };
 
-// A frame is its rows of shade characters, then optionally `=COLOR` and as
-// many rows of colours (a hex digit a cell, GW-BASIC's COLOR 0-15); without
-// them every cell is colour 7, plain.
-function loadSheet(file) {
-  const frames = new Map();
-  let cur = null, into = null;
-  for (const l of fs.readFileSync(path.join(ROOT, 'art', file), 'utf8').split(/\r?\n/)) {
-    if (l.startsWith('=FRAME')) {
-      const [, name, w, h] = l.split(' ');
-      cur = { name, w: +w, h: +h, rows: [], colors: null };
-      into = cur.rows;
-      frames.set(name, cur);
-    } else if (l.startsWith('=COLOR')) into = cur.colors = [];
-    else if (l.startsWith('=END')) cur = into = null;
-    else if (into) into.push(l);
+// A PNG as rows of grey levels (null for white): 8-bit RGB or RGBA, not
+// interlaced, as the pictures are drawn. Only zlib, no packages.
+function readPng(file) {
+  const buf = fs.readFileSync(file);
+  let p = 8, w, h, type, idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), kind = buf.toString('latin1', p + 4, p + 8), d = buf.subarray(p + 8, p + 8 + len);
+    if (kind === 'IHDR') {
+      w = d.readUInt32BE(0); h = d.readUInt32BE(4); type = d[9];
+      if (d[8] !== 8 || (type !== 2 && type !== 6) || d[12] !== 0) throw new Error(file + ': not 8-bit RGB(A), non-interlaced');
+    } else if (kind === 'IDAT') idat.push(d);
+    p += 12 + len;
   }
+  const bpp = type === 6 ? 4 : 3, raw = require('zlib').inflateSync(Buffer.concat(idat)), stride = w * bpp;
+  const out = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, dst = y * stride;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? out[dst + i - bpp] : 0, b = y ? out[dst + i - stride] : 0, c = i >= bpp && y ? out[dst + i - stride - bpp] : 0;
+      const x = raw[src + i];
+      let v;
+      if (f === 0) v = x; else if (f === 1) v = x + a; else if (f === 2) v = x + b; else if (f === 3) v = x + ((a + b) >> 1);
+      else { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+      out[dst + i] = v & 255;
+    }
+  }
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    const r = [];
+    for (let x = 0; x < w; x++) {
+      const o = y * stride + x * bpp, [R, G, B] = [out[o], out[o + 1], out[o + 2]];
+      if (bpp === 4 && out[o + 3] === 0) { r.push(null); continue; }
+      if (R !== G || G !== B) throw new Error(`${path.basename(file)}: pixel ${x},${y} is not grey`);
+      r.push(R === 255 ? null : R);
+    }
+    rows.push(r);
+  }
+  return { w, h, rows };
+}
+
+// The frames of a clip, in order: img/<clip>.png, or img/<clip>_<n>[_<m>...].png.
+function clipFrames(clip) {
+  const frames = [];
+  for (const f of fs.readdirSync(path.join(ROOT, 'img'))) {
+    const m = new RegExp('^' + clip + '((?:_\\d+)*)\\.png$').exec(f);
+    if (!m) continue;
+    const at = m[1] ? m[1].slice(1).split('_').map(Number) : [1];
+    for (const n of at) {
+      if (frames[n - 1]) throw new Error(clip + ': two pictures for frame ' + n);
+      frames[n - 1] = { name: f, ...readPng(path.join(ROOT, 'img', f)) };
+    }
+  }
+  if (!frames.length) throw new Error('no pictures for ' + clip);
+  for (let i = 0; i < frames.length; i++) if (!frames[i]) throw new Error(clip + ': no picture for frame ' + (i + 1));
   return frames;
 }
 
-// One frame as DATA items: its top row on the canvas (1-14), the row count,
-// its leftmost column counted from the anchor (negative to the left), then each
-// row as runs of one colour. A run is CHR$(97 + colour) and its text, the
-// spaces before it included (so they still cover what is behind, as before
-// there were colours); a row's first run is led by its leading spaces counted
-// from that column (CHR$(65 + n)) and its run count (CHR$(65 + n)), and the
-// rest of its runs are items of their own. `mirror` flips it left to right
-// about the anchor.
+// The column (in pixels, 0-based) that stands on the game's X: the middle of
+// the clip's first frame's figure (so every frame of a clip shares it).
+function anchorOf(frame) {
+  let lo = Infinity, hi = -1;
+  for (const r of frame.rows) r.forEach((v, x) => { if (v !== null) { lo = Math.min(lo, x); hi = Math.max(hi, x); } });
+  return (lo + hi + 1) / 2;
+}
+
+// One frame as DATA items: its top row on the canvas (1-24), the row count,
+// its leftmost column counted from the anchor (negative to the left), then
+// for each row the count of its runs (CHR$(65 + n)) followed by the runs, an
+// item each: CHR$(97 + colour), CHR$(65 + its column from the leftmost), and
+// its shade characters. A run is pixels of one colour with no white between,
+// so white is never drawn. `mirror` flips it left to right about the anchor.
 function frameItems(f, anchor, mirror) {
-  let rows = f.rows.map((t, i) => ({ t: t.padEnd(f.w), c: (f.colors ? f.colors[i] || '' : '').padEnd(f.w, '7') }));
-  const empty = (r) => !r.t.trim();
+  let rows = f.rows.map((r) => (mirror ? r.slice().reverse() : r));
+  if (mirror) anchor = f.w - anchor;
+  const empty = (r) => r.every((v) => v === null);
   while (rows.length && empty(rows[rows.length - 1])) rows.pop();
   while (rows.length && empty(rows[0])) rows.shift();
   if (!rows.length) throw new Error(f.name + ': empty');
   if (rows.length > CANVAS_ROWS) throw new Error(f.name + ': taller than ' + CANVAS_ROWS + ' rows');
-  if (mirror) {
-    rows = rows.map((r) => ({ t: [...r.t].reverse().join(''), c: [...r.c].reverse().join('') }));
-    anchor = f.w - 1 - anchor;
-  }
-  const indent = (r) => r.t.length - r.t.trimStart().length;
-  const left = Math.min(...rows.filter((r) => !empty(r)).map(indent));
-  const items = [String(CANVAS_ROWS - rows.length + 1), String(rows.length), String(left - anchor)];
+  const left = Math.min(...rows.filter((r) => !empty(r)).map((r) => r.findIndex((v) => v !== null)));
+  const items = [String(CANVAS_ROWS - rows.length + 1), String(rows.length), String(Math.round((left - anchor) * PX_COLS))];
   const quote = (s) => (s.includes(':') ? '"' + s + '"' : s);
   for (const r of rows) {
     const runs = [];
-    let gap = '';
-    for (let x = empty(r) ? r.t.length : indent(r); x < r.t.trimEnd().length; x++) {
-      const c = r.t[x];
-      if (c === ' ') { gap += ' '; continue; }
-      if (!SHADE[c]) throw new Error(f.name + ': unknown shade ' + c);
-      const colour = parseInt(r.c[x], 16);
-      if (!(colour >= 0 && colour <= 15)) throw new Error(f.name + ': no colour for a cell');
-      const last = runs[runs.length - 1];
-      if (last && last.colour === colour) last.text += gap + SHADE[c];
-      else runs.push({ colour, text: gap + SHADE[c] });
-      gap = '';
+    let last = null;
+    r.forEach((v, x) => {
+      if (v === null) { last = null; return; }
+      if (!SHADES[v]) throw new Error(`${f.name}: grey ${v} has no shade (SHADES)`);
+      const [ch, colour] = SHADES[v];
+      if (last && last.colour === colour) last.text += ch.repeat(PX_COLS);
+      else runs.push(last = { colour, at: (x - left) * PX_COLS, text: ch.repeat(PX_COLS) });
+    });
+    if (runs.length > 61) throw new Error(f.name + ': too many runs in a row');
+    items.push(String.fromCharCode(65 + runs.length));
+    for (const u of runs) {
+      if (u.at > 61) throw new Error(f.name + ': a run starts too far right');
+      items.push(quote(String.fromCharCode(97 + u.colour) + String.fromCharCode(65 + u.at) + u.text));
     }
-    const lead = empty(r) ? 0 : indent(r) - left;
-    if (lead > 61 || runs.length > 61) throw new Error(f.name + ': too many leading spaces or runs');
-    const run = (u) => String.fromCharCode(97 + u.colour) + u.text;
-    items.push(quote(String.fromCharCode(65 + lead) + String.fromCharCode(65 + runs.length) + (runs.length ? run(runs[0]) : '')));
-    for (const u of runs.slice(1)) items.push(quote(run(u)));
   }
   return items;
 }
 
 function pack() {
-  const sheets = {};
   const out = ['1 REM ART.BAS - generated by tools/cli.js pack, do not edit'];
   const dataLines = [];
   const entries = [];      // per frame: first DATA line
-  const clipFrames = [];   // per clip: list of frame numbers (0-based, global)
+  const clipList = [];     // per clip: list of frame numbers (0-based, global)
   let ln = DATA_LINE;
-  const all = CLIPS.map(([f, c, a]) => [f, c, a, false]).concat(MIRRORED
-    ? CLIPS.map(([f, c, a, of, oa]) => (of ? [of, c, oa, false] : [f, c, a, true]))
-    : []);
-  for (const [file, clip, anchor, mirror] of all) {
-    const sheet = sheets[file] || (sheets[file] = loadSheet(file));
-    const names = [...sheet.keys()].filter((n) => n.replace(/-\d+$/, '') === clip);
-    if (!names.length) throw new Error('no frames for ' + clip);
+  const all = CLIPS.map((c) => [c, false]).concat(MIRRORED ? CLIPS.map((c) => [c, true]) : []);
+  for (const [clip, mirror] of all) {
+    const frames = clipFrames(clip);
+    const anchor = anchorOf(frames[0]);
     const list = [];
-    names.forEach((name) => {
+    frames.forEach((frame) => {
       list.push(entries.length);
       entries.push(ln);
       let line = '';
-      for (const item of frameItems(sheet.get(name), anchor, mirror)) {
+      for (const item of frameItems(frame, anchor, mirror)) {
         const head = ln + ' DATA ';
         if (line && (head + line + ',' + item).length > MAX_LINE) {
           dataLines.push(head + line);
@@ -142,11 +173,11 @@ function pack() {
       dataLines.push(ln + ' DATA ' + line);
       ln++;
     });
-    clipFrames.push(list);
+    clipList.push(list);
   }
   if (all.length > 99) throw new Error('too many clips');
   out.push(TABLE_LINE + ' ON A9 GOTO ' + all.map((c, i) => CLIP_LINE + i + 1).join(','));
-  clipFrames.forEach((list, i) => {
+  clipList.forEach((list, i) => {
     out.push((CLIP_LINE + i + 1) + ' ON F9 GOTO ' + list.map((k) => ENTRY_LINE + 2 * k).join(','));
   });
   entries.forEach((dl, k) => {
@@ -161,7 +192,7 @@ function pack() {
   fs.writeFileSync(GAME('ART.BAS'), out.join('\r\n') + '\r\n');
   const bytes = fs.statSync(GAME('ART.BAS')).size;
   console.log(`ART.BAS: ${entries.length} frames in ${all.length} clips, ${dataLines.length} DATA lines, ${bytes} bytes`);
-  all.forEach(([f, c, , m], i) => console.log(`  clip ${i + 1} ${f} ${c}${m ? ' mirrored' : ''}: ${clipFrames[i].length} frames`));
+  all.forEach(([c, m], i) => console.log(`  clip ${i + 1} ${c}${m ? ' mirrored' : ''}: ${clipList[i].length} frames`));
 }
 
 function numbered(file) {

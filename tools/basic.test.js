@@ -59,12 +59,12 @@ err('bad numeric DATA', '10 READ A\n20 DATA HELLO', /SYNTAX ERROR/);
 err('MID$ start 0', '10 LET A$ = MID$("AB",0,1)', /ILLEGAL FUNCTION CALL/);
 err('LOCATE 25 with keys on', '10 LOCATE 25,1', /ILLEGAL FUNCTION CALL/);
 err('WIDTH 60', '10 WIDTH 60', /ILLEGAL FUNCTION CALL/);
-err('WIDTH 160 needs 50 rows', '10 WIDTH 160, 25', /ILLEGAL FUNCTION CALL/);
-err('WIDTH 240 is gone', '10 WIDTH 240, 50', /ILLEGAL FUNCTION CALL/);
-// the 160 x 50 screen: 50 rows of 160, and 159 chars on the last row do not scroll
-m = B.create(['10 WIDTH 160, 50', '20 KEY OFF', '30 LOCATE 1,1', '40 PRINT "TOP";', '50 LOCATE 50,1', '60 PRINT S$;', '70 LOCATE 1,1'].join('\n'));
-m.v['S$'] = 'x'.repeat(159); m.run(1e4); f = m.takeFrame();
-ok('160x50 screen', f.rows.length === 50 && f.rows[0].length === 160 && f.rows[0].startsWith('TOP') && f.rows[49].startsWith('xxx'));
+err('WIDTH 320 needs 100 rows', '10 WIDTH 320, 50', /ILLEGAL FUNCTION CALL/);
+err('WIDTH 160 is gone', '10 WIDTH 160, 50', /ILLEGAL FUNCTION CALL/);
+// the 320 x 100 screen: 100 rows of 320, and 319 chars on the last row do not scroll
+m = B.create(['10 WIDTH 320, 100', '20 KEY OFF', '30 LOCATE 1,1', '40 PRINT "TOP";', '50 LOCATE 100,1', '60 PRINT S$;', '62 PRINT LEFT$(S$, 159);', '70 LOCATE 1,1'].join('\n'));
+m.v['S$'] = 'x'.repeat(159) + 'y'; m.run(1e4); f = m.takeFrame();
+ok('320x100 screen', f.rows.length === 100 && f.rows[0].length === 320 && f.rows[0].startsWith('TOP') && f.rows[99].startsWith('xxx') && f.rows[99][159] === 'y');
 // COLOR: each cell keeps the colour it was printed in; 7 until COLOR says
 // otherwise; overprinting takes the new colour; scrolling moves colours too
 m = B.create(['10 LOCATE 1,1', '20 PRINT "AB";', '30 COLOR 4', '40 PRINT "CD";', '50 LOCATE 1,2', '60 COLOR 14',

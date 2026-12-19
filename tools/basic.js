@@ -4,13 +4,13 @@
  * Dialect: a GW-BASIC subset, one statement per numbered line.
  *   LET  PRINT  GOTO  GOSUB  RETURN  IF..THEN <line>  ON..GOTO
  *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE [line]  DIM  REM  END  STOP
- *   WIDTH 40|80|160,50  KEY OFF  CLS  LOCATE row[,col]  COLOR fg (0-15)
+ *   WIDTH 40|80|320,100  KEY OFF  CLS  LOCATE row[,col]  COLOR fg (0-15)
  *   Numeric functions: INT ABS SGN SQR SIN COS TAN ATN EXP LOG RND
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
  *   Variables: a letter plus an optional digit (A, A1), with $ for strings.
  *
  * Output has two modes:
- *   - screen (default): a text screen of 25 rows (50 after WIDTH 160,50). `LOCATE 1,1` after
+ *   - screen (default): a text screen of 25 rows (100 after WIDTH 320,100). `LOCATE 1,1` after
  *     something was printed closes a frame; the host reads it with takeFrame().
  *     A frame carries each cell's colour too: what PRINT wrote it in, as set
  *     by COLOR (GW-BASIC's 16 foreground colours; 7, the default, is plain).
@@ -26,7 +26,7 @@
 
   const KEY_BUFFER = 15, MAX_STR = 255, MAX_LINE = 255, PLAIN = 7;
   // Screen sizes WIDTH accepts: columns -> allowed row counts (first is the default).
-  const SCREENS = { 40: [25], 80: [25], 160: [50] };
+  const SCREENS = { 40: [25], 80: [25], 320: [100] };
 
   function BasicError(line, msg) {
     const e = new Error((line != null ? 'LINE ' + line + ': ' : '') + msg);
@@ -357,7 +357,7 @@
         break;
       }
       case 'WIDTH': {
-        // WIDTH cols[,rows]: 40 and 80 as in GW-BASIC (25 rows); 160,50 is
+        // WIDTH cols[,rows]: 40 and 80 as in GW-BASIC (25 rows); 320,100 is
         // this engine's own large screen, which the original does not have.
         const w = P.num();
         let h = SCREENS[w] ? SCREENS[w][0] : 0;
