@@ -337,7 +337,9 @@
 2014 LET O3 = SGN(X - O1 + .1)
 2016 IF O8 = 0 THEN 2100
 2018 LET O8 = O8 - 1
-2020 IF O8 > 0 THEN 2390
+2019 IF O8 <> 3 THEN 2021
+2020 GOSUB 2600
+2021 IF O8 > 0 THEN 2390
 2022 REM the pause is over: on up while the hero is still near
 2024 IF O5 - INT(Y / D9) >= INT(O7) THEN 2390
 2026 GOSUB 2400
@@ -350,7 +352,7 @@
 2112 IF Q7 <= 8 THEN 2390
 2114 LET Q7 = 0
 2116 GOSUB 2400
-2300 REM along the arc; at its end standing on the new level: a log, and a pause
+2300 REM along the arc; at its end standing on the new level, lifting a log
 2301 LET E = E + 1
 2302 LET Z1 = E / Q5
 2304 LET O1 = Q1 + (Q3 - Q1) * Z1
@@ -359,7 +361,6 @@
 2322 LET O5 = Q6
 2324 LET E = 0
 2326 LET O3 = SGN(X - O1 + .1)
-2328 GOSUB 2600
 2330 LET O8 = 12
 2390 RETURN
 2400 REM ---- a hop up one level, onto a random ledge there
@@ -434,7 +435,7 @@
 2584 RETURN
 2590 NEXT I
 2592 RETURN
-2600 REM ---- a log leaves the oni's hand, toward the hero
+2600 REM ---- a log leaves the oni's hands above its head, toward the hero
 2602 LET Z2 = 0
 2604 FOR Z1 = 4 TO 1 STEP -1
 2606 IF L5(Z1) <> 0 THEN 2610
@@ -442,8 +443,8 @@
 2610 NEXT Z1
 2612 IF Z2 = 0 THEN 2640
 2613 LET O9 = SGN(X - O1 + .1)
-2614 LET L1(Z2) = O1 + 8 * O9
-2616 LET L2(Z2) = O2 + 16
+2614 LET L1(Z2) = O1
+2616 LET L2(Z2) = O2 + 13
 2618 REM toward the hero's column in about 40 ticks, at 1 to 3 a tick
 2619 LET Z1 = ABS(X - O1) / 40
 2620 IF Z1 >= 1 THEN 2626
@@ -619,14 +620,22 @@
 4316 LET Z7 = L2(I)
 4318 GOSUB 6200
 4330 NEXT I
-4400 REM the oni: standing (m_stand) for now; blinking and seeing stars while
-4402 REM it reels
+4400 REM the oni: m_stand waiting, m_walk along a hop, m_drop lifting the log
+4402 REM in the pause after it (thrown at the end of frame 3, then m_stand);
+4403 REM blinking and seeing stars while it reels
 4404 IF O6 = 0 THEN 4410
 4406 IF O6 - INT(O6 / 4) * 4 < 1 THEN 4470
 4410 LET A9 = 3
 4412 LET F9 = 1
-4414 IF O3 > 0 THEN 4460
-4416 LET A9 = 10
+4413 IF E > 0 THEN 4420
+4414 IF O8 < 4 THEN 4430
+4415 LET A9 = 6
+4416 LET F9 = INT((12 - O8) / 3) + 1
+4417 GOTO 4430
+4420 LET A9 = 4
+4422 LET F9 = INT(E / 2) - INT(E / 8) * 4 + 1
+4430 IF O3 > 0 THEN 4460
+4432 LET A9 = A9 + 7
 4460 LET Z6 = O1
 4462 LET Z7 = O2
 4464 GOSUB 6200
@@ -635,13 +644,23 @@
 4474 LET C = INT(O1 + .5) - 5
 4476 LET Z$ = MID$("*  .  *  .  *  .  ", 1 + INT(S9 / 3) - INT(S9 / 9) * 3, 11)
 4478 GOSUB 6000
-4500 REM the hero: standing (s_stand) for now, facing F1; blinking while it
-4502 REM is safe after a hit
+4500 REM the hero: s_run while running (a frame every 2 ticks), s_run 3 in the
+4502 REM air, s_stand otherwise (striking, charging, hit: no pictures yet);
+4503 REM blinking while it is safe after a hit
 4504 IF H - INT(H / 2) * 2 = 1 THEN 4600
 4506 LET A9 = 1
 4508 LET F9 = 1
+4510 IF A > 0 THEN 4570
+4512 IF T9 > 0 THEN 4570
+4514 IF G > 0 THEN 4520
+4516 LET A9 = 2
+4518 LET F9 = 3
+4519 GOTO 4570
+4520 IF R = 0 THEN 4570
+4522 LET A9 = 2
+4524 LET F9 = INT(R / 2) - INT(R / 12) * 6 + 1
 4570 IF F1 > 0 THEN 4580
-4572 LET A9 = 8
+4572 LET A9 = A9 + 7
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
