@@ -1,10 +1,10 @@
 10 REM ONI CHASE - a BASIC game for the Jam for All BASIC Dialects #8
 20 REM themes: chasing, bouncing, dots and lines. Chase the oni up a tower of
 25 REM ledges. Lines 9000 and up are the art (ART.BAS, made by tools/cli.js pack).
-30 WIDTH 640, 200
+30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(200, 3), K(9), M(9), W1(3), W2(3), P$(6), U$(2, 3)
+60 DIM V$(150, 2), K(9), M(9), W1(3), W2(3), P$(6), U$(2, 2)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4), L7(4), L8(4), L9(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
@@ -33,7 +33,7 @@
 155 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
 165 LET G9 = 1
-166 REM rows between ledges (10 to a screen), the jump's speed (24 rows high)
+166 REM rows between ledges (7 or 8 to a screen), the jump's speed (24 rows high)
 167 REM and the fall per tick for the hero and the logs alike
 168 LET D9 = 20
 169 LET J8 = 5.47
@@ -53,7 +53,7 @@
 328 LET H = 0
 330 LET D1 = 0
 332 LET R = 0
-334 LET C1 = 198
+334 LET C1 = 148
 336 LET O5 = 6
 338 LET N9 = O5
 340 GOSUB 1800
@@ -121,7 +121,7 @@
 610 GOTO 400
 1000 REM ---- the hero: X the middle of the feet, Y the row it stands on (up is
 1002 REM +), U and V its speed; G 0 in the air, 1 on a ledge. Its box is 24
-1003 REM columns (12 either side) by world rows Y to Y + 15; its middle Y + 8
+1003 REM columns (12 either side) by world rows Y to Y + 14; its middle Y + 7.5
 1004 IF H = 0 THEN 1010
 1006 LET H = H - 1
 1010 IF D1 = 0 THEN 1020
@@ -164,8 +164,8 @@
 1210 LET X = X + U
 1212 IF X >= 13 THEN 1216
 1214 LET X = 13
-1216 IF X <= 628 THEN 1220
-1218 LET X = 628
+1216 IF X <= 468 THEN 1220
+1218 LET X = 468
 1220 IF G = 0 THEN 1300
 1222 LET R = R + 1
 1224 IF ABS(U) > .3 THEN 1228
@@ -209,7 +209,7 @@
 1628 LET L8(A2) = L2(A2)
 1630 REM the cut: a line from the hero to the log, for 4 ticks
 1632 LET T1 = X
-1634 LET T2 = Y + 8
+1634 LET T2 = Y + 7.5
 1636 LET T3 = L1(A2)
 1638 LET T4 = L2(A2) + 3
 1639 LET T5 = 4
@@ -217,7 +217,7 @@
 1650 REM ---- D7, D8: which way a blow sends log B9 (in column widths, length
 1652 REM 1): straight away from the hero, or at the oni if within 25 degrees
 1654 LET Z1 = L1(B9) - X
-1656 LET Z2 = (L2(B9) - Y - 5) * 2.4
+1656 LET Z2 = (L2(B9) - Y - 4.5) * 2.4
 1658 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
 1660 IF Z3 > .5 THEN 1668
 1662 LET Z1 = 0
@@ -259,7 +259,7 @@
 1790 RETURN
 1800 REM ---- the ledges on level N9 (world row D9 * N9): W3 pieces, W1() to W2().
 1802 REM Level 0 is the ground. Each level above has one or two ledges of 3 to 6
-1804 REM cells, a cell being 16 columns (40 across). The first always holds
+1804 REM cells, a cell being 16 columns (30 across). The first always holds
 1806 REM cell W8 of a path winding up the tower at most 2 cells a level (straight
 1808 REM between random cells every 16 levels), so the way up is never cut. The
 1810 REM second, on about half the levels, goes in the wider room beside it, a
@@ -267,16 +267,16 @@
 1814 IF N9 > 0 THEN 1824
 1816 LET W3 = 1
 1818 LET W1(1) = 1
-1820 LET W2(1) = 640
+1820 LET W2(1) = 480
 1822 RETURN
 1824 REM the path: cell W7 at level 16k, cell W8 at level 16k + 16, a line between
 1826 LET W4 = INT(N9 / 16)
 1828 LET W9 = W4 * 151 + 29
 1830 GOSUB 1940
-1832 LET W7 = 4 + W9 - INT(W9 / 32) * 32
+1832 LET W7 = 4 + W9 - INT(W9 / 22) * 22
 1834 LET W9 = W4 * 151 + 180
 1836 GOSUB 1940
-1838 LET W8 = 4 + W9 - INT(W9 / 32) * 32
+1838 LET W8 = 4 + W9 - INT(W9 / 22) * 22
 1840 LET W8 = W7 + INT((W8 - W7) * (N9 - 16 * W4) / 16 + .5)
 1842 REM the first ledge: W5 cells from cell W4, over cell W8 of the path
 1844 LET W9 = N9 * 73 + 13
@@ -286,8 +286,8 @@
 1852 LET W4 = W8 - (W9 - INT(W9 / W5) * W5)
 1854 IF W4 >= 0 THEN 1858
 1856 LET W4 = 0
-1858 IF W4 + W5 <= 40 THEN 1862
-1860 LET W4 = 40 - W5
+1858 IF W4 + W5 <= 30 THEN 1862
+1860 LET W4 = 30 - W5
 1862 LET W3 = 1
 1864 LET W1(1) = 16 * W4 + 1
 1866 LET W2(1) = 16 * (W4 + W5)
@@ -296,8 +296,8 @@
 1872 IF W9 - INT(W9 / 2) * 2 = 0 THEN 1910
 1874 LET W6 = W4 - 1
 1876 LET W7 = 0
-1878 IF 39 - W4 - W5 <= W6 THEN 1884
-1880 LET W6 = 39 - W4 - W5
+1878 IF 29 - W4 - W5 <= W6 THEN 1884
+1880 LET W6 = 29 - W4 - W5
 1882 LET W7 = W4 + W5 + 1
 1884 IF W6 < 3 THEN 1910
 1886 GOSUB 1940
@@ -388,7 +388,7 @@
 2518 LET L1(I) = L1(I) + L3(I)
 2520 IF L1(I) >= 17 THEN 2524
 2522 LET L3(I) = ABS(L3(I))
-2524 IF L1(I) <= 624 THEN 2528
+2524 IF L1(I) <= 464 THEN 2528
 2526 LET L3(I) = -ABS(L3(I))
 2528 LET Z2 = L2(I)
 2530 LET L2(I) = L2(I) + L4(I)
@@ -405,7 +405,7 @@
 2542 LET Z = D9 * N9
 2543 GOSUB 2580
 2550 REM gone when far below the screen, or after 15 seconds
-2552 IF L2(I) < C1 - 240 THEN 2556
+2552 IF L2(I) < C1 - 180 THEN 2556
 2554 IF L6(I) < 360 THEN 2557
 2556 LET L5(I) = 0
 2557 GOSUB 2850
@@ -423,9 +423,9 @@
 2572 IF O7 < .5 THEN 2574
 2573 LET O7 = O7 - .5
 2574 IF L1(I) < 1 THEN 2579
-2575 IF L1(I) > 640 THEN 2579
-2576 IF L2(I) < C1 - 240 THEN 2579
-2577 IF L2(I) > C1 + 240 THEN 2579
+2575 IF L1(I) > 480 THEN 2579
+2576 IF L2(I) < C1 - 180 THEN 2579
+2577 IF L2(I) > C1 + 180 THEN 2579
 2578 GOTO 2590
 2579 LET L5(I) = 0
 2580 REM ---- log I bounces off a floor at height Z, as high as a jump
@@ -457,7 +457,7 @@
 2636 LET L9(Z2) = INT(L2(Z2) / D9) + 1
 2640 RETURN
 2700 REM ---- the cut fades; then the lock (L): the nearest bouncing log within
-2702 REM half the screen of the hero's middle (160 columns across, 50 rows up
+2702 REM 48 column widths of the hero's middle (48 columns across, 20 rows up
 2703 REM or down)
 2704 IF T5 = 0 THEN 2722
 2706 LET T5 = T5 - 1
@@ -466,8 +466,8 @@
 2726 FOR I = 1 TO 4
 2728 IF L5(I) <> 1 THEN 2740
 2730 LET Z1 = L1(I) - X
-2731 LET Z2 = L2(I) - Y - 5
-2732 IF Z1 * Z1 / 25600 + Z2 * Z2 / 2500 > 1 THEN 2740
+2731 LET Z2 = L2(I) - Y - 4.5
+2732 IF Z1 * Z1 / 2304 + Z2 * Z2 / 400 > 1 THEN 2740
 2733 LET Z2 = Z2 * 2.4
 2734 LET Z = Z1 * Z1 + Z2 * Z2
 2736 IF Z >= Z3 THEN 2740
@@ -483,7 +483,7 @@
 2854 IF L5(I) <> 1 THEN 2898
 2858 IF ABS(L1(I) - X) > 28 THEN 2898
 2860 IF L2(I) + 6 < Y THEN 2898
-2862 IF L2(I) > Y + 15 THEN 2898
+2862 IF L2(I) > Y + 14 THEN 2898
 2864 IF V >= 0 THEN 2880
 2866 IF Y < L2(I) + 3 THEN 2880
 2868 LET V = 6.4
@@ -503,23 +503,23 @@
 2901 REM it slips away)
 2902 IF O6 = 0 THEN 2990
 2903 IF ABS(O1 - X) > 25 THEN 2990
-2904 IF O2 > Y + 15 THEN 2990
+2904 IF O2 > Y + 14 THEN 2990
 2906 IF O2 + 15 < Y THEN 2990
 2908 LET W = 2
 2910 LET Y9 = 36
 2990 RETURN
-4000 REM ---- draw. The camera keeps the hero's feet near screen row 136;
+4000 REM ---- draw. The camera keeps the hero's feet near screen row 102;
 4001 REM screen row J shows world row C1 - J + 2, and every D9th row has ledges.
 4002 REM screen row J shows world row C1 - J + 2, and every D9th row has ledges.
 4004 REM Each ledge's layer reaches down to the bottom of the screen, the lower
 4006 REM layers in front: a row below level U9 shows layer U9, where it has its
 4008 REM gap layer U9 + 1 behind, then U9 + 2 (the band, made once in 4050)
-4010 LET Z = INT(Y) + 134 - C1
+4010 LET Z = INT(Y) + 100 - C1
 4012 LET C1 = C1 + SGN(Z) * INT((ABS(Z) + 1) / 2)
-4014 IF C1 >= 198 THEN 4020
-4016 LET C1 = 198
-4018 REM a screen row is four strings of 160: V$(J, 0) to V$(J, 3)
-4020 FOR J = 2 TO 200
+4014 IF C1 >= 148 THEN 4020
+4016 LET C1 = 148
+4018 REM a screen row is three strings of 160: V$(J, 0) to V$(J, 2)
+4020 FOR J = 2 TO 150
 4021 LET Z1 = C1 - J + 2
 4022 LET Z = INT(Z1 / D9) + 1
 4023 IF Z = U9 THEN 4025
@@ -528,7 +528,6 @@
 4026 LET V$(J, 0) = U$(Z2, 0)
 4027 LET V$(J, 1) = U$(Z2, 1)
 4028 LET V$(J, 2) = U$(Z2, 2)
-4029 LET V$(J, 3) = U$(Z2, 3)
 4030 IF Z1 - INT(Z1 / D9) * D9 <> 0 THEN 4040
 4031 LET N9 = Z1 / D9
 4032 GOSUB 1800
@@ -547,21 +546,21 @@
 4048 LET Z3 = Z3 - 160
 4049 IF Z3 > 0 THEN 4043
 4050 RETURN
-4051 REM ---- the band below level U9: U$(1, k) the four pieces of even world
+4051 REM ---- the band below level U9: U$(1, k) the three pieces of even world
 4052 REM rows, U$(2, k) of odd ones. Layers U9 + 2, U9 + 1, U9 from the back,
 4053 REM each over the one behind; the front layer's ends are edged with ':'
 4054 REM (not at the sides)
 4055 LET U9 = Z
 4056 FOR U7 = 1 TO 2
-4057 FOR Y4 = 0 TO 3
-4058 LET U$(U7, Y4) = B$
-4059 NEXT Y4
-4060 NEXT U7
-4061 FOR U8 = 2 TO 0 STEP -1
-4062 LET N9 = U9 + U8
-4064 GOSUB 1800
+4058 LET U$(U7, 0) = B$
+4060 LET U$(U7, 1) = B$
+4061 LET U$(U7, 2) = B$
+4062 NEXT U7
+4063 FOR U8 = 2 TO 0 STEP -1
+4064 LET N9 = U9 + U8
+4065 GOSUB 1800
 4066 FOR Z5 = 1 TO W3
-4067 FOR U7 = 0 TO 3
+4067 FOR U7 = 0 TO 2
 4068 LET Z3 = W1(Z5) - 160 * U7
 4069 LET Z4 = W2(Z5) - 160 * U7
 4070 IF Z3 >= 1 THEN 4072
@@ -577,7 +576,7 @@
 4082 IF Z3 = 1 THEN 4085
 4083 GOSUB 6800
 4085 LET Z3 = W2(Z5)
-4086 IF Z3 = 640 THEN 4092
+4086 IF Z3 = 480 THEN 4092
 4088 GOSUB 6800
 4092 NEXT Z5
 4094 NEXT U8
@@ -685,49 +684,46 @@
 4826 LET V$(1, 1) = MID$(M$ + " ", 161)
 4827 LET V$(1, 1) = V$(1, 1) + LEFT$(B$, 160 - LEN(V$(1, 1)))
 4828 LET V$(1, 2) = B$
-4829 LET V$(1, 3) = B$
 4830 ON W + 1 GOTO 4900, 4840, 4870
 4840 LET M$ = "THE ONI IS GETTING AWAY UP THE TOWER!"
-4842 LET J = 40
+4842 LET J = 30
 4844 GOSUB 6500
 4846 LET M$ = "IT WAITS 6 LEDGES ABOVE YOU. COME NEARER AND IT HOPS UP A LEDGE AT A TIME, STOPPING ON EACH TO THROW A LOG THAT BOUNCES DOWN. JUMP IT, OR STAMP ON IT TO SPRING UP."
-4848 LET J = 52
+4848 LET J = 39
 4850 GOSUB 6500
 4852 LET M$ = "HOLD U AND TIME SLOWS (1.25 S AT MOST) TO LINE UP; LET GO TO KNOCK THE BOXED LOG, UP TO HALF THE SCREEN AWAY, IN A STRAIGHT LINE."
-4854 LET J = 60
+4854 LET J = 45
 4856 GOSUB 6500
 4858 LET M$ = "KNOCK IT INTO THE ONI TO STUN IT. EACH STUN BRINGS IT HALF A LEDGE NEARER (THE GAP)."
-4860 LET J = 68
+4860 LET J = 51
 4862 GOSUB 6500
 4864 LET M$ = "CATCH THE ONI WHILE IT IS STUNNED.          PRESS ANY KEY TO GIVE CHASE"
-4866 LET J = 80
+4866 LET J = 60
 4868 GOTO 4898
 4870 LET M$ = "*   YOU CAUGHT THE ONI!   *"
-4872 LET J = 48
+4872 LET J = 36
 4874 GOSUB 6500
 4876 GOSUB 6400
 4878 LET M$ = "TIME " + Z$
 4880 LET Z = O4
 4882 GOSUB 6300
 4884 LET M$ = M$ + "     STUNS " + Z$
-4886 LET J = 60
+4886 LET J = 45
 4888 GOSUB 6500
 4890 IF Y9 > 0 THEN 4900
 4892 LET M$ = "PRESS ANY KEY TO CHASE AGAIN"
-4894 LET J = 72
+4894 LET J = 54
 4898 GOSUB 6500
-4900 REM print the 200 rows, each in its four pieces; the last one short of
+4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
-4902 FOR J = 1 TO 199
+4902 FOR J = 1 TO 149
 4903 PRINT V$(J, 0);
 4904 PRINT V$(J, 1);
 4905 PRINT V$(J, 2);
-4906 PRINT V$(J, 3);
-4907 NEXT J
-4908 PRINT V$(200, 0);
-4909 PRINT V$(200, 1);
-4910 PRINT V$(200, 2);
-4911 PRINT LEFT$(V$(200, 3), 159);
+4906 NEXT J
+4907 PRINT V$(150, 0);
+4908 PRINT V$(150, 1);
+4909 PRINT LEFT$(V$(150, 2), 159);
 4912 IF B1 = 0 THEN 4930
 4913 REM then each piece laid in colour, and all laid after one, over them
 4914 FOR J = 1 TO B1
@@ -739,17 +735,17 @@
 4926 LET B1 = 0
 4930 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
-6001 REM V$(J, 0) to V$(J, 3), 160 columns each (a string holds 255 at most). In
+6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
 6003 IF J < 2 THEN 6029
-6004 IF J > 200 THEN 6029
+6004 IF J > 150 THEN 6029
 6006 IF C >= 1 THEN 6012
 6008 IF C + LEN(Z$) <= 1 THEN 6029
 6010 LET Z$ = MID$(Z$, 2 - C)
 6011 LET C = 1
-6012 IF C > 640 THEN 6029
-6013 IF C + LEN(Z$) <= 641 THEN 6015
-6014 LET Z$ = LEFT$(Z$, 641 - C)
+6012 IF C > 480 THEN 6029
+6013 IF C + LEN(Z$) <= 481 THEN 6015
+6014 LET Z$ = LEFT$(Z$, 481 - C)
 6015 LET Y2$ = Z$
 6016 LET Y3 = C
 6017 LET Y5 = INT((Y3 - 1) / 160)
@@ -771,9 +767,9 @@
 6038 LET B3(B1) = C
 6040 LET B4(B1) = B5
 6042 LET F$(B1) = Z$
-6044 IF J < 200 THEN 6029
-6045 IF C + LEN(Z$) <= 640 THEN 6029
-6046 LET F$(B1) = LEFT$(Z$, 640 - C)
+6044 IF J < 150 THEN 6029
+6045 IF C + LEN(Z$) <= 480 THEN 6029
+6046 LET F$(B1) = LEFT$(Z$, 480 - C)
 6048 GOTO 6029
 6100 REM ---- a straight line from (G5, G6) to (G7, G8), in world columns and
 6102 REM rows, drawn with G$ (by its slope when G$ is "") at every G9th step
@@ -841,7 +837,7 @@
 6416 RETURN
 6500 REM ---- M$ centred on screen row J, a space either side
 6502 LET Z$ = " " + M$ + " "
-6504 LET C = INT((640 - LEN(Z$)) / 2) + 1
+6504 LET C = INT((480 - LEN(Z$)) / 2) + 1
 6506 GOSUB 6000
 6508 RETURN
 6600 REM ---- add the oni's gap O7 (a multiple of .5) to M$ as N.N

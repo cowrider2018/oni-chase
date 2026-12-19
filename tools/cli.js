@@ -33,6 +33,9 @@ const MIRRORED = true;
 const SHADES = { 27: ['@', 7], 51: ['#', 7], 59: ['#', 7], 86: ['*', 7], 100: ['*', 7], 109: ['+', 7],
   136: ['+', 7], 148: [':', 7], 162: [':', 7] };
 const PX_COLS = 2;
+// The samurai's pictures lose their top row (the knob on the hat): the
+// hero goes without it, look and box alike. The PNGs keep it.
+const TRIM_TOP = { s_: 1 };
 // Every frame stands on the bottom row of a 24-row canvas (the oni's picture),
 // so its lowest row is on the ledge.
 const CANVAS_ROWS = 24;   // game/MAIN.BAS 6208 counts on it
@@ -44,7 +47,7 @@ const MAX_LINE = 255;
 // 600 frames is 25 seconds at 24 a second. The statement limit is only there
 // to keep the web page smooth (the engine runs about 19 million a second).
 const BUDGET = { stmts: 16000, frames: 600 };
-const SCREEN = { cols: 640, rows: 200 };
+const SCREEN = { cols: 480, rows: 150 };
 
 // A PNG as rows of grey levels (null for white): 8-bit RGB or RGBA, not
 // interlaced, as the pictures are drawn. Only zlib, no packages.
@@ -95,7 +98,9 @@ function clipFrames(clip) {
     const at = m[1] ? m[1].slice(1).split('_').map(Number) : [1];
     for (const n of at) {
       if (frames[n - 1]) throw new Error(clip + ': two pictures for frame ' + n);
-      frames[n - 1] = { name: f, ...readPng(path.join(ROOT, 'img', f)) };
+      const png = readPng(path.join(ROOT, 'img', f));
+      const trim = TRIM_TOP[f.slice(0, 2)] || 0;
+      frames[n - 1] = { name: f, ...png, h: png.h - trim, rows: png.rows.slice(trim) };
     }
   }
   if (!frames.length) throw new Error('no pictures for ' + clip);
