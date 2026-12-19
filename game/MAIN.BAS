@@ -4,7 +4,7 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(63), Q$(9), P$(15), M9(17)
+60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(63), P$(15), M9(17)
 61 DIM W1(2, 12), W2(2, 12), W3(2, 12), W4(2), W5(2)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4), L8(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
@@ -32,11 +32,7 @@
 154 LET P$(I) = P$(I) + P$(I)
 155 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 156 NEXT I
-157 REM the chunks the ground is made of (8000): those that can follow a right
-158 LET E7$ = "AAADEFGHI"
-159 LET E5$ = "BBCJK"
 160 LET C$ = "ADW SUJIK"
-161 REM edge at row 7 (E7$) or row 5 (E5$), A the first chunk (8100)
 162 FOR I = 0 TO 63
 163 LET Y$(I) = "0000000000"
 164 NEXT I
@@ -88,12 +84,12 @@
 360 LET Q9 = 0
 361 LET Q7 = 100
 362 GOSUB 2990
-363 REM the ground from world column -128 on, three flat chunks first
-364 LET U4 = -4
-365 LET U6 = 7
-366 LET U7 = 3
-367 LET Q0 = 0
-368 LET Q1 = 0
+363 REM the ground from world column -128 on, flat at the ground's height for
+364 REM the first 20 blocks
+365 LET U4 = -4
+366 LET U6 = 7
+367 LET U7 = 20
+368 LET U9 = 0
 369 GOSUB 1800
 376 LET L = 0
 378 LET T5 = 0
@@ -327,20 +323,32 @@
 1801 REM world column S8 + X; block K is columns 32K to 32K + 31), each a column
 1802 REM of 10 cells: Y$(K mod 64) holds the last 64 round, a character a cell
 1803 REM from the top (row 0) down, 0 empty. Row R's top is world row 16(7 - R):
-1804 REM row 7 is the ground's top, 0 and 1 the highest. The blocks come out of
-1805 REM chunks laid end to end (8000): Q$() the chunk's rows, Q0 its columns, Q1
-1806 REM the next column to take. U4 the next block, made while less than 640 ahead
+1804 REM row 7 is the ground's top. A block is filled from its top row U6 (5, 6
+1805 REM or 7) to the bottom, or empty (a hole). U4 the next block, made while
+1806 REM less than 640 ahead. The ground comes in pieces 2 to 4 blocks wide, each
+1807 REM a row up, the same or a row down (a third each, kept to rows 5 to 7),
+1808 REM U7 blocks of the piece left. Pieces come in runs of 3 to 5 (U9 left) of
+1809 REM one kind U8: 1 islands, each after a hole one block wide; 2 a floor
 1810 IF 32 * U4 >= S8 + 640 THEN 1890
-1812 IF Q1 < Q0 THEN 1830
-1814 GOSUB 8000
-1830 LET Z$ = ""
-1832 FOR Z8 = 0 TO 9
-1834 LET Z$ = Z$ + MID$(Q$(Z8), Q1 + 1, 1)
-1836 NEXT Z8
-1838 LET Y$(U4 - INT(U4 / 64) * 64) = Z$
-1840 LET Q1 = Q1 + 1
-1842 LET U4 = U4 + 1
-1844 GOTO 1810
+1812 IF U7 > 0 THEN 1840
+1814 IF U9 > 0 THEN 1820
+1816 LET U8 = 1 + INT(RND * 2)
+1818 LET U9 = 3 + INT(RND * 3)
+1820 LET U9 = U9 - 1
+1822 LET U6 = U6 + INT(RND * 3) - 1
+1824 IF U6 >= 5 THEN 1828
+1826 LET U6 = 5
+1828 IF U6 <= 7 THEN 1832
+1830 LET U6 = 7
+1832 LET U7 = 2 + INT(RND * 3)
+1834 IF U8 = 2 THEN 1840
+1836 LET Z$ = "0000000000"
+1838 GOTO 1850
+1840 LET Z$ = LEFT$("0000000000", U6) + LEFT$("1111111111", 10 - U6)
+1842 LET U7 = U7 - 1
+1850 LET Y$(U4 - INT(U4 / 64) * 64) = Z$
+1852 LET U4 = U4 + 1
+1854 GOTO 1810
 1890 RETURN
 1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
 1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none
@@ -630,17 +638,17 @@
 4037 LET V$(J, 1) = B$
 4038 LET V$(J, 2) = B$
 4039 NEXT J
-4040 REM the ground, a row of cells B9 at a time (0 to 8; row R's 16 screen rows
-4041 REM start at 13 + 16R, row 7 the ground's top at 125): which of the 17
-4042 REM blocks on screen have a cell there (M9, block 0 starting at screen column
-4043 REM P6), then each third of the screen as pieces (6800), then its 16 rows
-4044 REM made of those pieces: P$ where the cells are, what was there before
-4045 REM elsewhere. A row under the mountains that is the same as the one above
-4046 REM is copied
+4040 REM the ground, a row of cells B9 at a time (5 to 8, the rows the ground
+4041 REM reaches; row R's 16 screen rows start at 13 + 16R, row 7 the ground's
+4042 REM top at 125): which of the 17 blocks on screen have a cell there (M9,
+4043 REM block 0 starting at screen column P6), then each third of the screen as
+4044 REM pieces (6800), then its 16 rows made of those pieces: P$ where the cells
+4045 REM are, what was there before elsewhere. A row under the mountains that is
+4046 REM the same as the one above is copied
 4048 LET S7 = INT(S8)
 4050 LET P2 = INT(S7 / 32)
 4052 LET P6 = 32 * P2 - S7
-4054 FOR B9 = 0 TO 8
+4054 FOR B9 = 5 TO 8
 4062 LET Z8 = 0
 4064 FOR Z6 = 0 TO 16
 4066 LET Z5 = P2 + Z6
@@ -1060,178 +1068,3 @@
 7074 LET Z$ = LEFT$(Z$, Z3) + LEFT$(I1$, Z4 - Z3 + 1) + MID$(Z$, Z4 + 2)
 7080 NEXT Z5
 7090 RETURN
-8000 REM ---- the next chunk of ground: three flat ones (A) first (U7 left),
-8001 REM then any whose left edge meets the last one's right edge U6 (row 7 or
-8002 REM 5), drawn from E7$ or E5$ (a letter a chunk; some come up more often)
-8004 LET Z = 1
-8006 IF U7 = 0 THEN 8012
-8008 LET U7 = U7 - 1
-8010 GOTO 8024
-8012 LET Z$ = E7$
-8014 IF U6 = 7 THEN 8018
-8016 LET Z$ = E5$
-8018 LET Z = ASC(MID$(Z$, 1 + INT(RND * LEN(Z$)), 1)) - 64
-8024 GOSUB 8040
-8026 READ Z1, U6, Q0
-8028 FOR Z8 = 0 TO 9
-8030 READ Q$(Z8)
-8032 NEXT Z8
-8034 LET Q1 = 0
-8036 RETURN
-8040 ON Z GOTO 8051, 8053, 8055, 8057, 8059, 8061, 8063, 8065, 8067, 8069, 8071
-8051 RESTORE 8100
-8052 RETURN
-8053 RESTORE 8120
-8054 RETURN
-8055 RESTORE 8140
-8056 RETURN
-8057 RESTORE 8160
-8058 RETURN
-8059 RESTORE 8180
-8060 RETURN
-8061 RESTORE 8200
-8062 RETURN
-8063 RESTORE 8220
-8064 RETURN
-8065 RESTORE 8240
-8066 RETURN
-8067 RESTORE 8260
-8068 RETURN
-8069 RESTORE 8280
-8070 RETURN
-8071 RESTORE 8300
-8072 RETURN
-8090 REM the chunks: the rows of their left and right edges' tops, their
-8091 REM columns, then rows 0 to 9 (2 a top cell, 1 under it, 0 empty)
-8092 REM A flat
-8100 DATA 7, 7, 12
-8101 DATA 000000000000
-8102 DATA 000000000000
-8103 DATA 000000000000
-8104 DATA 000000000000
-8105 DATA 000000000000
-8106 DATA 000000000000
-8107 DATA 000000000000
-8108 DATA 222222222222
-8109 DATA 111111111111
-8110 DATA 111111111111
-8112 REM B high flat
-8120 DATA 5, 5, 10
-8121 DATA 0000000000
-8122 DATA 0000000000
-8123 DATA 0000000000
-8124 DATA 0000000000
-8125 DATA 0000000000
-8126 DATA 2222222222
-8127 DATA 1111111111
-8128 DATA 1111111111
-8129 DATA 1111111111
-8130 DATA 1111111111
-8132 REM C steps down from high
-8140 DATA 5, 7, 10
-8141 DATA 0000000000
-8142 DATA 0000000000
-8143 DATA 0000000000
-8144 DATA 0000000000
-8145 DATA 0000000000
-8146 DATA 2200000000
-8147 DATA 1122200000
-8148 DATA 1111122222
-8149 DATA 1111111111
-8150 DATA 1111111111
-8152 REM D steps up to high
-8160 DATA 7, 5, 10
-8161 DATA 0000000000
-8162 DATA 0000000000
-8163 DATA 0000000000
-8164 DATA 0000000000
-8165 DATA 0000000000
-8166 DATA 0000000022
-8167 DATA 0000022211
-8168 DATA 2222211111
-8169 DATA 1111111111
-8170 DATA 1111111111
-8172 REM E a hole two wide
-8180 DATA 7, 7, 12
-8181 DATA 000000000000
-8182 DATA 000000000000
-8183 DATA 000000000000
-8184 DATA 000000000000
-8185 DATA 000000000000
-8186 DATA 000000000000
-8187 DATA 000000000000
-8188 DATA 222220022222
-8189 DATA 111110011111
-8190 DATA 111110011111
-8192 REM F a rock floating over a sunken floor
-8200 DATA 7, 7, 14
-8201 DATA 00000000000000
-8202 DATA 00000000000000
-8203 DATA 00000222220000
-8204 DATA 00002111112000
-8205 DATA 00001111111000
-8206 DATA 00000111110000
-8207 DATA 00000000000000
-8208 DATA 22200000000022
-8209 DATA 11122222222211
-8210 DATA 11111111111111
-8212 REM G a hill
-8220 DATA 7, 7, 12
-8221 DATA 000000000000
-8222 DATA 000000000000
-8223 DATA 000000000000
-8224 DATA 000000000000
-8225 DATA 000000000000
-8226 DATA 000022220000
-8227 DATA 000211112000
-8228 DATA 222111111222
-8229 DATA 111111111111
-8230 DATA 111111111111
-8232 REM H a roof overhead
-8240 DATA 7, 7, 12
-8241 DATA 022222222220
-8242 DATA 011111111110
-8243 DATA 001111111100
-8244 DATA 000000000000
-8245 DATA 000000000000
-8246 DATA 000000000000
-8247 DATA 000000000000
-8248 DATA 222222222222
-8249 DATA 111111111111
-8250 DATA 111111111111
-8252 REM I stairs up over holes
-8260 DATA 7, 5, 12
-8261 DATA 000000000000
-8262 DATA 000000000000
-8263 DATA 000000000000
-8264 DATA 000000000000
-8265 DATA 000000000000
-8266 DATA 000000000222
-8267 DATA 000022220111
-8268 DATA 222011110011
-8269 DATA 111001100000
-8270 DATA 110000000000
-8272 REM J stairs down over holes
-8280 DATA 5, 7, 12
-8281 DATA 000000000000
-8282 DATA 000000000000
-8283 DATA 000000000000
-8284 DATA 000000000000
-8285 DATA 000000000000
-8286 DATA 222000000000
-8287 DATA 111022220000
-8288 DATA 110011110222
-8289 DATA 000001100111
-8290 DATA 000000000011
-8292 REM K a hole two wide up high
-8300 DATA 5, 5, 10
-8301 DATA 0000000000
-8302 DATA 0000000000
-8303 DATA 0000000000
-8304 DATA 0000000000
-8305 DATA 0000000000
-8306 DATA 2222002222
-8307 DATA 1111001111
-8308 DATA 1111001111
-8309 DATA 1111001111
-8310 DATA 1111001111
