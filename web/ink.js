@@ -1,5 +1,5 @@
 /*
- * Inks for the text screen (web/index.html, web/tengu.html): for each cell an
+ * Inks for the text screen (web/index.html): for each cell an
  * ink from its colour (GW-BASIC's COLOR 0-15, carried in each frame) and its
  * character, on the paper.
  *
