@@ -722,7 +722,7 @@
 4416 LET F9 = INT((12 - O8) / 3) + 1
 4417 GOTO 4430
 4420 LET A9 = 4
-4422 LET F9 = INT(E / 2) - INT(E / 8) * 4 + 1
+4422 LET F9 = INT((E - 1) / 4) - INT((E - 1) / 16) * 4 + 1
 4423 GOTO 4430
 4424 LET A9 = 5
 4426 LET F9 = INT(N8 / 3) + 1
@@ -738,7 +738,7 @@
 4474 LET C = INT(O1 + .5) - 5
 4476 LET Z$ = MID$("*  .  *  .  *  .  ", 1 + INT(S9 / 3) - INT(S9 / 9) * 3, 11)
 4478 GOSUB 6000
-4500 REM the hero: s_run while running (a frame every 2 ticks), s_run 3 in the
+4500 REM the hero: s_run while running (a frame every 4 ticks), s_run 3 in the
 4502 REM air, s_stand otherwise (striking, charging, hit: no pictures yet);
 4503 REM blinking while it is safe after a hit
 4504 IF H - INT(H / 2) * 2 = 1 THEN 4586
@@ -752,7 +752,7 @@
 4519 GOTO 4570
 4520 IF R = 0 THEN 4570
 4522 LET A9 = 2
-4524 LET F9 = INT((R - 1) / 2) - INT((R - 1) / 12) * 6 + 1
+4524 LET F9 = INT((R - 1) / 4) - INT((R - 1) / 24) * 6 + 1
 4570 IF F1 > 0 THEN 4580
 4572 LET A9 = A9 + 7
 4580 LET Z6 = X
