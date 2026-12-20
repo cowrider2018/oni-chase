@@ -126,7 +126,9 @@
 344 LET O1 = O5
 345 LET N5 = 0
 346 LET O2 = 0
+347 LET V3 = 0
 348 LET O3 = 1
+349 LET V1 = 0
 350 LET O6 = 0
 352 LET O8 = 0
 353 LET O9 = 36
@@ -528,6 +530,7 @@
 2006 REM until the hero reaches it
 2007 LET E = E + 1
 2008 IF N7 > 0 THEN 2080
+2009 LET V3 = V3 - SGN(V3)
 2010 IF K1 > 0 THEN 2300
 2011 LET R9 = O5
 2012 LET R0 = 4
@@ -646,12 +649,9 @@
 2189 LET O2 = D9 * INT(Z6 / D9) - 15
 2190 LET R1 = 0
 2191 RETURN
-2192 REM fallen below the world: its cloud lifts it 80 rows
+2192 REM fallen out of the world: back from the sky (2730)
 2193 IF O2 >= -40 THEN 2198
-2194 IF R1 > 0 THEN 2198
-2195 LET R1 = 8
-2196 LET R7 = 0
-2197 LET N0 = 0
+2194 GOSUB 2730
 2198 RETURN
 2200 REM ---- on the blocks, heading R4: a block ahead (within 8 columns of
 2201 REM the box) between its feet and head: a jump, over it or onto it.
@@ -778,22 +778,23 @@
 2354 LET K5 = 0
 2356 LET O3 = 1
 2358 RETURN
-2360 LET R9 = O5 + 40
-2361 LET R0 = 6
+2360 LET R9 = O1 + V2 * V1
+2361 LET R0 = 99
 2362 LET Q9 = 0
 2363 LET N0 = 0
 2364 IF K2 > 1 THEN 2367
 2365 LET R1 = 3
 2366 LET R2 = 0
 2367 GOSUB 2100
-2368 IF K2 < 10 THEN 2398
-2369 LET K1 = 4
-2370 LET K2 = 0
-2371 LET K5 = 1
-2372 LET O3 = 1
-2374 IF N6 > 0 THEN 2398
-2376 LET K1 = 0
-2378 LET N7 = 1
+2368 IF K1 <> 3 THEN 2398
+2369 LET V1 = V1 - .3
+2370 IF V1 > 0 THEN 2398
+2371 LET V1 = 0
+2372 IF R2 = 0 THEN 2398
+2373 LET K1 = 4
+2374 LET K2 = 0
+2375 LET K5 = 1
+2376 LET O3 = 1
 2379 RETURN
 2380 LET R9 = O5
 2381 LET R0 = 6
@@ -806,11 +807,11 @@
 2390 IF K5 = 0 THEN 2398
 2392 LET O6 = 12
 2398 RETURN
-2400 REM ---- a blow lands on the oni: the dash (A 3) takes a life, a strike
-2401 REM while it swings only breaks the blow; either way the throw or swing is
-2402 REM broken and it is knocked back (K1 3); the cut drawn
-2403 IF A <> 3 THEN 2405
-2404 LET N6 = N6 - 1
+2400 REM ---- a blow lands on the oni (the dash, or a strike while it swings),
+2401 REM unless it is blinking back from the sky: the throw or swing is broken
+2402 REM and it is knocked back (K1 3, 2800); the cut drawn
+2403 IF V3 > 0 THEN 2424
+2404 GOSUB 2800
 2405 LET K1 = 3
 2406 LET K2 = 0
 2408 LET O3 = -1
@@ -963,7 +964,68 @@
 2716 IF K1 <> 2 THEN 2790
 2718 IF ABS(O1 - X) > 64 THEN 2790
 2720 LET Q8 = 1
+2730 REM ---- the oni fell out of the world: knocked off (K1 3) it loses a life
+2731 REM (the last: beaten, N7 1, it stands still where it comes down). It
+2732 REM drops back from the top of the screen over the cell column nearest
+2733 REM its place with a top (8 cells either way, Q0), blinking 48 ticks (V3)
+2734 IF K1 <> 3 THEN 2738
+2735 LET N6 = N6 - 1
+2736 IF N6 > 0 THEN 2738
+2737 LET N7 = 1
+2738 LET K1 = 0
+2739 LET K5 = 0
+2740 LET Z2 = INT((S8 + O5) / 16)
+2741 LET Q0 = 16 * Z2 + 8
+2742 FOR K0 = 0 TO 16
+2743 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
+2744 LET Z3 = 999
+2745 GOSUB 1950
+2746 IF Z = -999 THEN 2749
+2747 LET Q0 = Z4
+2748 LET K0 = 16
+2749 NEXT K0
+2750 LET O1 = Q0 - S8
+2751 LET O2 = 96
+2752 LET R1 = 0
+2753 LET R2 = 0
+2754 LET R5 = 0
+2755 LET R7 = 0
+2756 LET N0 = 1
+2757 LET V3 = 48
+2758 LET O3 = 1
+2759 LET O6 = 0
+2760 LET O8 = 0
+2761 RETURN
 2790 RETURN
+2800 REM ---- the knock: V2 the way (away from the hero), V1 the least speed
+2801 REM that carries the whole box over the nearest cliff that way (2 cell
+2802 REM columns side by side with no top 12 rows up from its feet or lower,
+2803 REM 20 cells on at most). It slows .3 a tick, so a speed V goes about
+2804 REM V * V / .6 + V / 2. No cliff: 4, and it runs back after
+2805 LET V2 = 1
+2806 IF O1 >= X THEN 2808
+2807 LET V2 = -1
+2808 LET V1 = 4
+2809 LET Z2 = INT((S8 + O1) / 16)
+2810 LET Z9 = 0
+2811 FOR K0 = 0 TO 20
+2812 LET Z4 = 16 * (Z2 + K0 * V2) + 8
+2813 LET Z3 = O2 + 12
+2814 GOSUB 1950
+2815 IF Z = -999 THEN 2818
+2816 LET Z9 = 0
+2817 GOTO 2827
+2818 LET Z9 = Z9 + 1
+2819 IF Z9 < 2 THEN 2827
+2820 REM Z the way to go: to 13 past the near edge of the first empty column
+2821 LET Z = 16 * (Z2 + (K0 - 1) * V2) + 8 - 8 * V2
+2822 LET Z = (Z + 13 * V2 - S8 - O1) * V2
+2823 IF Z >= 1 THEN 2825
+2824 LET Z = 1
+2825 LET V1 = (SQR(.09 + 2.4 * Z) - .3) / 2 + .1
+2826 LET K0 = 20
+2827 NEXT K0
+2828 RETURN
 2850 REM ---- bouncing rock I meets the hero: landed on from above (the hero's
 2851 REM feet, E2 before it moved, were not below the rock's top, E1 + 8
 2852 REM before it moved, and they overlap by 5 columns or more) it is stood
@@ -1284,6 +1346,7 @@
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
 4402 REM swinging (drawn facing left, never mirrored), m_stand otherwise; blinking when stunned or knocked back,
 4403 REM seeing stars when stunned or beaten. K4 lifts it in a leap
+4404 IF V3 - INT(V3 / 4) * 4 >= 2 THEN 4470
 4405 IF O6 = 0 THEN 4408
 4406 IF O6 - INT(O6 / 4) * 4 < 1 THEN 4470
 4407 GOTO 4410
