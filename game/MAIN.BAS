@@ -672,7 +672,7 @@
 2216 LET Z3 = O2
 2217 GOSUB 1950
 2218 IF Z >= O2 - .5 THEN 2239
-2219 IF Z > -999 THEN 2239
+2219 IF Z > -999 THEN 2489
 2220 LET Z2 = INT(Z4 / 16)
 2221 FOR K0 = 1 TO 7
 2222 LET Z4 = 16 * (Z2 + K0 * R4) + 8
@@ -708,8 +708,10 @@
 2254 IF Z = 0 THEN 2256
 2255 LET O1 = 16 * INT(Z4 / 16) + 16 - S8 + 12.01
 2256 RETURN
-2260 REM ---- in the air: on a wall it heads into (or any, climbing), once no
-2261 REM longer rising fast, it kicks off it (2440). Climbing, it heads K3
+2260 REM ---- in the air: a jump meant to come down over Q0 heads there (2457);
+2261 REM on a wall it heads into (any, climbing), once slow, it kicks off (2440)
+2262 IF R7 + 1 - N0 <> 0 THEN 2264
+2263 GOSUB 2457
 2264 IF R3 = 0 THEN 2276
 2265 IF R7 = 1 THEN 2267
 2266 IF R3 <> R4 THEN 2276
@@ -755,10 +757,8 @@
 2320 LET R9 = X + 44
 2321 LET R0 = 7
 2322 IF K2 > 1 THEN 2327
-2323 LET N0 = 0
-2324 IF R2 = 0 THEN 2327
-2325 LET R1 = 4
-2326 LET R2 = 0
+2323 GOSUB 2464
+2324 IF K1 = 0 THEN 2333
 2327 GOSUB 2100
 2328 IF K2 >= 36 THEN 2331
 2329 IF R2 = 0 THEN 2398
@@ -839,6 +839,41 @@
 2454 LET K0 = 5
 2455 NEXT K0
 2456 RETURN
+2457 REM ---- heading for Q0, where it means to come down, R0 a tick at most
+2458 LET Z = Q0 - S8 - O1
+2459 LET R4 = SGN(Z)
+2460 LET Z9 = Z
+2461 IF ABS(Z) <= R0 THEN 2463
+2462 LET Z9 = R4 * R0
+2463 RETURN
+2464 REM ---- the leap's landing: the cell column nearest the one 44 columns
+2465 REM ahead of the hero, 6 cells either way, with a top 20 rows up at most;
+2466 REM Q0 its middle, and the leap (4 up). None: a rock instead
+2467 LET N0 = 0
+2468 LET Z2 = INT((S8 + X + 44) / 16)
+2469 FOR K0 = 0 TO 12
+2470 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
+2471 LET Z3 = O2 + 20
+2472 GOSUB 1950
+2473 IF Z = -999 THEN 2477
+2474 LET Q0 = Z4
+2475 LET N0 = 1
+2476 LET K0 = 12
+2477 NEXT K0
+2478 IF N0 = 1 THEN 2483
+2479 LET K1 = 0
+2480 LET O8 = 12
+2481 LET O3 = 1
+2482 RETURN
+2483 IF R2 = 0 THEN 2486
+2484 LET R1 = 4
+2485 LET R2 = 0
+2486 RETURN
+2487 REM a drop: walked off, to come down over the near end of the column
+2488 REM past the edge (Q0)
+2489 LET Q0 = 16 * INT(Z4 / 16) + 8 + 6 * R4
+2490 LET N0 = 1
+2491 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
 2501 REM rows). L5 0 none, 1 bouncing, 2 kicked away. L1 the middle of its
 2502 REM bottom (on screen), L2 the row under it (its top is 8 above), L3 and
