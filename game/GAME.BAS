@@ -46,9 +46,18 @@
 171 LET F7 = .4
 172 LET F8 = .56
 173 LET J9 = 5.5
-176 GOSUB 7000
-177 LET W = 1
-180 GOSUB 300
+174 REM coparkour's moves in ticks: full speed in about 2.4 ticks on the blocks
+175 REM (H1) and 4 in the air (H2), stopped in 2 (H3); sliding down a wall at
+176 REM most H4 a tick; a kick off a wall H5 away and H6 up
+177 LET H1 = 1.33
+178 LET H2 = .8
+179 LET H3 = 1.6
+180 LET H4 = 1.2
+181 LET H5 = 3.6
+182 LET H6 = 4.6
+185 GOSUB 7000
+186 LET W = 1
+188 GOSUB 300
 190 GOTO 400
 191 REM the block, a row of 16 pixels each
 192 DATA cccccccccccccccc,cggggggggggggggc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeedeeeeeeeeedc,cgeeeeeeeeeeeedc,cgeeeeeeeeeeeedc
@@ -58,8 +67,13 @@
 310 LET X = 100
 312 LET Y = 0
 316 LET V = 0
+317 LET U2 = 0
 318 LET G = 1
+319 LET U3 = 0
+320 LET U5 = 0
+321 LET Q1 = 0
 322 LET F1 = 1
+323 LET Q2 = 0
 324 LET A = 0
 326 LET A1 = 0
 328 LET H = 0
@@ -140,10 +154,13 @@
 600 GOSUB 4000
 610 GOTO 400
 1000 REM ---- the hero: X the middle of the feet (on screen), Y the row it
-1002 REM stands on (up is +), V its speed up; G 0 in the air, 1 on the ground.
-1003 REM Its box is 24 columns (12 either side) by world rows Y to Y + 14
-1004 IF H = 0 THEN 1010
-1006 LET H = H - 1
+1001 REM stands on (up is +), U2 and V its speed across and up; G 0 in the air,
+1002 REM 1 on the blocks. Its box is 24 columns (12 either side) by world rows Y
+1003 REM to Y + 14. It moves as in coparkour: it speeds up and slows down, a jump
+1004 REM pressed is kept 3 ticks, one is allowed 2 ticks after leaving an edge,
+1005 REM it slides slowly down a wall it holds toward, and kicks off it
+1006 IF H = 0 THEN 1010
+1008 LET H = H - 1
 1010 REM the action: A 1 strike, 2 hurt; A1 counts its ticks
 1012 IF A = 0 THEN 1100
 1014 LET A1 = A1 + 1
@@ -155,72 +172,120 @@
 1028 LET A = 0
 1030 GOTO 1100
 1040 REM hurt: no control for 10 ticks
-1042 IF A1 < 10 THEN 1200
+1042 IF A1 < 10 THEN 1130
 1044 LET A = 0
-1100 REM ---- W or space jumps, U strikes; each on the press only
-1110 IF K(3) = 0 THEN 1130
-1112 IF M(3) = 1 THEN 1130
-1114 IF G = 0 THEN 1130
-1116 LET V = J8
-1118 LET G = 0
-1130 IF K(6) = 0 THEN 1200
-1132 IF M(6) = 1 THEN 1200
-1134 IF A > 0 THEN 1200
-1136 LET A = 1
-1138 LET A1 = 0
-1140 LET A2 = L
-1200 REM ---- move: A and D run left and right (P9 a tick), not while hurt. The
-1201 REM box (12 columns either side of X) is kept out of the blocks (1360) and
-1202 REM on the screen (12 at least); past column 100 the camera follows (1380).
-1203 REM Then stand on the highest block top under the box at or below the feet
-1204 LET Z = 0
-1205 IF A = 2 THEN 1212
-1206 IF K(1) = 0 THEN 1208
-1207 LET Z = Z - 1
-1208 IF K(2) = 0 THEN 1212
-1209 LET Z = Z + 1
-1212 LET U1 = Z
-1213 LET X = X + Z * P9
-1214 IF Z = 0 THEN 1218
-1216 LET F1 = Z
-1218 IF X >= 12 THEN 1222
-1220 LET X = 12
-1222 GOSUB 1360
-1224 IF X <= 100 THEN 1230
-1226 LET Z = X - 100
-1228 GOSUB 1380
-1230 LET Z4 = S8 + X - 12
-1231 LET Z3 = Y
-1232 GOSUB 1950
-1233 LET P1 = Z
-1234 LET Q6 = Z
-1235 LET Z4 = S8 + X + 12
-1236 LET Z3 = Y
-1237 GOSUB 1950
-1238 IF Z <= P1 THEN 1240
-1239 LET P1 = Z
-1240 IF G = 0 THEN 1300
-1242 IF P1 >= Y - .5 THEN 1250
-1244 LET G = 0
-1246 LET V = 0
-1248 GOTO 1300
-1250 REM standing: the run counts on while moving; a spot with blocks under
-1251 REM both sides of the box is kept to come back to (Q7, Q5)
-1252 LET R = R + 1
-1254 IF U1 <> 0 THEN 1258
-1256 LET R = 0
-1258 IF Q6 <> Z THEN 1490
-1260 LET Q7 = S8 + X
-1262 LET Q5 = Y
-1264 GOTO 1490
-1300 LET V = V - F7
-1302 IF V >= -6 THEN 1306
-1304 LET V = -6
-1306 LET Z2 = Y
-1308 LET Y = Y + V
-1310 IF V > 0 THEN 1330
-1316 IF Z2 < P1 THEN 1342
-1318 IF Y > P1 THEN 1342
+1100 REM ---- W or space (the press) is kept for 3 ticks (Q1); U strikes
+1110 IF K(3) = 0 THEN 1116
+1112 IF M(3) = 1 THEN 1116
+1114 LET Q1 = 3
+1116 IF K(6) = 0 THEN 1130
+1118 IF M(6) = 1 THEN 1130
+1120 IF A > 0 THEN 1130
+1122 LET A = 1
+1124 LET A1 = 0
+1126 LET A2 = L
+1130 REM ---- A and D (U1 the way held, F1 the way faced): speed up to P9 a
+1131 REM tick, by H1 on the blocks or H2 in the air; on the blocks with neither,
+1132 REM slow down by H3. Not while hurt, nor for Q2 ticks after a kick off a wall
+1134 LET Z = 0
+1136 IF A = 2 THEN 1146
+1138 IF K(1) = 0 THEN 1142
+1140 LET Z = Z - 1
+1142 IF K(2) = 0 THEN 1146
+1144 LET Z = Z + 1
+1146 LET U1 = Z
+1148 IF Z = 0 THEN 1152
+1150 LET F1 = Z
+1152 IF Q2 = 0 THEN 1158
+1154 LET Q2 = Q2 - 1
+1156 GOTO 1200
+1158 IF Z = 0 THEN 1180
+1160 LET Z1 = H2
+1162 IF G = 0 THEN 1166
+1164 LET Z1 = H1
+1166 LET U2 = U2 + Z * Z1
+1168 IF ABS(U2) <= P9 THEN 1200
+1170 LET U2 = P9 * SGN(U2)
+1172 GOTO 1200
+1180 IF G = 0 THEN 1200
+1182 IF ABS(U2) > H3 THEN 1188
+1184 LET U2 = 0
+1186 GOTO 1200
+1188 LET U2 = U2 - H3 * SGN(U2)
+1200 REM ---- the jump kept in Q1: on the blocks, or within U5 ticks of leaving
+1201 REM them, a jump (J8 up); else beside a wall (U3 the side it is on) a kick
+1202 REM off it: H6 up, H5 away, facing away, the keys left alone for 3 ticks
+1204 IF U5 = 0 THEN 1208
+1206 LET U5 = U5 - 1
+1208 IF Q1 = 0 THEN 1240
+1210 LET Q1 = Q1 - 1
+1212 IF G > 0 THEN 1218
+1214 IF U5 > 0 THEN 1218
+1216 GOTO 1228
+1218 LET V = J8
+1220 LET G = 0
+1222 LET Q1 = 0
+1224 LET U5 = 0
+1226 GOTO 1240
+1228 IF U3 = 0 THEN 1240
+1230 LET V = H6
+1232 LET U2 = -U3 * H5
+1234 LET F1 = -U3
+1236 LET Q2 = 3
+1238 LET Q1 = 0
+1240 REM ---- move across: the box is kept out of the blocks (1360) and on the
+1241 REM screen (12 at least); past column 100 the camera follows (1380). Then
+1242 REM U3 says which side a wall is on (1460)
+1244 LET X = X + U2
+1246 IF X >= 12 THEN 1252
+1248 LET X = 12
+1250 LET U2 = 0
+1252 GOSUB 1360
+1254 IF X <= 100 THEN 1260
+1256 LET Z = X - 100
+1258 GOSUB 1380
+1260 GOSUB 1460
+1262 REM ---- stand on the highest block top under the box at or below the feet
+1264 LET Z4 = S8 + X - 12
+1266 LET Z3 = Y
+1268 GOSUB 1950
+1270 LET P1 = Z
+1272 LET Q6 = Z
+1274 LET Z4 = S8 + X + 12
+1276 LET Z3 = Y
+1278 GOSUB 1950
+1280 IF Z <= P1 THEN 1282
+1281 LET P1 = Z
+1282 IF G = 0 THEN 1300
+1284 IF P1 >= Y - .5 THEN 1290
+1286 REM off an edge: falling, a jump still allowed for 2 ticks
+1287 LET G = 0
+1288 LET V = 0
+1289 LET U5 = 2
+1290 IF G = 0 THEN 1300
+1291 REM standing: the run counts on while moving; a spot with blocks under
+1292 REM both sides of the box is kept to come back to (Q7, Q5)
+1293 LET R = R + 1
+1294 IF ABS(U2) > .5 THEN 1296
+1295 LET R = 0
+1296 IF Q6 <> Z THEN 1490
+1297 LET Q7 = S8 + X
+1298 LET Q5 = Y
+1299 GOTO 1490
+1300 REM ---- in the air: falling at most 6 a tick, or H4 sliding down a wall
+1301 REM held toward
+1302 LET V = V - F7
+1304 IF U3 = 0 THEN 1310
+1305 IF U1 <> U3 THEN 1310
+1306 IF V >= -H4 THEN 1310
+1308 LET V = -H4
+1310 IF V >= -6 THEN 1314
+1312 LET V = -6
+1314 LET Z2 = Y
+1316 LET Y = Y + V
+1318 IF V > 0 THEN 1330
+1320 IF Z2 < P1 THEN 1342
+1322 IF Y > P1 THEN 1342
 1324 LET Y = P1
 1326 LET V = 0
 1328 LET G = 1
@@ -240,18 +305,20 @@
 1342 IF Y < -40 THEN 1400
 1344 GOTO 1490
 1360 REM ---- the hero's box against the blocks: a block beside it between the
-1361 REM rows of its feet and head pushes it back out
+1361 REM rows of its feet and head pushes it back out and stops it
 1362 LET Z6 = Y + 1
 1363 LET Z7 = Y + 14
 1364 LET Z4 = S8 + X + 12
 1365 GOSUB 1970
 1366 IF Z = 0 THEN 1370
-1367 LET X = 32 * INT(Z4 / 32) - S8 - 13
-1368 RETURN
+1367 LET X = 32 * INT(Z4 / 32) - S8 - 12.01
+1368 LET U2 = 0
+1369 RETURN
 1370 LET Z4 = S8 + X - 12
 1371 GOSUB 1970
 1372 IF Z = 0 THEN 1376
-1374 LET X = 32 * INT(Z4 / 32) + 32 - S8 + 13
+1374 LET X = 32 * INT(Z4 / 32) + 32 - S8 + 12.01
+1375 LET U2 = 0
 1376 RETURN
 1380 REM ---- the camera moves Z columns on: everything on screen Z back
 1382 LET S8 = S8 + Z
@@ -277,8 +344,24 @@
 1412 LET X = Z4 - S8
 1413 LET Y = Z
 1414 LET V = 0
+1415 LET U2 = 0
 1416 LET G = 1
 1418 LET H = 36
+1419 RETURN
+1460 REM ---- U3: 1 if a block is within 3 columns right of the box (between
+1461 REM the rows 2 above its feet and 1 below its head), -1 if left, else 0
+1462 LET U3 = 0
+1464 LET Z6 = Y + 2
+1466 LET Z7 = Y + 13
+1468 LET Z4 = S8 + X + 15
+1470 GOSUB 1970
+1472 IF Z = 0 THEN 1478
+1474 LET U3 = 1
+1476 RETURN
+1478 LET Z4 = S8 + X - 15
+1480 GOSUB 1970
+1482 IF Z = 0 THEN 1490
+1484 LET U3 = -1
 1490 RETURN
 1600 REM ---- the blow: on the oni if it is swinging within reach, else it
 1601 REM knocks the rock locked when U was pressed along the line (1650)
@@ -682,7 +765,9 @@
 2964 LET A1 = 0
 2966 LET H = 36
 2968 LET X = X - 24
+2969 LET U2 = 0
 2970 LET V = 3
+2971 LET Q2 = 0
 2972 LET G = 0
 2980 RETURN
 2990 REM ---- no rocks
