@@ -6,7 +6,7 @@
 50 CLS
 60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
-70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4), L8(4)
+70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
@@ -205,10 +205,10 @@
 1006 IF H = 0 THEN 1009
 1008 LET H = H - 1
 1009 LET E2 = Y
-1010 REM the action: A 1 strike, 2 hurt, 3 the dash (1500); A1 counts its ticks
+1010 REM the action: A 1 strike, 2 hurt; A1 counts its ticks
 1012 IF A = 0 THEN 1100
 1014 LET A1 = A1 + 1
-1016 ON A GOTO 1020, 1040, 1500
+1016 ON A GOTO 1020, 1040
 1020 REM strike: the blow lands on tick 2, the swing ends after tick 6
 1022 IF A1 <> 2 THEN 1026
 1024 GOSUB 1600
@@ -218,15 +218,13 @@
 1040 REM hurt: no control for 10 ticks
 1042 IF A1 < 10 THEN 1130
 1044 LET A = 0
-1100 REM ---- W or space (the press) is kept for 3 ticks (Q1); U strikes, or on
-1101 REM a rock with the oni still standing kicks off it (1700)
+1100 REM ---- W or space (the press) is kept for 3 ticks (Q1); U strikes
 1110 IF K(3) = 0 THEN 1116
 1112 IF M(3) = 1 THEN 1116
 1114 LET Q1 = 3
 1116 IF K(6) = 0 THEN 1130
 1118 IF M(6) = 1 THEN 1130
 1120 IF A > 0 THEN 1130
-1121 IF Q8 = 2 THEN 1700
 1122 LET A = 1
 1124 LET A1 = 0
 1130 REM ---- A and D (U1 the way held, F1 the way faced): the hero moves P9 a
@@ -372,7 +370,6 @@
 1390 LET T3 = T3 - Z
 1392 FOR I = 1 TO 4
 1394 LET L1(I) = L1(I) - Z
-1396 LET L7(I) = L7(I) - Z
 1398 NEXT I
 1399 RETURN
 1400 REM ---- fallen out of the world: back where it last stood on both feet
@@ -410,47 +407,9 @@
 1482 IF Z = 0 THEN 1490
 1484 LET U3 = -1
 1490 RETURN
-1500 REM ---- the dash (A 3), kicked off a rock: D3 1 flying at the oni's middle
-1501 REM 16 columns a tick (40 ticks at most); reached, the blow lands (2400)
-1502 REM unless it is already knocked back, and D3 2 flies back in 16 ticks along
-1503 REM an arc 10 rows high from (E3, E4) to the spot to land on, D4 (a world
-1504 REM column) and D5 (1560). E5 counts those ticks. The camera stays still
-1506 IF D3 = 2 THEN 1540
-1508 LET Z1 = O1 - X
-1510 LET Z2 = (O2 + 8 - Y - 7.5) * 2.4
-1512 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
-1514 IF Z3 <= 16 THEN 1526
-1516 IF A1 > 40 THEN 1530
-1518 LET X = X + 16 * Z1 / Z3
-1520 LET Y = Y + 16 * Z2 / Z3 / 2.4
-1522 LET F1 = SGN(Z1)
-1524 RETURN
-1526 IF K1 = 3 THEN 1530
-1528 GOSUB 2400
-1530 GOSUB 1560
-1532 LET D3 = 2
-1534 LET E3 = X
-1536 LET E4 = Y
-1538 LET E5 = 0
-1539 RETURN
-1540 LET E5 = E5 + 1
-1542 LET Z = E5 / 16
-1544 LET X = E3 + (D4 - S8 - E3) * Z
-1546 LET Y = E4 + (D5 - E4) * Z + 40 * Z * (1 - Z)
-1548 IF E5 < 16 THEN 1558
-1550 LET X = D4 - S8
-1551 LET Y = D5
-1552 LET G = 1
-1553 LET V = 0
-1554 LET U2 = 0
-1555 LET R = 0
-1556 LET A = 0
-1557 LET F1 = 1
-1558 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
-1561 REM (where the dash set out) with a top to land on, on the screen: its
-1562 REM highest cell, D5 its top. Columns out from D1's, ahead first; else the
-1563 REM spot it last stood on
+1561 REM with a top to land on, on the screen: its highest cell, D5 its top.
+1562 REM Columns out from D1's, ahead first; else the spot it last stood on
 1564 LET E6 = 0
 1566 LET E7 = INT((E6 + 1) / 2)
 1568 IF E6 - INT(E6 / 2) * 2 = 0 THEN 1572
@@ -473,21 +432,6 @@
 1604 IF K1 <> 2 THEN 1690
 1606 GOSUB 2400
 1690 RETURN
-1700 REM ---- U on a rock: kick off it at the oni (the dash), the rock sent
-1701 REM flying back and down; D1 is where it set out from
-1702 LET A = 3
-1704 LET A1 = 0
-1706 LET D3 = 1
-1708 LET D1 = S8 + X
-1710 LET L5(Q4) = 2
-1712 LET L3(Q4) = -8
-1714 LET L4(Q4) = -2
-1716 LET L7(Q4) = L1(Q4)
-1718 LET L8(Q4) = L2(Q4)
-1720 LET G = 0
-1722 LET V = 0
-1724 LET U2 = 0
-1726 RETURN
 1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
 1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
 1952 REM Cell row R (0 to 19) has its top at world row 8(14 - R)
@@ -563,7 +507,6 @@
 2082 LET R9 = O1
 2083 LET Q9 = 0
 2084 GOSUB 2100
-2085 IF A = 3 THEN 2098
 2086 IF ABS(O1 - X) > 40 THEN 2098
 2088 LET W = 2
 2090 LET Y9 = 36
@@ -807,9 +750,9 @@
 2390 IF K5 = 0 THEN 2398
 2392 LET O6 = 12
 2398 RETURN
-2400 REM ---- a blow lands on the oni (the dash, or a strike while it swings),
-2401 REM unless it is blinking back from the sky: the throw or swing is broken
-2402 REM and it is knocked back (K1 3, 2800); the cut drawn
+2400 REM ---- a blow lands on the oni (a strike while it swings), unless it is
+2401 REM blinking back from the sky: the swing is broken and it is knocked
+2402 REM back (K1 3, 2800); the cut drawn
 2403 IF V3 > 0 THEN 2424
 2404 GOSUB 2800
 2405 LET K1 = 3
@@ -876,13 +819,13 @@
 2490 LET N0 = 1
 2491 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
-2501 REM rows). L5 0 none, 1 bouncing, 2 kicked away. L1 the middle of its
-2502 REM bottom (on screen), L2 the row under it (its top is 8 above), L3 and
-2503 REM L4 its speed; it bounces 24 rows high off the top of a block under its
-2504 REM left end, middle or right end, and is lost against a block's side. The
+2501 REM rows). L5 0 none, 1 bouncing. L1 the middle of its bottom (on
+2502 REM screen), L2 the row under it (its top is 8 above), L3 and L4 its
+2503 REM speed; it bounces 24 rows high off the top of a block under its left
+2504 REM end, middle or right end, and is lost against a block's side. The
 2505 REM rock the hero stands on (Q4) carries it
 2506 FOR I = 1 TO 4
-2507 ON L5(I) + 1 GOTO 2590, 2510, 2560
+2507 IF L5(I) = 0 THEN 2590
 2510 LET L4(I) = L4(I) - F8
 2511 IF L4(I) >= -6 THEN 2513
 2512 LET L4(I) = -6
@@ -924,14 +867,6 @@
 2556 LET X = 12
 2557 GOSUB 1360
 2558 GOTO 2590
-2560 REM kicked away: straight on through everything until it leaves
-2562 LET L1(I) = L1(I) + L3(I)
-2564 LET L2(I) = L2(I) + L4(I)
-2575 IF L1(I) < -40 THEN 2579
-2576 IF L1(I) > 520 THEN 2579
-2577 IF ABS(L2(I) - 30) > 130 THEN 2579
-2578 GOTO 2590
-2579 LET L5(I) = 0
 2590 NEXT I
 2592 RETURN
 2600 REM ---- a rock leaves the oni's hands above its head, back at the hero:
@@ -951,16 +886,12 @@
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
 2640 RETURN
-2700 REM ---- the cut fades; then the lock (Q8): 2 on the oni while the hero
-2701 REM stands on a rock (U kicks off it at the oni), 1 on the oni while it
-2702 REM swings within 64 columns (U breaks the blow), else 0
+2700 REM ---- the cut fades; then the lock (Q8): 1 on the oni while it swings
+2701 REM within 64 columns (U breaks the blow), else 0
 2704 IF T5 = 0 THEN 2708
 2706 LET T5 = T5 - 1
 2708 LET Q8 = 0
 2710 IF N7 > 0 THEN 2790
-2712 IF G <> 2 THEN 2716
-2714 LET Q8 = 2
-2715 RETURN
 2716 IF K1 <> 2 THEN 2790
 2718 IF ABS(O1 - X) > 64 THEN 2790
 2720 LET Q8 = 1
@@ -1029,15 +960,17 @@
 2828 LET K0 = 40
 2829 NEXT K0
 2830 RETURN
-2850 REM ---- bouncing rock I meets the hero: landed on from above (the hero's
-2851 REM feet, E2 before it moved, were not below the rock's top, E1 + 8
-2852 REM before it moved, and they overlap by 5 columns or more) it is stood
-2853 REM on; anything else is a hit, unless the hero is safe or dashing
-2854 IF L5(I) <> 1 THEN 2898
+2850 REM ---- bouncing rock I meets the hero's box. Landed on from above (the
+2851 REM hero's feet, E2 before it moved, not below the rock's top, E1 + 8
+2852 REM before it moved, and overlapping by 5 columns or more) it is stood on.
+2853 REM Come down on the hero from above (its bottom, E1, not below the top of
+2854 REM the hero's head, E2 + 14, before) it hurts, unless the hero is safe.
+2855 REM Anything else, from the side or below, only pushes the hero out to the
+2856 REM side nearer it, kept out of the blocks (1360)
+2857 IF L5(I) <> 1 THEN 2898
 2858 IF ABS(L1(I) - X) > 36 THEN 2898
 2860 IF L2(I) + 8 < Y THEN 2898
 2862 IF L2(I) > Y + 14 THEN 2898
-2864 IF A = 3 THEN 2898
 2866 IF E2 < E1 + 7 THEN 2880
 2868 IF ABS(L1(I) - X) > 31 THEN 2880
 2870 LET Y = L2(I) + 8
@@ -1046,13 +979,21 @@
 2876 LET Q4 = I
 2877 LET U5 = 0
 2878 RETURN
-2880 IF H > 0 THEN 2898
+2880 IF E1 < E2 + 13 THEN 2886
+2882 IF H > 0 THEN 2898
 2884 GOSUB 2960
+2885 RETURN
+2886 LET Z = L1(I) + 36.01
+2887 IF X >= L1(I) THEN 2889
+2888 LET Z = L1(I) - 36.01
+2889 LET X = Z
+2891 IF X >= 12 THEN 2893
+2892 LET X = 12
+2893 GOSUB 1360
 2898 RETURN
 2900 REM ---- the club comes down: it hits the hero ahead of the oni (up to 40
 2901 REM columns, the hero's box half 12 more) unless it is 12 rows up or more
 2902 IF H > 0 THEN 2928
-2903 IF A = 3 THEN 2928
 2904 IF (X - O1) * O3 < -12 THEN 2928
 2906 IF (X - O1) * O3 > 52 THEN 2928
 2908 IF ABS(Y - O2) > 12 THEN 2928
@@ -1297,25 +1238,7 @@
 4114 NEXT P7
 4116 NEXT P5
 4118 NEXT B9
-4120 REM kicked rocks' trails, the dash's line to the oni, the cut
-4130 FOR I = 1 TO 4
-4132 IF L5(I) <> 2 THEN 4141
-4134 LET G5 = L7(I)
-4135 LET G6 = L8(I) + 3
-4136 LET G7 = L1(I)
-4137 LET G8 = L2(I) + 3
-4138 LET G$ = ":"
-4139 LET G9 = 4
-4140 GOSUB 6100
-4141 NEXT I
-4149 IF Q8 <> 2 THEN 4170
-4152 LET G5 = X
-4154 LET G6 = Y + 7.5
-4156 LET G7 = O1
-4158 LET G8 = O2 + 8
-4160 LET G$ = "."
-4162 LET G9 = 6
-4164 GOSUB 6100
+4120 REM the cut
 4170 IF T5 = 0 THEN 4300
 4172 LET G5 = T1
 4174 LET G6 = T2
@@ -1388,13 +1311,12 @@
 4478 GOSUB 6000
 4500 REM the hero: s_run while running (3 pictures, a frame every 4 ticks),
 4502 REM s_jump in the air, s_attack striking (1 on tick 1, 2 on ticks 2-3, 3
-4503 REM on ticks 4-6) and on the first 6 ticks back from the dash's blow,
-4504 REM s_stand otherwise; blinking while it is safe after a hit
+4503 REM on ticks 4-6), s_stand otherwise; blinking while it is safe after a
+4504 REM hit
 4505 IF H - INT(H / 2) * 2 = 1 THEN 4600
 4506 LET A9 = 1
 4508 LET F9 = 1
 4510 IF A = 2 THEN 4570
-4511 IF A = 3 THEN 4530
 4512 IF A = 0 THEN 4520
 4513 LET A9 = 9
 4514 IF A1 < 2 THEN 4570
@@ -1409,18 +1331,13 @@
 4526 LET A9 = 2
 4528 LET F9 = INT((R - 1) / 4) - INT((R - 1) / 12) * 3 + 1
 4529 GOTO 4570
-4530 LET A9 = 8
-4532 IF D3 = 1 THEN 4570
-4534 IF E5 >= 6 THEN 4570
-4536 LET A9 = 9
-4538 LET F9 = 3
 4570 IF F1 > 0 THEN 4580
 4572 LET A9 = A9 + 9
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
-4600 REM the lock: four corners round the oni, when U on a rock would dash at
-4601 REM it or a strike would break its swing
+4600 REM the lock: four corners round the oni, when a strike would break its
+4601 REM swing
 4602 IF Q8 = 0 THEN 4800
 4630 LET N1 = INT(O1 + .5) - 17
 4632 LET N2 = N1 + 34
