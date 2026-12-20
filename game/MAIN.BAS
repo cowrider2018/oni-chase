@@ -45,12 +45,8 @@
 171 LET F7 = .4
 172 LET F8 = .56
 173 LET J9 = 5.5
-174 REM coparkour's moves in ticks: full speed in about 2.4 ticks on the blocks
-175 REM (H1) and 4 in the air (H2), stopped in 2 (H3); sliding down a wall at
-176 REM most H4 a tick; a kick off a wall H5 away and H6 up
-177 LET H1 = 1.33
-178 LET H2 = .8
-179 LET H3 = 1.6
+174 REM sliding down a wall at most H4 a tick; a kick off a wall H5 away and
+175 REM H6 up
 180 LET H4 = 1.2
 181 LET H5 = 3.6
 182 LET H6 = 4.6
@@ -180,9 +176,10 @@
 1121 IF Q8 = 2 THEN 1700
 1122 LET A = 1
 1124 LET A1 = 0
-1130 REM ---- A and D (U1 the way held, F1 the way faced): speed up to P9 a
-1131 REM tick, by H1 on the blocks or H2 in the air; on the blocks with neither,
-1132 REM slow down by H3. Not while hurt, nor for Q2 ticks after a kick off a wall
+1130 REM ---- A and D (U1 the way held, F1 the way faced): the hero moves P9 a
+1131 REM tick the way held this tick, on the blocks or in the air, and stops at
+1132 REM once with neither. Not while hurt; for Q2 ticks after a kick off a wall
+1133 REM it keeps the kick's speed away from the wall
 1134 LET Z = 0
 1136 IF A = 2 THEN 1146
 1138 IF K(1) = 0 THEN 1142
@@ -195,19 +192,7 @@
 1152 IF Q2 = 0 THEN 1158
 1154 LET Q2 = Q2 - 1
 1156 GOTO 1200
-1158 IF Z = 0 THEN 1180
-1160 LET Z1 = H2
-1162 IF G = 0 THEN 1166
-1164 LET Z1 = H1
-1166 LET U2 = U2 + Z * Z1
-1168 IF ABS(U2) <= P9 THEN 1200
-1170 LET U2 = P9 * SGN(U2)
-1172 GOTO 1200
-1180 IF G = 0 THEN 1200
-1182 IF ABS(U2) > H3 THEN 1188
-1184 LET U2 = 0
-1186 GOTO 1200
-1188 LET U2 = U2 - H3 * SGN(U2)
+1158 LET U2 = Z * P9
 1200 REM ---- the jump kept in Q1: on the blocks, or within U5 ticks of leaving
 1201 REM them, a jump (J8 up); else beside a wall (U3 the side it is on) a kick
 1202 REM off it: H6 up, H5 away, facing away, the keys left alone for 3 ticks
