@@ -101,12 +101,12 @@
 361 LET Q7 = 100
 362 GOSUB 2990
 363 REM the ground from world column -128 on, flat at the ground's height for
-364 REM the first 20 blocks
+364 REM the first 24 blocks (to column 19)
 365 LET U4 = -4
 366 LET U6 = 7
-367 LET U7 = 20
+367 LET U7 = 24
 368 LET U9 = 0
-369 GOSUB 1800
+369 GOSUB 3000
 376 LET L = 0
 378 LET T5 = 0
 380 LET S9 = 0
@@ -146,7 +146,7 @@
 530 GOSUB 1000
 540 GOSUB 2000
 550 GOSUB 2500
-555 GOSUB 1800
+555 GOSUB 3000
 560 GOSUB 2700
 580 FOR I = 1 TO 9
 582 LET M(I) = K(I)
@@ -407,37 +407,6 @@
 1682 LET D7 = Z1 / Z3
 1684 LET D8 = Z2 / Z3
 1690 RETURN
-1800 REM ---- the ground, in blocks of 32 world columns (screen column X is
-1801 REM world column S8 + X; block K is columns 32K to 32K + 31), each a column
-1802 REM of 10 cells: Y$(K mod 64) holds the last 64 round, a character a cell
-1803 REM from the top (row 0) down, 0 empty. Row R's top is world row 16(7 - R):
-1804 REM row 7 is the ground's top. A block is filled from its top row U6 (5, 6
-1805 REM or 7) to the bottom, or empty (a hole). U4 the next block, made while
-1806 REM less than 640 ahead. The ground comes in pieces 2 to 4 blocks wide, each
-1807 REM a row up, the same or a row down (a third each, kept to rows 5 to 7),
-1808 REM U7 blocks of the piece left. Pieces come in runs of 3 to 5 (U9 left) of
-1809 REM one kind U8: 1 islands, each after a hole one block wide; 2 a floor
-1810 IF 32 * U4 >= S8 + 640 THEN 1890
-1812 IF U7 > 0 THEN 1840
-1814 IF U9 > 0 THEN 1820
-1816 LET U8 = 1 + INT(RND * 2)
-1818 LET U9 = 3 + INT(RND * 3)
-1820 LET U9 = U9 - 1
-1822 LET U6 = U6 + INT(RND * 3) - 1
-1824 IF U6 >= 5 THEN 1828
-1826 LET U6 = 5
-1828 IF U6 <= 7 THEN 1832
-1830 LET U6 = 7
-1832 LET U7 = 2 + INT(RND * 3)
-1834 IF U8 = 2 THEN 1840
-1836 LET Z$ = "0000000000"
-1838 GOTO 1850
-1840 LET Z$ = LEFT$("0000000000", U6) + LEFT$("1111111111", 10 - U6)
-1842 LET U7 = U7 - 1
-1850 LET Y$(U4 - INT(U4 / 64) * 64) = Z$
-1852 LET U4 = U4 + 1
-1854 GOTO 1810
-1890 RETURN
 1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
 1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none
 1952 LET Z5 = INT(Z4 / 32)
@@ -526,20 +495,20 @@
 2070 IF K1 > 0 THEN 2072
 2071 LET O8 = 12
 2072 RETURN
-2100 REM ---- the oni's row: easing to the highest block top under it no more
-2101 REM than 20 above its feet, or over a hole 10 above the next blocks along (a
-2102 REM leap); in the fight to the hero's when the hero stands
+2100 REM ---- the oni's row: easing to the highest block top under it, or over a
+2101 REM hole 10 above the next blocks along (a leap); in the fight to the hero's
+2102 REM when the hero stands
 2104 IF N7 = 0 THEN 2112
 2106 IF G = 0 THEN 2190
 2108 LET Z3 = Y
 2110 GOTO 2124
 2112 LET Z4 = S8 + O1
-2113 LET Z3 = O2 + 20
+2113 LET Z3 = 999
 2114 GOSUB 1950
 2115 IF Z > -999 THEN 2122
 2116 IF Z4 > S8 + 600 THEN 2190
 2117 LET Z4 = Z4 + 32
-2118 LET Z3 = O2 + 20
+2118 LET Z3 = 999
 2119 GOSUB 1950
 2120 IF Z < -900 THEN 2116
 2121 LET Z = Z + 10
@@ -775,6 +744,174 @@
 2994 LET L5(I) = 0
 2995 NEXT I
 2998 RETURN
+3000 REM ---- the ground, in blocks of 32 world columns (screen column X is
+3001 REM world column S8 + X; block K is columns 32K to 32K + 31), each a column
+3002 REM of 10 cells: Y$(K mod 64) holds the last 64 round, a character a cell
+3003 REM from the top (row 0) down, 0 empty. Row R's top is world row 16(7 - R):
+3004 REM row 7 is the ground's top. U4 is the next block; while it is less than
+3005 REM 640 ahead a whole piece is made, as in coparkour's level: slabs one cell
+3006 REM thick at row U6 (kept to rows 3 to 8), each after a hole of 1 or 2
+3007 REM blocks (2 is a long jump), a row up, level or a row down; walls to kick
+3008 REM off. U7 blocks of flat ground come first
+3010 IF 32 * U4 >= S8 + 640 THEN 3098
+3012 IF U7 = 0 THEN 3020
+3014 LET Z$ = "0000000111"
+3016 GOSUB 3400
+3018 LET U7 = U7 - 1
+3019 GOTO 3010
+3020 REM the piece U8, as often as in coparkour (its spikes, fork and flat all
+3021 REM made flat): 1 flat (36 in 100), 2 stairs (13), 3 pillars (11), 4 a long
+3022 REM jump (10), 5 a high road (8), 6 a wall (7), 7 a shaft (9), 8 a gate (6)
+3023 LET Z = RND
+3024 LET U8 = 1
+3025 IF Z < .36 THEN 3060
+3026 LET U8 = 2
+3027 IF Z < .49 THEN 3060
+3028 LET U8 = 3
+3029 IF Z < .6 THEN 3060
+3030 LET U8 = 4
+3031 IF Z < .7 THEN 3060
+3032 LET U8 = 5
+3033 IF Z < .78 THEN 3060
+3034 LET U8 = 6
+3035 IF Z < .85 THEN 3060
+3036 LET U8 = 7
+3037 IF Z < .94 THEN 3060
+3038 LET U8 = 8
+3060 ON U8 GOTO 3100, 3120, 3150, 3170, 3190, 3220, 3250, 3300
+3098 RETURN
+3100 REM flat: a hole of 1 or 2, then 3 to 6 blocks a row up, level or down
+3102 LET Z1 = 1 + INT(RND * 2)
+3104 LET Z2 = INT(RND * 3) - 1
+3106 LET Z3 = 3 + INT(RND * 4)
+3108 GOSUB 3350
+3110 GOTO 3010
+3120 REM stairs: 3 or 4 steps of 1 or 2 blocks after holes of 1, all a row up
+3121 REM (55 in 100) or all a row down
+3122 LET U9 = 3 + INT(RND * 2)
+3124 LET Z9 = -1
+3126 IF RND < .55 THEN 3130
+3128 LET Z9 = 1
+3130 LET Z1 = 1
+3132 LET Z2 = Z9
+3134 LET Z3 = 1 + INT(RND * 2)
+3136 GOSUB 3350
+3138 LET U9 = U9 - 1
+3140 IF U9 > 0 THEN 3130
+3142 GOTO 3010
+3150 REM pillars: 3 to 5 single blocks after holes of 1 or 2, each a row up,
+3151 REM level or down
+3152 LET U9 = 3 + INT(RND * 3)
+3154 LET Z1 = 1 + INT(RND * 2)
+3156 LET Z2 = INT(RND * 3) - 1
+3158 LET Z3 = 1
+3160 GOSUB 3350
+3162 LET U9 = U9 - 1
+3164 IF U9 > 0 THEN 3154
+3166 GOTO 3010
+3170 REM the long jump: a hole of 2, then 4 to 6 blocks level or a row down
+3172 LET Z1 = 2
+3174 LET Z2 = INT(RND * 2)
+3176 LET Z3 = 4 + INT(RND * 3)
+3178 GOSUB 3350
+3180 GOTO 3010
+3190 REM the high road: 2 or 3 slabs of 2 to 4 blocks after holes of 1, the
+3191 REM first a row up
+3192 LET U9 = 2 + INT(RND * 2)
+3194 LET Z2 = -1
+3196 LET Z1 = 1
+3198 LET Z3 = 2 + INT(RND * 3)
+3200 GOSUB 3350
+3202 LET Z2 = INT(RND * 3) - 1
+3204 LET U9 = U9 - 1
+3206 IF U9 > 0 THEN 3196
+3208 GOTO 3010
+3220 REM the wall: after a hole of 1 or 2, a slab (row 5 or lower) of 2 blocks,
+3221 REM a wall 2 cells high standing on it (too high to jump: kick off it), and
+3222 REM 2 or 3 blocks more
+3224 LET Z1 = 1 + INT(RND * 2)
+3226 LET Z2 = INT(RND * 3) - 1
+3228 IF U6 + Z2 >= 5 THEN 3232
+3230 LET Z2 = 5 - U6
+3232 LET Z3 = 2
+3234 GOSUB 3350
+3236 LET Z$ = LEFT$("0000000000", U6 - 2) + "111" + LEFT$("000000000", 9 - U6)
+3238 GOSUB 3400
+3240 LET Z1 = 0
+3242 LET Z2 = 0
+3244 LET Z3 = 2 + INT(RND * 2)
+3246 GOSUB 3350
+3248 GOTO 3010
+3250 REM the shaft: after a hole of 1 or 2, a floor at row 8 of 3 blocks, the
+3251 REM third with a pillar at rows 3 and 4 above it; a hole of 2; a wall from
+3252 REM row 3 to the bottom, to climb by kicking off it (and off the pillar),
+3253 REM with 2 to 4 blocks out at its top; then a slab a row or two lower
+3254 LET Z1 = 1 + INT(RND * 2)
+3256 LET Z$ = "0000000000"
+3258 GOSUB 3410
+3260 LET Z$ = "0000000011"
+3262 GOSUB 3400
+3264 GOSUB 3400
+3266 LET Z$ = "0001100011"
+3268 GOSUB 3400
+3270 LET Z$ = "0000000000"
+3272 GOSUB 3400
+3274 GOSUB 3400
+3276 LET Z$ = "0001111111"
+3278 GOSUB 3400
+3280 LET U6 = 3
+3282 LET Z1 = 0
+3284 LET Z2 = 0
+3286 LET Z3 = 2 + INT(RND * 3)
+3288 GOSUB 3350
+3290 LET Z1 = 1
+3292 LET Z2 = 1 + INT(RND * 2)
+3294 LET Z3 = 3 + INT(RND * 2)
+3296 GOSUB 3350
+3298 GOTO 3010
+3300 REM the gate: after a hole of 1 or 2, 3 or 4 blocks at row 6 or 7; a hole
+3301 REM of 2; a pillar from row 3 to the bottom, too high to jump (climb it by
+3302 REM kicking off it); a hole of 2; 3 to 5 blocks a row up, level or down (not
+3303 REM above row 6)
+3304 LET Z1 = 1 + INT(RND * 2)
+3306 LET Z2 = 6 + INT(RND * 2) - U6
+3308 LET Z3 = 3 + INT(RND * 2)
+3310 GOSUB 3350
+3312 LET Z1 = 2
+3314 LET Z$ = "0000000000"
+3316 GOSUB 3410
+3318 LET Z$ = "0001111111"
+3320 GOSUB 3400
+3322 LET Z1 = 2
+3324 LET Z2 = INT(RND * 3) - 1
+3326 IF U6 + Z2 >= 6 THEN 3330
+3328 LET Z2 = 6 - U6
+3330 LET Z3 = 3 + INT(RND * 3)
+3332 GOSUB 3350
+3334 GOTO 3010
+3350 REM ---- Z1 holes, then Z3 slabs one cell thick at row U6 + Z2 (kept to
+3351 REM rows 3 to 8)
+3352 LET U6 = U6 + Z2
+3354 IF U6 >= 3 THEN 3358
+3356 LET U6 = 3
+3358 IF U6 <= 8 THEN 3362
+3360 LET U6 = 8
+3362 LET Z$ = "0000000000"
+3364 GOSUB 3410
+3366 LET Z1 = Z3
+3368 LET Z$ = LEFT$("0000000000", U6) + "1" + LEFT$("000000000", 9 - U6)
+3370 GOSUB 3410
+3372 RETURN
+3400 REM ---- Y$ of block U4 is Z$; U4 on to the next
+3402 LET Y$(U4 - INT(U4 / 64) * 64) = Z$
+3404 LET U4 = U4 + 1
+3406 RETURN
+3410 REM ---- Z1 blocks of Z$
+3412 IF Z1 <= 0 THEN 3420
+3414 GOSUB 3400
+3416 LET Z1 = Z1 - 1
+3418 GOTO 3412
+3420 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
@@ -797,8 +934,8 @@
 4037 LET V$(J, 1) = B$
 4038 LET V$(J, 2) = B$
 4039 NEXT J
-4040 REM the ground, a row of cells B9 at a time (5 to 8, the rows the ground
-4041 REM reaches; row R's 16 screen rows start at 13 + 16R, row 7 the ground's
+4040 REM the ground, a row of cells B9 at a time (3 to 8, the rows it can
+4041 REM fill on screen; row R's 16 screen rows start at 13 + 16R, row 7 the ground's
 4042 REM top at 125): which of the 17 blocks on screen have a cell there (M9,
 4043 REM block 0 starting at screen column P6), then each third of the screen as
 4044 REM pieces (6800), then its 16 rows made of those pieces: P$ where the cells
@@ -807,7 +944,7 @@
 4048 LET S7 = INT(S8)
 4050 LET P2 = INT(S7 / 32)
 4052 LET P6 = 32 * P2 - S7
-4054 FOR B9 = 5 TO 8
+4054 FOR B9 = 3 TO 8
 4062 LET Z8 = 0
 4064 FOR Z6 = 0 TO 16
 4066 LET Z5 = P2 + Z6
