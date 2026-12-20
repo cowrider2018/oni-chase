@@ -287,9 +287,9 @@
 1341 GOTO 1490
 1342 IF Y < -40 THEN 1400
 1344 GOTO 1490
-1345 REM ---- on rock Q4, which carries it (2532); off its ends it falls
+1345 REM ---- on rock Q4, which carries it (2553); off its ends it falls
 1346 IF L5(Q4) <> 1 THEN 1352
-1348 IF ABS(L1(Q4) - X) > 28 THEN 1352
+1348 IF ABS(L1(Q4) - X) > 44 THEN 1352
 1350 LET R = 0
 1351 RETURN
 1352 LET G = 0
@@ -585,52 +585,60 @@
 2420 LET T4 = O2 + 8
 2422 LET T5 = 4
 2424 RETURN
-2500 REM ---- the rocks: L5 0 none, 1 bouncing, 2 kicked away. L1 the middle of
-2502 REM its foot (on screen), L2 the row under it (its top is 6 above), L3 and
-2503 REM L4 its speed; it bounces 24 rows high off the top of blocks, lost
-2504 REM against their side. The rock the hero stands on (Q4) carries it
-2505 FOR I = 1 TO 4
-2506 ON L5(I) + 1 GOTO 2590, 2510, 2560
+2500 REM ---- the rocks: bricks 2 blocks wide and 1 high (64 columns by 16
+2501 REM rows). L5 0 none, 1 bouncing, 2 kicked away. L1 the middle of its
+2502 REM bottom (on screen), L2 the row under it (its top is 16 above), L3 and
+2503 REM L4 its speed; it bounces 24 rows high off the top of a block under its
+2504 REM left end, middle or right end, and is lost against a block's side. The
+2505 REM rock the hero stands on (Q4) carries it
+2506 FOR I = 1 TO 4
+2507 ON L5(I) + 1 GOTO 2590, 2510, 2560
 2510 LET L4(I) = L4(I) - F8
-2512 IF L4(I) >= -6 THEN 2514
-2513 LET L4(I) = -6
-2514 LET L1(I) = L1(I) + L3(I)
-2515 LET E1 = L2(I)
-2516 LET L2(I) = L2(I) + L4(I)
-2517 LET Z4 = S8 + L1(I)
-2518 LET Z6 = L2(I)
-2519 LET Z7 = Z6
-2520 GOSUB 1970
-2521 IF Z = 0 THEN 2529
-2522 REM in a block: come down on its top (a bounce), or into its side (lost)
-2523 LET Z = D9 * INT(L2(I) / D9) + D9
-2524 IF E1 < Z THEN 2528
-2525 LET L2(I) = Z
-2526 LET L4(I) = J9
-2527 GOTO 2529
-2528 LET L5(I) = 0
-2529 IF L1(I) < -20 THEN 2531
-2530 IF L2(I) > -40 THEN 2532
-2531 LET L5(I) = 0
-2532 IF G <> 2 THEN 2550
-2534 IF Q4 <> I THEN 2550
-2536 IF L5(I) = 1 THEN 2542
-2538 LET G = 0
-2540 LET V = 0
-2541 GOTO 2590
-2542 LET X = X + L3(I)
-2544 LET Y = L2(I) + 6
-2545 IF X >= 12 THEN 2547
-2546 LET X = 12
-2547 GOSUB 1360
-2548 GOTO 2590
+2511 IF L4(I) >= -6 THEN 2513
+2512 LET L4(I) = -6
+2513 LET L1(I) = L1(I) + L3(I)
+2514 LET E1 = L2(I)
+2515 LET L2(I) = L2(I) + L4(I)
+2516 LET Z6 = L2(I)
+2517 LET Z7 = Z6
+2518 LET Z4 = S8 + L1(I) - 28
+2519 GOSUB 1970
+2520 IF Z = 1 THEN 2526
+2521 LET Z4 = Z4 + 28
+2522 GOSUB 1970
+2523 IF Z = 1 THEN 2526
+2524 LET Z4 = Z4 + 28
+2525 GOSUB 1970
+2526 IF Z = 0 THEN 2536
+2527 REM in a block: come down on its top (a bounce), or into its side (lost)
+2528 LET Z = D9 * INT(L2(I) / D9) + D9
+2529 IF E1 < Z THEN 2534
+2530 LET L2(I) = Z
+2531 LET L4(I) = J9
+2532 GOTO 2536
+2534 LET L5(I) = 0
+2536 IF L1(I) < -40 THEN 2539
+2538 IF L2(I) > -40 THEN 2540
+2539 LET L5(I) = 0
+2540 IF G <> 2 THEN 2550
+2541 IF Q4 <> I THEN 2550
+2542 IF L5(I) = 1 THEN 2553
+2543 LET G = 0
+2544 LET V = 0
+2545 GOTO 2590
 2550 GOSUB 2850
 2552 GOTO 2590
+2553 LET X = X + L3(I)
+2554 LET Y = L2(I) + 16
+2555 IF X >= 12 THEN 2557
+2556 LET X = 12
+2557 GOSUB 1360
+2558 GOTO 2590
 2560 REM kicked away: straight on through everything until it leaves
 2562 LET L1(I) = L1(I) + L3(I)
 2564 LET L2(I) = L2(I) + L4(I)
-2575 IF L1(I) < -20 THEN 2579
-2576 IF L1(I) > 500 THEN 2579
+2575 IF L1(I) < -40 THEN 2579
+2576 IF L1(I) > 520 THEN 2579
 2577 IF ABS(L2(I) - 30) > 130 THEN 2579
 2578 GOTO 2590
 2579 LET L5(I) = 0
@@ -668,17 +676,17 @@
 2720 LET Q8 = 1
 2790 RETURN
 2850 REM ---- bouncing rock I meets the hero: landed on from above (the hero's
-2851 REM feet, E2 before it moved, were not below the rock's top, E1 + 6
+2851 REM feet, E2 before it moved, were not below the rock's top, E1 + 16
 2852 REM before it moved, and they overlap by 5 columns or more) it is stood
 2853 REM on; anything else is a hit, unless the hero is safe or dashing
 2854 IF L5(I) <> 1 THEN 2898
-2858 IF ABS(L1(I) - X) > 28 THEN 2898
-2860 IF L2(I) + 6 < Y THEN 2898
+2858 IF ABS(L1(I) - X) > 44 THEN 2898
+2860 IF L2(I) + 16 < Y THEN 2898
 2862 IF L2(I) > Y + 14 THEN 2898
 2864 IF A = 3 THEN 2898
-2866 IF E2 < E1 + 5 THEN 2880
-2868 IF ABS(L1(I) - X) > 23 THEN 2880
-2870 LET Y = L2(I) + 6
+2866 IF E2 < E1 + 15 THEN 2880
+2868 IF ABS(L1(I) - X) > 39 THEN 2880
+2870 LET Y = L2(I) + 16
 2872 LET V = 0
 2874 LET G = 2
 2876 LET Q4 = I
@@ -975,17 +983,18 @@
 4178 LET G8 = T4
 4180 LET G$ = ""
 4182 GOSUB 6100
-4300 REM the rocks: the slab from m_drop_2, 32 wide and 6 high, facing the way
-4301 REM it goes
+4300 REM the rocks: bricks drawn as two blocks of the ground (P$), each row
+4301 REM laid from 32 left of the middle, the top row at world row L2 + 16
 4302 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
-4306 LET A9 = 7
-4308 IF L3(I) >= 0 THEN 4312
-4310 LET A9 = 16
-4312 LET F9 = 1
-4314 LET Z6 = L1(I)
-4316 LET Z7 = L2(I)
-4318 GOSUB 6200
+4306 LET C2 = INT(L1(I) + .5) - 32
+4308 LET Z7 = C1 - INT(L2(I) + .5) - 14
+4310 FOR P5 = 0 TO 15
+4312 LET J = Z7 + P5
+4314 LET C = C2
+4316 LET Z$ = LEFT$(P$(P5), 64)
+4318 GOSUB 6000
+4320 NEXT P5
 4330 NEXT I
 4400 REM the oni: m_walk running on with the camera (a frame every 4 ticks),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
