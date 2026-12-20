@@ -964,6 +964,7 @@
 2716 IF K1 <> 2 THEN 2790
 2718 IF ABS(O1 - X) > 64 THEN 2790
 2720 LET Q8 = 1
+2721 RETURN
 2730 REM ---- the oni fell out of the world: knocked off (K1 3) it loses a life
 2731 REM (the last: beaten, N7 1, it stands still where it comes down). It
 2732 REM drops back from the top of the screen over the cell column nearest
@@ -1000,32 +1001,34 @@
 2800 REM ---- the knock: V2 the way (away from the hero), V1 the least speed
 2801 REM that carries the whole box over the nearest cliff that way (2 cell
 2802 REM columns side by side with no top 12 rows up from its feet or lower,
-2803 REM 20 cells on at most). It slows .3 a tick, so a speed V goes about
-2804 REM V * V / .6 + V / 2. No cliff: 4, and it runs back after
+2803 REM 40 cells on at most, not past the ground made so far, U4). It slows
+2804 REM .3 a tick, so a speed V goes about V * V / .6 + V / 2. No cliff: 4
 2805 LET V2 = 1
 2806 IF O1 >= X THEN 2808
 2807 LET V2 = -1
 2808 LET V1 = 4
 2809 LET Z2 = INT((S8 + O1) / 16)
 2810 LET Z9 = 0
-2811 FOR K0 = 0 TO 20
+2811 FOR K0 = 0 TO 40
 2812 LET Z4 = 16 * (Z2 + K0 * V2) + 8
 2813 LET Z3 = O2 + 12
 2814 GOSUB 1950
-2815 IF Z = -999 THEN 2818
-2816 LET Z9 = 0
-2817 GOTO 2827
-2818 LET Z9 = Z9 + 1
-2819 IF Z9 < 2 THEN 2827
-2820 REM Z the way to go: to 13 past the near edge of the first empty column
-2821 LET Z = 16 * (Z2 + (K0 - 1) * V2) + 8 - 8 * V2
-2822 LET Z = (Z + 13 * V2 - S8 - O1) * V2
-2823 IF Z >= 1 THEN 2825
-2824 LET Z = 1
-2825 LET V1 = (SQR(.09 + 2.4 * Z) - .3) / 2 + .1
-2826 LET K0 = 20
-2827 NEXT K0
-2828 RETURN
+2815 IF Z2 + K0 * V2 < U4 THEN 2817
+2816 LET Z = 0
+2817 IF Z = -999 THEN 2820
+2818 LET Z9 = 0
+2819 GOTO 2829
+2820 LET Z9 = Z9 + 1
+2821 IF Z9 < 2 THEN 2829
+2822 REM Z the way to go: to 13 past the near edge of the first empty column
+2823 LET Z = 16 * (Z2 + (K0 - 1) * V2) + 8 - 8 * V2
+2824 LET Z = (Z + 13 * V2 - S8 - O1) * V2
+2825 IF Z >= 1 THEN 2827
+2826 LET Z = 1
+2827 LET V1 = (SQR(.09 + 2.4 * Z) - .3) / 2 + .1
+2828 LET K0 = 40
+2829 NEXT K0
+2830 RETURN
 2850 REM ---- bouncing rock I meets the hero: landed on from above (the hero's
 2851 REM feet, E2 before it moved, were not below the rock's top, E1 + 8
 2852 REM before it moved, and they overlap by 5 columns or more) it is stood
@@ -1075,12 +1078,12 @@
 3001 REM world column S8 + X; cell column K is columns 16K to 16K + 15):
 3002 REM Y$(K mod 128) holds the last 128 round, a character a cell from the top
 3003 REM (row 0) down, 0 empty. Row R's top is world row 8(14 - R): row 14 is the
-3004 REM ground's top. U4 is the next column; while it is less than 640 ahead a
+3004 REM ground's top. U4 is the next column; while it is less than 1120 ahead a
 3005 REM whole piece is made, as in coparkour's level: slabs one cell thick at
 3006 REM row U6 (kept to rows 6 to 16), after holes, up or down a cell or two;
 3007 REM walls to kick off. The hero jumps 5 cells up and about 5 across. U7
 3008 REM columns of flat ground come first
-3010 IF 16 * U4 >= S8 + 640 THEN 3098
+3010 IF 16 * U4 >= S8 + 1120 THEN 3098
 3012 IF U7 = 0 THEN 3020
 3014 LET Z$ = "00000000000000111111"
 3016 GOSUB 3400
