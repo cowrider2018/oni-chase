@@ -4,8 +4,8 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(63), P$(15), M9(17), Q$(5), K6(40), K7(40)
-61 DIM W1(2, 20), W2(2, 20), W3(2, 20), W4(2), W5(2)
+60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
+61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4), L8(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
@@ -40,14 +40,15 @@
 158 NEXT I
 159 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
-162 FOR I = 0 TO 63
-163 LET Y$(I) = "0000000000"
+161 LET Z$ = "00000000000000000000"
+162 FOR I = 0 TO 127
+163 LET Y$(I) = Z$
 164 NEXT I
 165 LET G9 = 1
 166 REM the hero's jump: its speed and fall per tick (about 41 rows high, two
 167 REM blocks up but not three; about 30 ticks in the air). The rocks' fall per
-168 REM tick and bounce (24 rows high); D9 the rows of a block
-169 LET D9 = 16
+168 REM tick and bounce (24 rows high); D9 the rows of a cell (16 columns wide)
+169 LET D9 = 8
 170 LET J8 = 6
 171 LET F7 = .4
 172 LET F8 = .56
@@ -59,8 +60,41 @@
 182 LET H6 = 5.6
 185 GOSUB 7000
 186 LET W = 1
+187 GOSUB 191
 188 GOSUB 300
 190 GOTO 400
+191 REM ---- L$(r), row r of the ground as 4040 draws it (3430), 128 columns of
+192 REM 0 at first; E$ a row on screen with no cell (31 of 0, then the 9 that
+193 REM ends the last run)
+194 LET Z$ = "0000000000000000"
+195 LET Z$ = Z$ + Z$ + Z$ + Z$ + Z$ + Z$ + Z$ + Z$
+196 FOR I = 0 TO 19
+197 LET L$(I) = Z$
+198 NEXT I
+199 LET E$ = LEFT$(Z$, 31) + "9"
+200 REM D$(k): kind k twice, for 6800 to step through a run 2 columns at a time
+201 FOR I = 0 TO 4
+202 LET D$(I) = CHR$(48 + I) + CHR$(48 + I)
+203 NEXT I
+204 REM N$(r, k): row r (0 to 7) of a run of kind k, as 4040 draws it: the
+205 REM stone, the outline O$ on the top row of 2 and 4, the bottom of 3 and 4;
+206 REM k + 4 with its first 2 columns outline, k + 8 its last 2 (192 columns)
+207 FOR I = 0 TO 7
+208 FOR J = 1 TO 4
+209 LET N$(I, J) = P$(I)
+210 NEXT J
+211 NEXT I
+212 LET N$(0, 2) = O$
+213 LET N$(0, 4) = O$
+214 LET N$(7, 3) = O$
+215 LET N$(7, 4) = O$
+216 FOR I = 0 TO 7
+217 FOR J = 1 TO 4
+218 LET N$(I, J + 4) = "ll" + MID$(N$(I, J), 3)
+219 LET N$(I, J + 8) = LEFT$(N$(I, J), 190) + "ll"
+220 NEXT J
+221 NEXT I
+222 RETURN
 300 REM ---- start a chase: the hero standing at column 100 on the ground, the
 301 REM oni at its place O5 on the right of the screen. World row 0 (the
 302 REM ground) is screen row 125
@@ -97,11 +131,15 @@
 361 LET Q7 = 100
 362 GOSUB 2990
 363 REM the ground from world column -128 on, flat at the ground's height for
-364 REM the first 24 blocks (to column 19)
+364 REM the first 24 blocks (to column 19); X5 the first column 3430 draws:
 365 LET U4 = -4
 366 LET U6 = 7
 367 LET U7 = 24
+368 LET X5 = -8
 369 GOSUB 3000
+370 REM the first 40 now (past the right of the screen), the rest 4 a tick
+371 LET X4 = 40
+372 GOSUB 3430
 378 LET T5 = 0
 380 LET S9 = 0
 390 RETURN
@@ -141,6 +179,8 @@
 540 GOSUB 2000
 550 GOSUB 2500
 555 GOSUB 3000
+556 LET X4 = 4
+557 GOSUB 3430
 560 GOSUB 2700
 580 FOR I = 1 TO 9
 582 LET M(I) = K(I)
@@ -306,13 +346,13 @@
 1364 LET Z4 = S8 + X + 12
 1365 GOSUB 1970
 1366 IF Z = 0 THEN 1370
-1367 LET X = 32 * INT(Z4 / 32) - S8 - 12.01
+1367 LET X = 16 * INT(Z4 / 16) - S8 - 12.01
 1368 LET U2 = 0
 1369 RETURN
 1370 LET Z4 = S8 + X - 12
 1371 GOSUB 1970
 1372 IF Z = 0 THEN 1376
-1374 LET X = 32 * INT(Z4 / 32) + 32 - S8 + 12.01
+1374 LET X = 16 * INT(Z4 / 16) + 16 - S8 + 12.01
 1375 LET U2 = 0
 1376 RETURN
 1380 REM ---- the camera moves Z columns on: everything on screen Z back
@@ -398,22 +438,22 @@
 1556 LET A = 0
 1557 LET F1 = 1
 1558 RETURN
-1560 REM ---- D4, D5: the middle of the block nearest to world column D1 (where
-1561 REM the dash set out) with a top to land on, on the screen: its highest
-1562 REM cell, D5 its top. Blocks out from D1's, ahead first; else the spot it
-1563 REM last stood on
+1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
+1561 REM (where the dash set out) with a top to land on, on the screen: its
+1562 REM highest cell, D5 its top. Columns out from D1's, ahead first; else the
+1563 REM spot it last stood on
 1564 LET E6 = 0
 1566 LET E7 = INT((E6 + 1) / 2)
 1568 IF E6 - INT(E6 / 2) * 2 = 0 THEN 1572
 1570 LET E7 = -E7
-1572 LET Z4 = 32 * (INT(D1 / 32) - E7) + 16
+1572 LET Z4 = 16 * (INT(D1 / 16) - E7) + 8
 1574 IF Z4 < S8 + 12 THEN 1584
 1576 IF Z4 > S8 + 468 THEN 1584
 1578 LET Z3 = 999
 1580 GOSUB 1950
 1582 IF Z > -999 THEN 1592
 1584 LET E6 = E6 + 1
-1586 IF E6 <= 24 THEN 1566
+1586 IF E6 <= 48 THEN 1566
 1588 LET Z4 = Q7
 1590 LET Z = Q5
 1592 LET D4 = Z4
@@ -440,30 +480,31 @@
 1724 LET U2 = 0
 1726 RETURN
 1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
-1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none
-1952 LET Z5 = INT(Z4 / 32)
-1953 LET Z5 = Z5 - INT(Z5 / 64) * 64
-1954 LET Z = -999
-1955 LET Z8 = 7 - INT((Z3 + .5) / D9)
-1956 IF Z8 >= 0 THEN 1958
-1957 LET Z8 = 0
-1958 IF Z8 > 9 THEN 1964
-1959 IF MID$(Y$(Z5), Z8 + 1, 1) <> "0" THEN 1962
-1960 LET Z8 = Z8 + 1
-1961 GOTO 1958
-1962 LET Z = D9 * (7 - Z8)
-1964 RETURN
+1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
+1952 REM Cell row R (0 to 19) has its top at world row 8(14 - R)
+1953 LET Z5 = INT(Z4 / 16)
+1954 LET Z5 = Z5 - INT(Z5 / 128) * 128
+1955 LET Z = -999
+1956 LET Z8 = 14 - INT((Z3 + .5) / D9)
+1958 IF Z8 >= 0 THEN 1960
+1959 LET Z8 = 0
+1960 IF Z8 > 19 THEN 1966
+1961 IF MID$(Y$(Z5), Z8 + 1, 1) <> "0" THEN 1964
+1962 LET Z8 = Z8 + 1
+1963 GOTO 1960
+1964 LET Z = D9 * (14 - Z8)
+1966 RETURN
 1970 REM ---- Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
-1971 REM Z7 (Z6 the lower), else 0. Below row 9 counts as row 9
-1972 LET Z5 = INT(Z4 / 32)
-1973 LET Z5 = Z5 - INT(Z5 / 64) * 64
+1971 REM Z7 (Z6 the lower), else 0. Below row 19 counts as row 19
+1972 LET Z5 = INT(Z4 / 16)
+1973 LET Z5 = Z5 - INT(Z5 / 128) * 128
 1974 LET Z = 0
-1975 LET Z8 = 6 - INT(Z7 / D9)
-1976 LET Z1 = 6 - INT(Z6 / D9)
+1975 LET Z8 = 13 - INT(Z7 / D9)
+1976 LET Z1 = 13 - INT(Z6 / D9)
 1977 IF Z8 >= 0 THEN 1979
 1978 LET Z8 = 0
-1979 IF Z1 <= 9 THEN 1981
-1980 LET Z1 = 9
+1979 IF Z1 <= 19 THEN 1981
+1980 LET Z1 = 19
 1981 IF Z8 > Z1 THEN 1989
 1982 IF MID$(Y$(Z5), Z8 + 1, 1) = "0" THEN 1985
 1983 LET Z = 1
@@ -723,15 +764,15 @@
 2994 LET L5(I) = 0
 2995 NEXT I
 2998 RETURN
-3000 REM ---- the ground, in blocks of 32 world columns (screen column X is
-3001 REM world column S8 + X; block K is columns 32K to 32K + 31), each a column
-3002 REM of 10 cells: Y$(K mod 64) holds the last 64 round, a character a cell
-3003 REM from the top (row 0) down, 0 empty. Row R's top is world row 16(7 - R):
-3004 REM row 7 is the ground's top. U4 is the next block; while it is less than
-3005 REM 640 ahead a whole piece is made, as in coparkour's level: slabs one cell
-3006 REM thick at row U6 (kept to rows 3 to 8), each after a hole of 1 or 2
-3007 REM blocks (2 is a long jump), a row up, level or a row down; walls to kick
-3008 REM off. U7 blocks of flat ground come first
+3000 REM ---- the ground, made in blocks of 32 world columns (screen column X is
+3001 REM world column S8 + X; block K is columns 32K to 32K + 31), each 10 blocks
+3002 REM high, Z$ a character a block from the top (row 0) down, 0 empty; block
+3003 REM row R's top is world row 16(7 - R), row 7 the ground's top. 3400 writes
+3004 REM each block as 2 by 2 cells (Y$, 1950). U4 is the next block; while it is
+3005 REM less than 640 ahead a whole piece is made, as in coparkour's level: slabs
+3006 REM one block thick at row U6 (kept to rows 3 to 8), each after a hole of 1
+3007 REM or 2 blocks (2 is a long jump), a row up, level or a row down; walls to
+3008 REM kick off. U7 blocks of flat ground come first
 3010 IF 32 * U4 >= S8 + 640 THEN 3098
 3012 IF U7 = 0 THEN 3020
 3014 LET Z$ = "0000000111"
@@ -881,16 +922,40 @@
 3368 LET Z$ = LEFT$("0000000000", U6) + "1" + LEFT$("000000000", 9 - U6)
 3370 GOSUB 3410
 3372 RETURN
-3400 REM ---- Y$ of block U4 is Z$; U4 on to the next
-3402 LET Y$(U4 - INT(U4 / 64) * 64) = Z$
-3404 LET U4 = U4 + 1
-3406 RETURN
+3400 REM ---- block U4 is Z$: its 2 cell columns (2U4, 2U4 + 1) get each of its 10 blocks as 2 cells, one under the other
+3401 LET X$ = ""
+3402 FOR X1 = 1 TO 10
+3403 LET X$ = X$ + MID$(Z$, X1, 1) + MID$(Z$, X1, 1)
+3404 NEXT X1
+3405 LET X1 = 2 * U4 - INT(U4 / 64) * 128
+3406 LET Y$(X1) = X$
+3407 LET Y$(X1 + 1) = X$
+3408 LET U4 = U4 + 1
+3409 RETURN
 3410 REM ---- Z1 blocks of Z$
 3412 IF Z1 <= 0 THEN 3420
 3414 GOSUB 3400
 3416 LET Z1 = Z1 - 1
 3418 GOTO 3412
 3420 RETURN
+3430 REM ---- L$ for at most X4 more columns, from X5 on up to the last made
+3431 REM (2U4 - 1): row r of column K is character K mod 128 + 1 of L$(r), for
+3432 REM rows 6 to 17 (those on screen): 0 no cell, 1 a cell, 2 one with none
+3433 REM above, 3 none below, 4 neither
+3434 IF X5 >= 2 * U4 THEN 3450
+3435 IF X4 <= 0 THEN 3450
+3436 LET X6 = X5 - INT(X5 / 128) * 128
+3437 LET X$ = Y$(X6)
+3438 FOR X3 = 6 TO 17
+3439 LET T$ = "0"
+3440 IF MID$(X$, X3 + 1, 1) = "0" THEN 3442
+3441 LET T$ = CHR$(196 - ASC(MID$(X$, X3, 1)) - 2 * ASC(MID$(X$, X3 + 2, 1)))
+3442 LET L$(X3) = LEFT$(L$(X3), X6) + T$ + MID$(L$(X3), X6 + 2)
+3443 NEXT X3
+3444 LET X5 = X5 + 1
+3445 LET X4 = X4 - 1
+3446 GOTO 3434
+3450 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
@@ -913,58 +978,42 @@
 4037 LET V$(J, 1) = B$
 4038 LET V$(J, 2) = B$
 4039 NEXT J
-4040 REM the ground, a row of cells B9 at a time (3 to 8, the rows it can
-4041 REM fill on screen; row R's 16 screen rows start at 13 + 16R, row 7 the ground's
-4042 REM top at 125): what the 17 blocks on screen hold there (M9, block 0
-4043 REM starting at screen column P6: 0 nothing, 1 a cell, 2 one with none above,
-4044 REM 3 none below, 4 neither), then each third of the screen as pieces (6800),
-4045 REM then its 16 rows made of those pieces: Q$(t) for a piece of kind t (the
-4046 REM stone, or the outline on the top row of 2 and 4 and the bottom of 3 and
-4047 REM 4; 5 the outline down a side), what was there before for 0
+4040 REM the ground, a row of cells B9 at a time (6 to 17, the rows it can
+4041 REM fill on screen; row R's 8 screen rows start at 13 + 8R, row 14 the
+4042 REM ground's top at 125): W$, what the 31 cell columns on screen hold there
+4043 REM (L$, column 0 starting at screen column P6: 0 nothing, 1 a cell, 2 one
+4044 REM with none above, 3 none below, 4 neither; a row with none is skipped),
+4045 REM then each third of the screen as pieces (6800), then its 8 rows made of
+4046 REM them: row P5 of a piece of kind t is cut from N$(P5, t), what was there
+4047 REM for kind 0
 4048 LET S7 = INT(S8)
-4050 LET P2 = INT(S7 / 32)
-4052 LET P6 = 32 * P2 - S7
-4053 LET Q$(5) = O$
-4054 FOR B9 = 3 TO 8
-4056 LET Z8 = 0
-4058 FOR Z6 = 0 TO 16
-4060 LET Z5 = P2 + Z6
-4062 LET Z$ = Y$(Z5 - INT(Z5 / 64) * 64)
-4064 LET M9(Z6) = 0
-4066 IF MID$(Z$, B9 + 1, 1) = "0" THEN 4072
-4068 LET M9(Z6) = 148 - ASC(MID$(Z$, B9, 1)) - 2 * ASC(MID$(Z$, B9 + 2, 1))
-4070 LET Z8 = 1
-4072 NEXT Z6
-4074 IF Z8 = 0 THEN 4118
-4076 LET M9(17) = 9
-4078 GOSUB 6800
-4080 LET Z7 = 13 + D9 * B9
-4082 FOR P5 = 0 TO 15
-4084 LET J = Z7 + P5
-4085 LET X7 = K8 * INT(ABS(P5 - 7.5) / 6)
-4086 IF J > 150 THEN 4118
-4088 LET Q$(1) = P$(P5)
-4089 LET Q$(2) = Q$(1)
-4090 LET Q$(3) = Q$(1)
-4091 LET Q$(4) = Q$(1)
-4092 IF P5 > 0 THEN 4095
-4093 LET Q$(2) = O$
-4094 LET Q$(4) = O$
-4095 IF P5 < 15 THEN 4098
-4096 LET Q$(3) = O$
-4097 LET Q$(4) = O$
-4098 FOR P7 = 0 TO 2
-4100 IF W5(P7) = 0 THEN 4114
-4102 LET Z$ = ""
-4104 FOR P8 = 1 TO W4(P7)
-4106 IF W3(P7, P8) = 0 THEN 4109
-4107 LET Z$ = Z$ + MID$(Q$(W3(P7, P8)), W1(P7, P8), W2(P7, P8))
-4108 GOTO 4110
-4109 LET Z$ = Z$ + MID$(V$(J, P7), W1(P7, P8), W2(P7, P8))
-4110 NEXT P8
-4111 IF X7 = 0 THEN 4113
-4112 GOSUB 6950
-4113 LET V$(J, P7) = Z$
+4050 LET P2 = INT(S7 / 16)
+4052 LET P6 = 16 * P2 - S7
+4054 LET X2 = P2 - INT(P2 / 128) * 128
+4055 FOR B9 = 6 TO 17
+4056 IF X2 > 97 THEN 4059
+4057 LET W$ = MID$(L$(B9), X2 + 1, 31) + "9"
+4058 GOTO 4060
+4059 LET W$ = MID$(L$(B9), X2 + 1) + LEFT$(L$(B9), X2 - 97) + "9"
+4060 IF W$ = E$ THEN 4118
+4062 GOSUB 6800
+4064 LET Z7 = 13 + D9 * B9
+4066 FOR P5 = 0 TO 7
+4068 LET J = Z7 + P5
+4070 IF J > 150 THEN 4118
+4071 LET X7 = K8 * INT(ABS(P5 - 3.5) / 2.5)
+4082 FOR P7 = 0 TO 2
+4084 IF W5(P7) = 0 THEN 4114
+4086 LET Z$ = ""
+4088 FOR P8 = 1 TO W4(P7)
+4090 IF W3(P7, P8) = 0 THEN 4096
+4092 LET Z$ = Z$ + MID$(N$(P5, W3(P7, P8)), W1(P7, P8), W2(P7, P8))
+4094 GOTO 4098
+4096 LET Z$ = Z$ + MID$(V$(J, P7), W1(P7, P8), W2(P7, P8))
+4098 NEXT P8
+4100 IF X7 = 0 THEN 4104
+4102 GOSUB 6950
+4104 LET V$(J, P7) = Z$
 4114 NEXT P7
 4116 NEXT P5
 4118 NEXT B9
@@ -1298,27 +1347,29 @@
 6737 LET Z$ = "|"
 6738 GOSUB 6000
 6739 RETURN
-6800 REM ---- one layer of blocks, each third P7 of the screen as W4(P7)
-6801 REM pieces: piece P8 is W2 columns of kind W3 (4040's M9 kinds, 5 the
-6802 REM outline), W1 its column in Q$, or of kind 0, what was there (W1 its
-6803 REM column in the third); W5(P7) 1 if any are blocks. A run of blocks of one
-6804 REM kind has its first 2 columns outlined if nothing is left of it, its last
-6805 REM 2 if nothing is right of it; where that side meets an outlined top or
-6806 REM bottom it is a corner (K8 of them: K6 its 2 outer columns, K7 1 top left,
-6807 REM 2 top right, 3 bottom left, 4 bottom right). M9(17) = 9 ends the last run
+6800 REM ---- one layer of cells, each third P7 of the screen as W4(P7) pieces:
+6801 REM piece P8 is W2 columns cut from N$ at W1, of kind W3 (4040's W$ kinds;
+6802 REM 4 more with its first 2 columns outline, there being nothing left of the
+6803 REM run, 8 more with its last 2, nothing right of it), or of kind 0, what was
+6804 REM there (W1 its column in the third); W5(P7) 1 if any are cells. Where an
+6805 REM outlined side meets an outlined top or bottom is a corner (K8 of them: K6
+6806 REM its 2 outer columns, K7 1 top left, 2 top right, 3 bottom left, 4 bottom
+6807 REM right). W$ ends in 9, ending the last run
 6808 LET K8 = 0
 6810 FOR P7 = 0 TO 2
 6812 LET W4(P7) = 0
 6814 LET W5(P7) = 0
 6816 LET Z1 = 160 * P7 + 1
 6818 LET Z2 = 160 * P7 + 160
-6820 LET Z6 = INT((Z1 - P6) / 32)
+6820 LET Z6 = INT((Z1 - P6) / 16)
 6822 LET Z7 = Z6
-6824 LET Z3 = M9(Z6)
-6826 IF M9(Z6 + 1) <> Z3 THEN 6832
-6828 LET Z6 = Z6 + 1
-6830 GOTO 6826
-6832 LET Z4 = P6 + 32 * Z6 + 31
+6824 LET Z3 = ASC(MID$(W$, Z6 + 1, 1)) - 48
+6825 IF MID$(W$, Z6 + 2, 2) <> D$(Z3) THEN 6828
+6826 LET Z6 = Z6 + 2
+6827 GOTO 6825
+6828 IF MID$(W$, Z6 + 2, 1) <> LEFT$(D$(Z3), 1) THEN 6832
+6830 LET Z6 = Z6 + 1
+6832 LET Z4 = P6 + 16 * Z6 + 15
 6834 IF Z4 <= Z2 THEN 6838
 6836 LET Z4 = Z2
 6838 LET N8 = Z1
@@ -1331,30 +1382,29 @@
 6852 NEXT P7
 6854 RETURN
 6856 LET W5(P7) = 1
-6858 IF Z1 <> P6 + 32 * Z7 THEN 6874
-6860 IF Z7 = 0 THEN 6874
-6862 IF M9(Z7 - 1) > 0 THEN 6874
-6864 LET X9 = Z1
-6866 LET X8 = 1
-6868 GOSUB 6920
-6869 LET N9 = N8 + 1
-6870 LET T9 = 5
-6871 GOSUB 6900
-6872 LET N8 = N9 + 1
-6874 LET N9 = Z4
-6876 LET T9 = Z3
-6878 IF Z4 <> P6 + 32 * Z6 + 31 THEN 6846
-6880 IF M9(Z6 + 1) > 0 THEN 6846
-6882 LET N9 = Z4 - 2
-6884 GOSUB 6900
-6886 LET N8 = Z4 - 1
-6888 LET N9 = Z4
-6890 LET T9 = 5
-6892 LET X9 = N8
-6894 LET X8 = 2
-6896 GOSUB 6920
-6898 GOTO 6846
-6900 REM add columns N8 to N9 (cut at Z4) as a piece of kind T9, if any
+6857 LET X1 = 0
+6858 IF Z1 <> P6 + 16 * Z7 THEN 6865
+6859 IF Z7 = 0 THEN 6865
+6860 IF MID$(W$, Z7, 1) <> "0" THEN 6865
+6861 LET X1 = 4
+6862 LET X9 = Z1
+6863 LET X8 = 1
+6864 GOSUB 6920
+6865 LET T9 = Z3 + X1
+6866 IF Z4 <> P6 + 16 * Z6 + 15 THEN 6846
+6867 IF MID$(W$, Z6 + 2, 1) <> "0" THEN 6846
+6868 LET X9 = Z4 - 1
+6869 LET X8 = 2
+6870 GOSUB 6920
+6871 IF X1 = 0 THEN 6876
+6872 LET N9 = N8 + 7
+6873 GOSUB 6900
+6874 LET N8 = N9 + 1
+6875 LET N9 = Z4
+6876 LET T9 = Z3 + 8
+6877 GOTO 6846
+6900 REM add columns N8 to N9 (cut at Z4) as a piece of kind T9, if any: kinds
+6901 REM 9 to 12 are cut from the end of N$, so its outline is their last 2
 6902 IF N9 <= Z4 THEN 6906
 6904 LET N9 = Z4
 6906 IF N8 > N9 THEN 6918
@@ -1362,9 +1412,11 @@
 6910 LET Z5 = W4(P7)
 6911 LET W2(P7, Z5) = N9 - N8 + 1
 6912 LET W3(P7, Z5) = T9
-6914 LET W1(P7, Z5) = N8 - 160 * P7
-6916 IF T9 = 0 THEN 6918
-6917 LET W1(P7, Z5) = N8 - P6 - 32 * INT((N8 - P6) / 32) + 1
+6913 LET W1(P7, Z5) = N8 - 160 * P7
+6914 IF T9 = 0 THEN 6918
+6915 LET W1(P7, Z5) = N8 - P6 - 16 * INT((N8 - P6) / 16) + 1
+6916 IF T9 < 9 THEN 6918
+6917 LET W1(P7, Z5) = 193 - W2(P7, Z5)
 6918 RETURN
 6920 REM the corners of a side at columns X9, X9 + 1 (X8 1 left, 2 right) of a
 6921 REM run of kind Z3: at the top if 2 or 4, at the bottom if 3 or 4
@@ -1388,8 +1440,8 @@
 6949 RETURN
 6950 REM ---- round the corners in Z$, third P7 of row P5 of a layer (4040):
 6951 REM a corner's 2 outer columns show what was there on the outline row (0
-6952 REM or 15) and the 2 within (2 further in) are outline on the next row in;
-6953 REM only rows 0, 1, 14 and 15 come here (4085)
+6952 REM or 7) and the 2 within (2 further in) are outline on the next row in;
+6953 REM only rows 0, 1, 6 and 7 come here (4071)
 6960 FOR K9 = 1 TO K8
 6961 LET X9 = K6(K9)
 6962 IF ABS(X9 - 160 * P7 - 80) > 84 THEN 6995
@@ -1398,8 +1450,8 @@
 6965 IF P5 = 0 THEN 6976
 6966 IF P5 = 1 THEN 6972
 6967 GOTO 6995
-6968 IF P5 = 15 THEN 6976
-6969 IF P5 <> 14 THEN 6995
+6968 IF P5 = 7 THEN 6976
+6969 IF P5 <> 6 THEN 6995
 6972 LET X9 = X9 - 2 + 4 * (X8 - 2 * INT(X8 / 2))
 6973 LET U$ = "ll"
 6974 GOTO 6978
