@@ -332,7 +332,7 @@
 1344 GOTO 1490
 1345 REM ---- on rock Q4, which carries it (2553); off its ends it falls
 1346 IF L5(Q4) <> 1 THEN 1352
-1348 IF ABS(L1(Q4) - X) > 28 THEN 1352
+1348 IF ABS(L1(Q4) - X) > 36 THEN 1352
 1350 LET R = 0
 1351 RETURN
 1352 LET G = 0
@@ -629,7 +629,7 @@
 2420 LET T4 = O2 + 8
 2422 LET T5 = 4
 2424 RETURN
-2500 REM ---- the rocks: bricks 2 cells wide and 1 high (32 columns by 8
+2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
 2501 REM rows). L5 0 none, 1 bouncing, 2 kicked away. L1 the middle of its
 2502 REM bottom (on screen), L2 the row under it (its top is 8 above), L3 and
 2503 REM L4 its speed; it bounces 24 rows high off the top of a block under its
@@ -645,13 +645,13 @@
 2515 LET L2(I) = L2(I) + L4(I)
 2516 LET Z6 = L2(I)
 2517 LET Z7 = Z6
-2518 LET Z4 = S8 + L1(I) - 14
+2518 LET Z4 = S8 + L1(I) - 22
 2519 GOSUB 1970
 2520 IF Z = 1 THEN 2526
-2521 LET Z4 = Z4 + 14
+2521 LET Z4 = Z4 + 22
 2522 GOSUB 1970
 2523 IF Z = 1 THEN 2526
-2524 LET Z4 = Z4 + 14
+2524 LET Z4 = Z4 + 22
 2525 GOSUB 1970
 2526 IF Z = 0 THEN 2536
 2527 REM in a block: come down on its top (a bounce), or into its side (lost)
@@ -724,12 +724,12 @@
 2852 REM before it moved, and they overlap by 5 columns or more) it is stood
 2853 REM on; anything else is a hit, unless the hero is safe or dashing
 2854 IF L5(I) <> 1 THEN 2898
-2858 IF ABS(L1(I) - X) > 28 THEN 2898
+2858 IF ABS(L1(I) - X) > 36 THEN 2898
 2860 IF L2(I) + 8 < Y THEN 2898
 2862 IF L2(I) > Y + 14 THEN 2898
 2864 IF A = 3 THEN 2898
 2866 IF E2 < E1 + 7 THEN 2880
-2868 IF ABS(L1(I) - X) > 23 THEN 2880
+2868 IF ABS(L1(I) - X) > 31 THEN 2880
 2870 LET Y = L2(I) + 8
 2872 LET V = 0
 2874 LET G = 2
@@ -1042,25 +1042,25 @@
 4178 LET G8 = T4
 4180 LET G$ = ""
 4182 GOSUB 6100
-4300 REM the rocks: bricks of the ground's stone, 2 cells (32 columns by 8 rows),
+4300 REM the rocks: bricks of the ground's stone, 3 cells (48 columns by 8 rows),
 4301 REM outlined all round with the corners cut in a pixel, each row laid from
-4302 REM 16 left of the middle, the top row at world row L2 + 8
+4302 REM 24 left of the middle, the top row at world row L2 + 8
 4303 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
-4306 LET C2 = INT(L1(I) + .5) - 16
+4306 LET C2 = INT(L1(I) + .5) - 24
 4308 LET Z7 = C1 - INT(L2(I) + .5) - 6
 4310 FOR P5 = 0 TO 7
 4312 LET J = Z7 + P5
 4314 LET C = C2
-4315 LET Z$ = "ll" + MID$(P$(P5), 3, 28) + "ll"
+4315 LET Z$ = "ll" + MID$(P$(P5), 3, 44) + "ll"
 4316 IF P5 = 1 THEN 4324
 4317 IF P5 = 6 THEN 4324
 4318 IF P5 = 0 THEN 4321
 4319 IF P5 < 7 THEN 4326
 4321 LET C = C2 + 2
-4322 LET Z$ = LEFT$(O$, 28)
+4322 LET Z$ = LEFT$(O$, 44)
 4323 GOTO 4326
-4324 LET Z$ = "llll" + MID$(P$(P5), 5, 24) + "llll"
+4324 LET Z$ = "llll" + MID$(P$(P5), 5, 40) + "llll"
 4326 GOSUB 6000
 4328 NEXT P5
 4330 NEXT I
