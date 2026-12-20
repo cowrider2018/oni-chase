@@ -1018,7 +1018,7 @@
 4330 NEXT I
 4400 REM the oni: m_walk running on with the camera (a frame every 4 ticks),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
-4402 REM swinging, m_stand otherwise; blinking when stunned or knocked back,
+4402 REM swinging (drawn facing left, never mirrored), m_stand otherwise; blinking when stunned or knocked back,
 4403 REM seeing stars when stunned or beaten. K4 lifts it in a leap
 4405 IF O6 = 0 THEN 4408
 4406 IF O6 - INT(O6 / 4) * 4 < 1 THEN 4470
@@ -1043,9 +1043,9 @@
 4433 GOTO 4460
 4440 LET A9 = 5
 4442 LET F9 = INT(K2 / 3) + 1
-4444 IF F9 <= 4 THEN 4430
+4444 IF F9 <= 4 THEN 4460
 4446 LET F9 = 4
-4448 GOTO 4430
+4448 GOTO 4460
 4460 LET Z6 = O1
 4462 LET Z7 = O2 + K4
 4464 GOSUB 6200
