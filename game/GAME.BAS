@@ -5,7 +5,7 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(63), P$(15), M9(17), Q$(5)
+60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(63), P$(15), M9(17), Q$(5), K6(40), K7(40)
 61 DIM W1(2, 20), W2(2, 20), W3(2, 20), W4(2), W5(2)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4), L8(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
@@ -23,7 +23,7 @@
 140 NEXT I
 141 REM the ground's stone, 8 by 8 pixels (16 columns by 8 rows, img/stone.png,
 142 REM packed at 9990): P$(r) is row r (0 the top) of a cell's 16, row r of
-143 REM the stone twice down, 192 columns; O$ the outline, 192 columns of a
+143 REM the stone twice down, 192 columns; O$ the outline, 192 columns of l
 144 RESTORE 9990
 145 FOR I = 0 TO 7
 146 READ Z$
@@ -37,7 +37,7 @@
 154 NEXT I
 155 LET O$ = ""
 156 FOR I = 1 TO 192
-157 LET O$ = O$ + "a"
+157 LET O$ = O$ + "l"
 158 NEXT I
 159 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
 160 LET C$ = "ADW SUJIK"
@@ -942,6 +942,7 @@
 4080 LET Z7 = 13 + D9 * B9
 4082 FOR P5 = 0 TO 15
 4084 LET J = Z7 + P5
+4085 LET X7 = K8 * INT(ABS(P5 - 7.5) / 6)
 4086 IF J > 150 THEN 4118
 4088 LET Q$(1) = P$(P5)
 4089 LET Q$(2) = Q$(1)
@@ -962,7 +963,9 @@
 4108 GOTO 4110
 4109 LET Z$ = Z$ + MID$(V$(J, P7), W1(P7, P8), W2(P7, P8))
 4110 NEXT P8
-4112 LET V$(J, P7) = Z$
+4111 IF X7 = 0 THEN 4113
+4112 GOSUB 6950
+4113 LET V$(J, P7) = Z$
 4114 NEXT P7
 4116 NEXT P5
 4118 NEXT B9
@@ -992,21 +995,27 @@
 4178 LET G8 = T4
 4180 LET G$ = ""
 4182 GOSUB 6100
-4300 REM the rocks: bricks of the ground's stone, outlined all round, each row
-4301 REM laid from 32 left of the middle, the top row at world row L2 + 16
-4302 FOR I = 1 TO 4
+4300 REM the rocks: bricks of the ground's stone, outlined all round with the
+4301 REM corners cut in a pixel, each row laid from 32 left of the middle, the
+4302 REM top row at world row L2 + 16
+4303 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
 4306 LET C2 = INT(L1(I) + .5) - 32
 4308 LET Z7 = C1 - INT(L2(I) + .5) - 14
 4310 FOR P5 = 0 TO 15
 4312 LET J = Z7 + P5
 4314 LET C = C2
-4315 LET Z$ = LEFT$(O$, 64)
-4316 IF P5 = 0 THEN 4319
-4317 IF P5 = 15 THEN 4319
-4318 LET Z$ = "aa" + MID$(P$(P5), 3, 60) + "aa"
-4319 GOSUB 6000
-4320 NEXT P5
+4315 LET Z$ = "ll" + MID$(P$(P5), 3, 60) + "ll"
+4316 IF P5 = 1 THEN 4324
+4317 IF P5 = 14 THEN 4324
+4318 IF P5 = 0 THEN 4321
+4319 IF P5 < 15 THEN 4326
+4321 LET C = C2 + 2
+4322 LET Z$ = LEFT$(O$, 60)
+4323 GOTO 4326
+4324 LET Z$ = "llll" + MID$(P$(P5), 5, 56) + "llll"
+4326 GOSUB 6000
+4328 NEXT P5
 4330 NEXT I
 4400 REM the oni: m_walk running on with the camera (a frame every 4 ticks),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
@@ -1291,64 +1300,125 @@
 6738 GOSUB 6000
 6739 RETURN
 6800 REM ---- one layer of blocks, each third P7 of the screen as W4(P7)
-6801 REM pieces: piece P8 is W2 columns of kind W3 (6800's M9 kinds, 5 the
+6801 REM pieces: piece P8 is W2 columns of kind W3 (4040's M9 kinds, 5 the
 6802 REM outline), W1 its column in Q$, or of kind 0, what was there (W1 its
 6803 REM column in the third); W5(P7) 1 if any are blocks. A run of blocks of one
 6804 REM kind has its first 2 columns outlined if nothing is left of it, its last
-6805 REM 2 if nothing is right of it. M9(17) = 9 ends the last run
-6806 FOR P7 = 0 TO 2
-6808 LET W4(P7) = 0
-6810 LET W5(P7) = 0
-6812 LET Z1 = 160 * P7 + 1
-6814 LET Z2 = 160 * P7 + 160
-6816 LET Z6 = INT((Z1 - P6) / 32)
-6818 LET Z7 = Z6
-6820 LET Z3 = M9(Z6)
-6822 IF M9(Z6 + 1) <> Z3 THEN 6828
-6824 LET Z6 = Z6 + 1
-6826 GOTO 6822
-6828 LET Z4 = P6 + 32 * Z6 + 31
-6830 IF Z4 <= Z2 THEN 6834
-6832 LET Z4 = Z2
-6834 LET N8 = Z1
-6836 LET N9 = Z4
-6838 LET T9 = Z3
-6840 IF Z3 > 0 THEN 6856
-6842 GOSUB 6887
-6844 LET Z1 = Z4 + 1
-6846 IF Z1 <= Z2 THEN 6816
-6848 NEXT P7
-6850 RETURN
+6805 REM 2 if nothing is right of it; where that side meets an outlined top or
+6806 REM bottom it is a corner (K8 of them: K6 its 2 outer columns, K7 1 top left,
+6807 REM 2 top right, 3 bottom left, 4 bottom right). M9(17) = 9 ends the last run
+6808 LET K8 = 0
+6810 FOR P7 = 0 TO 2
+6812 LET W4(P7) = 0
+6814 LET W5(P7) = 0
+6816 LET Z1 = 160 * P7 + 1
+6818 LET Z2 = 160 * P7 + 160
+6820 LET Z6 = INT((Z1 - P6) / 32)
+6822 LET Z7 = Z6
+6824 LET Z3 = M9(Z6)
+6826 IF M9(Z6 + 1) <> Z3 THEN 6832
+6828 LET Z6 = Z6 + 1
+6830 GOTO 6826
+6832 LET Z4 = P6 + 32 * Z6 + 31
+6834 IF Z4 <= Z2 THEN 6838
+6836 LET Z4 = Z2
+6838 LET N8 = Z1
+6840 LET N9 = Z4
+6842 LET T9 = Z3
+6844 IF Z3 > 0 THEN 6856
+6846 GOSUB 6900
+6848 LET Z1 = Z4 + 1
+6850 IF Z1 <= Z2 THEN 6820
+6852 NEXT P7
+6854 RETURN
 6856 LET W5(P7) = 1
-6858 IF Z1 <> P6 + 32 * Z7 THEN 6872
-6860 IF Z7 = 0 THEN 6872
-6862 IF M9(Z7 - 1) > 0 THEN 6872
-6864 LET N9 = N8 + 1
-6866 LET T9 = 5
-6868 GOSUB 6887
-6870 LET N8 = N9 + 1
-6872 LET N9 = Z4
-6874 LET T9 = Z3
-6876 IF Z4 <> P6 + 32 * Z6 + 31 THEN 6842
-6878 IF M9(Z6 + 1) > 0 THEN 6842
-6880 LET N9 = Z4 - 2
-6882 GOSUB 6887
-6883 LET N8 = Z4 - 1
-6884 LET N9 = Z4
-6885 LET T9 = 5
-6886 GOTO 6842
-6887 REM add columns N8 to N9 (cut at Z4) as a piece of kind T9, if any
-6888 IF N9 <= Z4 THEN 6890
-6889 LET N9 = Z4
-6890 IF N8 > N9 THEN 6899
-6891 LET W4(P7) = W4(P7) + 1
-6892 LET Z5 = W4(P7)
-6893 LET W2(P7, Z5) = N9 - N8 + 1
-6894 LET W3(P7, Z5) = T9
-6895 LET W1(P7, Z5) = N8 - 160 * P7
-6896 IF T9 = 0 THEN 6899
-6897 LET W1(P7, Z5) = N8 - P6 - 32 * INT((N8 - P6) / 32) + 1
-6899 RETURN
+6858 IF Z1 <> P6 + 32 * Z7 THEN 6874
+6860 IF Z7 = 0 THEN 6874
+6862 IF M9(Z7 - 1) > 0 THEN 6874
+6864 LET X9 = Z1
+6866 LET X8 = 1
+6868 GOSUB 6920
+6869 LET N9 = N8 + 1
+6870 LET T9 = 5
+6871 GOSUB 6900
+6872 LET N8 = N9 + 1
+6874 LET N9 = Z4
+6876 LET T9 = Z3
+6878 IF Z4 <> P6 + 32 * Z6 + 31 THEN 6846
+6880 IF M9(Z6 + 1) > 0 THEN 6846
+6882 LET N9 = Z4 - 2
+6884 GOSUB 6900
+6886 LET N8 = Z4 - 1
+6888 LET N9 = Z4
+6890 LET T9 = 5
+6892 LET X9 = N8
+6894 LET X8 = 2
+6896 GOSUB 6920
+6898 GOTO 6846
+6900 REM add columns N8 to N9 (cut at Z4) as a piece of kind T9, if any
+6902 IF N9 <= Z4 THEN 6906
+6904 LET N9 = Z4
+6906 IF N8 > N9 THEN 6918
+6908 LET W4(P7) = W4(P7) + 1
+6910 LET Z5 = W4(P7)
+6911 LET W2(P7, Z5) = N9 - N8 + 1
+6912 LET W3(P7, Z5) = T9
+6914 LET W1(P7, Z5) = N8 - 160 * P7
+6916 IF T9 = 0 THEN 6918
+6917 LET W1(P7, Z5) = N8 - P6 - 32 * INT((N8 - P6) / 32) + 1
+6918 RETURN
+6920 REM the corners of a side at columns X9, X9 + 1 (X8 1 left, 2 right) of a
+6921 REM run of kind Z3: at the top if 2 or 4, at the bottom if 3 or 4
+6922 IF Z3 = 1 THEN 6918
+6924 IF Z3 = 3 THEN 6932
+6926 LET K8 = K8 + 1
+6928 LET K6(K8) = X9
+6930 LET K7(K8) = X8
+6932 IF Z3 = 2 THEN 6918
+6934 LET K8 = K8 + 1
+6936 LET K6(K8) = X9
+6938 LET K7(K8) = X8 + 2
+6940 RETURN
+6942 REM column Z of the third gets U$ (what was there if it is empty)
+6943 IF Z < 1 THEN 6949
+6944 IF Z > 160 THEN 6949
+6945 LET T$ = U$
+6946 IF U$ <> "" THEN 6948
+6947 LET T$ = MID$(V$(J, P7), Z, 1)
+6948 LET Z$ = LEFT$(Z$, Z - 1) + T$ + MID$(Z$, Z + 1)
+6949 RETURN
+6950 REM ---- round the corners in Z$, third P7 of row P5 of a layer (4040):
+6951 REM a corner's 2 outer columns show what was there on the outline row (0
+6952 REM or 15) and the 2 within (2 further in) are outline on the next row in;
+6953 REM only rows 0, 1, 14 and 15 come here (4085)
+6960 FOR K9 = 1 TO K8
+6961 LET X9 = K6(K9)
+6962 IF ABS(X9 - 160 * P7 - 80) > 84 THEN 6995
+6963 LET X8 = K7(K9)
+6964 IF X8 > 2 THEN 6968
+6965 IF P5 = 0 THEN 6976
+6966 IF P5 = 1 THEN 6972
+6967 GOTO 6995
+6968 IF P5 = 15 THEN 6976
+6969 IF P5 <> 14 THEN 6995
+6972 LET X9 = X9 - 2 + 4 * (X8 - 2 * INT(X8 / 2))
+6973 LET U$ = "ll"
+6974 GOTO 6978
+6976 LET U$ = ""
+6978 LET Z = X9 - 160 * P7
+6979 IF Z < 1 THEN 6987
+6980 IF Z > 159 THEN 6987
+6981 LET T$ = U$
+6982 IF U$ <> "" THEN 6984
+6983 LET T$ = MID$(V$(J, P7), Z, 2)
+6984 LET Z$ = LEFT$(Z$, Z - 1) + T$ + MID$(Z$, Z + 2)
+6985 GOTO 6995
+6987 LET U$ = LEFT$(U$, 1)
+6988 GOSUB 6942
+6989 LET Z = Z + 1
+6990 GOSUB 6942
+6995 NEXT K9
+6996 RETURN
 7000 REM ---- the mountains, made once: A$(K) is the row K rows above the ground,
 7001 REM 160 columns that repeat and their first 80 again (so any 160 can be cut
 7002 REM out of it in two halves of 80). Two peaks, filled with j: at column 60,
