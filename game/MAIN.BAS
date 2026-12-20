@@ -591,7 +591,7 @@
 2590 NEXT I
 2592 RETURN
 2600 REM ---- a rock leaves the oni's hands above its head, back at the hero:
-2601 REM there in about 40 ticks, 2 columns a tick at least
+2601 REM there in about 80 ticks, 1 column a tick at least
 2602 IF O7 <= 0 THEN 2640
 2603 LET Z2 = 0
 2604 FOR Z1 = 4 TO 1 STEP -1
@@ -601,9 +601,9 @@
 2612 IF Z2 = 0 THEN 2640
 2614 LET L1(Z2) = O1
 2616 LET L2(Z2) = O2 + 13
-2618 LET Z1 = (O1 - X) / 40
-2620 IF Z1 >= 2 THEN 2624
-2622 LET Z1 = 2
+2618 LET Z1 = (O1 - X) / 80
+2620 IF Z1 >= 1 THEN 2624
+2622 LET Z1 = 1
 2624 LET L3(Z2) = -Z1
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
