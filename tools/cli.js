@@ -34,7 +34,8 @@ const MIRRORED = true;
 // grey (web/ink.js BLOCKS, keep the two in step). Nothing else the game prints
 // is lower case.
 const SHADES = { 27: ['a', 7], 51: ['b', 7], 59: ['c', 7], 86: ['d', 7], 100: ['e', 7], 109: ['f', 7],
-  136: ['g', 7], 148: ['h', 7], 162: ['i', 7], 188: ['k', 7] };
+  136: ['g', 7], 148: ['h', 7], 162: ['i', 7], 188: ['k', 7],
+  90: ['l', 7], 142: ['m', 7], 198: ['n', 7] };
 const PX_COLS = 2;
 // The samurai's pictures lose their top row (the knob on the hat): the
 // hero goes without it, look and box alike. The PNGs keep it.
@@ -42,6 +43,10 @@ const TRIM_TOP = { s_: 1 };
 // Every frame stands on the bottom row of a 24-row canvas (the oni's picture),
 // so its lowest row is on the ledge.
 const CANVAS_ROWS = 24;   // game/MAIN.BAS 6208 counts on it
+// The ground's tile, img/stone.png: one DATA line of its rows, a letter a
+// pixel (SHADES), a space where it is clear; game/MAIN.BAS reads it at 144.
+const TILE = 'stone.png';
+const TILE_LINE = 9990;
 const TABLE_LINE = 9000;  // ON A9 GOTO: the clip lines
 const CLIP_LINE = 9100;   // clip c: ON F9 GOTO at CLIP_LINE + c
 const ENTRY_LINE = 10000; // frame k (0-based): RESTORE at 10000 + 2k, RETURN after
@@ -192,6 +197,13 @@ function pack() {
   clipList.forEach((list, i) => {
     out.push((CLIP_LINE + i + 1) + ' ON F9 GOTO ' + list.map((k) => ENTRY_LINE + 2 * k).join(','));
   });
+  const tile = readPng(path.join(ROOT, 'img', TILE));
+  if (tile.w !== 8 || tile.h !== 8) throw new Error(TILE + ': not 8 by 8');
+  out.push(TILE_LINE + ' DATA ' + tile.rows.map((r) => '"' + r.map((v) => {
+    if (v === null) return ' ';
+    if (!SHADES[v]) throw new Error(`${TILE}: grey ${v} has no shade (SHADES)`);
+    return SHADES[v][0];
+  }).join('') + '"').join(','));
   entries.forEach((dl, k) => {
     out.push((ENTRY_LINE + 2 * k) + ' RESTORE ' + dl);
     out.push((ENTRY_LINE + 2 * k + 1) + ' RETURN');

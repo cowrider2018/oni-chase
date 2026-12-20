@@ -18,6 +18,7 @@
 9116 ON F9 GOTO 10078
 9117 ON F9 GOTO 10080
 9118 ON F9 GOTO 10082,10084,10086
+9990 DATA "llmml  n","mllll nn","l  nnlmm","lnnnmlll","lllml nl","l nl nnm"," nnlnnml","nnnmllll"
 10000 RESTORE 20000
 10001 RETURN
 10002 RESTORE 20002
