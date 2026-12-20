@@ -1247,27 +1247,16 @@
 4178 LET G8 = T4
 4180 LET G$ = ""
 4182 GOSUB 6100
-4300 REM the rocks: bricks of the ground's stone, 3 cells (48 columns by 8 rows),
-4301 REM outlined all round with the corners cut in a pixel, each row laid from
-4302 REM 24 left of the middle, the top row at world row L2 + 8
+4300 REM the rocks: the log (clip 7, log_1 and log_2, 48 columns by 8 rows),
+4301 REM its picture changed every 12 ticks (half a second); its bottom row on
+4302 REM world row L2 + 1, its middle at L1
 4303 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
-4306 LET C2 = INT(L1(I) + .5) - 24
-4308 LET Z7 = C1 - INT(L2(I) + .5) - 6
-4310 FOR P5 = 0 TO 7
-4312 LET J = Z7 + P5
-4314 LET C = C2
-4315 LET Z$ = "ll" + MID$(P$(P5), 3, 44) + "ll"
-4316 IF P5 = 1 THEN 4324
-4317 IF P5 = 6 THEN 4324
-4318 IF P5 = 0 THEN 4321
-4319 IF P5 < 7 THEN 4326
-4321 LET C = C2 + 2
-4322 LET Z$ = LEFT$(O$, 44)
-4323 GOTO 4326
-4324 LET Z$ = "llll" + MID$(P$(P5), 5, 40) + "llll"
-4326 GOSUB 6000
-4328 NEXT P5
+4306 LET A9 = 7
+4308 LET F9 = INT(S9 / 12) - INT(S9 / 24) * 2 + 1
+4310 LET Z6 = L1(I)
+4312 LET Z7 = L2(I)
+4314 GOSUB 6200
 4330 NEXT I
 4400 REM the oni: m_walk running on with the camera (a frame every 4 ticks),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
@@ -1709,18 +1698,18 @@
 9104 ON F9 GOTO 10010,10012,10014,10016
 9105 ON F9 GOTO 10018,10020,10022,10024
 9106 ON F9 GOTO 10026,10028,10030
-9107 ON F9 GOTO 10032
-9108 ON F9 GOTO 10034
-9109 ON F9 GOTO 10036,10038,10040
-9110 ON F9 GOTO 10042
-9111 ON F9 GOTO 10044,10046,10048
-9112 ON F9 GOTO 10050
-9113 ON F9 GOTO 10052,10054,10056,10058
-9114 ON F9 GOTO 10060,10062,10064,10066
-9115 ON F9 GOTO 10068,10070,10072
-9116 ON F9 GOTO 10074
-9117 ON F9 GOTO 10076
-9118 ON F9 GOTO 10078,10080,10082
+9107 ON F9 GOTO 10032,10034
+9108 ON F9 GOTO 10036
+9109 ON F9 GOTO 10038,10040,10042
+9110 ON F9 GOTO 10044
+9111 ON F9 GOTO 10046,10048,10050
+9112 ON F9 GOTO 10052
+9113 ON F9 GOTO 10054,10056,10058,10060
+9114 ON F9 GOTO 10062,10064,10066,10068
+9115 ON F9 GOTO 10070,10072,10074
+9116 ON F9 GOTO 10076,10078
+9117 ON F9 GOTO 10080
+9118 ON F9 GOTO 10082,10084,10086
 9990 DATA "llmml  n","mllll nn","l  nnlmm","lnnnmlll","lllml nl","l nl nnm"," nnlnnml","nnnmllll"
 10000 RESTORE 20000
 10001 RETURN
@@ -1756,39 +1745,39 @@
 10031 RETURN
 10032 RESTORE 20036
 10033 RETURN
-10034 RESTORE 20037
+10034 RESTORE 20038
 10035 RETURN
-10036 RESTORE 20039
+10036 RESTORE 20040
 10037 RETURN
-10038 RESTORE 20041
+10038 RESTORE 20042
 10039 RETURN
-10040 RESTORE 20043
+10040 RESTORE 20044
 10041 RETURN
-10042 RESTORE 20045
+10042 RESTORE 20046
 10043 RETURN
-10044 RESTORE 20047
+10044 RESTORE 20048
 10045 RETURN
-10046 RESTORE 20049
+10046 RESTORE 20050
 10047 RETURN
-10048 RESTORE 20051
+10048 RESTORE 20052
 10049 RETURN
-10050 RESTORE 20053
+10050 RESTORE 20054
 10051 RETURN
-10052 RESTORE 20055
+10052 RESTORE 20056
 10053 RETURN
-10054 RESTORE 20057
+10054 RESTORE 20058
 10055 RETURN
-10056 RESTORE 20059
+10056 RESTORE 20060
 10057 RETURN
-10058 RESTORE 20061
+10058 RESTORE 20062
 10059 RETURN
-10060 RESTORE 20063
+10060 RESTORE 20064
 10061 RETURN
-10062 RESTORE 20065
+10062 RESTORE 20066
 10063 RETURN
-10064 RESTORE 20067
+10064 RESTORE 20068
 10065 RETURN
-10066 RESTORE 20069
+10066 RESTORE 20070
 10067 RETURN
 10068 RESTORE 20072
 10069 RETURN
@@ -1798,14 +1787,18 @@
 10073 RETURN
 10074 RESTORE 20081
 10075 RETURN
-10076 RESTORE 20082
+10076 RESTORE 20084
 10077 RETURN
-10078 RESTORE 20084
+10078 RESTORE 20086
 10079 RETURN
-10080 RESTORE 20086
+10080 RESTORE 20088
 10081 RETURN
-10082 RESTORE 20088
+10082 RESTORE 20090
 10083 RETURN
+10084 RESTORE 20092
+10085 RETURN
+10086 RESTORE 20094
+10087 RETURN
 20000 DATA 10,15,-13,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hGbbbbbbbbffffff,B,hIbbhhbbhhddhhhh,B,hIhhhhhhhhhhhhhh,B,hIhhhhhhhhhhhh,B,hGbbbbffffffffbb,B,hEbbbbbbbbbbffbbbbbb,B,hCbbbbbbbbffffbbffbbbbbb,B,hAhhhhbbbbbbffbbffffbbbbhhhh,C,hAhhff
 20001 DATA hGbbaaaaaaaaaabbbbhhff,B,hGaaaaaaaaaaaaaaaa,C,hGaaaaaa,hQaaaaaa,C,hEaaaaaa,hSaaaaaa
 20002 DATA 10,15,-13,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hGbbbbbbbbffffff,B,hIbbhhbbhhddhhhh,B,hIhhhhhhhhhhhhhh,B,hIhhhhhhhhhhhh,B,hEbbbbbbbbffffffff,B,hCbbbbbbbbbbbbbbffbbbb,B,hAhhhhbbbbbbbbffffbbffbbhhhh,C,hAhhff,hGbbbbbbffbbffffbbhhff
@@ -1842,57 +1835,63 @@
 20033 DATA 7,18,-16,B,hCgggggggggggggggggggggggggggg,B,hAeeeeeeeeeeeeeeeeeeeegggggggggggg,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAcccccccccccceeeeeeeeeeeeeeeeeeee,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc,B
 20034 DATA hCggggggeeeeeeeeeeeeeeeegggggg,B,hEeeeeeeeecccccccccceeeeee,B,hEeecceeeeggggeeggggeeccee,B,hEeecceeeeiiiieeiiiieeccee,B,hEeecceeeeeeeeeeeeeeeeccee,B,hGeecceeeeeeeeeeeeccee,B,hGeeeeeeeeeeeeeeeeeeee,B,hIeeeeccccccccccee,B,hIcccccccccccccccc,B
 20035 DATA hGeeccccccccccccccccee,B,hGeeeeeecccccccccceeee,C,hEeeeeeeeeee,hUeeeeeeee
-20036 DATA 19,6,-16,B,hCgggggggggggggggggggggggggggg,B,hAeeeeeeeeeeeeeeeeeeeegggggggggggg,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAcccccccccccceeeeeeeeeeeeeeeeeeee,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc
-20037 DATA 10,15,-14,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hGbbbbbbbbffffff,B,hIbbhhbbhhddhhhh,B,hIhhhhhhhhhhhhhh,C,hIhhhhhhhhhhhh,hYhhhh,C,hEbbbbbbbbffffffbb,hYhhff,B,hCbbbbbbbbffbbffbbbbbbbbbb,B,hCbbbbbbbbffffbbffbbbbbb,C,hAhhhh
-20038 DATA hGbbbbaaaaaaaabb,D,hAhhff,hGaaaaaaaaaaaaaa,hWaa,B,hEaaaaaaaaaaaaaaaaaaaa,B,hEaaaaaaaaaaaaaaaaaaaa,B,hEaa
-20039 DATA 11,14,-12,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hGbbbbbbbbffffff,B,hIbbhhbbhhddhhhh,B,hIhhhhhhhhhhhhhh,B,hIhhhhhhhhhhhh,B,hGbbbbffffffbbbb,B,hEbbbbffbbffbbbbbbbb,B,hEhhbbffffbbhhhhbbbb,B,hAkkkkkkkkkkkkkkhhffffbb,B
-20040 DATA hGaaaaaaaaaaaaaaaa,C,hGaaaaaa,hQaaaaaa,C,hEaaaaaa,hSaaaaaa
-20041 DATA 12,13,-6,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hCbbbbbbbbffffffkkkkkk,B,hEbbhhbbhhddhhhhkkkk,B,hCbbhhhhhhhhhhhhhhkkkkkk,C,hAbbbbhhhhhhhhhhhh,hSkkkkkk,B,hAbbbbbbbbbbbbbbbbbbkkkkkk,C,hAbbbbbbbbbbbbbbbbbb,hUkkkk,C,hCbbbbbbbbbbbbbb
-20042 DATA hUkkkk,C,hAaaaaaaaaaaaaaaaa,hUkkkk,C,hAaaaaaaaaaaaaaaaaaa,hUkk,C,hCaaaaaaaaaa,hSkk
-20043 DATA 12,13,-10,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hEkkbbbbbbbbffffffkkkkkk,B,hChhkkkkbbhhbbhhddhhhhkkkkkk,D,hAbbffhh,hIhhhhhhhhhhhhhh,hYkkkk,C,hAffbbbbbbhhhhhhhhhhhh,h[kk,C,hCbbbbbbbbbbbbbbbb,h[kk,B,hEbbbbbbbbbbbbbbbb,B
-20044 DATA hGbbbbbbbbbbbbbb,B,hGaaaaaaaaaaaaaa,B,hEaaaaaaaaaaaaaaaa,C,hEaa,hQaaaaaa
-20045 DATA 10,15,-13,B,hKhhhh,B,hGhhhhhhhhhhhh,B,hChhhhbbbbbbbbbbbbhhhh,B,hGffffffbbbbbbbb,B,hEhhhhddhhbbhhbb,B,hEhhhhhhhhhhhhhh,B,hGhhhhhhhhhhhh,B,hGbbffffffffbbbb,B,hEbbbbbbffbbbbbbbbbb,B,hCbbbbbbffbbffffbbbbbbbb,B,hAhhhhbbbbffffbbffbbbbbbhhhh,C
-20046 DATA hAffhhbbbbaaaaaaaaaabb,hWffhh,B,hEaaaaaaaaaaaaaaaa,C,hEaaaaaa,hOaaaaaa,C,hCaaaaaa,hQaaaaaa
-20047 DATA 10,15,-13,B,hKhhhh,B,hGhhhhhhhhhhhh,B,hChhhhbbbbbbbbbbbbhhhh,B,hGffffffbbbbbbbb,B,hEhhhhddhhbbhhbb,B,hEhhhhhhhhhhhhhh,B,hGhhhhhhhhhhhh,B,hGffffffffbbbbbbbb,B,hEbbbbffbbbbbbbbbbbbbb,B,hAhhhhbbffbbffffbbbbbbbbhhhh,C,hAffhhbbffffbbffbbbbbb,hWffhh
-20048 DATA C,hCaa,hGaaaaaaaaaabbbb,B,hCaaaaaaaaaaaaaaaaaaaa,C,hCaaaaaaaa,hOaaaaaaaa,B,hMaaaaaaaa
-20049 DATA 10,15,-11,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hEffffffbbbbbbbb,B,hChhhhddhhbbhhbb,B,hChhhhhhhhhhhhhh,B,hEhhhhhhhhhhhh,B,hEffffffbbbbbbbb,B,hCbbffbbbbbbbbbbbbbb,B,hAhhbbbbffffbbbbbbbbbb,B,hAhhbbffbbffbbhhhhbbbb,B
-20050 DATA hEaaaaaaaaffhhbb,B,hEaaaaaaaaaaaaaa,B,hCaaaaaaaaaaaaaaaa,B,hIaaaaaaaa
-20051 DATA 11,14,-13,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hEffffffbbbbbbbb,B,hChhhhddhhbbhhbb,B,hChhhhhhhhhhhhhh,B,hEhhhhhhhhhhhhbb,B,hGffffbbbbbbbbbb,B,hEhhhhbbbbbbbbbbbbhh,B,hEffhhbbbbbbbbaabbff,B,hIaaaaaaaaaaaa,B,hGaaaaaaaaaaaaaaaa,C
-20052 DATA hGaaaaaa,hUaa,B,hEaaaaaa
-20053 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeecccccccccceeeegg,B,hQeeggggeeggggeeee,B,hQeeiiiieeiiiieeee,B,hQeeeeeeeeeeeeeeee,C,hAcccc,hSeeeeeeeeeeee,C,hAcccccc,hQeeeeeeeeeeeeeeee,C
-20054 DATA hAcccccccc,hOeeeecccccccccceeeeee,C,hCcccccccc,hMeeeecccccccccccccccceeee,B,hGccccggggeeccccccccccccccccgggggg,B,hIccccggggccccccccccccccccgggggg,B,hKccccggccccccccccccccccgggggg,B,hQeecccccccccceeee,C,hOeeeeeeee,hYeeeeeeeeee
-20055 DATA 9,16,-17,D,hKii,hQeeeeeeeeeeee,haii,D,hKii,hOeeeeeeeeeeeeeeee,haii,B,hKggggeeeeeeeeeeeeeeeegggg,B,hMggeecccccccccceeeegg,B,hOeeggggeeggggeeee,B,hOeeiiiieeiiiieeee,B,hOeeeeeeeeeeeeeeee,C,hAcccc,hQeeeeeeeeeeee,C,hAcccccc,hOeeeeeeeeeeeeeeee,C
-20056 DATA hCcccccc,hMeeeecccccccccceeeeee,C,hEcccc,hKeeeeccccccccccccccccee,B,hGcccceeeeccccccccccccgggggg,B,hIccccggccccccccccccgggggg,B,hKggggccccccccccccgggggg,B,hOeeeecccccccceeee,B,hMeeeeeeee
-20057 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeecccccccccceeeegg,B,hQeeggggeeggggeeee,B,hQeeiiiieeiiiieeee,B,hQeeeeeeeeeeeeeeee,C,hCcc,hSeeeeeeeeeeee,C,hAcccccc,hQeeeeeeeeeeeeeeee,C
-20058 DATA hAcccccccc,hOeeeecccccccccceeeeee,C,hCcccccccc,hMeeeecccccccccccccccceeee,B,hGcccccceeeeccccccccccccccgggggg,B,hIccccccggccccccccccccccgggggg,B,hMggggccccccccccccccgggggg,B,hOeeeeeecccccccceeeeee,B,hMeeeeeeee
-20059 DATA 9,16,-17,D,hKii,hQeeeeeeeeeeee,haii,D,hKii,hOeeeeeeeeeeeeeeee,haii,B,hKggggeeeeeeeeeeeeeeeegggg,B,hMggeecccccccccceeeegg,B,hOeeggggeeggggeeee,B,hOeeiiiieeiiiieeee,B,hOeeeeeeeeeeeeeeee,C,hAcccc,hQeeeeeeeeeeee,C,hAcccccc,hOeeeeeeeeeeeeeeee,C
-20060 DATA hCcccccc,hMeeeecccccccccceeeeee,C,hEcccccc,hMeecccccccccccccccceeee,B,hIccccggggggcccccccccccceeee,B,hKccggggggccccccccccccgggg,B,hMccggggccccccccccccgggg,B,hOeecccccccceeeeee,B,hYeeeeeeee
-20061 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeecccccccccceeeegg,B,hQeeggggeeggggeeee,B,hQeeiiiieeiiiieeee,C,hCcccc,hQeeeeeeeeeeeeeeee,C,hAcccccccc,hSeeeeeeeeeeee,C,hCcccccc
-20062 DATA hQeeeeeeeeeeeeeeee,C,hEcccccc,hOeeeecccccccccceeeeee,C,hGcccc,hMeeeecccccccccccccccceeee,B,hIccccggggcccccccccccccccceeee,B,hKccggggccccccccccccccccgggg,B,hMccggccccccccccccccccgggg,B,hOeeeecccccccceeeeeeee,B,h]eeeeeeee
-20063 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeeeecccccccccceegg,B,hQeeeeggggeeggggee,B,hQeeeeiiiieeiiiiee,B,hQeeeeeeeeeeeeeeee,C,hAcccc,hSeeeeeeeeeeee,C,hAcccccc,hQeeeeeeeeeeeeeeee,C
-20064 DATA hAcccccccc,hOeeeeeecccccccccceeee,C,hCcccccccc,hMeeeecccccccccccccccceeee,B,hGccccggggeeccccccccccccccccgggggg,B,hIccccggggccccccccccccccccgggggg,B,hKccccggccccccccccccccccgggggg,B,hQeeeeccccccccccee,C,hOeeeeeeeeee,h[eeeeeeee
-20065 DATA 10,15,-9,D,hEii,hKeeeeeeeeeeee,h[ii,D,hEii,hIeeeeeeeeeeeeeeee,h[ii,B,hCccggggeeeeeeeeeeeeeeeegggg,B,hAccccccggeeeecccccccccceegg,B,hAcccccccceeeeggggeeggggee,B,hAcccccccceeeeiiiieeiiiiee,B,hEcccceeeeeeeeeeeeeeee,B,hGeeeeeeeeeeeeeeeeee,B
-20066 DATA hEeeeeeeeeeecccccceeeeee,B,hEeeeeeeeeeeeeeeeeccgggggg,B,hEeeeeeeeeeeeeeeeeeeggccgg,B,hGeeeeeeeeeeeeeeeeggccgg,B,hEeecccccccccccccccccc,B,hEeeeeeecccccccccceeee,C,hEeeeeeeee,hSeeeeeeee
-20067 DATA 10,15,-5,D,hAii,hGeeeeeeeeeeee,hWii,D,hAii,hEeeeeeeeeeeeeeeee,hWii,B,hAggggeeeeeeeeeeeeeeeegggg,B,hCggeeeecccccccccceeggcc,B,hEeeeeggggeeggggeecccccc,B,hEeeeeiiiieeiiiieecccccccc,B,hEeeeeeeeeeeeeeeeecccccccccc,C,hCeeeeeeeeeeeeeeeeee,hYcccccc,C
-20068 DATA hAeeeeeeeeeecccccceeeeee,hYcccccc,B,hAeeeeeeeeeeeecccccceeeecccccccc,B,hAeeeeeeeeeeeeeeggggggcccccccc,B,hCeeeeeeeeeeeeggccggcccc,B,hAeeccccccccccccgggggg,B,hAeeeeeecccccccccceeee,C,hAeeeeeeee,hOeeeeeeee
-20069 DATA 10,15,-19,D,hOii,hUeeeeeeeeeeee,heii,D,hOii,hSeeeeeeeeeeeeeeee,heii,C,hCcccccc,hOggggeeeeeeeeeeeeeeeegggg,C,hAcccccccc,hQggeeeecccccccccceegg,C,hAcccccccc,hSeeeeggggeeggggee,C,hAcccccccc,hSeeeeiiiieeiiiiee,C,hCcccccccc,hSeeeeeeeeeeeeeeee,C
-20070 DATA hCcccccccccc,hQeeeeeeeeeeeeeeeeee,C,hEcccccccccceeeeeeeeeecccccceeeeee,hmcc,C,hGcccccccccccceeeecccceeeeeeeeee,hicccc,B,hIcccccccccccccccccccccccccccccccccc,B,hKcccccccccccccccccccccccccccc,B,hOcccccccccccccccccccc,B,hOeeeeeecccccccccceeee,C
-20071 DATA hOeeeeeeee,h]eeeeeeee
-20072 DATA 7,18,-16,B,hCgggggggggggggggggggggggggggg,B,hAggggggggggggeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeecccccccccccc,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc,B
-20073 DATA hCggggggeeeeeeeeeeeeeeeegggggg,B,hEeeeeeecccccccccceeeeeeee,B,hEeecceeggggeeggggeeeeccee,B,hEeecceeiiiieeiiiieeeeccee,B,hEeecceeeeeeeeeeeeeeeeccee,B,hGeecceeeeeeeeeeeeccee,B,hGeeeeeeeeeeeeeeeeeeee,B,hIeecccccccccceeee,B,hIcccccccccccccccc,B
-20074 DATA hGeeccccccccccccccccee,B,hGeeeecccccccccceeeeee,C,hEeeeeeeee,hSeeeeeeeeee
-20075 DATA 6,19,-16,B,hCgggggggggggggggggggggggggggg,B,hAggggggggggggeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeecccccccccccc,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc,B
+20036 DATA 17,8,-24,B,hCoooooooooooooooooooooooooooooooooooooooooooo,B,hAooqqooqqqqrrrrrrqqqqqqqqrrrrrrrrrrrrrrqqrrqqoooo,B,hAoorrqqoorrrrppqqqqqqppppppqqqqqqrrrrppppqqrrqqoo,B,hAoorrqqooqqrrrrpppppprrrrqqqqqqqqqqqqqqrrrrrrqqoo,B
+20037 DATA hAooqqqqooqqqqrrrrrrrrrrppppppqqqqppqqqqqqppppqqoo,B,hAooqqqqoorrqqqqpprrrrqqqqqqrrpppprrrrqqpprrqqqqoo,B,hAooqqooqqqqqqppqqqqqqqqqqrrrrrrqqqqppppqqqqqqoooo,B,hCoooooooooooooooooooooooooooooooooooooooooooo
+20038 DATA 17,8,-24,B,hCoooooooooooooooooooooooooooooooooooooooooooo,B,hAooqqooqqrrrrrrqqqqqqqqqqppppqqqqqqqqqqqqqqqqrroo,B,hAoorrqqoorrrrrrrrppppqqrrrrqqppppppqqqqppppqqqqoo,B,hAoorrqqooqqqqqqrrqqqqqqqqqqqqrrrrrrqqqqqqqqqqoooo,B
+20039 DATA hAooqqqqooqqrrppqqqqqqppppppqqqqqqrrrrppppqqqqqqoo,B,hAooqqqqooqqrrrrpppppprrrrrrrrrrqqqqqqqqqqqqqqqqoo,B,hAooqqooqqqqqqrrrrrrqqqqppppppqqqqppqqqqqqppppqqoo,B,hCoooooooooooooooooooooooooooooooooooooooooooo
+20040 DATA 10,15,-14,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hGbbbbbbbbffffff,B,hIbbhhbbhhddhhhh,B,hIhhhhhhhhhhhhhh,C,hIhhhhhhhhhhhh,hYhhhh,C,hEbbbbbbbbffffffbb,hYhhff,B,hCbbbbbbbbffbbffbbbbbbbbbb,B,hCbbbbbbbbffffbbffbbbbbb,C,hAhhhh
+20041 DATA hGbbbbaaaaaaaabb,D,hAhhff,hGaaaaaaaaaaaaaa,hWaa,B,hEaaaaaaaaaaaaaaaaaaaa,B,hEaaaaaaaaaaaaaaaaaaaa,B,hEaa
+20042 DATA 11,14,-12,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hGbbbbbbbbffffff,B,hIbbhhbbhhddhhhh,B,hIhhhhhhhhhhhhhh,B,hIhhhhhhhhhhhh,B,hGbbbbffffffbbbb,B,hEbbbbffbbffbbbbbbbb,B,hEhhbbffffbbhhhhbbbb,B,hAkkkkkkkkkkkkkkhhffffbb,B
+20043 DATA hGaaaaaaaaaaaaaaaa,C,hGaaaaaa,hQaaaaaa,C,hEaaaaaa,hSaaaaaa
+20044 DATA 12,13,-6,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hCbbbbbbbbffffffkkkkkk,B,hEbbhhbbhhddhhhhkkkk,B,hCbbhhhhhhhhhhhhhhkkkkkk,C,hAbbbbhhhhhhhhhhhh,hSkkkkkk,B,hAbbbbbbbbbbbbbbbbbbkkkkkk,C,hAbbbbbbbbbbbbbbbbbb,hUkkkk,C,hCbbbbbbbbbbbbbb
+20045 DATA hUkkkk,C,hAaaaaaaaaaaaaaaaa,hUkkkk,C,hAaaaaaaaaaaaaaaaaaa,hUkk,C,hCaaaaaaaaaa,hSkk
+20046 DATA 12,13,-10,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hEkkbbbbbbbbffffffkkkkkk,B,hChhkkkkbbhhbbhhddhhhhkkkkkk,D,hAbbffhh,hIhhhhhhhhhhhhhh,hYkkkk,C,hAffbbbbbbhhhhhhhhhhhh,h[kk,C,hCbbbbbbbbbbbbbbbb,h[kk,B,hEbbbbbbbbbbbbbbbb,B
+20047 DATA hGbbbbbbbbbbbbbb,B,hGaaaaaaaaaaaaaa,B,hEaaaaaaaaaaaaaaaa,C,hEaa,hQaaaaaa
+20048 DATA 10,15,-13,B,hKhhhh,B,hGhhhhhhhhhhhh,B,hChhhhbbbbbbbbbbbbhhhh,B,hGffffffbbbbbbbb,B,hEhhhhddhhbbhhbb,B,hEhhhhhhhhhhhhhh,B,hGhhhhhhhhhhhh,B,hGbbffffffffbbbb,B,hEbbbbbbffbbbbbbbbbb,B,hCbbbbbbffbbffffbbbbbbbb,B,hAhhhhbbbbffffbbffbbbbbbhhhh,C
+20049 DATA hAffhhbbbbaaaaaaaaaabb,hWffhh,B,hEaaaaaaaaaaaaaaaa,C,hEaaaaaa,hOaaaaaa,C,hCaaaaaa,hQaaaaaa
+20050 DATA 10,15,-13,B,hKhhhh,B,hGhhhhhhhhhhhh,B,hChhhhbbbbbbbbbbbbhhhh,B,hGffffffbbbbbbbb,B,hEhhhhddhhbbhhbb,B,hEhhhhhhhhhhhhhh,B,hGhhhhhhhhhhhh,B,hGffffffffbbbbbbbb,B,hEbbbbffbbbbbbbbbbbbbb,B,hAhhhhbbffbbffffbbbbbbbbhhhh,C,hAffhhbbffffbbffbbbbbb,hWffhh
+20051 DATA C,hCaa,hGaaaaaaaaaabbbb,B,hCaaaaaaaaaaaaaaaaaaaa,C,hCaaaaaaaa,hOaaaaaaaa,B,hMaaaaaaaa
+20052 DATA 10,15,-11,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hEffffffbbbbbbbb,B,hChhhhddhhbbhhbb,B,hChhhhhhhhhhhhhh,B,hEhhhhhhhhhhhh,B,hEffffffbbbbbbbb,B,hCbbffbbbbbbbbbbbbbb,B,hAhhbbbbffffbbbbbbbbbb,B,hAhhbbffbbffbbhhhhbbbb,B
+20053 DATA hEaaaaaaaaffhhbb,B,hEaaaaaaaaaaaaaa,B,hCaaaaaaaaaaaaaaaa,B,hIaaaaaaaa
+20054 DATA 11,14,-13,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hEffffffbbbbbbbb,B,hChhhhddhhbbhhbb,B,hChhhhhhhhhhhhhh,B,hEhhhhhhhhhhhhbb,B,hGffffbbbbbbbbbb,B,hEhhhhbbbbbbbbbbbbhh,B,hEffhhbbbbbbbbaabbff,B,hIaaaaaaaaaaaa,B,hGaaaaaaaaaaaaaaaa,C
+20055 DATA hGaaaaaa,hUaa,B,hEaaaaaa
+20056 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeecccccccccceeeegg,B,hQeeggggeeggggeeee,B,hQeeiiiieeiiiieeee,B,hQeeeeeeeeeeeeeeee,C,hAcccc,hSeeeeeeeeeeee,C,hAcccccc,hQeeeeeeeeeeeeeeee,C
+20057 DATA hAcccccccc,hOeeeecccccccccceeeeee,C,hCcccccccc,hMeeeecccccccccccccccceeee,B,hGccccggggeeccccccccccccccccgggggg,B,hIccccggggccccccccccccccccgggggg,B,hKccccggccccccccccccccccgggggg,B,hQeecccccccccceeee,C,hOeeeeeeee,hYeeeeeeeeee
+20058 DATA 9,16,-17,D,hKii,hQeeeeeeeeeeee,haii,D,hKii,hOeeeeeeeeeeeeeeee,haii,B,hKggggeeeeeeeeeeeeeeeegggg,B,hMggeecccccccccceeeegg,B,hOeeggggeeggggeeee,B,hOeeiiiieeiiiieeee,B,hOeeeeeeeeeeeeeeee,C,hAcccc,hQeeeeeeeeeeee,C,hAcccccc,hOeeeeeeeeeeeeeeee,C
+20059 DATA hCcccccc,hMeeeecccccccccceeeeee,C,hEcccc,hKeeeeccccccccccccccccee,B,hGcccceeeeccccccccccccgggggg,B,hIccccggccccccccccccgggggg,B,hKggggccccccccccccgggggg,B,hOeeeecccccccceeee,B,hMeeeeeeee
+20060 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeecccccccccceeeegg,B,hQeeggggeeggggeeee,B,hQeeiiiieeiiiieeee,B,hQeeeeeeeeeeeeeeee,C,hCcc,hSeeeeeeeeeeee,C,hAcccccc,hQeeeeeeeeeeeeeeee,C
+20061 DATA hAcccccccc,hOeeeecccccccccceeeeee,C,hCcccccccc,hMeeeecccccccccccccccceeee,B,hGcccccceeeeccccccccccccccgggggg,B,hIccccccggccccccccccccccgggggg,B,hMggggccccccccccccccgggggg,B,hOeeeeeecccccccceeeeee,B,hMeeeeeeee
+20062 DATA 9,16,-17,D,hKii,hQeeeeeeeeeeee,haii,D,hKii,hOeeeeeeeeeeeeeeee,haii,B,hKggggeeeeeeeeeeeeeeeegggg,B,hMggeecccccccccceeeegg,B,hOeeggggeeggggeeee,B,hOeeiiiieeiiiieeee,B,hOeeeeeeeeeeeeeeee,C,hAcccc,hQeeeeeeeeeeee,C,hAcccccc,hOeeeeeeeeeeeeeeee,C
+20063 DATA hCcccccc,hMeeeecccccccccceeeeee,C,hEcccccc,hMeecccccccccccccccceeee,B,hIccccggggggcccccccccccceeee,B,hKccggggggccccccccccccgggg,B,hMccggggccccccccccccgggg,B,hOeecccccccceeeeee,B,hYeeeeeeee
+20064 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeecccccccccceeeegg,B,hQeeggggeeggggeeee,B,hQeeiiiieeiiiieeee,C,hCcccc,hQeeeeeeeeeeeeeeee,C,hAcccccccc,hSeeeeeeeeeeee,C,hCcccccc
+20065 DATA hQeeeeeeeeeeeeeeee,C,hEcccccc,hOeeeecccccccccceeeeee,C,hGcccc,hMeeeecccccccccccccccceeee,B,hIccccggggcccccccccccccccceeee,B,hKccggggccccccccccccccccgggg,B,hMccggccccccccccccccccgggg,B,hOeeeecccccccceeeeeeee,B,h]eeeeeeee
+20066 DATA 9,16,-19,D,hMii,hSeeeeeeeeeeee,hcii,D,hMii,hQeeeeeeeeeeeeeeee,hcii,B,hMggggeeeeeeeeeeeeeeeegggg,B,hOggeeeecccccccccceegg,B,hQeeeeggggeeggggee,B,hQeeeeiiiieeiiiiee,B,hQeeeeeeeeeeeeeeee,C,hAcccc,hSeeeeeeeeeeee,C,hAcccccc,hQeeeeeeeeeeeeeeee,C
+20067 DATA hAcccccccc,hOeeeeeecccccccccceeee,C,hCcccccccc,hMeeeecccccccccccccccceeee,B,hGccccggggeeccccccccccccccccgggggg,B,hIccccggggccccccccccccccccgggggg,B,hKccccggccccccccccccccccgggggg,B,hQeeeeccccccccccee,C,hOeeeeeeeeee,h[eeeeeeee
+20068 DATA 10,15,-9,D,hEii,hKeeeeeeeeeeee,h[ii,D,hEii,hIeeeeeeeeeeeeeeee,h[ii,B,hCccggggeeeeeeeeeeeeeeeegggg,B,hAccccccggeeeecccccccccceegg,B,hAcccccccceeeeggggeeggggee,B,hAcccccccceeeeiiiieeiiiiee,B,hEcccceeeeeeeeeeeeeeee,B,hGeeeeeeeeeeeeeeeeee,B
+20069 DATA hEeeeeeeeeeecccccceeeeee,B,hEeeeeeeeeeeeeeeeeccgggggg,B,hEeeeeeeeeeeeeeeeeeeggccgg,B,hGeeeeeeeeeeeeeeeeggccgg,B,hEeecccccccccccccccccc,B,hEeeeeeecccccccccceeee,C,hEeeeeeeee,hSeeeeeeee
+20070 DATA 10,15,-5,D,hAii,hGeeeeeeeeeeee,hWii,D,hAii,hEeeeeeeeeeeeeeeee,hWii,B,hAggggeeeeeeeeeeeeeeeegggg,B,hCggeeeecccccccccceeggcc,B,hEeeeeggggeeggggeecccccc,B,hEeeeeiiiieeiiiieecccccccc,B,hEeeeeeeeeeeeeeeeecccccccccc,C,hCeeeeeeeeeeeeeeeeee,hYcccccc,C
+20071 DATA hAeeeeeeeeeecccccceeeeee,hYcccccc,B,hAeeeeeeeeeeeecccccceeeecccccccc,B,hAeeeeeeeeeeeeeeggggggcccccccc,B,hCeeeeeeeeeeeeggccggcccc,B,hAeeccccccccccccgggggg,B,hAeeeeeecccccccccceeee,C,hAeeeeeeee,hOeeeeeeee
+20072 DATA 10,15,-19,D,hOii,hUeeeeeeeeeeee,heii,D,hOii,hSeeeeeeeeeeeeeeee,heii,C,hCcccccc,hOggggeeeeeeeeeeeeeeeegggg,C,hAcccccccc,hQggeeeecccccccccceegg,C,hAcccccccc,hSeeeeggggeeggggee,C,hAcccccccc,hSeeeeiiiieeiiiiee,C,hCcccccccc,hSeeeeeeeeeeeeeeee,C
+20073 DATA hCcccccccccc,hQeeeeeeeeeeeeeeeeee,C,hEcccccccccceeeeeeeeeecccccceeeeee,hmcc,C,hGcccccccccccceeeecccceeeeeeeeee,hicccc,B,hIcccccccccccccccccccccccccccccccccc,B,hKcccccccccccccccccccccccccccc,B,hOcccccccccccccccccccc,B,hOeeeeeecccccccccceeee,C
+20074 DATA hOeeeeeeee,h]eeeeeeee
+20075 DATA 7,18,-16,B,hCgggggggggggggggggggggggggggg,B,hAggggggggggggeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeecccccccccccc,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc,B
 20076 DATA hCggggggeeeeeeeeeeeeeeeegggggg,B,hEeeeeeecccccccccceeeeeeee,B,hEeecceeggggeeggggeeeeccee,B,hEeecceeiiiieeiiiieeeeccee,B,hEeecceeeeeeeeeeeeeeeeccee,B,hGeecceeeeeeeeeeeeccee,B,hGeeeeeeeeeeeeeeeeeeee,B,hIeecccccccccceeee,B,hIcccccccccccccccc,B
-20077 DATA hIcccccccccccccccc,B,hGeeccccccccccccccccee,B,hGeeeecccccccccceeeeee,C,hEeeeeeeee,hSeeeeeeeeee
-20078 DATA 7,18,-16,B,hCgggggggggggggggggggggggggggg,B,hAggggggggggggeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeecccccccccccc,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc,B
+20077 DATA hGeeccccccccccccccccee,B,hGeeeecccccccccceeeeee,C,hEeeeeeeee,hSeeeeeeeeee
+20078 DATA 6,19,-16,B,hCgggggggggggggggggggggggggggg,B,hAggggggggggggeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeecccccccccccc,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc,B
 20079 DATA hCggggggeeeeeeeeeeeeeeeegggggg,B,hEeeeeeecccccccccceeeeeeee,B,hEeecceeggggeeggggeeeeccee,B,hEeecceeiiiieeiiiieeeeccee,B,hEeecceeeeeeeeeeeeeeeeccee,B,hGeecceeeeeeeeeeeeccee,B,hGeeeeeeeeeeeeeeeeeeee,B,hIeecccccccccceeee,B,hIcccccccccccccccc,B
-20080 DATA hGeeccccccccccccccccee,B,hGeeeecccccccccceeeeee,C,hEeeeeeeee,hSeeeeeeeeee
-20081 DATA 19,6,-16,B,hCgggggggggggggggggggggggggggg,B,hAggggggggggggeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeecccccccccccc,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc
-20082 DATA 10,15,-14,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hIffffffbbbbbbbb,B,hGhhhhddhhbbhhbb,B,hGhhhhhhhhhhhhhh,C,hAhhhh,hIhhhhhhhhhhhh,C,hAffhh,hIbbffffffbbbbbbbb,B,hCbbbbbbbbbbffbbffbbbbbbbb,B,hEbbbbbbffbbffffbbbbbbbb,C,hIbbaaaaaaaabbbb
-20083 DATA hYhhhh,D,hEaa,hIaaaaaaaaaaaaaa,hYffhh,B,hEaaaaaaaaaaaaaaaaaaaa,B,hEaaaaaaaaaaaaaaaaaaaa,B,hWaa
-20084 DATA 11,14,-12,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hEffffffbbbbbbbb,B,hChhhhddhhbbhhbb,B,hChhhhhhhhhhhhhh,B,hEhhhhhhhhhhhh,B,hEbbbbffffffbbbb,B,hCbbbbbbbbffbbffbbbb,B,hCbbbbhhhhbbffffbbhh,B,hCbbffffhhkkkkkkkkkkkkkk,B
-20085 DATA hCaaaaaaaaaaaaaaaa,C,hCaaaaaa,hMaaaaaa,C,hAaaaaaa,hOaaaaaa
-20086 DATA 12,13,-18,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hCkkkkkkffffffbbbbbbbb,B,hCkkkkhhhhddhhbbhhbb,B,hAkkkkkkhhhhhhhhhhhhhhbb,C,hAkkkkkk,hIhhhhhhhhhhhhbbbb,B,hAkkkkkkbbbbbbbbbbbbbbbbbb,C,hAkkkk,hGbbbbbbbbbbbbbbbbbb,C,hAkkkk
-20087 DATA hIbbbbbbbbbbbbbb,C,hAkkkk,hIaaaaaaaaaaaaaaaa,C,hCkk,hGaaaaaaaaaaaaaaaaaa,C,hEkk,hMaaaaaaaaaa
-20088 DATA 12,13,-18,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hCkkkkkkffffffbbbbbbbbkk,B,hAkkkkkkhhhhddhhbbhhbbkkkkhh,D,hAkkkk,hGhhhhhhhhhhhhhh,hWhhffbb,C,hAkk,hIhhhhhhhhhhhhbbbbbbff,C,hAkk,hKbbbbbbbbbbbbbbbb,B,hIbbbbbbbbbbbbbbbb,B
-20089 DATA hIbbbbbbbbbbbbbb,B,hIaaaaaaaaaaaaaa,B,hIaaaaaaaaaaaaaaaa,C,hGaaaaaa,hWaa
+20080 DATA hIcccccccccccccccc,B,hGeeccccccccccccccccee,B,hGeeeecccccccccceeeeee,C,hEeeeeeeee,hSeeeeeeeeee
+20081 DATA 7,18,-16,B,hCgggggggggggggggggggggggggggg,B,hAggggggggggggeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,B,hAeeeeeeeeeeeeeeeeeeeecccccccccccc,B,hAcccccccccccccccccccccccccccccccc,B,hCcccccccccccccccccccccccccccc,B
+20082 DATA hCggggggeeeeeeeeeeeeeeeegggggg,B,hEeeeeeecccccccccceeeeeeee,B,hEeecceeggggeeggggeeeeccee,B,hEeecceeiiiieeiiiieeeeccee,B,hEeecceeeeeeeeeeeeeeeeccee,B,hGeecceeeeeeeeeeeeccee,B,hGeeeeeeeeeeeeeeeeeeee,B,hIeecccccccccceeee,B,hIcccccccccccccccc,B
+20083 DATA hGeeccccccccccccccccee,B,hGeeeecccccccccceeeeee,C,hEeeeeeeee,hSeeeeeeeeee
+20084 DATA 17,8,-24,B,hCoooooooooooooooooooooooooooooooooooooooooooo,B,hAooooqqrrqqrrrrrrrrrrrrrrqqqqqqqqrrrrrrqqqqooqqoo,B,hAooqqrrqqpppprrrrqqqqqqppppppqqqqqqpprrrrooqqrroo,B,hAooqqrrrrrrqqqqqqqqqqqqqqrrrrpppppprrrrqqooqqrroo,B
+20085 DATA hAooqqppppqqqqqqppqqqqpppppprrrrrrrrrrqqqqooqqqqoo,B,hAooqqqqrrppqqrrrrpppprrqqqqqqrrrrppqqqqrrooqqqqoo,B,hAooooqqqqqqppppqqqqrrrrrrqqqqqqqqqqppqqqqqqooqqoo,B,hCoooooooooooooooooooooooooooooooooooooooooooo
+20086 DATA 17,8,-24,B,hCoooooooooooooooooooooooooooooooooooooooooooo,B,hAoorrqqqqqqqqqqqqqqqqppppqqqqqqqqqqrrrrrrqqooqqoo,B,hAooqqqqppppqqqqppppppqqrrrrqqpppprrrrrrrrooqqrroo,B,hAooooqqqqqqqqqqrrrrrrqqqqqqqqqqqqrrqqqqqqooqqrroo,B
+20087 DATA hAooqqqqqqpppprrrrqqqqqqppppppqqqqqqpprrqqooqqqqoo,B,hAooqqqqqqqqqqqqqqqqrrrrrrrrrrpppppprrrrqqooqqqqoo,B,hAooqqppppqqqqqqppqqqqppppppqqqqrrrrrrqqqqqqooqqoo,B,hCoooooooooooooooooooooooooooooooooooooooooooo
+20088 DATA 10,15,-14,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hIffffffbbbbbbbb,B,hGhhhhddhhbbhhbb,B,hGhhhhhhhhhhhhhh,C,hAhhhh,hIhhhhhhhhhhhh,C,hAffhh,hIbbffffffbbbbbbbb,B,hCbbbbbbbbbbffbbffbbbbbbbb,B,hEbbbbbbffbbffffbbbbbbbb,C,hIbbaaaaaaaabbbb
+20089 DATA hYhhhh,D,hEaa,hIaaaaaaaaaaaaaa,hYffhh,B,hEaaaaaaaaaaaaaaaaaaaa,B,hEaaaaaaaaaaaaaaaaaaaa,B,hWaa
+20090 DATA 11,14,-12,B,hIhhhh,B,hEhhhhhhhhhhhh,B,hAhhhhbbbbbbbbbbbbhhhh,B,hEffffffbbbbbbbb,B,hChhhhddhhbbhhbb,B,hChhhhhhhhhhhhhh,B,hEhhhhhhhhhhhh,B,hEbbbbffffffbbbb,B,hCbbbbbbbbffbbffbbbb,B,hCbbbbhhhhbbffffbbhh,B,hCbbffffhhkkkkkkkkkkkkkk,B
+20091 DATA hCaaaaaaaaaaaaaaaa,C,hCaaaaaa,hMaaaaaa,C,hAaaaaaa,hOaaaaaa
+20092 DATA 12,13,-18,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hCkkkkkkffffffbbbbbbbb,B,hCkkkkhhhhddhhbbhhbb,B,hAkkkkkkhhhhhhhhhhhhhhbb,C,hAkkkkkk,hIhhhhhhhhhhhhbbbb,B,hAkkkkkkbbbbbbbbbbbbbbbbbb,C,hAkkkk,hGbbbbbbbbbbbbbbbbbb,C,hAkkkk
+20093 DATA hIbbbbbbbbbbbbbb,C,hAkkkk,hIaaaaaaaaaaaaaaaa,C,hCkk,hGaaaaaaaaaaaaaaaaaa,C,hEkk,hMaaaaaaaaaa
+20094 DATA 12,13,-18,B,hMhhhh,B,hIhhhhhhhhhhhh,B,hEhhhhbbbbbbbbbbbbhhhh,B,hCkkkkkkffffffbbbbbbbbkk,B,hAkkkkkkhhhhddhhbbhhbbkkkkhh,D,hAkkkk,hGhhhhhhhhhhhhhh,hWhhffbb,C,hAkk,hIhhhhhhhhhhhhbbbbbbff,C,hAkk,hKbbbbbbbbbbbbbbbb,B,hIbbbbbbbbbbbbbbbb,B
+20095 DATA hIbbbbbbbbbbbbbb,B,hIaaaaaaaaaaaaaa,B,hIaaaaaaaaaaaaaaaa,C,hGaaaaaa,hWaa

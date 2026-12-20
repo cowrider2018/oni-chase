@@ -1246,27 +1246,16 @@
 4178 LET G8 = T4
 4180 LET G$ = ""
 4182 GOSUB 6100
-4300 REM the rocks: bricks of the ground's stone, 3 cells (48 columns by 8 rows),
-4301 REM outlined all round with the corners cut in a pixel, each row laid from
-4302 REM 24 left of the middle, the top row at world row L2 + 8
+4300 REM the rocks: the log (clip 7, log_1 and log_2, 48 columns by 8 rows),
+4301 REM its picture changed every 12 ticks (half a second); its bottom row on
+4302 REM world row L2 + 1, its middle at L1
 4303 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
-4306 LET C2 = INT(L1(I) + .5) - 24
-4308 LET Z7 = C1 - INT(L2(I) + .5) - 6
-4310 FOR P5 = 0 TO 7
-4312 LET J = Z7 + P5
-4314 LET C = C2
-4315 LET Z$ = "ll" + MID$(P$(P5), 3, 44) + "ll"
-4316 IF P5 = 1 THEN 4324
-4317 IF P5 = 6 THEN 4324
-4318 IF P5 = 0 THEN 4321
-4319 IF P5 < 7 THEN 4326
-4321 LET C = C2 + 2
-4322 LET Z$ = LEFT$(O$, 44)
-4323 GOTO 4326
-4324 LET Z$ = "llll" + MID$(P$(P5), 5, 40) + "llll"
-4326 GOSUB 6000
-4328 NEXT P5
+4306 LET A9 = 7
+4308 LET F9 = INT(S9 / 12) - INT(S9 / 24) * 2 + 1
+4310 LET Z6 = L1(I)
+4312 LET Z7 = L2(I)
+4314 GOSUB 6200
 4330 NEXT I
 4400 REM the oni: m_walk running on with the camera (a frame every 4 ticks),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack

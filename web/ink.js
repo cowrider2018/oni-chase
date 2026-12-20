@@ -17,7 +17,8 @@ const Ink = (function () {
   // SHADES gives each grey its letter); j the far mountains (GAME.BAS 7000).
   const BLOCKS = { a: '#1b1b1b', b: '#333333', c: '#3b3b3b', d: '#565656', e: '#646464', f: '#6d6d6d',
     g: '#888888', h: '#949494', i: '#a2a2a2', j: '#cbc4a0', k: '#bcbcbc',
-    l: '#5a5a5a', m: '#8e8e8e', n: '#c6c6c6' };
+    l: '#5a5a5a', m: '#8e8e8e', n: '#c6c6c6',
+    o: '#4d4d4d', p: '#6c6c6c', q: '#8c8c8c', r: '#a7a7a7' };
   // 0 black, 1 blue, 2 green, 3 cyan, 4 red, 5 magenta, 6 brown, 7 (plain),
   // 8 grey, 9 light blue, 10 light green, 11 light cyan, 12 light red,
   // 13 light magenta, 14 yellow, 15 bright white
