@@ -112,12 +112,19 @@
 326 LET A1 = 0
 328 LET H = 0
 332 LET R = 0
+333 LET R1 = 0
 334 LET C1 = 123
+335 LET R2 = 1
 336 LET P9 = 3.2
+337 LET R5 = 0
 338 LET S8 = 0
+339 LET R7 = 0
 340 LET Q3 = 0
+341 LET R8 = 0
 342 LET O5 = 400
+343 LET N0 = 0
 344 LET O1 = O5
+345 LET N5 = 0
 346 LET O2 = 0
 348 LET O3 = 1
 350 LET O6 = 0
@@ -513,19 +520,23 @@
 1986 GOTO 1981
 1989 RETURN
 2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its
-2001 REM column, O2 its row, O3 its facing): it runs on as the camera moves on,
-2002 REM and goes back there after every leap and every knock. Every O9 ticks
-2003 REM it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to
-2004 REM swing its club (2300); O6 ticks left stunned. N7 1 once its lives are
-2005 REM gone: then it stands still until the hero reaches it
-2006 LET E = E + 1
+2001 REM column, O2 its row, O3 its facing): it runs there as the hero runs
+2002 REM (2100), after the camera as it moves on and back after every leap and
+2003 REM every knock. Every O9 ticks it stops to lift a rock (O8 ticks, thrown
+2004 REM with 3 to go) or leaps in to swing its club (2300); O6 ticks left
+2005 REM stunned, standing. N7 1 once its lives are gone: then it stands still
+2006 REM until the hero reaches it
+2007 LET E = E + 1
 2008 IF N7 > 0 THEN 2080
 2010 IF K1 > 0 THEN 2300
-2012 LET O1 = O1 + (O5 - O1) * .25
-2014 GOSUB 2100
-2016 IF O6 = 0 THEN 2020
-2018 LET O6 = O6 - 1
-2019 RETURN
+2011 LET R9 = O5
+2012 LET R0 = 4
+2013 LET Q9 = 1
+2014 IF O6 = 0 THEN 2017
+2015 LET O6 = O6 - 1
+2016 LET R9 = O1
+2017 GOSUB 2100
+2018 IF O6 > 0 THEN 2028
 2020 IF O8 = 0 THEN 2030
 2022 LET O8 = O8 - 1
 2024 IF O8 <> 3 THEN 2028
@@ -546,45 +557,219 @@
 2052 RETURN
 2080 REM beaten: it stands where the last blow left it (the camera moves it
 2081 REM back); reached by the hero, the chase is won
-2082 GOSUB 2100
-2084 IF A = 3 THEN 2098
+2082 LET R9 = O1
+2083 LET Q9 = 0
+2084 GOSUB 2100
+2085 IF A = 3 THEN 2098
 2086 IF ABS(O1 - X) > 40 THEN 2098
 2088 LET W = 2
 2090 LET Y9 = 36
 2098 RETURN
-2100 REM ---- the oni's row: easing to the highest block top under it, or over a
-2101 REM hole 10 above the next blocks along (a leap)
-2112 LET Z4 = S8 + O1
-2113 LET Z3 = 999
-2114 GOSUB 1950
-2115 IF Z > -999 THEN 2122
-2116 IF Z4 > S8 + 600 THEN 2190
-2117 LET Z4 = Z4 + 32
-2118 LET Z3 = 999
-2119 GOSUB 1950
-2120 IF Z < -900 THEN 2116
-2121 LET Z = Z + 10
-2122 LET Z3 = Z
-2124 LET O2 = O2 + (Z3 - O2) * .3
-2190 RETURN
-2300 REM ---- the leap: K1 1 the oni leaps in to 44 columns ahead of the hero
-2301 REM (12 ticks, 24 rows up at the top); 2 swings, the club coming down on
-2302 REM tick 10 of 18; 3 knocked back by a blow toward 40 right of its place
-2303 REM (10 ticks); 4 leaps back to its place (12 ticks), then after a knock
-2304 REM stands stunned for 12 ticks (K5 1). K2 counts the ticks, K4 how high
-2305 REM it is off the blocks
+2100 REM ---- the oni runs by the hero's rules (its box, fall, jump, slide
+2101 REM down a wall and kick off it), steered as coparkour's bot steers, with
+2102 REM the way to go and the jump only: toward column R9 on the screen, R0 a
+2103 REM tick at most; Q9 1 lets it jump (2200 on the blocks, 2260 in the
+2104 REM air). R1 its speed up, R2 1 on the blocks, R3 the side a wall is on
+2105 REM (2280), R4 the way it heads; for R5 ticks after a kick it keeps the
+2106 REM kick's speed R6; R7 1 climbing (kicking off walls toward K3 until it
+2107 REM stands); R8 ticks before it may kick again; N0 1: it stops over world
+2108 REM column Q0 (where it means to land); N5 1 a jump this tick
+2110 LET R4 = 0
+2111 LET Z9 = R9 - O1
+2112 IF ABS(Z9) <= 2 THEN 2116
+2113 LET R4 = SGN(Z9)
+2114 IF ABS(Z9) <= R0 THEN 2116
+2115 LET Z9 = R4 * R0
+2116 IF R8 = 0 THEN 2118
+2117 LET R8 = R8 - 1
+2118 IF R2 = 0 THEN 2124
+2119 LET R7 = 0
+2120 LET N0 = 0
+2121 IF Q9 = 0 THEN 2130
+2122 GOSUB 2200
+2123 GOTO 2130
+2124 IF Q9 = 0 THEN 2130
+2125 GOSUB 2260
+2130 IF R5 = 0 THEN 2134
+2131 LET R5 = R5 - 1
+2132 LET Z9 = R6
+2133 GOTO 2140
+2134 IF N0 = 0 THEN 2140
+2136 IF (S8 + O1 - Q0) * SGN(Z9) < 0 THEN 2140
+2137 LET Z9 = 0
+2140 IF N5 = 0 THEN 2146
+2141 LET N5 = 0
+2142 LET R1 = J8
+2143 LET R2 = 0
+2146 LET O1 = O1 + Z9
+2147 GOSUB 2244
+2148 GOSUB 2280
+2149 REM the highest block top under its box (either side or the middle), at
+2150 REM or below its feet: stood on, or come down on
+2151 LET Z2 = -999
+2152 LET Z3 = O2
+2153 FOR K0 = -12 TO 12 STEP 12
+2154 LET Z4 = S8 + O1 + K0
+2155 GOSUB 1950
+2156 IF Z <= Z2 THEN 2158
+2157 LET Z2 = Z
+2158 NEXT K0
+2159 IF R2 = 0 THEN 2163
+2160 IF Z2 >= O2 - .5 THEN 2198
+2161 LET R2 = 0
+2162 LET R1 = 0
+2163 LET R1 = R1 - F7
+2164 IF R3 = 0 THEN 2168
+2165 IF R4 <> R3 THEN 2168
+2166 IF R1 >= -H4 THEN 2168
+2167 LET R1 = -H4
+2168 IF R1 >= -6 THEN 2170
+2169 LET R1 = -6
+2170 LET Z3 = O2
+2171 LET O2 = O2 + R1
+2172 IF R1 > 0 THEN 2180
+2173 IF Z3 < Z2 THEN 2193
+2174 IF O2 > Z2 THEN 2193
+2175 LET O2 = Z2
+2176 LET R1 = 0
+2177 LET R2 = 1
+2178 RETURN
+2180 REM going up: the head (row O2 + 14) in a block stops under it
+2181 LET Z6 = O2 + 14
+2182 LET Z7 = Z6
+2183 LET Z4 = S8 + O1 - 12
+2184 GOSUB 1970
+2185 IF Z = 1 THEN 2188
+2186 LET Z4 = S8 + O1 + 12
+2187 GOSUB 1970
+2188 IF Z = 0 THEN 2198
+2189 LET O2 = D9 * INT(Z6 / D9) - 15
+2190 LET R1 = 0
+2191 RETURN
+2192 REM fallen below the world: its cloud lifts it 80 rows
+2193 IF O2 >= -40 THEN 2198
+2194 IF R1 > 0 THEN 2198
+2195 LET R1 = 8
+2196 LET R7 = 0
+2197 LET N0 = 0
+2198 RETURN
+2200 REM ---- on the blocks, heading R4: a block ahead (within 8 columns of
+2201 REM the box) between its feet and head: a jump, over it or onto it.
+2202 REM Within 4 of an edge: a drop to blocks below is walked off; over a
+2203 REM hole it looks 7 cell columns on for a top it can jump to (40 rows up
+2204 REM at most, with room above it) and jumps, to come down over its near
+2205 REM end (Q0); none, but a wall: it jumps at the wall to climb it (K3);
+2206 REM neither: it waits at the edge
+2207 IF R4 = 0 THEN 2239
+2208 LET Z6 = O2 + 1
+2209 LET Z7 = O2 + 14
+2210 LET Z4 = S8 + O1 + R4 * 20
+2211 GOSUB 1970
+2212 IF Z = 0 THEN 2215
+2213 LET N5 = 1
+2214 RETURN
+2215 LET Z4 = S8 + O1 + R4 * 16
+2216 LET Z3 = O2
+2217 GOSUB 1950
+2218 IF Z >= O2 - .5 THEN 2239
+2219 IF Z > -999 THEN 2239
+2220 LET Z2 = INT(Z4 / 16)
+2221 FOR K0 = 1 TO 7
+2222 LET Z4 = 16 * (Z2 + K0 * R4) + 8
+2223 LET Z3 = O2 + 40
+2224 GOSUB 1950
+2225 IF Z = -999 THEN 2236
+2226 LET Z6 = Z + 1
+2227 LET Z7 = Z + 14
+2228 GOSUB 1970
+2229 IF Z = 1 THEN 2233
+2230 LET Q0 = Z4 + 6 * R4
+2231 LET N0 = 1
+2232 GOTO 2235
+2233 LET R7 = 1
+2234 LET K3 = R4
+2235 LET K0 = 7
+2236 NEXT K0
+2237 IF N0 + R7 > 0 THEN 2241
+2238 LET Z9 = 0
+2239 RETURN
+2241 LET N5 = 1
+2242 RETURN
+2244 REM ---- the oni's box against the blocks (as 1360 for the hero)
+2245 LET Z6 = O2 + 1
+2246 LET Z7 = O2 + 14
+2247 LET Z4 = S8 + O1 + 12
+2248 GOSUB 1970
+2249 IF Z = 0 THEN 2252
+2250 LET O1 = 16 * INT(Z4 / 16) - S8 - 12.01
+2251 RETURN
+2252 LET Z4 = S8 + O1 - 12
+2253 GOSUB 1970
+2254 IF Z = 0 THEN 2256
+2255 LET O1 = 16 * INT(Z4 / 16) + 16 - S8 + 12.01
+2256 RETURN
+2260 REM ---- in the air: on a wall it heads into (or any, climbing), once no
+2261 REM longer rising fast, it kicks off it (2440). Climbing, it heads K3
+2264 IF R3 = 0 THEN 2276
+2265 IF R7 = 1 THEN 2267
+2266 IF R3 <> R4 THEN 2276
+2267 IF R8 > 0 THEN 2276
+2268 IF R1 > .5 THEN 2276
+2269 LET R7 = 1
+2270 LET R1 = H6
+2271 LET R6 = -R3 * H5
+2272 LET R5 = 3
+2273 LET R8 = 8
+2274 GOSUB 2440
+2276 IF R7 = 0 THEN 2279
+2277 LET R4 = K3
+2278 LET Z9 = K3 * R0
+2279 RETURN
+2280 REM ---- R3: 1 if a block is within 3 columns right of the oni's box
+2281 REM (between the rows 2 above its feet and 1 below its head), -1 if
+2282 REM left, else 0 (as 1460 for the hero)
+2283 LET R3 = 0
+2284 LET Z6 = O2 + 2
+2285 LET Z7 = O2 + 13
+2286 LET Z4 = S8 + O1 + 15
+2287 GOSUB 1970
+2288 IF Z = 0 THEN 2291
+2289 LET R3 = 1
+2290 RETURN
+2291 LET Z4 = S8 + O1 - 15
+2292 GOSUB 1970
+2293 IF Z = 0 THEN 2296
+2294 LET R3 = -1
+2296 RETURN
+2300 REM ---- the leap: K1 1 the oni leaps in (20 rows up) toward 44 columns
+2301 REM ahead of the hero, 7 a tick, and swings once it stands there (or
+2302 REM after 36 ticks); 2 swings, creeping on, the club coming down on tick
+2303 REM 10 of 18; 3 knocked back by a blow, a hop toward 40 right of its
+2304 REM place (10 ticks); 4 runs back to its place (48 ticks at most), then
+2305 REM after a knock stands stunned for 12 ticks (K5 1). K2 counts the
+2306 REM ticks; K4 0 (it is drawn where it is)
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
+2313 LET Q9 = 1
 2314 ON K1 GOTO 2320, 2340, 2360, 2380
-2320 LET O1 = O1 + (X + 44 - O1) * .25
-2322 LET K4 = K2 * (12 - K2) * 2 / 3
-2324 GOSUB 2100
-2326 IF K2 < 12 THEN 2398
-2328 LET K1 = 2
-2330 LET K2 = 0
-2332 RETURN
-2340 LET O1 = O1 + (X + 44 - O1) * .2
-2342 GOSUB 2100
+2320 LET R9 = X + 44
+2321 LET R0 = 7
+2322 IF K2 > 1 THEN 2327
+2323 LET N0 = 0
+2324 IF R2 = 0 THEN 2327
+2325 LET R1 = 4
+2326 LET R2 = 0
+2327 GOSUB 2100
+2328 IF K2 >= 36 THEN 2331
+2329 IF R2 = 0 THEN 2398
+2330 IF ABS(O1 - R9) > 8 THEN 2398
+2331 LET K1 = 2
+2332 LET K2 = 0
+2333 RETURN
+2340 LET R9 = X + 44
+2341 LET R0 = 1
+2342 LET Q9 = 0
+2343 GOSUB 2100
 2344 IF K2 <> 10 THEN 2348
 2346 GOSUB 2900
 2348 IF K2 < 18 THEN 2398
@@ -593,22 +778,30 @@
 2354 LET K5 = 0
 2356 LET O3 = 1
 2358 RETURN
-2360 LET O1 = O1 + (O5 + 40 - O1) * .3
-2362 GOSUB 2100
-2364 IF K2 < 10 THEN 2398
-2366 LET K1 = 4
-2368 LET K2 = 0
-2370 LET K5 = 1
+2360 LET R9 = O5 + 40
+2361 LET R0 = 6
+2362 LET Q9 = 0
+2363 LET N0 = 0
+2364 IF K2 > 1 THEN 2367
+2365 LET R1 = 3
+2366 LET R2 = 0
+2367 GOSUB 2100
+2368 IF K2 < 10 THEN 2398
+2369 LET K1 = 4
+2370 LET K2 = 0
+2371 LET K5 = 1
 2372 LET O3 = 1
 2374 IF N6 > 0 THEN 2398
 2376 LET K1 = 0
 2378 LET N7 = 1
 2379 RETURN
-2380 LET O1 = O1 + (O5 - O1) * .25
-2382 LET K4 = K2 * (12 - K2) * 2 / 3
-2384 GOSUB 2100
-2386 IF K2 < 12 THEN 2398
-2387 LET O1 = O5
+2380 LET R9 = O5
+2381 LET R0 = 6
+2382 GOSUB 2100
+2384 IF K2 >= 48 THEN 2387
+2385 IF R2 = 0 THEN 2398
+2386 IF ABS(O1 - O5) > 4 THEN 2398
+2387 LET R7 = 0
 2388 LET K1 = 0
 2390 IF K5 = 0 THEN 2398
 2392 LET O6 = 12
@@ -629,6 +822,23 @@
 2420 LET T4 = O2 + 8
 2422 LET T5 = 4
 2424 RETURN
+2440 REM ---- where to after a kick off the wall on side R3: toward a wall on
+2441 REM the other side within 5 cells, reaching above its head (a shaft),
+2442 REM else back to the same one (K3), to come down over that wall (Q0)
+2443 LET K3 = R3
+2444 LET Q0 = 16 * INT((S8 + O1 + 15 * R3) / 16) + 8
+2445 LET N0 = 1
+2446 LET Z6 = O2 + 16
+2447 LET Z7 = O2 + 40
+2448 FOR K0 = 1 TO 5
+2449 LET Z4 = S8 + O1 - R3 * 16 * K0
+2450 GOSUB 1970
+2451 IF Z = 0 THEN 2455
+2452 LET K3 = -R3
+2453 LET Q0 = 16 * INT(Z4 / 16) + 8
+2454 LET K0 = 5
+2455 NEXT K0
+2456 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
 2501 REM rows). L5 0 none, 1 bouncing, 2 kicked away. L1 the middle of its
 2502 REM bottom (on screen), L2 the row under it (its top is 8 above), L3 and
