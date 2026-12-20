@@ -823,7 +823,7 @@
 2422 LET T5 = 4
 2424 RETURN
 2440 REM ---- where to after a kick off the wall on side R3: toward a wall on
-2441 REM the other side within 5 cells, reaching above its head (a shaft),
+2441 REM the other side within 5 cells, reaching above its head (2 walls),
 2442 REM else back to the same one (K3), to come down over that wall (Q0)
 2443 LET K3 = R3
 2444 LET Q0 = 16 * INT((S8 + O1 + 15 * R3) / 16) + 8
@@ -990,25 +990,23 @@
 3018 LET U7 = U7 - 1
 3019 GOTO 3010
 3020 REM the piece U8, as often as in coparkour (its spikes, fork and flat all
-3021 REM made flat): 1 flat (36 in 100), 2 stairs (13), 3 pillars (11), 4 a long
-3022 REM jump (10), 5 a high road (8), 6 a wall (7), 7 a shaft (9), 8 a gate (6)
+3021 REM made flat; no shaft): 1 flat (40 in 100), 2 stairs (14), 3 pillars
+3022 REM (12), 4 a long jump (11), 5 a high road (9), 6 a wall (7), 7 a gate (7)
 3023 LET Z = RND
 3024 LET U8 = 1
-3025 IF Z < .36 THEN 3060
+3025 IF Z < .4 THEN 3060
 3026 LET U8 = 2
-3027 IF Z < .49 THEN 3060
+3027 IF Z < .54 THEN 3060
 3028 LET U8 = 3
-3029 IF Z < .6 THEN 3060
+3029 IF Z < .66 THEN 3060
 3030 LET U8 = 4
-3031 IF Z < .7 THEN 3060
+3031 IF Z < .77 THEN 3060
 3032 LET U8 = 5
-3033 IF Z < .78 THEN 3060
+3033 IF Z < .86 THEN 3060
 3034 LET U8 = 6
-3035 IF Z < .85 THEN 3060
+3035 IF Z < .93 THEN 3060
 3036 LET U8 = 7
-3037 IF Z < .94 THEN 3060
-3038 LET U8 = 8
-3060 ON U8 GOTO 3100, 3120, 3150, 3170, 3190, 3220, 3250, 3300
+3060 ON U8 GOTO 3100, 3120, 3150, 3170, 3190, 3220, 3300
 3098 RETURN
 3100 REM flat: a hole of 1 to 3, then 5 to 12 cells up to 2 rows up or down
 3102 LET Z1 = 1 + INT(RND * 3)
@@ -1073,33 +1071,6 @@
 3244 LET Z3 = 4 + INT(RND * 3)
 3246 GOSUB 3350
 3248 GOTO 3010
-3250 REM the shaft: after a hole of 1 to 3, a floor at row 16 of 6 cells, a
-3251 REM pillar at rows 6 to 9 over its last; a hole of 4; a wall from row 6 to
-3252 REM the bottom, to climb by kicking off it (and off the pillar), with 4 to 8
-3253 REM cells out at its top; then a slab 2 to 4 rows lower
-3254 LET Z1 = 1 + INT(RND * 3)
-3256 LET Z$ = B0$
-3258 GOSUB 3410
-3260 LET Z$ = "00000000000000001000"
-3261 LET Z1 = 5
-3262 GOSUB 3410
-3264 LET Z$ = "00000011110000001000"
-3266 GOSUB 3400
-3268 LET Z$ = B0$
-3270 LET Z1 = 4
-3272 GOSUB 3410
-3276 LET Z$ = "00000011111111111111"
-3278 GOSUB 3400
-3280 LET U6 = 6
-3282 LET Z1 = 0
-3284 LET Z2 = 0
-3286 LET Z3 = 4 + INT(RND * 5)
-3288 GOSUB 3350
-3290 LET Z1 = 2
-3292 LET Z2 = 2 + INT(RND * 3)
-3294 LET Z3 = 6 + INT(RND * 3)
-3296 GOSUB 3350
-3298 GOTO 3010
 3300 REM the gate: after a hole of 1 to 3, 6 to 8 cells at row 12 to 14; a hole
 3301 REM of 4; a pillar 2 cells wide from row 6 to the bottom, too high to jump
 3302 REM (climb it by kicking off it); a hole of 4; 6 to 10 cells up to 2 rows
