@@ -37,11 +37,11 @@
 163 LET Y$(I) = "0000000000"
 164 NEXT I
 165 LET G9 = 1
-166 REM the hero's jump: its speed and fall per tick (30 rows high, one block
-167 REM up but not two; 78 columns long, over a hole two blocks wide). The
-168 REM rocks' fall per tick and bounce (24 rows high); D9 the rows of a block
+166 REM the hero's jump: its speed and fall per tick (about 41 rows high, two
+167 REM blocks up but not three; about 30 ticks in the air). The rocks' fall per
+168 REM tick and bounce (24 rows high); D9 the rows of a block
 169 LET D9 = 16
-170 LET J8 = 4.9
+170 LET J8 = 6
 171 LET F7 = .4
 172 LET F8 = .56
 173 LET J9 = 5.5
@@ -49,7 +49,7 @@
 175 REM H6 up
 180 LET H4 = 1.2
 181 LET H5 = 3.6
-182 LET H6 = 4.6
+182 LET H6 = 5.6
 185 GOSUB 7000
 186 LET W = 1
 188 GOSUB 300
@@ -793,16 +793,16 @@
 3204 LET U9 = U9 - 1
 3206 IF U9 > 0 THEN 3196
 3208 GOTO 3010
-3220 REM the wall: after a hole of 1 or 2, a slab (row 5 or lower) of 2 blocks,
-3221 REM a wall 2 cells high standing on it (too high to jump: kick off it), and
+3220 REM the wall: after a hole of 1 or 2, a slab (row 6 or lower) of 2 blocks,
+3221 REM a wall 3 cells high standing on it (too high to jump: kick off it), and
 3222 REM 2 or 3 blocks more
 3224 LET Z1 = 1 + INT(RND * 2)
 3226 LET Z2 = INT(RND * 3) - 1
-3228 IF U6 + Z2 >= 5 THEN 3232
-3230 LET Z2 = 5 - U6
+3228 IF U6 + Z2 >= 6 THEN 3232
+3230 LET Z2 = 6 - U6
 3232 LET Z3 = 2
 3234 GOSUB 3350
-3236 LET Z$ = LEFT$("0000000000", U6 - 2) + "111" + LEFT$("000000000", 9 - U6)
+3236 LET Z$ = LEFT$("0000000000", U6 - 3) + "1111" + LEFT$("000000000", 9 - U6)
 3238 GOSUB 3400
 3240 LET Z1 = 0
 3242 LET Z2 = 0
