@@ -1072,7 +1072,7 @@
 3003 REM (row 0) down, 0 empty. Row R's top is world row 8(14 - R). U4 is the
 3004 REM next column, made while it is less than 1120 ahead, U0 at most. The
 3005 REM ground (row 14 down to the bottom) runs on and off: W7 1 in a run of
-3006 REM cells (8 to 24), 0 in a gap (the cliffs, 2 to 4); W6 cells left of
+3006 REM cells (8 to 24), 0 in a gap (the cliffs, 3 to 4); W6 cells left of
 3007 REM it, W8 cells into it, W9 cells of runs since the last tree. A dead
 3008 REM tree, 7 in 100, on a cell of a run but its first and last, 10 cells or
 3009 REM more from the last: I2() its middle, a ring of 32 (I4 the next)
@@ -1081,7 +1081,7 @@
 3017 IF W6 > 0 THEN 3040
 3018 LET W7 = 1 - W7
 3019 LET W8 = 0
-3020 LET W6 = 2 + INT(RND * 3)
+3020 LET W6 = 3 + INT(RND * 2)
 3022 IF W7 = 0 THEN 3040
 3024 LET W6 = 8 + INT(RND * 17)
 3040 LET W6 = W6 - 1
