@@ -742,7 +742,7 @@
 2294 LET R3 = -1
 2296 RETURN
 2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
-2301 REM down on Q0 (2464: J0 past 8 beyond the hero's right side), and swings
+2301 REM down on Q0 (2464: J0 past 40 beyond the hero's right side), and swings
 2302 REM at once; 2 swings where it stands, the club coming down on tick 10 of
 2303 REM 18; 3 cut in two by a blow (2400), its halves blinking 30 ticks; 5
 2304 REM gone, until the hero stands on new land (M4 0): then it drops back
@@ -850,10 +850,10 @@
 2461 IF ABS(Z) <= R0 THEN 2463
 2462 LET Z9 = R4 * R0
 2463 RETURN
-2464 REM ---- the leap's landing, fixed at take-off: Z9, J0 (how far the hero can run in the leap, 3180) past 8 beyond the hero's right side (X + 20);
+2464 REM ---- the leap's landing, fixed at take-off: Z9, J0 (how far the hero can run in the leap, 3180) past 40 beyond the hero's right side (X + 52);
 2465 REM if its cell column has no top 20 rows up at most, the nearest middle of one that has, 6 cells either way. Q0 there, and the jump down there (2368). None: a rock
 2466 LET N0 = 0
-2467 LET Z9 = S8 + X + 20 + J0
+2467 LET Z9 = S8 + X + 52 + J0
 2468 LET Z2 = INT(Z9 / 16)
 2469 FOR K0 = 0 TO 12
 2470 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
