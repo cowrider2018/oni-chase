@@ -984,14 +984,14 @@
 2760 LET O8 = 0
 2761 RETURN
 2790 RETURN
-2800 REM ---- after a cut (M4 1) the ground past it wears away from below: M3
-2801 REM the highest screen row worn so far, 2 a tick from 159 up to 111 (over
-2802 REM the trees' tops); a row of cells (M5, from 19 up) is taken away, from
-2803 REM the cut (2830) to the last column made, once M3 reaches its top. Drawn
-2804 REM by 4140, 4160 and 5100
+2800 REM ---- after a cut (M4 1) the land past it wears away from below: M3
+2801 REM the highest screen row worn so far, 3 a tick from 159 up to 84 (over
+2802 REM the far mountains' tops); a row of cells (M5, from 19 up) is taken
+2803 REM away, from the cut (2830) to the last column made, once M3 reaches
+2804 REM its top. Drawn by 4140, 4160, 4180 (the mountains) and 5100
 2806 IF M4 = 0 THEN 2829
-2808 IF M3 <= 111 THEN 2829
-2810 LET M3 = M3 - 2
+2808 IF M3 <= 85 THEN 2829
+2810 LET M3 = M3 - 3
 2812 IF M5 < 14 THEN 2829
 2814 IF M3 > 13 + D9 * M5 THEN 2829
 2816 LET Z = M5
@@ -1218,6 +1218,7 @@
 4026 LET V$(J, 0) = Z$
 4028 LET V$(J, 1) = Z$
 4030 LET V$(J, 2) = Z$
+4031 IF M4 = 1 THEN 4180
 4032 NEXT J
 4034 FOR J = 125 TO 150
 4036 LET V$(J, 0) = B$
@@ -1300,6 +1301,18 @@
 4176 GOSUB 6600
 4177 NEXT J
 4179 RETURN
+4180 REM ---- after a cut, row J of the far mountains, once worn (M3), is blank
+4181 REM right of the line (its column there Z6, a column never split)
+4182 IF J < M3 THEN 4032
+4183 LET Z6 = INT(M0 - S8 + M1 * (C1 - J + 2 - M2) + .5)
+4184 FOR K0 = 0 TO 2
+4185 LET Z5 = Z6 - 160 * K0
+4186 IF Z5 > 160 THEN 4190
+4187 IF Z5 >= 1 THEN 4189
+4188 LET Z5 = 1
+4189 LET V$(J, K0) = LEFT$(Z$, Z5 - 1) + MID$(B$, Z5)
+4190 NEXT K0
+4191 GOTO 4032
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
 4301 REM changed every 12 ticks (half a second); its bottom row on world row
 4302 REM L2 + 1, its middle at L1
