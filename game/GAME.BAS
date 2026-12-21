@@ -7,15 +7,13 @@
 50 CLS
 60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
-62 DIM I2(31), I3(31), I5(39), I6(39), I7(39), W6(2), W7(2), W8(2), W9(2), G1(60), G2(60)
-70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L7(4)
+62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
+70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
 86 LET B5 = 7
-87 LET B7 = -9999
-88 LET C0 = 9999
 89 REM grey blocks, j paler
 90 LET B$ = ""
 105 LET I1$ = ""
@@ -142,27 +140,18 @@
 360 LET U4 = -8
 361 LET Q7 = 100
 362 GOSUB 2990
-363 REM the ground from world column -128 on (3000): the ground's first run
-364 REM 56 cells (to cell 48), the shelves starting at cells 12 and 20; no
-365 REM trees, no rope. 42 columns made now, the rest 2 a tick (U0)
+363 REM the ground from world column -128 on (3000): its first run 56 cells
+364 REM (to cell 48); no trees yet. 42 columns made now, the rest 2 a tick (U0)
+365 LET U4 = -8
 366 LET X5 = -8
-367 LET W6(0) = 56
-368 LET W7(0) = 1
-369 LET W6(1) = 20
-370 LET W7(1) = 0
-371 LET W6(2) = 28
-372 LET W7(2) = 0
+367 LET W6 = 56
+368 LET W7 = 1
+369 LET W8 = 0
+370 LET W9 = 0
 373 FOR I = 0 TO 31
 374 LET I2(I) = -9999
 375 NEXT I
-376 FOR I = 0 TO 2
-377 LET W8(I) = 0
-378 LET W9(I) = 0
-379 NEXT I
-380 LET S9 = 0
 381 LET I4 = 0
-382 LET M1 = 0
-384 LET M7 = 0
 385 LET U0 = 42
 386 GOSUB 3000
 387 LET X4 = 40
@@ -202,10 +191,7 @@
 499 GOTO 580
 510 LET S9 = S9 + 1
 530 GOSUB 1000
-535 IF A = 3 THEN 550
-538 LET D0 = 11
 540 GOSUB 2000
-542 LET D0 = 0
 550 GOSUB 2500
 554 LET U0 = 2
 555 GOSUB 3000
@@ -220,19 +206,18 @@
 1000 REM ---- the hero: X the middle of the feet (on screen), Y the row it
 1001 REM stands on (up is +), U2 and V its speed across and up; G 0 in the air,
 1002 REM 1 on the blocks. Its box is 24 columns (12 either side) by world rows Y
-1003 REM to Y + 14. Cells hold it up only from above: it jumps up through
-1004 REM them and walks through their sides; S drops it through the one it
-1005 REM stands on (1430). A jump pressed is kept 3 ticks, one is allowed 2
-1006 REM ticks after leaving an edge
-1007 IF H = 0 THEN 1009
-1008 LET H = H - 1
-1009 LET E2 = Y
-1010 REM the action: A 1 strike, 2 hurt, 3 flying off the rope (1500); A1
-1011 REM counts its ticks. M7 1 while it touches the rope (1700)
-1012 LET M7 = 0
+1003 REM to Y + 14. Cells are solid from the sides; it jumps up into them only
+1004 REM from right under them, and S drops it through the one it stands on
+1005 REM (1430): passing through (F2 1) it is not pushed and does not cling,
+1006 REM until clear of them. A jump pressed is kept 3 ticks; one is allowed
+1007 REM 2 ticks after leaving an edge. The action: A 1 strike, 2 hurt; A1
+1008 REM counts its ticks
+1010 IF H = 0 THEN 1012
+1011 LET H = H - 1
+1012 LET E2 = Y
 1013 IF A = 0 THEN 1100
 1014 LET A1 = A1 + 1
-1016 ON A GOTO 1020, 1040, 1500
+1016 ON A GOTO 1020, 1040
 1020 REM strike: the blow lands on tick 2, the swing ends after tick 6
 1022 IF A1 <> 2 THEN 1026
 1024 GOSUB 1600
@@ -242,27 +227,21 @@
 1040 REM hurt: no control for 10 ticks
 1042 IF A1 < 10 THEN 1130
 1044 LET A = 0
-1100 REM ---- W or space (the press) is kept for 3 ticks (Q1); U strikes,
+1100 REM ---- W or space (the press) is kept for 3 ticks (Q1); U strikes
 1101 GOSUB 1430
-1102 REM tying the rope to a tree it is by (1880); with the rope tied it
-1103 REM swings on it instead (1760)
-1104 GOSUB 1700
 1110 IF K(3) = 0 THEN 1116
 1112 IF M(3) = 1 THEN 1116
 1114 LET Q1 = 3
 1116 IF K(6) = 0 THEN 1130
 1118 IF M(6) = 1 THEN 1130
 1120 IF A > 0 THEN 1130
-1121 IF M1 = 1 THEN 1760
 1122 LET A = 1
 1124 LET A1 = 0
-1126 GOSUB 1880
 1130 REM ---- A and D (U1 the way held, F1 the way faced): the hero moves P9 a
 1131 REM tick the way held this tick, on the blocks or in the air, and stops at
 1132 REM once with neither. Not while hurt; for Q2 ticks after a kick off a wall
-1133 REM it keeps the kick's speed away from the wall. A fresh A or D lets it
+1133 REM it keeps the kick's speed away from the wall
 1134 LET Z = 0
-1135 REM cling to walls again after a swing (W0)
 1136 IF A = 2 THEN 1146
 1138 IF K(1) = 0 THEN 1142
 1140 LET Z = Z - 1
@@ -275,11 +254,6 @@
 1154 LET Q2 = Q2 - 1
 1156 GOTO 1200
 1158 LET U2 = Z * P9
-1160 IF W0 = 0 THEN 1200
-1162 IF K(1) > M(1) THEN 1168
-1164 IF K(2) > M(2) THEN 1168
-1166 GOTO 1200
-1168 LET W0 = 0
 1200 REM ---- the jump kept in Q1: on the blocks, or within U5 ticks of leaving
 1201 REM them, a jump (J8 up); else beside a wall (U3 the side it is on) a kick
 1202 REM off it: H6 up, H5 away, facing away, the keys left alone for 3 ticks
@@ -303,8 +277,8 @@
 1238 LET Q1 = 0
 1240 REM ---- move across: the box is kept out of the blocks (1360) unless it
 1241 REM is passing through them (F2), and on the screen (12 at least); past
-1242 REM column 100 the camera follows (1380), 8 a tick at most (after a swing).
-1243 REM Then F2 ends once clear of them (1420); U3 the side a wall is on (1460)
+1242 REM column 100 the camera follows (1380). Then F2 ends once clear of
+1243 REM them (1420); U3 the side a wall is on (1460)
 1244 LET X = X + U2
 1246 IF X >= 12 THEN 1251
 1248 LET X = 12
@@ -312,9 +286,7 @@
 1251 IF F2 = 1 THEN 1254
 1252 GOSUB 1360
 1254 IF X <= 100 THEN 1259
-1255 LET Z = X - 100
-1256 IF Z <= 8 THEN 1258
-1257 LET Z = 8
+1256 LET Z = X - 100
 1258 GOSUB 1380
 1259 GOSUB 1420
 1260 GOSUB 1460
@@ -467,7 +439,7 @@
 1460 REM ---- U3: 1 if a block is within 3 columns right of the box (between
 1461 REM the rows 2 above its feet and 1 below its head), -1 if left, else 0;
 1462 LET U3 = 0
-1463 IF F2 + W0 > 0 THEN 1490
+1463 IF F2 = 1 THEN 1490
 1464 LET Z6 = Y + 2
 1466 LET Z7 = Y + 13
 1468 LET Z4 = S8 + X + 15
@@ -480,26 +452,6 @@
 1482 IF Z = 0 THEN 1490
 1484 LET U3 = -1
 1490 RETURN
-1500 REM ---- swinging (A 3) along the path worked out as it began (1800):
-1501 REM G1() and G2() a world column and row of the feet a tick, H1 ticks;
-1502 REM the oni and the camera still, the hero safe. A log the box meets is
-1503 REM split (2650). At the end: the blow on the oni if the box met it (H2 1,
-1504 REM 2400); it lets go with the speed up it had, the knot spent, at the
-1505 REM nearest spot clear of the blocks (1610)
-1506 LET X = G1(A1) - S8
-1508 LET Y = G2(A1)
-1510 LET F1 = SGN(G1(A1) - G1(A1 - 1) + .001)
-1511 GOSUB 2680
-1512 IF A1 < H1 THEN 1558
-1514 LET A = 0
-1516 LET U2 = 0
-1518 LET G = 0
-1520 LET M1 = 0
-1522 LET V = G2(H1) - G2(H1 - 1)
-1524 IF H2 = 0 THEN 1528
-1526 GOSUB 2400
-1528 GOSUB 1610
-1558 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
 1561 REM with a top to land on, on the screen: its highest cell, D5 its top.
 1562 REM Columns out from D1's, ahead first; else the spot it last stood on
@@ -524,179 +476,7 @@
 1602 IF Q8 <> 1 THEN 1690
 1604 IF K1 <> 2 THEN 1690
 1606 GOSUB 2400
-1610 REM ---- let go out of the blocks: kept on the screen; the box clear, as
-1611 REM it is; else the nearest (a row 2.4 columns) of: up on a top with the
-1612 REM box clear, down with the box clear under the cells, left or right of
-1613 REM them (then it does not cling to a wall until A or D is pressed, W0),
-1614 REM 6 cells away at most each way. V4 the distance, V5 and V6 the spot
-1615 IF X >= 12 THEN 1617
-1616 LET X = 12
-1617 IF X <= 468 THEN 1619
-1618 LET X = 468
-1619 LET Z9 = S8 + X
-1620 LET Z3 = Y
-1621 GOSUB 1930
-1622 IF Z = 0 THEN 1688
-1623 LET V4 = 9999
-1624 FOR V8 = 0 TO 5
-1625 LET Z3 = 8 * INT((Y + 7.99) / 8) + 8 * V8
-1626 GOSUB 1930
-1627 IF Z = 1 THEN 1633
-1628 LET V4 = (Z3 - Y) * 2.4
-1629 LET V5 = Z9
-1630 LET V6 = Z3
-1631 LET V7 = 0
-1632 LET V8 = 5
-1633 NEXT V8
-1634 FOR V8 = 0 TO 5
-1635 LET Z3 = 8 * INT((Y + 14) / 8) - 15 - 8 * V8
-1636 IF Z3 >= Y THEN 1645
-1637 GOSUB 1930
-1638 IF Z = 1 THEN 1645
-1639 IF (Y - Z3) * 2.4 >= V4 THEN 1644
-1640 LET V4 = (Y - Z3) * 2.4
-1641 LET V5 = Z9
-1642 LET V6 = Z3
-1643 LET V7 = 0
-1644 LET V8 = 5
-1645 NEXT V8
-1646 LET Z3 = Y
-1647 FOR V8 = -1 TO 1 STEP 2
-1648 FOR V9 = 0 TO 5
-1649 LET Z9 = 16 * INT((S8 + X - 12 * V8) / 16) + 8 + V8 * (20.01 + 16 * V9)
-1650 GOSUB 1930
-1651 IF Z = 1 THEN 1658
-1652 IF ABS(Z9 - S8 - X) >= V4 THEN 1657
-1653 LET V4 = ABS(Z9 - S8 - X)
-1654 LET V5 = Z9
-1655 LET V6 = Y
-1656 LET V7 = 1
-1657 LET V9 = 5
-1658 NEXT V9
-1659 NEXT V8
-1660 IF V4 > 9000 THEN 1686
-1662 LET X = V5 - S8
-1664 LET Y = V6
-1666 LET W0 = V7
-1668 LET F2 = 0
-1686 LET F2 = 1
-1687 RETURN
-1688 LET F2 = 0
-1689 RETURN
 1690 RETURN
-1700 REM ---- the rope tied (M1 1) at the knot P3, P4 (a world column and row),
-1701 REM gone once 16 past the left of the screen; while it is and the hero
-1702 REM may swing (not hurt), the swing from where it is is worked out (1800)
-1703 REM for the dots (M7 1)
-1704 IF M1 = 0 THEN 1758
-1705 IF P3 - S8 >= -16 THEN 1707
-1706 LET M1 = 0
-1707 IF M1 = 0 THEN 1758
-1708 IF A > 1 THEN 1758
-1709 GOSUB 1800
-1710 LET M7 = 1
-1758 RETURN
-1760 REM ---- U with the rope tied: swing on it along the path (1500)
-1762 LET A = 3
-1764 LET A1 = 0
-1766 LET G = 0
-1768 LET V = 0
-1770 LET U2 = 0
-1772 LET Q1 = 0
-1773 LET Q2 = 0
-1774 LET M7 = 0
-1776 RETURN
-1800 REM ---- the swing (columns, and rows times 2.4): the hero's middle (H3,
-1801 REM H4) on a circle round the knot, its radius H8 the distance (24 at
-1802 REM least, else straight under it), set off at 3 a tick along it the way
-1803 REM it faces (down when level with the knot), falling F7 a tick and put
-1804 REM back on the circle every tick. G1(), G2() the feet a tick, H1 ticks,
-1805 REM until: its box meets the oni's (H2 1, not while it blinks back or is
-1806 REM beaten); it comes into the blocks other than going up (H7 1 passing up
-1807 LET H7 = F2
-1808 LET I0 = S8 + O1
-1809 LET H3 = S8 + X
-1810 LET H4 = (Y + 7.5) * 2.4
-1811 LET Z1 = H3 - P3
-1812 LET Z2 = H4 - P4 * 2.4
-1813 LET H8 = SQR(Z1 * Z1 + Z2 * Z2)
-1814 IF H8 >= 24 THEN 1820
-1815 LET H8 = 24
-1816 LET Z1 = 0
-1817 LET Z2 = -24
-1818 LET H3 = P3
-1819 LET H4 = P4 * 2.4 - 24
-1820 LET H5 = -Z2 / H8 * 3
-1821 LET H6 = Z1 / H8 * 3
-1822 IF ABS(H5) <= .01 THEN 1825
-1823 IF H5 * F1 > 0 THEN 1828
-1824 GOTO 1826
-1825 IF H6 < 0 THEN 1828
-1826 LET H5 = -H5
-1827 LET H6 = -H6
-1828 LET H0 = SGN(H5)
-1829 IF H0 <> 0 THEN 1831
-1830 LET H0 = F1
-1831 LET G1(0) = H3
-1832 LET G2(0) = H4 / 2.4 - 7.5
-1833 LET H2 = 0
-1834 LET H1 = 0
-1835 LET H1 = H1 + 1
-1836 LET H6 = H6 - F7 * 2.4
-1837 LET Z1 = H3 + H5 - P3
-1838 LET Z2 = H4 + H6 - P4 * 2.4
-1839 LET Z3 = H8 / SQR(Z1 * Z1 + Z2 * Z2)
-1840 LET Z1 = P3 + Z1 * Z3
-1841 LET Z2 = P4 * 2.4 + Z2 * Z3
-1842 LET H5 = Z1 - H3
-1843 LET H6 = Z2 - H4
-1844 LET H3 = Z1
-1845 LET H4 = Z2
-1846 LET G1(H1) = H3
-1847 LET G2(H1) = H4 / 2.4 - 7.5
-1848 IF V3 + N7 > 0 THEN 1854
-1849 IF ABS(H3 - I0) > 24 THEN 1854
-1850 IF G2(H1) + 15 < O2 THEN 1854
-1851 IF G2(H1) > O2 + 15 THEN 1854
-1852 LET H2 = 1
-1853 RETURN
-1854 REM through them, as a jump does); it turns back (H0 the way it set off);
-1855 REM it leaves the screen; 72 ticks
-1856 IF H3 < S8 + 12 THEN 1871
-1857 IF H3 > S8 + 468 THEN 1871
-1858 LET Z9 = H3
-1859 LET Z3 = G2(H1)
-1860 GOSUB 1930
-1861 IF Z = 1 THEN 1873
-1862 LET H7 = 0
-1868 IF H1 < 3 THEN 1835
-1869 IF SGN(H5) <> H0 THEN 1871
-1870 IF H1 < 72 THEN 1835
-1871 RETURN
-1872 REM in the blocks: from below (going up, and in them at the last column)
-1873 IF H7 = 1 THEN 1868
-1874 IF H6 <= 0 THEN 1871
-1875 LET Z9 = G1(H1 - 1)
-1876 GOSUB 1930
-1877 IF Z = 0 THEN 1871
-1878 LET H7 = 1
-1879 GOTO 1868
-1880 REM ---- U by a tree (within 16 columns of its middle, the feet from 2
-1881 REM below its foot to 20 above): the rope tied there (M1 1), the knot
-1882 REM P3, P4 10 up the tree
-1885 LET I0 = -1
-1886 FOR Z0 = 0 TO 31
-1887 IF ABS(S8 + X - I2(Z0)) > 16 THEN 1892
-1888 IF Y < I3(Z0) - 2 THEN 1892
-1889 IF Y > I3(Z0) + 20 THEN 1892
-1890 LET I0 = Z0
-1891 LET Z0 = 31
-1892 NEXT Z0
-1893 IF I0 < 0 THEN 1899
-1894 LET M1 = 1
-1895 LET P3 = I2(I0)
-1896 LET P4 = I3(I0) + 10
-1899 RETURN
 1930 REM ---- Z = 1 if the hero's box with its feet at world column Z9, row
 1931 REM Z3 (its sides and middle, rows Z3 to Z3 + 14) holds a cell
 1932 LET Z6 = Z3
@@ -711,15 +491,14 @@
 1941 GOSUB 1970
 1942 RETURN
 1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
-1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none;
-1952 REM rows above D0 left out (11 for the oni, which runs on the ground only:
+1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
+1952 REM Row R (0 to 19) tops at world row 8(14 - R)
 1953 LET Z5 = INT(Z4 / 16)
 1954 LET Z5 = Z5 - INT(Z5 / 128) * 128
 1955 LET Z = -999
 1956 LET Z8 = 14 - INT((Z3 + .5) / D9)
-1957 REM the shelves are not there for it). Row R (0 to 19) tops at 8(14 - R)
-1958 IF Z8 >= D0 THEN 1960
-1959 LET Z8 = D0
+1957 IF Z8 >= 0 THEN 1960
+1958 LET Z8 = 0
 1960 IF Z8 > 19 THEN 1966
 1961 IF MID$(Y$(Z5), Z8 + 1, 1) <> "0" THEN 1964
 1962 LET Z8 = Z8 + 1
@@ -727,14 +506,14 @@
 1964 LET Z = D9 * (14 - Z8)
 1966 RETURN
 1970 REM ---- Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
-1971 REM Z7 (Z6 the lower), else 0; rows above D0 left out; below 19 is 19
+1971 REM Z7 (Z6 the lower), else 0. Below row 19 counts as row 19
 1972 LET Z5 = INT(Z4 / 16)
 1973 LET Z5 = Z5 - INT(Z5 / 128) * 128
 1974 LET Z = 0
 1975 LET Z8 = 13 - INT(Z7 / D9)
 1976 LET Z1 = 13 - INT(Z6 / D9)
-1977 IF Z8 >= D0 THEN 1979
-1978 LET Z8 = D0
+1977 IF Z8 >= 0 THEN 1979
+1978 LET Z8 = 0
 1979 IF Z1 <= 19 THEN 1981
 1980 LET Z1 = 19
 1981 IF Z8 > Z1 THEN 1989
@@ -1099,13 +878,13 @@
 2490 LET N0 = 1
 2491 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
-2501 REM rows). L5 0 none, 1 bouncing, 2 split in two (2660). L1 the middle
-2502 REM of its bottom (on screen), L2 the row under it (its top is 8 above),
+2501 REM rows). L5 0 none, 1 bouncing. L1 the middle of its bottom (on
+2502 REM screen), L2 the row under it (its top is 8 above), L3 and L4 its
 2503 REM speed; it bounces 24 rows high off the top of a block under its left
 2504 REM end, middle or right end, and is lost against a block's side. The
 2505 REM rock the hero stands on (Q4) carries it
 2506 FOR I = 1 TO 4
-2507 ON L5(I) + 1 GOTO 2590, 2510, 2660
+2507 IF L5(I) = 0 THEN 2590
 2510 LET L4(I) = L4(I) - F8
 2511 IF L4(I) >= -6 THEN 2513
 2512 LET L4(I) = -6
@@ -1163,42 +942,14 @@
 2622 LET Z1 = 1
 2624 LET L3(Z2) = -Z1
 2626 LET L4(Z2) = 2
-2627 LET L7(Z2) = 0
 2628 LET L5(Z2) = 1
 2640 RETURN
-2660 REM a split log: as it went (L3 across, L4 up, falling F8 a tick), the
-2661 REM halves 2 a tick further apart; gone off the screen or below row -40
-2662 IF L5(I) <> 2 THEN 2590
-2663 LET L7(I) = L7(I) + 2
-2664 LET L4(I) = L4(I) - F8
-2665 LET L1(I) = L1(I) + L3(I)
-2666 LET L2(I) = L2(I) + L4(I)
-2667 IF L2(I) < -40 THEN 2670
-2668 IF L1(I) - L7(I) > -30 THEN 2590
-2670 LET L5(I) = 0
-2672 GOTO 2590
-2680 REM ---- the swinging hero's box meets a bouncing log: split in two at
-2681 REM its middle (L5 2), the halves L7 apart either way, drawn only, no
-2682 REM longer met by anything (2660)
-2683 FOR I = 1 TO 4
-2684 IF L5(I) <> 1 THEN 2689
-2685 IF ABS(L1(I) - X) > 36 THEN 2689
-2686 IF L2(I) + 8 < Y THEN 2689
-2687 IF L2(I) > Y + 15 THEN 2689
-2688 LET L5(I) = 2
-2689 NEXT I
-2690 RETURN
-2700 REM ---- the cut fades; then the lock (Q8): 2 on the oni while the swing
-2701 REM worked out meets it; 1 on the oni while it swings within 64 columns
-2702 REM (U breaks the blow), else 0
+2700 REM ---- the cut fades; then the lock (Q8): 1 on the oni while it swings
+2701 REM within 64 columns (U breaks the blow), else 0
 2704 IF T5 = 0 THEN 2708
 2706 LET T5 = T5 - 1
 2708 LET Q8 = 0
 2710 IF N7 > 0 THEN 2790
-2712 IF M7 = 0 THEN 2716
-2713 IF H2 <> 1 THEN 2716
-2714 LET Q8 = 2
-2715 RETURN
 2716 IF K1 <> 2 THEN 2790
 2718 IF ABS(O1 - X) > 64 THEN 2790
 2720 LET Q8 = 1
@@ -1276,7 +1027,6 @@
 2856 REM side nearer it
 2857 IF L5(I) <> 1 THEN 2898
 2858 IF ABS(L1(I) - X) > 36 THEN 2898
-2859 IF A = 3 THEN 2898
 2860 IF L2(I) + 8 < Y THEN 2898
 2862 IF L2(I) > Y + 14 THEN 2898
 2866 IF E2 < E1 + 7 THEN 2880
@@ -1301,7 +1051,6 @@
 2900 REM ---- the club comes down: it hits the hero ahead of the oni (up to 40
 2901 REM columns, the hero's box half 12 more) unless it is 12 rows up or more
 2902 IF H > 0 THEN 2928
-2903 IF A = 3 THEN 2928
 2904 IF (X - O1) * O3 < -12 THEN 2928
 2906 IF (X - O1) * O3 > 52 THEN 2928
 2908 IF ABS(Y - O2) > 12 THEN 2928
@@ -1326,52 +1075,35 @@
 3001 REM world column S8 + X; cell column K is columns 16K to 16K + 15):
 3002 REM Y$(K mod 128) holds the last 128 round, a character a cell from the top
 3003 REM (row 0) down, 0 empty. Row R's top is world row 8(14 - R). U4 is the
-3004 REM next column, made while it is less than 1120 ahead. Three layers, each
-3005 REM on and off in runs: 0 the ground (row 14 down to the bottom), 1 and 2
-3006 REM shelves one cell thick at rows 10 and 6 (32 and 64 rows up). W7(i) 1
-3007 REM in a run of cells, 0 in a gap; W6(i) cells left of it, W8(i) cells
-3008 REM into it, W9(i) cells of runs since the last tree on it; U0 columns
-3009 REM at most. Ground: gaps 2-4, runs 8-24; shelf 1: gaps 2-6, runs 5-14;
-3010 REM shelf 2: gaps 3-8, runs 4-12. A dead tree, 7 in 100, on a cell of a
-3011 REM run but its first and last, 10 cells of runs or more from the last
-3012 REM on its layer: I2() its middle, I3() the top it stands on, a ring of 32
-3013 REM (I4 the next)
+3004 REM next column, made while it is less than 1120 ahead, U0 at most. The
+3005 REM ground (row 14 down to the bottom) runs on and off: W7 1 in a run of
+3006 REM cells (8 to 24), 0 in a gap (the cliffs, 2 to 4); W6 cells left of
+3007 REM it, W8 cells into it, W9 cells of runs since the last tree. A dead
+3008 REM tree, 7 in 100, on a cell of a run but its first and last, 10 cells or
+3009 REM more from the last: I2() its middle, a ring of 32 (I4 the next)
 3014 IF 16 * U4 >= S8 + 1120 THEN 3098
 3015 IF U0 <= 0 THEN 3098
-3016 FOR Z0 = 0 TO 2
-3017 IF W6(Z0) > 0 THEN 3040
-3018 LET W7(Z0) = 1 - W7(Z0)
-3019 LET W8(Z0) = 0
-3022 ON Z0 * 2 + W7(Z0) + 1 GOTO 3024, 3026, 3028, 3030, 3032, 3034
-3024 LET W6(Z0) = 2 + INT(RND * 3)
-3025 GOTO 3040
-3026 LET W6(Z0) = 8 + INT(RND * 17)
-3027 GOTO 3040
-3028 LET W6(Z0) = 2 + INT(RND * 5)
-3029 GOTO 3040
-3030 LET W6(Z0) = 5 + INT(RND * 10)
-3031 GOTO 3040
-3032 LET W6(Z0) = 3 + INT(RND * 6)
-3033 GOTO 3040
-3034 LET W6(Z0) = 4 + INT(RND * 9)
-3040 LET W6(Z0) = W6(Z0) - 1
-3041 IF W7(Z0) = 0 THEN 3058
-3042 LET W8(Z0) = W8(Z0) + 1
-3043 LET W9(Z0) = W9(Z0) + 1
-3046 IF W8(Z0) < 2 THEN 3058
-3048 IF W6(Z0) < 1 THEN 3058
-3049 IF W9(Z0) < 10 THEN 3058
-3050 IF RND >= .07 THEN 3058
+3017 IF W6 > 0 THEN 3040
+3018 LET W7 = 1 - W7
+3019 LET W8 = 0
+3020 LET W6 = 2 + INT(RND * 3)
+3022 IF W7 = 0 THEN 3040
+3024 LET W6 = 8 + INT(RND * 17)
+3040 LET W6 = W6 - 1
+3041 IF W7 = 0 THEN 3060
+3042 LET W8 = W8 + 1
+3043 LET W9 = W9 + 1
+3046 IF W8 < 2 THEN 3060
+3048 IF W6 < 1 THEN 3060
+3049 IF W9 < 10 THEN 3060
+3050 IF RND >= .07 THEN 3060
 3052 LET I2(I4) = 16 * U4 + 8
-3053 LET I3(I4) = 32 * Z0
+3053 LET I3(I4) = 0
 3054 LET I4 = I4 + 1 - 32 * INT((I4 + 1) / 32)
-3056 LET W9(Z0) = 0
-3058 NEXT Z0
-3060 LET Z$ = "000000" + CHR$(48 + W7(2)) + "000" + CHR$(48 + W7(1)) + "000"
-3062 IF W7(0) = 0 THEN 3066
-3063 LET Z$ = Z$ + "111111"
-3064 GOTO 3068
-3066 LET Z$ = Z$ + "000000"
+3056 LET W9 = 0
+3060 LET Z$ = "00000000000000000000"
+3062 IF W7 = 0 THEN 3068
+3063 LET Z$ = "00000000000000111111"
 3068 GOSUB 3400
 3069 LET U0 = U0 - 1
 3070 GOTO 3014
@@ -1406,18 +1138,14 @@
 3450 RETURN
 3500 REM ---- the dead tree, 10 pixels by 14 rows of bark (b), as I8 runs
 3501 REM (DATA 3590: row from its top, column from its middle, length): I5(),
-3502 REM I6(), I7(); I9$ the bark, G0$ 160 of the rope
+3502 REM I6(), I7(); I9$ the bark
 3503 RESTORE 3590
 3504 READ I8
 3505 FOR Z0 = 0 TO I8 - 1
 3506 READ I5(Z0), I6(Z0), I7(Z0)
 3507 NEXT Z0
 3508 LET I9$ = "bbbbbbbbbbbbbbbbbbbb"
-3509 LET G0$ = "aaaaaaaaaaaaaaaaaaaa"
-3510 LET G0$ = G0$ + G0$
-3511 LET G0$ = G0$ + G0$
-3512 LET G0$ = G0$ + G0$
-3513 RETURN
+3509 RETURN
 3589 REM the tree: b.....b... .b.b..b..b ..bb.b..b. ...bbb.b.. ....bbb... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ...bbbb... ..bbbbbb..
 3590 DATA 21, 0,-10,2, 0,2,2, 1,-8,2, 1,-4,2, 1,2,2, 1,8,2, 2,-6,4
 3591 DATA 2,0,2, 2,6,2, 3,-4,6, 3,4,2, 4,-2,6, 5,-2,4, 6,-2,4, 7,-2,4
@@ -1486,25 +1214,8 @@
 4114 NEXT P7
 4116 NEXT P5
 4118 NEXT B9
-4120 REM the trees; the rope from the knot to the hero's hands (a line while
-4121 REM it swings, dotted while it is only tied), the knot; the swing's path;
+4120 REM the trees, the cut
 4122 GOSUB 5100
-4123 REM the cut
-4124 IF M1 = 0 THEN 4160
-4126 LET G5 = P3 - S8
-4128 LET G6 = P4
-4130 LET G7 = X
-4132 LET G8 = Y + 9
-4134 IF A = 3 THEN 4144
-4136 LET G$ = ":"
-4138 LET G9 = 8
-4140 GOSUB 6100
-4142 GOTO 4152
-4144 GOSUB 5200
-4152 LET G5 = P3 - S8
-4154 LET G6 = P4
-4156 GOSUB 5400
-4160 GOSUB 5300
 4170 IF T5 = 0 THEN 4300
 4172 LET G5 = T1
 4174 LET G6 = T2
@@ -1513,27 +1224,15 @@
 4180 LET G$ = ""
 4182 GOSUB 6100
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
-4301 REM changed every 12 ticks; its bottom row on world row L2 + 1, its middle
-4302 REM at L1. A split one (L5 2) is its left half L7 left, its right half
+4301 REM changed every 12 ticks (half a second); its bottom row on world row
+4302 REM L2 + 1, its middle at L1
 4303 FOR I = 1 TO 4
 4304 IF L5(I) = 0 THEN 4330
-4305 REM L7 right, cut at the middle
 4306 LET A9 = 7
 4308 LET F9 = INT(S9 / 12) - INT(S9 / 24) * 2 + 1
 4310 LET Z6 = L1(I)
 4312 LET Z7 = L2(I)
-4313 IF L5(I) = 2 THEN 4316
 4314 GOSUB 6200
-4315 GOTO 4330
-4316 LET Z6 = L1(I) - L7(I)
-4317 LET C0 = INT(Z6 + .5) - 1
-4318 GOSUB 6200
-4319 LET Z6 = L1(I) + L7(I)
-4320 LET B7 = INT(Z6 + .5)
-4321 LET C0 = 9999
-4322 LET F9 = INT(S9 / 12) - INT(S9 / 24) * 2 + 1
-4323 GOSUB 6200
-4324 LET B7 = -9999
 4330 NEXT I
 4400 REM the oni: m_walk running on with the camera (a frame every 4 ticks),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
@@ -1584,7 +1283,6 @@
 4506 LET A9 = 1
 4508 LET F9 = 1
 4510 IF A = 2 THEN 4570
-4511 IF A = 3 THEN 4521
 4512 IF A = 0 THEN 4520
 4513 LET A9 = 9
 4514 IF A1 < 2 THEN 4570
@@ -1686,81 +1384,6 @@
 5122 NEXT Z3
 5130 NEXT Z0
 5132 RETURN
-5200 REM ---- a rope from (G5, G6) to (G7, G8), screen columns and world rows:
-5201 REM on each screen row it crosses, one run of G0$ (5260)
-5202 IF G5 <= G7 THEN 5212
-5204 LET Z = G5
-5205 LET G5 = G7
-5206 LET G7 = Z
-5207 LET Z = G6
-5208 LET G6 = G8
-5209 LET G8 = Z
-5212 LET Z1 = C1 - G6 + 2
-5214 LET Z2 = C1 - G8 + 2
-5216 LET Z3 = INT(Z1 + .5)
-5218 LET Z5 = INT(Z2 + .5)
-5220 LET Z6 = SGN(Z5 - Z3)
-5222 IF Z6 <> 0 THEN 5230
-5224 LET J = Z3
-5225 LET Z7 = G5
-5226 LET Z8 = G7
-5227 GOSUB 5260
-5228 RETURN
-5230 FOR Z4 = Z3 TO Z5 STEP Z6
-5232 LET Z7 = G5 + (G7 - G5) * (Z4 - Z6 / 2 - Z1) / (Z2 - Z1)
-5234 LET Z8 = G5 + (G7 - G5) * (Z4 + Z6 / 2 - Z1) / (Z2 - Z1)
-5236 IF Z7 >= G5 THEN 5238
-5237 LET Z7 = G5
-5238 IF Z8 <= G7 THEN 5240
-5239 LET Z8 = G7
-5240 LET J = Z4
-5242 GOSUB 5260
-5244 NEXT Z4
-5246 RETURN
-5260 REM a run from column Z7 to Z8 on screen row J, cut to the screen, laid
-5261 REM 160 at a time
-5262 LET Y4 = INT(Z7 + .5)
-5264 LET Z9 = INT(Z8 + .5) - Y4 + 1
-5266 IF Y4 >= 1 THEN 5270
-5268 LET Z9 = Z9 + Y4 - 1
-5269 LET Y4 = 1
-5270 IF Y4 + Z9 <= 481 THEN 5274
-5272 LET Z9 = 481 - Y4
-5274 IF Z9 < 1 THEN 5290
-5276 LET C = Y4
-5277 LET Z$ = G0$
-5278 IF Z9 >= 160 THEN 5280
-5279 LET Z$ = LEFT$(G0$, Z9)
-5280 GOSUB 6000
-5282 LET Y4 = Y4 + 160
-5284 LET Z9 = Z9 - 160
-5286 GOTO 5274
-5290 RETURN
-5300 REM ---- the swing's path (M7 1) as dots every 2nd tick at the hero's
-5301 REM middle, ending in * where it meets the oni, else v
-5302 REM
-5304 IF M7 = 0 THEN 5330
-5306 FOR Z0 = 2 TO H1 - 1 STEP 2
-5308 LET J = C1 - INT(G2(Z0) + 8) + 2
-5310 LET C = INT(G1(Z0) - S8 + .5)
-5312 LET Z$ = "."
-5314 GOSUB 6000
-5316 NEXT Z0
-5318 LET J = C1 - INT(G2(H1) + 8) + 2
-5320 LET C = INT(G1(H1) - S8 + .5)
-5322 LET Z$ = MID$("*v", 2 - H2, 1)
-5324 GOSUB 6000
-5330 RETURN
-5400 REM ---- a knot (a point) at (G5, G6): 4 columns by 2 rows
-5402 LET J = C1 - INT(G6 + .5) + 1
-5404 LET C = INT(G5 + .5) - 2
-5406 LET Z$ = "nnnn"
-5408 GOSUB 6000
-5410 LET J = J + 1
-5412 LET C = INT(G5 + .5) - 2
-5414 LET Z$ = "nnnn"
-5416 GOSUB 6000
-5418 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
@@ -1841,21 +1464,11 @@
 6224 LET B5 = ASC(S$) - 97
 6226 LET C = INT(Z6 + .5) + T6 + ASC(MID$(S$, 2)) - 65
 6228 LET Z$ = MID$(S$, 3)
-6230 GOSUB 6250
+6230 GOSUB 6000
 6232 NEXT B8
 6240 NEXT Z5
 6242 LET B5 = 7
 6244 RETURN
-6250 REM ---- lay Z$ at column C (6000), only columns B7 to C0 of it
-6251 IF C >= B7 THEN 6255
-6252 IF C + LEN(Z$) <= B7 THEN 6262
-6253 LET Z$ = MID$(Z$, B7 - C + 1)
-6254 LET C = B7
-6255 IF C > C0 THEN 6262
-6256 IF C + LEN(Z$) - 1 <= C0 THEN 6260
-6257 LET Z$ = LEFT$(Z$, C0 - C + 1)
-6260 GOSUB 6000
-6262 RETURN
 6300 REM ---- Z$ = the whole number Z (0 or more) in digits
 6302 LET Z$ = ""
 6304 LET Z = INT(Z)
