@@ -4,7 +4,7 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
+60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64), C9(150)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
@@ -44,7 +44,6 @@
 162 FOR I = 0 TO 127
 163 LET Y$(I) = B0$
 164 NEXT I
-165 LET G9 = 1
 166 REM the hero's jump: its speed and fall per tick (about 41 rows high, two
 167 REM blocks up but not three; about 30 ticks in the air). The rocks' fall per
 168 REM tick and bounce (24 rows high); D9 the rows of a cell (16 columns wide)
@@ -482,7 +481,7 @@
 1608 GOTO 1690
 1610 REM ---- the blow on log H9: cut in two as the oni is (2400), along a line
 1611 REM across the screen through its middle, square to the line from the
-1612 REM hero to it (30 degrees off upright at most); its halves shown where it
+1612 REM hero to it ; its halves shown where it
 1613 REM was (H0, H1, its picture H2; H3 the ticks), the land past the line to
 1614 REM slide away (2836). The oni, not cut, stops (K1 6): it falls if the
 1615 REM land goes from under it, and comes to the new land with the hero (3100)
@@ -493,8 +492,6 @@
 1624 IF ABS(Z1) >= 1 THEN 1628
 1626 LET Z1 = 1
 1628 LET M1 = -5.76 * (M2 - Y - 7.5) / Z1
-1630 IF ABS(M1) <= 1.4 THEN 1634
-1632 LET M1 = 1.4 * SGN(M1)
 1634 LET H0 = L1(H9)
 1636 LET H1 = L2(H9)
 1638 LET H2 = INT(S9 / 12) - INT(S9 / 24) * 2 + 1
@@ -676,11 +673,12 @@
 2189 LET O2 = D9 * INT(Z6 / D9) - 15
 2190 LET R1 = 0
 2191 RETURN
-2192 REM fallen out of the world: back from the sky (2730); stopped by a cut
-2193 REM log (K1 6) it waits for the new land (3100)
+2192 REM fallen out of the world: back from the sky (2730); not when cut (K1
+2193 REM 3, 2356) or stopped by a cut log (K1 6): new land places it (3100)
 2194 IF O2 >= -40 THEN 2198
 2195 IF K1 = 6 THEN 2198
-2196 GOSUB 2730
+2196 IF K1 = 3 THEN 2198
+2197 GOSUB 2730
 2198 RETURN
 2200 REM ---- on the blocks, heading R4: a block ahead (within 8 columns of
 2201 REM the box) between its feet and head: a jump, over it or onto it.
@@ -775,14 +773,15 @@
 2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
 2301 REM down on Q0 (2464: J0 past 40 beyond the hero's right side), and swings
 2302 REM at once; 2 swings where it stands, the club coming down on tick 10 of
-2303 REM 18; 3 cut in two by a blow (2400), its halves blinking 30 ticks; 5
-2304 REM gone, until the hero stands on new land (M4 0): then it drops back
-2305 REM from the sky (2730); 4 runs back to its place (48 ticks at most).
-2306 REM K2 counts the ticks; K4 0 (it is drawn where it is)
+2303 REM 18; 3 cut in two by a blow (2400): its halves while the line shows,
+2304 REM then whole, it runs off and drops (R1 -6) down the gap the cut made,
+2305 REM before the hero can; 5 gone, until the new land (3200: there already;
+2306 REM 60 ticks with no gap, it runs on). 4 runs back to its place (48 ticks
+2307 REM at most). K2 counts the ticks; K4 0 (it is drawn where it is)
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
 2313 LET Q9 = 0
-2314 ON K1 GOTO 2320, 2340, 2356, 2382, 2360, 2332
+2314 ON K1 GOTO 2320, 2340, 2356, 2382, 2355, 2332
 2320 IF K2 > 1 THEN 2323
 2321 GOSUB 2464
 2322 IF K1 = 0 THEN 2331
@@ -805,12 +804,16 @@
 2350 LET K2 = 0
 2352 LET O3 = 1
 2354 RETURN
-2356 IF K2 < 30 THEN 2398
-2357 LET K1 = 5
-2358 RETURN
-2360 IF M4 > 0 THEN 2398
-2362 IF G = 0 THEN 2398
-2364 GOSUB 2730
+2355 RETURN
+2356 IF T5 > 0 THEN 2398
+2357 IF R2 = 1 THEN 2359
+2358 LET R1 = -6
+2359 LET R9 = O1 + 99
+2361 LET R0 = 10
+2362 GOSUB 2100
+2363 LET K1 = 5
+2364 IF O2 < -40 THEN 2366
+2365 LET K1 = 3 - 3 * INT(K2 / 60)
 2366 RETURN
 2367 REM ---- the leap to Q0: Z2 ticks up 5 and falling as 2100 falls, to the top Z there; R6 across a tick for R5 ticks
 2368 LET Z1 = 5
@@ -840,9 +843,9 @@
 2401 REM the sky: it loses a life and is cut in two (K1 3; M6 the swing's
 2402 REM frame) along a line across the screen through its middle (world
 2403 REM column M0 on world row M2: the frame's mass, 4 to 10 columns left of
-2404 REM its anchor, 8 rows up), square to the line from the hero to it but 30
-2405 REM degrees off upright at most (M1 columns a row up; a row is 2.4
-2406 REM columns). The ground past it wears away (2800); M4 1 until new land
+2404 REM its anchor, 8 rows up), square to the line from the hero to it, at
+2405 REM any slant (M1 columns a row up; a row is 2.4 columns). The land past
+2406 REM it slides away (2800); M4 1 until new land
 2407 IF V3 > 0 THEN 2424
 2408 LET M6 = INT(K2 / 3) + 1
 2409 IF M6 <= 4 THEN 2411
@@ -857,8 +860,6 @@
 2418 IF ABS(Z1) >= 1 THEN 2420
 2419 LET Z1 = 1
 2420 LET M1 = -5.76 * (M2 - Y - 7.5) / Z1
-2421 IF ABS(M1) <= 1.4 THEN 2423
-2422 LET M1 = 1.4 * SGN(M1)
 2423 GOSUB 2836
 2424 RETURN
 2440 REM ---- where to after a kick off the wall on side R3: toward a wall on
@@ -1045,10 +1046,10 @@
 2806 IF M4 = 0 THEN 2829
 2807 IF T5 > 0 THEN 2829
 2808 IF M5 > -9 THEN 2811
-2809 LET M5 = -F7
+2809 LET M5 = -F7 * M9
 2810 GOSUB 2817
 2811 IF M3 > 80 THEN 2829
-2812 LET M5 = M5 + F7
+2812 LET M5 = M5 + F7 * M9
 2813 IF M5 <= 6 THEN 2815
 2814 LET M5 = 6
 2815 LET M3 = M3 + M5
@@ -1056,24 +1057,29 @@
 2817 FOR D0 = 14 TO 19
 2818 LET Z = D0
 2819 GOSUB 2830
-2820 FOR K0 = Z9 TO U4 - 1
-2821 LET Z5 = K0 - INT(K0 / 128) * 128
-2822 LET Y$(Z5) = LEFT$(Y$(Z5), D0) + "0" + MID$(Y$(Z5), D0 + 2)
-2823 NEXT K0
-2824 NEXT D0
+2820 IF Z9 >= INT(S8 / 16) THEN 2822
+2821 LET Z9 = INT(S8 / 16)
+2822 FOR K0 = Z9 TO M8
+2823 LET Z5 = K0 - INT(K0 / 128) * 128
+2824 LET Y$(Z5) = LEFT$(Y$(Z5), D0) + "0" + MID$(Y$(Z5), D0 + 2)
+2825 NEXT K0
+2826 NEXT D0
 2829 RETURN
 2830 REM ---- Z9: the first cell column past the cut in row Z of cells (its
 2831 REM middle right of the line on the row's middle)
 2832 LET Z9 = INT((M0 + M1 * (D9 * (13 - Z) + 4 - M2) + 8) / 16)
 2834 RETURN
-2836 REM ---- the cut begins: the line shown 8 ticks; then the land past it,
-2837 REM cells taken away at once, rows 14 to 19 on to the last column made,
-2838 REM slides down (2800), as a hero stood on it falls
-2839 LET T5 = 8
-2840 LET M3 = 0
-2841 LET M5 = -99
-2842 LET M4 = 1
-2843 RETURN
+2836 REM ---- the cut begins: the line shown 8 ticks; then the land past it
+2837 REM slides down along it (2800). Only what is on the screen now is cut, to
+2838 REM the last cell column on it (M8); M9 the share of gravity along the
+2839 REM line (1 upright, near 0 flat)
+2840 LET T5 = 8
+2841 LET M3 = 0
+2842 LET M5 = -99
+2843 LET M4 = 1
+2844 LET M8 = INT((S8 + 479) / 16)
+2845 LET M9 = 5.76 / (5.76 + M1 * M1)
+2846 RETURN
 2850 REM ---- bouncing rock I meets the hero's box. Landed on from above (the
 2851 REM hero's feet, E2 before it moved, not below the rock's top, E1 + 8
 2852 REM before it moved, and overlapping by 5 columns or more) it is stood on.
@@ -1149,7 +1155,6 @@
 3041 IF W7 = 0 THEN 3060
 3042 LET W8 = W8 + 1
 3043 LET W9 = W9 + 1
-3044 IF M4 = 1 THEN 3060
 3046 IF W8 < 2 THEN 3060
 3048 IF W6 < 1 THEN 3060
 3049 IF W9 < 10 THEN 3060
@@ -1159,7 +1164,6 @@
 3054 LET I4 = I4 + 1 - 32 * INT((I4 + 1) / 32)
 3056 LET W9 = 0
 3060 LET Z$ = "00000000000000000000"
-3061 IF M4 = 1 THEN 3068
 3062 IF W7 = 0 THEN 3068
 3063 LET Z$ = "00000000000000111111"
 3068 GOSUB 3400
@@ -1203,9 +1207,10 @@
 3164 LET Q7 = S8 + X
 3166 LET Q5 = 0
 3167 LET H3 = 0
-3168 IF K1 <> 3 THEN 3171
-3170 LET K1 = 5
-3171 IF K1 = 6 THEN 3174
+3168 IF K1 = 6 THEN 3174
+3169 IF K1 = 3 THEN 3171
+3170 IF K1 <> 5 THEN 3172
+3171 GOSUB 3200
 3172 RETURN
 3174 REM stopped by a cut log, the oni drops in with the hero, from as high
 3175 GOSUB 2730
@@ -1228,6 +1233,15 @@
 3193 IF Z3 > 0 THEN 3187
 3194 LET J0 = (Z2 - 1) * P9
 3196 RETURN
+3200 REM ---- the oni, down its gap before the hero, is on the new land
+3201 REM already: it stands at its place (2730), running on
+3202 GOSUB 2730
+3204 LET V3 = 0
+3206 IF Z = -999 THEN 3214
+3208 LET O2 = Z
+3210 LET R2 = 1
+3212 LET N0 = 0
+3214 RETURN
 3400 REM ---- column U4 is Z$; U4 on to the next
 3402 LET Y$(U4 - INT(U4 / 128) * 128) = Z$
 3404 LET U4 = U4 + 1
@@ -1340,53 +1354,55 @@
 4124 GOTO 4300
 4140 REM ---- after a cut (M4), what is past it (ground, trees, far mountains;
 4141 REM rows 85 to 150) is drawn D6 rows down and D7 across, along the line,
-4142 REM so its face stays on the line. Bottom up, so a row is read before it
-4143 REM is changed: row J keeps its columns up to its own edge (P3, 4200),
-4144 REM shows the paper on to the edge of the row it now shows (S1, moved
-4145 REM across: P4), and that row past it after (4220); a third wholly one or
-4146 REM the other is copied whole
-4147 IF M4 = 0 THEN 4199
-4148 LET D6 = INT(M3 + .5)
-4149 LET D7 = INT(-M1 * D6 + .5)
-4150 IF D6 = 0 THEN 4199
-4151 FOR J = 150 TO 85 STEP -1
-4152 LET D2 = J
-4153 GOSUB 4200
-4154 LET P3 = D3
-4155 LET S1 = J - D6
-4156 LET P4 = 480
-4157 IF S1 < 85 THEN 4161
-4158 LET D2 = S1
-4159 GOSUB 4200
-4160 LET P4 = D3 + D7
-4161 LET E3 = P3
-4162 IF P4 >= P3 THEN 4164
-4163 LET E3 = P4
-4164 FOR K0 = 0 TO 2
-4165 LET A2 = 160 * K0
-4166 IF E3 >= A2 + 160 THEN 4196
-4167 IF E3 > A2 THEN 4176
-4168 IF P4 < A2 + 160 THEN 4171
-4169 LET V$(J, K0) = B$
-4170 GOTO 4196
-4171 IF P4 > A2 THEN 4176
-4172 IF D7 <> 0 THEN 4175
-4173 LET V$(J, K0) = V$(S1, K0)
-4174 GOTO 4196
-4175 GOTO 4250
-4176 LET E4 = E3 - A2
-4177 IF E4 >= 0 THEN 4179
-4178 LET E4 = 0
-4179 LET E5 = P4 - A2
-4180 IF E5 >= E4 THEN 4182
-4181 LET E5 = E4
-4182 IF E5 <= 160 THEN 4186
-4183 LET E5 = 160
+4142 REM so its face stays on the line; only to the last cell column cut (M8,
+4143 REM screen column E7). Each row's edge first (C9, 4200); then bottom up,
+4144 REM so a row is read before it is changed: row J keeps its columns up to
+4145 REM its own edge (P3) and past E7, shows the paper on to the edge of the
+4146 REM row it now shows (S1, moved across: P4), and that row past it after
+4147 REM (4270) up to E7; a third wholly paper is set whole
+4148 IF M4 = 0 THEN 4199
+4149 LET D6 = INT(M3 + .5)
+4150 LET D7 = INT(-M1 * D6 + .5)
+4151 IF D6 = 0 THEN 4199
+4152 LET E7 = 16 * (M8 + 1) - S7 - 1
+4153 IF E7 <= 480 THEN 4155
+4154 LET E7 = 480
+4155 FOR J = 85 TO 150
+4156 LET D2 = J
+4157 GOSUB 4200
+4158 LET C9(J) = D3
+4159 NEXT J
+4160 FOR J = 150 TO 85 STEP -1
+4161 LET P3 = C9(J)
+4162 IF P3 >= E7 THEN 4198
+4163 LET P4 = 480
+4164 LET S1 = J - D6
+4165 IF S1 < 85 THEN 4167
+4166 LET P4 = C9(S1) + D7
+4167 LET Z1 = INT((P3 + ABS(P3)) / 320)
+4168 FOR K0 = Z1 TO INT((E7 - 1) / 160)
+4169 LET A2 = 160 * K0
+4170 LET E4 = P3 - A2
+4171 IF E4 >= 0 THEN 4173
+4172 LET E4 = 0
+4173 LET E6 = E7 - A2
+4174 IF E6 <= 160 THEN 4176
+4175 LET E6 = 160
+4176 LET E5 = P4 - A2
+4177 IF E5 >= E4 THEN 4179
+4178 LET E5 = E4
+4179 IF E5 <= E6 THEN 4181
+4180 LET E5 = E6
+4181 IF E4 + 160 - E6 > 0 THEN 4185
+4182 IF E5 < 160 THEN 4185
+4183 LET V$(J, K0) = B$
+4184 GOTO 4196
+4185 IF ABS(D7) < 160 THEN 4270
 4186 LET Q$ = LEFT$(V$(J, K0), E4) + LEFT$(B$, E5 - E4)
 4188 LET D8 = A2 + E5 + 1 - D7
-4190 LET E8 = 160 - E5
+4190 LET E8 = E6 - E5
 4192 GOSUB 4220
-4194 LET V$(J, K0) = Q$
+4194 LET V$(J, K0) = Q$ + MID$(V$(J, K0), E6 + 1)
 4196 NEXT K0
 4198 NEXT J
 4199 RETURN
@@ -1401,39 +1417,51 @@
 4210 LET D3 = INT(M0 - S8 + M1 * (C1 - D2 + 2 - M2) + .5) - 1
 4212 RETURN
 4220 REM ---- Q$ gets E8 columns of screen row S1 from column D8 on (paper off
-4221 REM the screen), a third (A3) at a time
-4222 IF E8 <= 0 THEN 4241
+4221 REM the screen and past E7), a third (A3) at a time
+4222 IF E8 <= 0 THEN 4249
 4224 LET E9 = E8
 4226 IF D8 >= 1 THEN 4230
-4227 IF 1 - D8 >= E9 THEN 4237
+4227 IF 1 - D8 >= E9 THEN 4245
 4228 LET E9 = 1 - D8
-4229 GOTO 4237
-4230 IF D8 > 480 THEN 4237
-4231 LET A3 = INT((D8 - 1) / 160)
-4232 LET A4 = D8 - 160 * A3
-4233 IF 161 - A4 >= E9 THEN 4235
-4234 LET E9 = 161 - A4
-4235 LET Q$ = Q$ + MID$(V$(S1, A3), A4, E9)
-4236 GOTO 4238
-4237 LET Q$ = Q$ + LEFT$(B$, E9)
-4238 LET D8 = D8 + E9
-4239 LET E8 = E8 - E9
-4240 GOTO 4222
-4241 RETURN
-4250 REM ---- a third wholly from row S1, D7 across (less than 160 either way):
-4251 REM the end of the third before it (paper off the screen) and its start,
-4252 REM or its end and the start of the one after
-4253 IF D7 < 0 THEN 4260
-4254 LET Q$ = B$
-4255 IF K0 = 0 THEN 4257
-4256 LET Q$ = V$(S1, K0 - 1)
-4257 LET V$(J, K0) = RIGHT$(Q$, D7) + LEFT$(V$(S1, K0), 160 - D7)
-4258 GOTO 4196
-4260 LET Q$ = B$
-4261 IF K0 = 2 THEN 4263
-4262 LET Q$ = V$(S1, K0 + 1)
-4263 LET V$(J, K0) = MID$(V$(S1, K0), 1 - D7) + LEFT$(Q$, -D7)
-4264 GOTO 4196
+4229 GOTO 4245
+4230 IF D8 > 480 THEN 4245
+4231 IF D8 > E7 THEN 4245
+4232 LET A3 = INT((D8 - 1) / 160)
+4233 LET A4 = D8 - 160 * A3
+4234 IF 161 - A4 >= E9 THEN 4236
+4235 LET E9 = 161 - A4
+4236 IF D8 + E9 - 1 <= E7 THEN 4238
+4237 LET E9 = E7 - D8 + 1
+4238 LET Q$ = Q$ + MID$(V$(S1, A3), A4, E9)
+4240 GOTO 4246
+4245 LET Q$ = Q$ + LEFT$(B$, E9)
+4246 LET D8 = D8 + E9
+4247 LET E8 = E8 - E9
+4248 GOTO 4222
+4249 RETURN
+4270 REM ---- the third shifted D7 across from row S1 (X0$, the paper off the
+4271 REM screen), spliced in: own to E4, paper to E5, X0$ to E0 (where row S1
+4272 REM passes E7), paper to E6, own after
+4273 IF D7 < 0 THEN 4280
+4274 LET X0$ = B$
+4275 IF K0 = 0 THEN 4277
+4276 LET X0$ = V$(S1, K0 - 1)
+4277 LET X0$ = RIGHT$(X0$, D7) + LEFT$(V$(S1, K0), 160 - D7)
+4278 GOTO 4284
+4280 LET X0$ = B$
+4281 IF K0 = 2 THEN 4283
+4282 LET X0$ = V$(S1, K0 + 1)
+4283 LET X0$ = MID$(V$(S1, K0), 1 - D7) + LEFT$(X0$, -D7)
+4284 LET E0 = E7 + D7 - A2
+4285 IF E0 <= E6 THEN 4287
+4286 LET E0 = E6
+4287 IF E0 >= E5 THEN 4289
+4288 LET E0 = E5
+4289 IF E4 + E5 + 160 - E0 = 0 THEN 4294
+4291 LET V$(J, K0) = LEFT$(V$(J, K0), E4) + LEFT$(B$, E5 - E4) + MID$(X0$, E5 + 1, E0 - E5) + LEFT$(B$, E6 - E0) + MID$(V$(J, K0), E6 + 1)
+4292 GOTO 4196
+4294 LET V$(J, K0) = X0$
+4295 GOTO 4196
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
 4301 REM changed every 12 ticks (half a second); its bottom row on world row
 4302 REM L2 + 1, its middle at L1
@@ -1504,14 +1532,9 @@
 4476 LET Z$ = MID$("*  .  *  .  *  .  ", 1 + INT(S9 / 3) - INT(S9 / 9) * 3, 11)
 4478 GOSUB 6000
 4480 REM the cut, T5 ticks: a line across the screen, through where the oni
-4481 REM was cut (2400), drawn by its slope
+4481 REM (or the log) was cut, drawn row by row (4750)
 4482 IF T5 = 0 THEN 4500
-4484 LET G5 = M0 - S8 + M1 * (C1 - M2)
-4485 LET G6 = C1
-4486 LET G7 = M0 - S8 + M1 * (C1 - 148 - M2)
-4487 LET G8 = C1 - 148
-4488 LET G$ = ""
-4489 GOSUB 6100
+4484 GOSUB 4750
 4500 REM the hero: s_run while running (3 pictures, a frame every 4 ticks),
 4502 REM s_jump in the air, s_attack striking (1 on tick 1, 2 on ticks 2-3, 3
 4503 REM on ticks 4-6), s_stand otherwise; blinking while it is safe after a
@@ -1558,6 +1581,7 @@
 4700 REM ---- the cut oni: the two halves of the swing's frame M6 (6200 with
 4701 REM G0 1, the left, then 2, the right), G3 pixels apart each way (up to
 4702 REM 3), the right one G3 rows down; blinking from tick 12
+4703 IF T5 = 0 THEN 4744
 4704 IF K2 < 12 THEN 4708
 4706 IF K2 - INT(K2 / 4) * 4 >= 2 THEN 4470
 4708 LET G3 = INT(K2 / 3)
@@ -1578,6 +1602,59 @@
 4738 LET G1 = 0
 4740 LET G2 = 0
 4742 GOTO 4470
+4744 REM the line gone: whole again, blinking, running off into the gap
+4745 IF K2 - INT(K2 / 4) * 4 >= 2 THEN 4470
+4746 LET A9 = 4
+4747 LET F9 = INT(K2 / 2) - INT(K2 / 8) * 4 + 1
+4748 GOTO 4460
+4750 REM ---- the cut line: on each screen row it shows on (G7 to Z2), a run
+4751 REM of its slope's char (H$, 128 of them in G$) from where it crosses the
+4752 REM row's top to where it crosses its bottom (G8 columns), cut to the screen
+4753 LET H$ = "-"
+4754 IF ABS(M1) > 2.5 THEN 4760
+4755 LET H$ = "|"
+4756 IF ABS(M1) < 1 THEN 4760
+4757 LET H$ = "/"
+4758 IF M1 > 0 THEN 4760
+4759 LET H$ = "\"
+4760 LET G$ = H$
+4761 FOR K0 = 1 TO 7
+4762 LET G$ = G$ + G$
+4763 NEXT K0
+4764 LET G6 = ABS(M1)
+4765 LET G5 = M0 - S8 + M1 * (C1 + 2 - M2) - G6 / 2
+4766 LET G8 = INT(G6) + 1
+4767 LET G7 = 2
+4768 LET Z2 = 150
+4769 IF G6 < .01 THEN 4781
+4770 LET Z1 = (G5 - 480) / M1
+4771 LET Z3 = (G5 - 1 + G8) / M1
+4772 LET Z4 = Z1
+4773 IF Z1 <= Z3 THEN 4776
+4774 LET Z1 = Z3
+4775 LET Z3 = Z4
+4776 IF Z1 <= 2 THEN 4778
+4777 LET G7 = INT(Z1)
+4778 IF Z3 >= 150 THEN 4781
+4779 LET Z2 = INT(Z3) + 1
+4781 IF G7 > Z2 THEN 4799
+4782 FOR J = G7 TO Z2
+4783 LET Z6 = INT(G5 - M1 * J + .5)
+4784 LET Z7 = Z6 + G8
+4785 IF Z6 >= 1 THEN 4787
+4786 LET Z6 = 1
+4787 IF Z7 <= 481 THEN 4789
+4788 LET Z7 = 481
+4789 IF Z7 <= Z6 THEN 4797
+4790 LET Z$ = G$
+4791 IF Z7 - Z6 > 128 THEN 4793
+4792 LET Z$ = LEFT$(G$, Z7 - Z6)
+4793 LET C = Z6
+4794 GOSUB 6000
+4795 LET Z6 = Z6 + 128
+4796 IF Z6 < Z7 THEN 4790
+4797 NEXT J
+4799 RETURN
 4800 REM the status row, and the messages of the title and the end
 4802 LET Z = N6
 4804 GOSUB 6300
@@ -1689,32 +1766,6 @@
 6045 IF C + LEN(Z$) <= 480 THEN 6029
 6046 LET F$(B1) = LEFT$(Z$, 480 - C)
 6048 GOTO 6029
-6100 REM ---- a straight line from (G5, G6) to (G7, G8), in world columns and
-6102 REM rows, drawn with G$ (by its slope when G$ is "") at every G9th step
-6104 LET Z1 = G7 - G5
-6106 LET Z2 = G8 - G6
-6108 LET Z3 = INT(ABS(Z1))
-6110 IF ABS(Z2) <= Z3 THEN 6114
-6112 LET Z3 = INT(ABS(Z2))
-6114 IF Z3 >= 1 THEN 6118
-6116 LET Z3 = 1
-6118 LET H$ = G$
-6120 IF H$ <> "" THEN 6140
-6122 LET H$ = "-"
-6124 IF ABS(Z1) > 2.5 * ABS(Z2) THEN 6140
-6126 LET H$ = "|"
-6128 IF ABS(Z1) < ABS(Z2) THEN 6140
-6130 LET H$ = "/"
-6132 IF Z1 * Z2 > 0 THEN 6140
-6134 LET H$ = "\"
-6140 FOR Z5 = 0 TO Z3 STEP G9
-6142 LET J = C1 - INT(G6 + Z2 * Z5 / Z3 + .5) + 2
-6144 LET C = INT(G5 + Z1 * Z5 / Z3 + .5)
-6146 LET Z$ = H$
-6148 GOSUB 6000
-6150 NEXT Z5
-6152 LET G9 = 1
-6154 RETURN
 6200 REM ---- draw frame F9 of clip A9 with its feet at column Z6 on world row Z7
 6201 REM (the canvas is 24 rows; its row 24 is world row Z7 + 1). A row is its
 6202 REM run count, then each run: its colour, its column, its text. White in
