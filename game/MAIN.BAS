@@ -8,7 +8,7 @@
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
-71 DIM G5(4), G6(4), G7(4)
+71 DIM G5(4), G6(4), Y7(127)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
@@ -306,8 +306,10 @@
 1280 IF Z <= P1 THEN 1282
 1281 LET P1 = Z
 1282 IF G = 0 THEN 1300
-1284 IF P1 >= Y - .5 THEN 1290
-1286 REM off an edge: falling, a jump still allowed for 2 ticks
+1283 REM a top sunk 1.5 rows at most (a column falling, 3600) is ridden down; lower, off an edge: falling, a jump still allowed for 2 ticks
+1284 IF P1 < Y - 1.5 THEN 1287
+1285 LET Y = P1
+1286 GOTO 1290
 1287 LET G = 0
 1288 LET V = 0
 1289 LET U5 = 2
@@ -530,26 +532,26 @@
 1942 RETURN
 1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
 1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
-1952 REM Row R (0 to 19) tops at world row 8(14 - R)
+1952 REM Row R (0 to 19) tops at world row 8(14 - R), Y7() lower while falling
 1953 LET Z5 = INT(Z4 / 16)
 1954 LET Z5 = Z5 - INT(Z5 / 128) * 128
 1955 LET Z = -999
-1956 LET Z8 = 14 - INT((Z3 + .5) / D9)
+1956 LET Z8 = 14 - INT((Z3 + Y7(Z5) + .5) / D9)
 1957 IF Z8 >= 0 THEN 1960
 1958 LET Z8 = 0
 1960 IF Z8 > 19 THEN 1966
 1961 IF MID$(Y$(Z5), Z8 + 1, 1) <> "0" THEN 1964
 1962 LET Z8 = Z8 + 1
 1963 GOTO 1960
-1964 LET Z = D9 * (14 - Z8)
+1964 LET Z = D9 * (14 - Z8) - Y7(Z5)
 1966 RETURN
 1970 REM ---- Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
-1971 REM Z7 (Z6 the lower), else 0. Below row 19 counts as row 19
+1971 REM Z7 (Z6 the lower), else 0. Below row 19 is row 19; Y7() as in 1950
 1972 LET Z5 = INT(Z4 / 16)
 1973 LET Z5 = Z5 - INT(Z5 / 128) * 128
 1974 LET Z = 0
-1975 LET Z8 = 13 - INT(Z7 / D9)
-1976 LET Z1 = 13 - INT(Z6 / D9)
+1975 LET Z8 = 13 - INT((Z7 + Y7(Z5)) / D9)
+1976 LET Z1 = 13 - INT((Z6 + Y7(Z5)) / D9)
 1977 IF Z8 >= 0 THEN 1979
 1978 LET Z8 = 0
 1979 IF Z1 <= 19 THEN 1981
@@ -1216,14 +1218,15 @@
 3445 LET X4 = X4 - 1
 3446 GOTO 3434
 3450 RETURN
-3460 REM ---- column X6 (0 to 127) of L$ from Y$(X6), as 3430 says
-3461 LET X$ = Y$(X6)
-3462 FOR X3 = 6 TO 17
-3463 LET T$ = "0"
-3464 IF MID$(X$, X3 + 1, 1) = "0" THEN 3466
-3465 LET T$ = CHR$(196 - ASC(MID$(X$, X3, 1)) - 2 * ASC(MID$(X$, X3 + 2, 1)))
-3466 LET L$(X3) = LEFT$(L$(X3), X6) + T$ + MID$(L$(X3), X6 + 2)
-3467 NEXT X3
+3460 REM ---- column X6 (0 to 127) of L$ from Y$(X6), as 3430 says; from
+3461 REM 3463, from X$ instead
+3462 LET X$ = Y$(X6)
+3463 FOR X3 = 6 TO 17
+3464 LET T$ = "0"
+3465 IF MID$(X$, X3 + 1, 1) = "0" THEN 3467
+3466 LET T$ = CHR$(196 - ASC(MID$(X$, X3, 1)) - 2 * ASC(MID$(X$, X3 + 2, 1)))
+3467 LET L$(X3) = LEFT$(L$(X3), X6) + T$ + MID$(L$(X3), X6 + 2)
+3468 NEXT X3
 3469 RETURN
 3500 REM ---- the dead tree, 10 pixels by 14 rows of bark (b), as I8 runs
 3501 REM (DATA 3590: row from its top, column from its middle, length): I5(),
@@ -1240,12 +1243,11 @@
 3591 DATA 2,0,2, 2,6,2, 3,-4,6, 3,4,2, 4,-2,6, 5,-2,4, 6,-2,4, 7,-2,4
 3592 DATA 8,-2,4, 9,-2,4, 10,-2,4, 11,-2,4, 12,-4,8, 13,-6,12
 3600 REM ---- the land falls behind the hero: every 24 ticks (a second) cell
-3601 REM column F6 starts to fall, and F6 is the next. A falling column (G5(),
-3602 REM 4 slots, -9999 empty) speeds up as the hero falls (G6() its speed,
-3603 REM G7() the rows fallen not yet made a cell) and drops a whole cell at a
-3604 REM time, its trees with it, until none is left on the screen. A column
-3605 REM more than 8 cells left of the screen is gone at once: F6 is at least
-3606 REM INT(S8 / 16) - 8
+3601 REM column F6 starts to fall (3700), and F6 is the next. A falling column
+3602 REM (G5(), 4 slots, -9999 empty) slides down a row a tick as one, its
+3603 REM trees with it (Y7() rows down, drawn by 5300), and is gone once its
+3604 REM top is below the screen (G6() rows down). A column more than 8 cells
+3605 REM left of the screen is gone at once: F6 is at least INT(S8 / 16) - 8
 3607 LET F5 = F5 + 1
 3608 IF F5 < 24 THEN 3620
 3609 LET F5 = 0
@@ -1254,9 +1256,7 @@
 3612 LET F4 = F4 + 1
 3613 IF F4 <= 4 THEN 3611
 3614 GOTO 3620
-3615 LET G5(F4) = F6
-3616 LET G6(F4) = 0
-3617 LET G7(F4) = 0
+3615 GOSUB 3700
 3618 LET F6 = F6 + 1
 3620 IF F6 >= INT(S8 / 16) - 8 THEN 3630
 3622 LET F3 = F6
@@ -1267,18 +1267,13 @@
 3632 IF G5(F4) = -9999 THEN 3658
 3634 LET F3 = G5(F4)
 3636 IF F3 < INT(S8 / 16) - 8 THEN 3654
-3638 LET G6(F4) = G6(F4) + F7
-3640 LET G7(F4) = G7(F4) + G6(F4)
-3642 IF G7(F4) < D9 THEN 3658
-3644 LET G7(F4) = G7(F4) - D9
-3645 LET X6 = F3 - INT(F3 / 128) * 128
-3646 LET Y$(X6) = "0" + LEFT$(Y$(X6), 19)
-3647 GOSUB 3460
-3648 FOR Z0 = 0 TO 31
-3649 IF INT(I2(Z0) / 16) <> F3 THEN 3651
-3650 LET I3(Z0) = I3(Z0) - D9
-3651 NEXT Z0
-3652 IF LEFT$(Y$(X6), 18) <> LEFT$(B0$, 18) THEN 3642
+3638 LET X6 = F3 - INT(F3 / 128) * 128
+3640 LET Y7(X6) = Y7(X6) + 1
+3642 FOR Z0 = 0 TO 31
+3644 IF INT(I2(Z0) / 16) <> F3 THEN 3648
+3646 LET I3(Z0) = I3(Z0) - 1
+3648 NEXT Z0
+3650 IF Y7(X6) < G6(F4) THEN 3658
 3654 GOSUB 3680
 3656 LET G5(F4) = -9999
 3658 NEXT F4
@@ -1286,17 +1281,36 @@
 3680 REM ---- cell column F3 gone: no cells, no trees
 3681 LET X6 = F3 - INT(F3 / 128) * 128
 3682 LET Y$(X6) = B0$
-3683 GOSUB 3460
-3684 FOR Z0 = 0 TO 31
-3685 IF INT(I2(Z0) / 16) <> F3 THEN 3687
-3686 LET I2(Z0) = -9999
-3687 NEXT Z0
-3688 RETURN
+3683 LET Y7(X6) = 0
+3684 GOSUB 3460
+3685 FOR Z0 = 0 TO 31
+3686 IF INT(I2(Z0) / 16) <> F3 THEN 3688
+3687 LET I2(Z0) = -9999
+3688 NEXT Z0
+3689 RETURN
 3690 REM ---- no column falling (3600)
 3691 FOR F4 = 1 TO 4
-3692 LET G5(F4) = -9999
-3693 NEXT F4
-3694 RETURN
+3692 IF G5(F4) = -9999 THEN 3696
+3693 LET X6 = G5(F4) - INT(G5(F4) / 128) * 128
+3694 LET Y7(X6) = 0
+3695 LET G5(F4) = -9999
+3696 NEXT F4
+3698 RETURN
+3700 REM ---- column F6 starts to fall in slot F4: not drawn in the layers (L$)
+3701 REM any more but by 5300; G6() the rows down that take the top of its
+3702 REM highest cell (row Z8, at screen row 13 + 8 Z8) below the screen
+3704 LET G5(F4) = F6
+3706 LET X6 = F6 - INT(F6 / 128) * 128
+3708 LET Y7(X6) = 0
+3710 LET Z8 = 0
+3712 IF Z8 > 19 THEN 3720
+3714 IF MID$(Y$(X6), Z8 + 1, 1) <> "0" THEN 3720
+3716 LET Z8 = Z8 + 1
+3718 GOTO 3712
+3720 LET G6(F4) = 138 - D9 * Z8
+3722 LET X$ = B0$
+3724 GOSUB 3463
+3726 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
@@ -1362,6 +1376,7 @@
 4116 NEXT P5
 4118 NEXT B9
 4120 REM the trees
+4121 GOSUB 5300
 4122 GOSUB 5100
 4124 GOTO 4300
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
@@ -1599,6 +1614,36 @@
 5261 LET Z1 = Z1 + 12
 5263 NEXT Z0
 5298 RETURN
+5300 REM ---- the falling columns (3600), Y7() rows down: each cell 16 columns
+5301 REM of stone (N$), outlined both sides; a cell with none above outlined
+5302 REM on top, its corners rounded as 6950 rounds them
+5304 FOR F4 = 1 TO 4
+5306 IF G5(F4) = -9999 THEN 5350
+5308 LET F3 = G5(F4)
+5310 IF 16 * F3 - S7 < -15 THEN 5350
+5312 IF 16 * F3 - S7 > 480 THEN 5350
+5314 LET X6 = F3 - INT(F3 / 128) * 128
+5316 FOR Z8 = 6 TO 17
+5318 IF MID$(Y$(X6), Z8 + 1, 1) = "0" THEN 5348
+5320 LET Z5 = 0
+5322 IF MID$(Y$(X6), Z8, 1) <> "0" THEN 5326
+5324 LET Z5 = 1
+5326 FOR P5 = 0 TO 7
+5328 LET J = 13 + D9 * Z8 + P5 + Y7(X6)
+5330 IF J > 150 THEN 5350
+5332 LET C = 16 * F3 - S7
+5334 LET Z$ = LEFT$(N$(P5, 5), 14) + "ll"
+5336 IF Z5 = 0 THEN 5344
+5338 IF P5 > 1 THEN 5344
+5339 LET Z$ = "llll" + MID$(N$(1, 1), 5, 8) + "llll"
+5340 IF P5 = 1 THEN 5344
+5341 LET C = C + 2
+5342 LET Z$ = LEFT$(O$, 12)
+5344 GOSUB 6000
+5346 NEXT P5
+5348 NEXT Z8
+5350 NEXT F4
+5352 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
