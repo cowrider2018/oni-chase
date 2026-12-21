@@ -1692,7 +1692,7 @@
 5002 REM the hero's middle through its own; a row is 2.4 columns), so it goes
 5003 REM round the log as the hero moves, pointing the way that leans most
 5004 REM (Z4: 1 right, 2 left, 3 up, 4 down): 5 rows of 1, 2, 3, 2, 1 pixels,
-5005 REM or 3 rows of 1, 3 and 5
+5005 REM or 3 rows of 1, 3 and 5; in red pixels (s)
 5008 IF L5(H9) <> 1 THEN 5098
 5010 LET Z1 = L1(H9) - X
 5012 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
@@ -1709,7 +1709,7 @@
 5032 LET Z7 = C1 - INT(L2(H9) + 4 + Z2 / Z3 * 40 / 2.4 + .5) + 2
 5034 IF Z4 > 2 THEN 5060
 5036 FOR K0 = -2 TO 2
-5038 LET Z$ = LEFT$("******", 6 - 2 * ABS(K0))
+5038 LET Z$ = LEFT$("ssssss", 6 - 2 * ABS(K0))
 5040 LET C = Z6 - 4
 5042 IF Z4 = 1 THEN 5046
 5044 LET C = Z6 + 2 - LEN(Z$)
@@ -1718,7 +1718,7 @@
 5050 NEXT K0
 5052 RETURN
 5060 FOR K0 = 0 TO 2
-5062 LET Z$ = LEFT$("**********", 4 * K0 + 2)
+5062 LET Z$ = LEFT$("ssssssssss", 4 * K0 + 2)
 5064 LET C = Z6 - 2 * K0
 5066 LET J = Z7 - 1 + K0 + (2 - 2 * K0) * (Z4 - 3)
 5068 GOSUB 6000
@@ -1831,7 +1831,7 @@
 6616 LET Z4 = Z4 + 160
 6618 IF Z4 < N2 THEN 6604
 6620 RETURN
-6700 REM ---- four corners of a box: columns N1 to N2, screen rows N3 to N4
+6700 REM ---- four corners of a box: columns N1 to N2, screen rows N3 to N4, in red pixels (s, 2 columns each): 2 across and 1 more down or up
 6702 LET J = N3
 6704 GOSUB 6720
 6706 LET J = N4
@@ -1842,17 +1842,17 @@
 6716 GOSUB 6730
 6718 RETURN
 6720 LET C = N1
-6722 LET Z$ = "+--"
+6722 LET Z$ = "ssss"
 6724 GOSUB 6000
-6726 LET C = N2 - 2
-6727 LET Z$ = "--+"
+6726 LET C = N2 - 3
+6727 LET Z$ = "ssss"
 6728 GOSUB 6000
 6729 RETURN
 6730 LET C = N1
-6732 LET Z$ = "|"
+6732 LET Z$ = "ss"
 6734 GOSUB 6000
-6736 LET C = N2
-6737 LET Z$ = "|"
+6736 LET C = N2 - 1
+6737 LET Z$ = "ss"
 6738 GOSUB 6000
 6739 RETURN
 6800 REM ---- one layer of cells, each third P7 of the screen as W4(P7) pieces:
