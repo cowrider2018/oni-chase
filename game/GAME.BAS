@@ -742,8 +742,8 @@
 2294 LET R3 = -1
 2296 RETURN
 2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
-2301 REM down on Q0 (2464, about 44 columns ahead of the hero), and swings at
-2302 REM once; 2 swings where it stands, the club coming down on tick 10 of
+2301 REM down with its middle 8 past the hero's right side (X + 20, aimed at
+2302 REM afresh each tick in the air), and swings at once; 2 swings where it stands, the club coming down on tick 10 of
 2303 REM 18; 3 cut in two by a blow (2400), its halves blinking 30 ticks; 5
 2304 REM gone, until the hero stands on new land (M4 0): then it drops back
 2305 REM from the sky (2730); 4 runs back to its place (48 ticks at most).
@@ -752,15 +752,17 @@
 2312 LET K4 = 0
 2313 LET Q9 = 0
 2314 ON K1 GOTO 2320, 2340, 2356, 2382, 2360
-2320 IF K2 > 1 THEN 2324
+2320 IF K2 > 1 THEN 2323
 2321 GOSUB 2464
-2322 IF K1 = 0 THEN 2329
-2324 LET R9 = O1
-2325 GOSUB 2100
-2326 IF R2 = 0 THEN 2329
-2327 LET K1 = 2
-2328 LET K2 = 0
-2329 RETURN
+2322 IF K1 = 0 THEN 2331
+2323 LET R9 = O1
+2324 IF R5 = 0 THEN 2326
+2325 LET R6 = (X + 20 - O1) / R5
+2326 GOSUB 2100
+2327 IF R2 = 0 THEN 2331
+2328 LET K1 = 2
+2329 LET K2 = 0
+2331 RETURN
 2340 LET R9 = O1
 2341 GOSUB 2100
 2342 IF K2 <> 10 THEN 2346
@@ -850,11 +852,11 @@
 2461 IF ABS(Z) <= R0 THEN 2463
 2462 LET Z9 = R4 * R0
 2463 RETURN
-2464 REM ---- the leap's landing: the cell column nearest the one 44 columns
-2465 REM ahead of the hero, 6 cells either way, with a top 20 rows up at most;
-2466 REM Q0 its middle, and the jump that comes down there (2368). None: a rock
+2464 REM ---- the leap's landing: the cell column nearest the one 8 past the hero's right side (X + 20), 6 cells either way,
+2465 REM with a top 20 rows up at most; Q0 its middle, and the jump that comes down there (2368). None: a rock.
+2466 REM In the air it aims at X + 20 again each tick (2325), so it lands beside the hero however it moved
 2467 LET N0 = 0
-2468 LET Z2 = INT((S8 + X + 44) / 16)
+2468 LET Z2 = INT((S8 + X + 20) / 16)
 2469 FOR K0 = 0 TO 12
 2470 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
 2471 LET Z3 = O2 + 20
