@@ -985,35 +985,43 @@
 2760 LET O8 = 0
 2761 RETURN
 2790 RETURN
-2800 REM ---- after a cut (M4 1) the land past it wears away from below: M3
-2801 REM the highest screen row worn so far, 3 a tick from 159 up to 84 (over
-2802 REM the far mountains' tops); a row of cells (M5, from 19 up) is taken
-2803 REM away, from the cut (2830) to the last column made, once M3 reaches
-2804 REM its top. Drawn by 4140, 4160, 4180 (the mountains) and 5100
+2800 REM ---- after a cut (M4 1) the land past it slides down along the cut,
+2801 REM once the line is gone (T5 0): then the cells past it are taken away
+2802 REM (2817) and it falls as the hero falls (F7 a tick, 6 at most) until it
+2803 REM is past the bottom (80). M3 the rows it has gone down, M5 its speed
+2804 REM (-99 before it starts). Drawn by 4140
 2806 IF M4 = 0 THEN 2829
-2808 IF M3 <= 85 THEN 2829
-2810 LET M3 = M3 - 3
-2812 IF M5 < 14 THEN 2829
-2814 IF M3 > 13 + D9 * M5 THEN 2829
-2816 LET Z = M5
-2818 GOSUB 2830
+2807 IF T5 > 0 THEN 2829
+2808 IF M5 > -9 THEN 2811
+2809 LET M5 = -F7
+2810 GOSUB 2817
+2811 IF M3 > 80 THEN 2829
+2812 LET M5 = M5 + F7
+2813 IF M5 <= 6 THEN 2815
+2814 LET M5 = 6
+2815 LET M3 = M3 + M5
+2816 RETURN
+2817 FOR D0 = 14 TO 19
+2818 LET Z = D0
+2819 GOSUB 2830
 2820 FOR K0 = Z9 TO U4 - 1
-2822 LET Z5 = K0 - INT(K0 / 128) * 128
-2824 LET Y$(Z5) = LEFT$(Y$(Z5), M5) + "0" + MID$(Y$(Z5), M5 + 2)
-2826 NEXT K0
-2827 LET M5 = M5 - 1
-2828 GOTO 2812
+2821 LET Z5 = K0 - INT(K0 / 128) * 128
+2822 LET Y$(Z5) = LEFT$(Y$(Z5), D0) + "0" + MID$(Y$(Z5), D0 + 2)
+2823 NEXT K0
+2824 NEXT D0
 2829 RETURN
 2830 REM ---- Z9: the first cell column past the cut in row Z of cells (its
 2831 REM middle right of the line on the row's middle)
 2832 LET Z9 = INT((M0 + M1 * (D9 * (13 - Z) + 4 - M2) + 8) / 16)
 2834 RETURN
-2836 REM ---- the cut begins: the line shown 8 ticks, the ground to wear
-2837 LET T5 = 8
-2838 LET M3 = 159
-2839 LET M5 = 19
-2840 LET M4 = 1
-2842 RETURN
+2836 REM ---- the cut begins: the line shown 8 ticks; then the land past it,
+2837 REM cells taken away at once, rows 14 to 19 on to the last column made,
+2838 REM slides down (2800), as a hero stood on it falls
+2839 LET T5 = 8
+2840 LET M3 = 0
+2841 LET M5 = -99
+2842 LET M4 = 1
+2843 RETURN
 2850 REM ---- bouncing rock I meets the hero's box. Landed on from above (the
 2851 REM hero's feet, E2 before it moved, not below the rock's top, E1 + 8
 2852 REM before it moved, and overlapping by 5 columns or more) it is stood on.
@@ -1219,7 +1227,6 @@
 4026 LET V$(J, 0) = Z$
 4028 LET V$(J, 1) = Z$
 4030 LET V$(J, 2) = Z$
-4031 IF M4 = 1 THEN 4180
 4032 NEXT J
 4034 FOR J = 125 TO 150
 4036 LET V$(J, 0) = B$
@@ -1242,9 +1249,8 @@
 4055 FOR B9 = 6 TO 17
 4056 IF X2 > 97 THEN 4059
 4057 LET W$ = MID$(L$(B9), X2 + 1, 31) + "9"
-4058 GOTO 4060
+4058 GOTO 4061
 4059 LET W$ = MID$(L$(B9), X2 + 1) + LEFT$(L$(B9), X2 - 97) + "9"
-4060 GOSUB 4140
 4061 IF W$ = E$ THEN 4118
 4062 IF W$ = F0$ THEN 4065
 4063 GOSUB 6800
@@ -1269,51 +1275,106 @@
 4114 NEXT P7
 4116 NEXT P5
 4118 NEXT B9
-4119 GOSUB 4160
-4120 REM the trees
+4120 REM the trees, then the land past a cut sliding down (4140)
 4122 GOSUB 5100
+4123 GOSUB 4140
 4124 GOTO 4300
-4140 REM ---- after a cut (M4): a row of cells B9 worn away (M3 at its top or
-4141 REM above) shows none past the cut (2830) in W$
-4142 IF M4 = 0 THEN 4158
-4144 IF M3 > 13 + D9 * B9 THEN 4158
-4146 LET Z = B9
-4148 GOSUB 2830
-4150 LET Z9 = Z9 - P2
-4152 IF Z9 > 30 THEN 4158
-4154 IF Z9 >= 0 THEN 4157
-4155 LET Z9 = 0
-4157 LET W$ = LEFT$(W$, Z9) + MID$(E$, Z9 + 1)
-4158 RETURN
-4160 REM ---- the row of cells wearing away (M5, M3 within its 8 screen rows):
-4161 REM its rows from M3 down are blank past the cut
-4162 IF M4 = 0 THEN 4179
-4164 IF M5 < 14 THEN 4179
-4166 LET Z = M5
-4167 GOSUB 2830
-4168 LET R$ = B$
-4169 LET Z3 = 0
-4170 LET C2 = 16 * Z9 - S7
-4171 LET N2 = 481 - C2
-4172 LET Z7 = 20 + D9 * M5
-4173 IF Z7 <= 150 THEN 4175
-4174 LET Z7 = 150
-4175 FOR J = M3 TO Z7
-4176 GOSUB 6600
-4177 NEXT J
-4179 RETURN
-4180 REM ---- after a cut, row J of the far mountains, once worn (M3), is blank
-4181 REM right of the line (its column there Z6, a column never split)
-4182 IF J < M3 THEN 4032
-4183 LET Z6 = INT(M0 - S8 + M1 * (C1 - J + 2 - M2) + .5)
-4184 FOR K0 = 0 TO 2
-4185 LET Z5 = Z6 - 160 * K0
-4186 IF Z5 > 160 THEN 4190
-4187 IF Z5 >= 1 THEN 4189
-4188 LET Z5 = 1
-4189 LET V$(J, K0) = LEFT$(Z$, Z5 - 1) + MID$(B$, Z5)
-4190 NEXT K0
-4191 GOTO 4032
+4140 REM ---- after a cut (M4), what is past it (ground, trees, far mountains;
+4141 REM rows 85 to 150) is drawn D6 rows down and D7 across, along the line,
+4142 REM so its face stays on the line. Bottom up, so a row is read before it
+4143 REM is changed: row J keeps its columns up to its own edge (P3, 4200),
+4144 REM shows the paper on to the edge of the row it now shows (S1, moved
+4145 REM across: P4), and that row past it after (4220); a third wholly one or
+4146 REM the other is copied whole
+4147 IF M4 = 0 THEN 4199
+4148 LET D6 = INT(M3 + .5)
+4149 LET D7 = INT(-M1 * D6 + .5)
+4150 IF D6 = 0 THEN 4199
+4151 FOR J = 150 TO 85 STEP -1
+4152 LET D2 = J
+4153 GOSUB 4200
+4154 LET P3 = D3
+4155 LET S1 = J - D6
+4156 LET P4 = 480
+4157 IF S1 < 85 THEN 4161
+4158 LET D2 = S1
+4159 GOSUB 4200
+4160 LET P4 = D3 + D7
+4161 LET E3 = P3
+4162 IF P4 >= P3 THEN 4164
+4163 LET E3 = P4
+4164 FOR K0 = 0 TO 2
+4165 LET A2 = 160 * K0
+4166 IF E3 >= A2 + 160 THEN 4196
+4167 IF E3 > A2 THEN 4176
+4168 IF P4 < A2 + 160 THEN 4171
+4169 LET V$(J, K0) = B$
+4170 GOTO 4196
+4171 IF P4 > A2 THEN 4176
+4172 IF D7 <> 0 THEN 4175
+4173 LET V$(J, K0) = V$(S1, K0)
+4174 GOTO 4196
+4175 GOTO 4250
+4176 LET E4 = E3 - A2
+4177 IF E4 >= 0 THEN 4179
+4178 LET E4 = 0
+4179 LET E5 = P4 - A2
+4180 IF E5 >= E4 THEN 4182
+4181 LET E5 = E4
+4182 IF E5 <= 160 THEN 4186
+4183 LET E5 = 160
+4186 LET Q$ = LEFT$(V$(J, K0), E4) + LEFT$(B$, E5 - E4)
+4188 LET D8 = A2 + E5 + 1 - D7
+4190 LET E8 = 160 - E5
+4192 GOSUB 4220
+4194 LET V$(J, K0) = Q$
+4196 NEXT K0
+4198 NEXT J
+4199 RETURN
+4200 REM ---- D3: the last column (on screen) left of the cut on screen row D2:
+4201 REM in the ground, before the first cell past it (2830); above, before
+4202 REM the line's own column
+4203 IF D2 < 125 THEN 4210
+4204 LET Z = INT((D2 - 13) / D9)
+4206 GOSUB 2830
+4208 LET D3 = 16 * Z9 - S7 - 1
+4209 RETURN
+4210 LET D3 = INT(M0 - S8 + M1 * (C1 - D2 + 2 - M2) + .5) - 1
+4212 RETURN
+4220 REM ---- Q$ gets E8 columns of screen row S1 from column D8 on (paper off
+4221 REM the screen), a third (A3) at a time
+4222 IF E8 <= 0 THEN 4241
+4224 LET E9 = E8
+4226 IF D8 >= 1 THEN 4230
+4227 IF 1 - D8 >= E9 THEN 4237
+4228 LET E9 = 1 - D8
+4229 GOTO 4237
+4230 IF D8 > 480 THEN 4237
+4231 LET A3 = INT((D8 - 1) / 160)
+4232 LET A4 = D8 - 160 * A3
+4233 IF 161 - A4 >= E9 THEN 4235
+4234 LET E9 = 161 - A4
+4235 LET Q$ = Q$ + MID$(V$(S1, A3), A4, E9)
+4236 GOTO 4238
+4237 LET Q$ = Q$ + LEFT$(B$, E9)
+4238 LET D8 = D8 + E9
+4239 LET E8 = E8 - E9
+4240 GOTO 4222
+4241 RETURN
+4250 REM ---- a third wholly from row S1, D7 across (less than 160 either way):
+4251 REM the end of the third before it (paper off the screen) and its start,
+4252 REM or its end and the start of the one after
+4253 IF D7 < 0 THEN 4260
+4254 LET Q$ = B$
+4255 IF K0 = 0 THEN 4257
+4256 LET Q$ = V$(S1, K0 - 1)
+4257 LET V$(J, K0) = RIGHT$(Q$, D7) + LEFT$(V$(S1, K0), 160 - D7)
+4258 GOTO 4196
+4260 LET Q$ = B$
+4261 IF K0 = 2 THEN 4263
+4262 LET Q$ = V$(S1, K0 + 1)
+4263 LET V$(J, K0) = MID$(V$(S1, K0), 1 - D7) + LEFT$(Q$, -D7)
+4264 GOTO 4196
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
 4301 REM changed every 12 ticks (half a second); its bottom row on world row
 4302 REM L2 + 1, its middle at L1
@@ -1451,7 +1512,7 @@
 4852 LET M$ = "WHEN THE ONI LEAPS IN TO SWING ITS CLUB, PRESS U TO STRIKE FIRST AND CUT IT IN TWO."
 4854 LET J = 45
 4856 GOSUB 6500
-4858 LET M$ = "THE LAND PAST THE CUT CRUMBLES: DROP THROUGH A GAP TO NEW LAND. CUT IT THREE TIMES, THEN CATCH IT."
+4858 LET M$ = "THE LAND PAST THE CUT SLIDES AWAY: DROP THROUGH A GAP TO NEW LAND. CUT IT THREE TIMES, THEN CATCH IT."
 4860 LET J = 51
 4862 GOSUB 6500
 4864 LET M$ = "PRESS ANY KEY TO GIVE CHASE"
@@ -1489,13 +1550,7 @@
 4926 LET B1 = 0
 4930 RETURN
 5100 REM ---- the trees: each 14 rows on world row I3() (its foot on I3() +
-5101 REM 1), its middle at world column I2(); after a cut, one past it (M7, on
-5102 REM the ground's row of cells) shows only its rows above M3
-5103 LET M7 = 999999
-5104 IF M4 = 0 THEN 5108
-5105 LET Z = 14
-5106 GOSUB 2830
-5107 LET M7 = 16 * Z9
+5101 REM 1), its middle at world column I2(); past a cut they slide with the land (4140)
 5108 FOR Z0 = 0 TO 31
 5110 LET Z1 = INT(I2(Z0) - S8)
 5112 IF Z1 < -12 THEN 5130
@@ -1503,8 +1558,6 @@
 5116 LET Z2 = C1 - I3(Z0) - 12
 5118 FOR Z3 = 0 TO I8 - 1
 5120 LET J = Z2 + I5(Z3)
-5121 IF I2(Z0) < M7 THEN 5123
-5122 IF J >= M3 THEN 5127
 5123 LET C = Z1 + I6(Z3)
 5124 LET Z$ = LEFT$(I9$, I7(Z3))
 5125 GOSUB 6000
