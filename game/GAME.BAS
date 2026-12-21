@@ -997,20 +997,20 @@
 2661 LET N7 = 1
 2662 RETURN
 2700 REM ---- H9 the nearest bouncing log (2762, its arrow always shown); then
-2701 REM the lock (Q8): 1 on the oni within 48 columns and 48 rows whatever it
+2701 REM the lock (Q8): 1 on the oni within 48 columns and 32 rows whatever it
 2702 REM does, unless it blinks (U strikes it, 2400), else 2 on log H9 within
 2703 REM as much, else 0
 2708 LET Q8 = 0
 2709 GOSUB 2762
 2710 IF N7 > 0 THEN 2722
 2711 IF V3 > 0 THEN 2718
-2714 IF ABS(O2 - Y) > 48 THEN 2718
+2714 IF ABS(O2 - Y) > 32 THEN 2718
 2715 IF ABS(O1 - X) > 48 THEN 2718
 2716 LET Q8 = 1
 2717 RETURN
 2718 IF H9 = 0 THEN 2722
 2719 IF ABS(L1(H9) - X) > 48 THEN 2722
-2720 IF ABS(L2(H9) - 3.5 - Y) > 48 THEN 2722
+2720 IF ABS(L2(H9) - 3.5 - Y) > 32 THEN 2722
 2721 LET Q8 = 2
 2722 RETURN
 2730 REM ---- the oni drops back from the top of the screen over the cell
