@@ -753,12 +753,12 @@
 2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
 2301 REM down on Q0 (2464: J0 past 40 beyond the hero's right side), and swings
 2302 REM at once; 2 swings where it stands, the club coming down on tick 10 of
-2303 REM 18; 3 knocked flying home by a blow (2400, 2356); 4 runs back to its
-2304 REM place (48 ticks at most). K2 counts the ticks; K4 0
+2303 REM 18; 3 knocked back a little by a blow (2400, 2356); 4 runs back to
+2304 REM its place (48 ticks at most); 5 runs back fast after a blow. K2 counts the ticks; K4 0
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
 2313 LET Q9 = 0
-2314 ON K1 GOTO 2320, 2340, 2356, 2382
+2314 ON K1 GOTO 2320, 2340, 2356, 2382, 2392
 2320 IF K2 > 1 THEN 2323
 2321 GOSUB 2464
 2322 IF K1 = 0 THEN 2331
@@ -780,7 +780,8 @@
 2356 LET R9 = O1
 2358 GOSUB 2100
 2360 IF R2 = 0 THEN 2398
-2362 LET K1 = 0
+2362 LET K1 = 5 * SGN(N6)
+2363 LET K2 = 0
 2364 IF N6 > 0 THEN 2398
 2365 LET N7 = 1
 2366 RETURN
@@ -807,14 +808,20 @@
 2388 IF ABS(O1 - O5) > 4 THEN 2398
 2389 LET R7 = 0
 2390 LET K1 = 0
+2391 RETURN
+2392 LET R9 = O5
+2393 LET R0 = 3.2 * P9
+2394 LET Q9 = 1
+2395 GOSUB 2100
+2396 IF ABS(O1 - O5) > 2 THEN 2398
+2397 LET K1 = 0
 2398 RETURN
 2400 REM ---- a blow lands on the oni, whatever it does, unless it is blinking:
-2401 REM it loses a life and is knocked flying home (K1 3): one leap (5 up,
-2402 REM 2368) that comes down on the cell column nearest its place with a
-2403 REM top, J0 on (the camera goes on with the running hero while it flies,
-2404 REM as for the leap in; 2425), at the height it is at when none; blinking
-2405 REM 48 ticks (V3), not to be hit. Landed, it runs on (K1 0); with no lives
-2406 REM left it stands still (N7 1, 2356)
+2401 REM it loses a life and is knocked back a little (K1 3): a low hop (3 up)
+2402 REM 3 columns a tick away from the hero for 8 ticks; blinking 48 ticks
+2403 REM (V3), not to be hit. Landed, it runs back to its place at 4 times its
+2404 REM speed across (K1 5, 2392) and runs on as before once there; with no
+2405 REM lives left it stands still (N7 1, 2356)
 2407 IF V3 > 0 THEN 2424
 2408 LET N6 = N6 - 1
 2409 LET K1 = 3
@@ -822,15 +829,12 @@
 2411 LET O8 = 0
 2412 LET V3 = 48
 2413 LET O3 = 1
-2414 LET Z9 = S8 + O5 + J0
-2415 GOSUB 2425
-2416 IF Z > -999 THEN 2418
-2417 LET Z = O2
-2418 GOSUB 2368
-2419 LET R1 = 5
-2420 LET R2 = 0
-2421 LET N0 = 0
-2422 LET R7 = 0
+2414 LET R6 = 3 * SGN(O1 - X + .5)
+2415 LET R5 = 8
+2416 LET R1 = 3
+2417 LET R2 = 0
+2418 LET N0 = 0
+2419 LET R7 = 0
 2424 RETURN
 2425 REM ---- Q0: the middle of the cell column nearest world column Z9 with a
 2426 REM top, 8 cells either way (0, +1, -1, ...); Z its top, -999 when none
@@ -1279,6 +1283,7 @@
 4410 LET A9 = 3
 4411 LET F9 = 1
 4412 IF N7 > 0 THEN 4430
+4413 IF K1 = 5 THEN 4422
 4414 IF K1 = 2 THEN 4440
 4415 IF K1 > 0 THEN 4430
 4417 IF O8 < 4 THEN 4420
@@ -1371,7 +1376,7 @@
 4846 LET M$ = "RUN WITH A AND D. W OR SPACE JUMPS, OR KICKS OFF A WALL. LEAP THE CLIFFS AND THE BOUNCING LOGS; THEY HURT ONLY FROM ABOVE."
 4848 LET J = 39
 4850 GOSUB 6500
-4852 LET M$ = "PRESS U WHEN THE ONI IS IN REACH, SWINGING OR NOT, TO KNOCK IT FLYING HOME. U ON A LOG IN REACH HITS IT BACK AT THE ONI."
+4852 LET M$ = "PRESS U WHEN THE ONI IS IN REACH, SWINGING OR NOT, TO KNOCK IT BACK. U ON A LOG IN REACH HITS IT BACK AT THE ONI."
 4854 LET J = 45
 4856 GOSUB 6500
 4858 LET M$ = "HIT IT THREE TIMES, BY BLADE OR LOG, THEN CATCH IT."
