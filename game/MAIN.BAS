@@ -4,7 +4,7 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64), C9(150), C7(3), C8(3)
+60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64), C9(150)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
@@ -1687,13 +1687,12 @@
 4926 LET B1 = 0
 4930 RETURN
 5000 REM ---- the arrowhead of the nearest log (none once struck), in red
-5001 REM pixels (s): the old head's triangle at twice its size (12 columns
-5002 REM long, 24 wide: 6 pixels by 10 rows) turned to point exactly the way the log would fly
+5001 REM pixels (s): the old right-pointing head (rows 1, 2, 3, 2, 1 pixels,
+5002 REM flat at the back) turned to point exactly the way the log would fly
 5003 REM (from the hero's middle through its own; a row is 2.4 columns), its
-5004 REM middle 40 columns out, so it goes round the log as the hero moves. C7
-5005 REM its corners' screen columns, C8 their world rows (the first again
-5006 REM last); each screen row it covers is filled between where its sides
-5007 REM cross the row (G5 to G6): the pixels on even columns whose middles lie between, else the nearest one
+5004 REM middle 40 columns out, so it goes round the log as the hero moves.
+5005 REM Each pixel near there (on even columns) is turned back about the
+5006 REM middle and drawn if it lands on one of the head's 9 (Z5 along, K0 across)
 5008 IF L5(H9) <> 1 THEN 5098
 5010 LET Z1 = L1(H9) - X
 5012 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
@@ -1701,51 +1700,23 @@
 5016 IF Z3 < 1 THEN 5098
 5018 LET Z1 = Z1 / Z3
 5020 LET Z2 = Z2 / Z3
-5022 LET Z6 = L1(H9)
-5024 LET Z7 = (L2(H9) + 4) * 2.4
-5026 LET C7(0) = Z6 + 46 * Z1
-5028 LET C8(0) = (Z7 + 46 * Z2) / 2.4
-5030 LET C7(1) = Z6 + 34 * Z1 - 12 * Z2
-5032 LET C8(1) = (Z7 + 34 * Z2 + 12 * Z1) / 2.4
-5034 LET C7(2) = Z6 + 34 * Z1 + 12 * Z2
-5036 LET C8(2) = (Z7 + 34 * Z2 - 12 * Z1) / 2.4
-5038 LET C7(3) = C7(0)
-5040 LET C8(3) = C8(0)
-5042 LET Z4 = C8(0)
-5043 LET Z5 = C8(0)
-5044 FOR K0 = 1 TO 2
-5045 IF C8(K0) >= Z4 THEN 5047
-5046 LET Z4 = C8(K0)
-5047 IF C8(K0) <= Z5 THEN 5049
-5048 LET Z5 = C8(K0)
-5049 NEXT K0
-5050 FOR Z8 = INT(Z4 + .5) TO INT(Z5 + .5)
-5051 LET Z9 = Z8
-5052 IF Z9 >= Z4 THEN 5054
-5053 LET Z9 = Z4
-5054 IF Z9 <= Z5 THEN 5056
-5055 LET Z9 = Z5
-5056 LET G5 = 999
-5057 LET G6 = -999
-5058 FOR K0 = 0 TO 2
-5059 IF (C8(K0) - Z9) * (C8(K0 + 1) - Z9) > 0 THEN 5068
-5060 IF C8(K0) = C8(K0 + 1) THEN 5068
-5061 LET Z = C7(K0) + (Z9 - C8(K0)) * (C7(K0 + 1) - C7(K0)) / (C8(K0 + 1) - C8(K0))
-5062 IF Z >= G5 THEN 5064
-5063 LET G5 = Z
-5064 IF Z <= G6 THEN 5068
-5065 LET G6 = Z
-5068 NEXT K0
-5070 IF G5 > G6 THEN 5096
-5072 LET C = -2 * INT(-(G5 - 1) / 2)
-5074 LET Z3 = 2 * INT((G6 - 1) / 2) - C + 2
-5076 IF Z3 >= 2 THEN 5080
-5077 LET C = 2 * INT((G5 + G6) / 4)
-5078 LET Z3 = 2
-5080 LET Z$ = LEFT$("ssssssssssssssssssss", Z3)
-5082 LET J = C1 - Z8 + 2
-5084 GOSUB 6000
-5096 NEXT Z8
+5022 LET Z6 = L1(H9) + 40 * Z1
+5024 LET Z7 = (L2(H9) + 4) * 2.4 + 40 * Z2
+5026 FOR Z8 = INT(Z7 / 2.4) - 3 TO INT(Z7 / 2.4) + 3
+5028 FOR Z9 = 2 * INT((Z6 - 9) / 2) TO Z6 + 9 STEP 2
+5030 LET Z3 = Z9 + 1 - Z6
+5032 LET Z4 = Z8 * 2.4 - Z7
+5034 LET K0 = INT((Z4 * Z1 - Z3 * Z2) / 2.4 + .5)
+5036 IF ABS(K0) > 2 THEN 5048
+5038 LET Z5 = INT((Z3 * Z1 + Z4 * Z2 + 2) / 2 + .5)
+5040 IF Z5 < 0 THEN 5048
+5042 IF Z5 > 2 - ABS(K0) THEN 5048
+5044 LET Z$ = "ss"
+5045 LET C = Z9
+5046 LET J = C1 - Z8 + 2
+5047 GOSUB 6000
+5048 NEXT Z9
+5050 NEXT Z8
 5098 RETURN
 5100 REM ---- the trees: each 14 rows on world row I3() (its foot on I3() +
 5101 REM 1), its middle at world column I2(); past a cut they slide with the land (4140)
