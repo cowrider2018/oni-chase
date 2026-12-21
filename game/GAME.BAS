@@ -127,6 +127,8 @@
 346 LET O2 = 0
 347 LET V3 = 0
 348 LET O3 = 1
+349 LET O4 = 508
+350 LET O6 = 0
 351 GOSUB 3180
 352 LET O8 = 0
 353 LET O9 = 36
@@ -229,6 +231,7 @@
 1112 IF K(4) = 0 THEN 1116
 1113 IF M(4) = 1 THEN 1116
 1114 LET Q1 = 3
+1115 LET O6 = 1
 1116 IF K(6) = 0 THEN 1130
 1118 IF M(6) = 1 THEN 1130
 1120 IF A > 0 THEN 1130
@@ -247,6 +250,7 @@
 1146 LET U1 = Z
 1148 IF Z = 0 THEN 1152
 1150 LET F1 = Z
+1151 LET O6 = 1
 1152 IF Q2 = 0 THEN 1158
 1154 LET Q2 = Q2 - 1
 1156 GOTO 1200
@@ -532,13 +536,13 @@
 1985 LET Z8 = Z8 + 1
 1986 GOTO 1981
 1989 RETURN
-2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its
-2001 REM column, O2 its row, O3 its facing): it runs there as the hero runs
-2002 REM (2100) at .8 of its speed (a running hero gains on it), back after leaps.
-2003 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to
-2004 REM go) or leaps in to swing its club (2300); cut, it is gone until the
-2005 REM hero comes to new land. N7 1 once its lives are gone: then it stands
-2006 REM still until the hero reaches it
+2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its column, O2 its row,
+2001 REM O3 its facing): it runs there as the hero runs (2100) at .8 of its speed (a running hero
+2002 REM gains on it), back after leaps. Once the hero has moved (O6 1) it runs on past O5 toward
+2003 REM O4, off the screen's right edge and hidden, the slower the farther past O5.
+2004 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to
+2005 REM swing its club (2300); cut, it is gone until the hero comes to new land. N7 1 once its
+2006 REM lives are gone: then it stands still until the hero reaches it
 2007 LET E = E + 1
 2008 IF N7 > 0 THEN 2080
 2009 LET V3 = V3 - SGN(V3)
@@ -546,7 +550,11 @@
 2011 LET R9 = O5
 2012 LET R0 = .8 * P9
 2013 LET Q9 = 1
-2017 GOSUB 2100
+2014 IF O6 = 0 THEN 2019
+2015 LET R9 = O4
+2016 IF O1 <= O5 THEN 2019
+2017 LET R0 = R0 * (ABS(O4 - O1) + 4) / (O4 - O5 + 4)
+2019 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
 2022 LET O8 = O8 - 1
 2024 IF O8 <> 3 THEN 2028
