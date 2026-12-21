@@ -129,6 +129,7 @@
 348 LET O3 = 1
 349 LET M4 = 0
 350 LET M3 = 0
+351 GOSUB 3180
 352 LET O8 = 0
 353 LET O9 = 36
 354 LET E = 0
@@ -741,8 +742,8 @@
 2294 LET R3 = -1
 2296 RETURN
 2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
-2301 REM down with its middle 8 past the hero's right side (X + 20, aimed at
-2302 REM afresh each tick in the air), and swings at once; 2 swings where it stands, the club coming down on tick 10 of
+2301 REM down on Q0 (2464: J0 past 8 beyond the hero's right side), and swings
+2302 REM at once; 2 swings where it stands, the club coming down on tick 10 of
 2303 REM 18; 3 cut in two by a blow (2400), its halves blinking 30 ticks; 5
 2304 REM gone, until the hero stands on new land (M4 0): then it drops back
 2305 REM from the sky (2730); 4 runs back to its place (48 ticks at most).
@@ -755,8 +756,6 @@
 2321 GOSUB 2464
 2322 IF K1 = 0 THEN 2331
 2323 LET R9 = O1
-2324 IF R5 = 0 THEN 2326
-2325 LET R6 = (X + 20 - O1) / R5
 2326 GOSUB 2100
 2327 IF R2 = 0 THEN 2331
 2328 LET K1 = 2
@@ -851,17 +850,17 @@
 2461 IF ABS(Z) <= R0 THEN 2463
 2462 LET Z9 = R4 * R0
 2463 RETURN
-2464 REM ---- the leap's landing: the cell column nearest the one 8 past the hero's right side (X + 20), 6 cells either way,
-2465 REM with a top 20 rows up at most; Q0 its middle, and the jump that comes down there (2368). None: a rock.
-2466 REM In the air it aims at X + 20 again each tick (2325), so it lands beside the hero however it moved
-2467 LET N0 = 0
-2468 LET Z2 = INT((S8 + X + 20) / 16)
+2464 REM ---- the leap's landing, fixed at take-off: Z9, J0 (how far the hero can run in the leap, 3180) past 8 beyond the hero's right side (X + 20);
+2465 REM if its cell column has no top 20 rows up at most, the nearest middle of one that has, 6 cells either way. Q0 there, and the jump down there (2368). None: a rock
+2466 LET N0 = 0
+2467 LET Z9 = S8 + X + 20 + J0
+2468 LET Z2 = INT(Z9 / 16)
 2469 FOR K0 = 0 TO 12
 2470 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
 2471 LET Z3 = O2 + 20
 2472 GOSUB 1950
 2473 IF Z = -999 THEN 2477
-2474 LET Q0 = Z4
+2474 LET Q0 = Z4 + (Z9 - Z4) * (1 - SGN(K0))
 2475 LET N0 = 1
 2476 LET K0 = 12
 2477 NEXT K0
@@ -1145,6 +1144,22 @@
 3168 IF K1 <> 3 THEN 3172
 3170 LET K1 = 5
 3172 RETURN
+3180 REM ---- J0: how far the hero can run (P9 a tick) while the oni's leap is
+3181 REM in the air, ground to ground at one height: the leap's ticks (5 up,
+3182 REM falling as 2100 falls: 24) but the first, when the hero has already
+3183 REM moved as it is aimed, times P9: 73.6. Worked out once (2464)
+3184 LET Z1 = 5
+3185 LET Z3 = 0
+3186 LET Z2 = 0
+3187 LET Z1 = Z1 - F7
+3188 IF Z1 >= -6 THEN 3190
+3189 LET Z1 = -6
+3190 LET Z3 = Z3 + Z1
+3191 LET Z2 = Z2 + 1
+3192 IF Z1 > 0 THEN 3187
+3193 IF Z3 > 0 THEN 3187
+3194 LET J0 = (Z2 - 1) * P9
+3196 RETURN
 3400 REM ---- column U4 is Z$; U4 on to the next
 3402 LET Y$(U4 - INT(U4 / 128) * 128) = Z$
 3404 LET U4 = U4 + 1
