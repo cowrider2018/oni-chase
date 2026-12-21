@@ -1299,6 +1299,7 @@
 4460 LET Z6 = O1
 4462 LET Z7 = O2 + K4
 4464 GOSUB 6200
+4466 GOSUB 5200
 4470 LET Q3 = S8
 4471 IF N7 = 0 THEN 4500
 4473 LET J = C1 - INT(O2 + .5) - 17
@@ -1457,6 +1458,42 @@
 5127 NEXT Z3
 5130 NEXT Z0
 5132 RETURN
+5200 REM ---- the oni's lives (N6) as hearts of red pixels (s) over its head:
+5201 REM each 5 pixels across (10 columns) by 4 rows, a pixel apart, the bottom
+5202 REM row 3 rows above the lock's top. Centred on its head, which in clip A9
+5203 REM is 5 columns behind its middle (O1, the middle of the figure with the
+5204 REM club), but on it when lifting the rock (6, 15)
+5205 IF N6 <= 0 THEN 5298
+5207 LET Z1 = INT(O1 + .5) - 6 * N6 + 1
+5209 IF A9 = 6 THEN 5219
+5211 IF A9 = 15 THEN 5219
+5213 LET Z1 = Z1 + 5
+5215 IF A9 > 9 THEN 5219
+5217 LET Z1 = Z1 - 10
+5219 LET Z2 = C1 - INT(O2 + K4 + .5) - 21
+5221 FOR Z0 = 1 TO N6
+5223 LET J = Z2
+5225 LET C = Z1 + 2
+5227 LET Z$ = "ss"
+5229 GOSUB 6000
+5231 LET C = Z1 + 6
+5233 LET Z$ = "ss"
+5235 GOSUB 6000
+5237 LET J = Z2 + 1
+5239 LET C = Z1
+5241 LET Z$ = "ssssssssss"
+5243 GOSUB 6000
+5245 LET J = Z2 + 2
+5247 LET C = Z1 + 2
+5249 LET Z$ = "ssssss"
+5251 GOSUB 6000
+5253 LET J = Z2 + 3
+5255 LET C = Z1 + 4
+5257 LET Z$ = "ss"
+5259 GOSUB 6000
+5261 LET Z1 = Z1 + 12
+5263 NEXT Z0
+5298 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
