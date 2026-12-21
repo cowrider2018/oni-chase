@@ -5,7 +5,7 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64), C9(150)
+60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64), C9(150), C7(3), C8(3)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
@@ -1555,7 +1555,7 @@
 4601 REM the oni, when a strike would reach it (Q8 1), or round the log it
 4602 REM would strike back (Q8 2)
 4603 IF H9 = 0 THEN 4605
-4604 GOSUB 4659
+4604 GOSUB 5000
 4605 IF Q8 = 0 THEN 4800
 4606 IF Q8 = 2 THEN 4640
 4630 LET N1 = INT(O1 + .5) - 17
@@ -1570,47 +1570,6 @@
 4646 LET N4 = N3 + 11
 4648 GOSUB 6700
 4650 GOTO 4800
-4659 REM ---- the way the nearest log would fly when struck (none once struck):
-4660 REM a pixel every 9 columns (a row 2.4) from 36 out from its middle, away
-4661 REM from the hero's, then a solid head 66 out pointing the way that leans
-4662 REM most (Z4: 1 right, 2 left, 3 up, 4 down): rows of 1-3-1 or 1, 3, 5
-4663 IF L5(H9) <> 1 THEN 4699
-4664 LET Z1 = L1(H9) - X
-4665 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
-4666 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
-4667 IF Z3 < 1 THEN 4699
-4668 LET Z4 = 1
-4669 IF Z1 >= ABS(Z2) THEN 4675
-4670 LET Z4 = 2
-4671 IF -Z1 >= ABS(Z2) THEN 4675
-4672 LET Z4 = 3
-4673 IF Z2 > 0 THEN 4675
-4674 LET Z4 = 4
-4675 FOR K0 = 4 TO 6
-4676 LET C = INT(L1(H9) + Z1 / Z3 * 9 * K0 + .5)
-4677 LET J = C1 - INT(L2(H9) + 4 + Z2 / Z3 * 9 * K0 / 2.4 + .5) + 2
-4678 LET Z$ = "**"
-4679 GOSUB 6000
-4680 NEXT K0
-4681 LET Z6 = INT(L1(H9) + Z1 / Z3 * 66 + .5)
-4682 LET Z7 = C1 - INT(L2(H9) + 4 + Z2 / Z3 * 66 / 2.4 + .5) + 2
-4683 IF Z4 > 2 THEN 4692
-4684 FOR K0 = -2 TO 2
-4685 LET Z$ = LEFT$("******", 6 - 2 * ABS(K0))
-4686 LET C = Z6 - 4
-4687 IF Z4 = 1 THEN 4689
-4688 LET C = Z6 + 2 - LEN(Z$)
-4689 LET J = Z7 + K0
-4690 GOSUB 6000
-4691 NEXT K0
-4692 IF Z4 < 3 THEN 4699
-4693 FOR K0 = 0 TO 2
-4694 LET Z$ = LEFT$("**********", 4 * K0 + 2)
-4695 LET C = Z6 - 2 * K0
-4696 LET J = Z7 - 1 + K0 + (2 - 2 * K0) * (Z4 - 3)
-4697 GOSUB 6000
-4698 NEXT K0
-4699 RETURN
 4700 REM ---- the struck oni: the swing's frame M6 held (m_stand when it was
 4701 REM not swinging), blinking once the land under it is knocked away
 4702 IF T5 > 0 THEN 4706
@@ -1728,6 +1687,65 @@
 4924 COLOR 7
 4926 LET B1 = 0
 4930 RETURN
+5000 REM ---- the arrowhead of the nearest log (none once struck): a solid
+5001 REM triangle 30 to 46 columns out from its middle, 10 wide, turned to point
+5002 REM exactly the way the log would fly (from the hero's middle through its
+5003 REM own; a row is 2.4 columns), so it goes round the log as the hero
+5004 REM moves. C7 its corners' screen columns, C8 their world rows (the first
+5005 REM again last); each screen row it covers is filled between where its
+5006 REM sides cross the row (G5 to G6)
+5008 IF L5(H9) <> 1 THEN 5098
+5010 LET Z1 = L1(H9) - X
+5012 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
+5014 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
+5016 IF Z3 < 1 THEN 5098
+5018 LET Z1 = Z1 / Z3
+5020 LET Z2 = Z2 / Z3
+5022 LET Z6 = L1(H9)
+5024 LET Z7 = (L2(H9) + 4) * 2.4
+5026 LET C7(0) = Z6 + 46 * Z1
+5028 LET C8(0) = (Z7 + 46 * Z2) / 2.4
+5030 LET C7(1) = Z6 + 30 * Z1 - 5 * Z2
+5032 LET C8(1) = (Z7 + 30 * Z2 + 5 * Z1) / 2.4
+5034 LET C7(2) = Z6 + 30 * Z1 + 5 * Z2
+5036 LET C8(2) = (Z7 + 30 * Z2 - 5 * Z1) / 2.4
+5038 LET C7(3) = C7(0)
+5040 LET C8(3) = C8(0)
+5042 LET Z4 = C8(0)
+5043 LET Z5 = C8(0)
+5044 FOR K0 = 1 TO 2
+5045 IF C8(K0) >= Z4 THEN 5047
+5046 LET Z4 = C8(K0)
+5047 IF C8(K0) <= Z5 THEN 5049
+5048 LET Z5 = C8(K0)
+5049 NEXT K0
+5050 FOR Z8 = INT(Z4 + .5) TO INT(Z5 + .5)
+5051 LET Z9 = Z8
+5052 IF Z9 >= Z4 THEN 5054
+5053 LET Z9 = Z4
+5054 IF Z9 <= Z5 THEN 5056
+5055 LET Z9 = Z5
+5056 LET G5 = 999
+5057 LET G6 = -999
+5058 FOR K0 = 0 TO 2
+5059 IF (C8(K0) - Z9) * (C8(K0 + 1) - Z9) > 0 THEN 5068
+5060 IF C8(K0) = C8(K0 + 1) THEN 5068
+5061 LET Z = C7(K0) + (Z9 - C8(K0)) * (C7(K0 + 1) - C7(K0)) / (C8(K0 + 1) - C8(K0))
+5062 IF Z >= G5 THEN 5064
+5063 LET G5 = Z
+5064 IF Z <= G6 THEN 5068
+5065 LET G6 = Z
+5068 NEXT K0
+5070 IF G5 > G6 THEN 5096
+5072 LET C = INT(G5 + .5)
+5074 LET Z3 = INT(G6 + .5) - C + 1
+5076 IF Z3 >= 2 THEN 5080
+5078 LET Z3 = 2
+5080 LET Z$ = LEFT$("************************", Z3)
+5082 LET J = C1 - Z8 + 2
+5084 GOSUB 6000
+5096 NEXT Z8
+5098 RETURN
 5100 REM ---- the trees: each 14 rows on world row I3() (its foot on I3() +
 5101 REM 1), its middle at world column I2(); past a cut they slide with the land (4140)
 5108 FOR Z0 = 0 TO 31
