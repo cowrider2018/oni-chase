@@ -473,9 +473,9 @@
 1594 LET D5 = Z
 1596 RETURN
 1600 REM ---- the blow (tick 2 of a strike): on the oni within reach (Q8 1,
-1601 REM 2400), or on the log locked (Q8 2): struck back (L5 2, 2560) at 16
-1602 REM columns a tick (a row 2.4) straight at where the oni's middle is now
-1603 REM (its row 7 up); the hero on it drops off
+1601 REM 2400), or on the log locked (Q8 2): struck away (L5 2, 2560) at 16
+1602 REM columns a tick (a row 2.4) along the line from the hero's middle (7.5
+1603 REM up) to the log's (4 up); the hero on it drops off
 1604 IF Q8 = 2 THEN 1610
 1605 IF Q8 <> 1 THEN 1690
 1606 GOSUB 2400
@@ -484,8 +484,8 @@
 1612 LET L5(H9) = 2
 1614 LET L3(H9) = 16
 1616 LET L4(H9) = 0
-1618 LET Z1 = O1 - L1(H9)
-1620 LET Z2 = (O2 + 3 - L2(H9)) * 2.4
+1618 LET Z1 = L1(H9) - X
+1620 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
 1622 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
 1624 IF Z3 < 1 THEN 1690
 1626 LET L3(H9) = 16 * Z1 / Z3
@@ -999,8 +999,8 @@
 2661 LET N7 = 1
 2662 RETURN
 2700 REM ---- the cut line's ticks (T5); H9 the nearest bouncing log (2762,
-2701 REM its arrow always shown); then the lock (Q8): 1 on the oni within 32
-2702 REM columns and 32 rows whatever it does, unless it blinks or is gone (U
+2701 REM its arrow always shown); then the lock (Q8): 1 on the oni within 48
+2702 REM columns and 48 rows whatever it does, unless it blinks or is gone (U
 2703 REM strikes it, 2400), else 2 on log H9 within as much, else 0
 2705 IF T5 = 0 THEN 2708
 2706 LET T5 = T5 - 1
@@ -1010,13 +1010,13 @@
 2711 IF V3 > 0 THEN 2718
 2712 IF K1 = 3 THEN 2718
 2713 IF K1 = 5 THEN 2718
-2714 IF ABS(O2 - Y) > 32 THEN 2718
-2715 IF ABS(O1 - X) > 32 THEN 2718
+2714 IF ABS(O2 - Y) > 48 THEN 2718
+2715 IF ABS(O1 - X) > 48 THEN 2718
 2716 LET Q8 = 1
 2717 RETURN
 2718 IF H9 = 0 THEN 2722
-2719 IF ABS(L1(H9) - X) > 32 THEN 2722
-2720 IF ABS(L2(H9) - 3.5 - Y) > 32 THEN 2722
+2719 IF ABS(L1(H9) - X) > 48 THEN 2722
+2720 IF ABS(L2(H9) - 3.5 - Y) > 48 THEN 2722
 2721 LET Q8 = 2
 2722 RETURN
 2730 REM ---- the oni drops back from the top of the screen over the cell
@@ -1570,13 +1570,13 @@
 4646 LET N4 = N3 + 11
 4648 GOSUB 6700
 4650 GOTO 4800
-4659 REM ---- the way the nearest log would fly back (none once struck): a
-4660 REM pixel every 9 columns (a row 2.4) from 36 out from its middle toward
-4661 REM the oni's, then a solid head 66 out pointing the way that leans most
-4662 REM (Z4: 1 right, 2 left, 3 up, 4 down): rows of 1-3-1 or 1, 3, 5 pixels
+4659 REM ---- the way the nearest log would fly when struck (none once struck):
+4660 REM a pixel every 9 columns (a row 2.4) from 36 out from its middle, away
+4661 REM from the hero's, then a solid head 66 out pointing the way that leans
+4662 REM most (Z4: 1 right, 2 left, 3 up, 4 down): rows of 1-3-1 or 1, 3, 5
 4663 IF L5(H9) <> 1 THEN 4699
-4664 LET Z1 = O1 - L1(H9)
-4665 LET Z2 = (O2 + 3 - L2(H9)) * 2.4
+4664 LET Z1 = L1(H9) - X
+4665 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
 4666 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
 4667 IF Z3 < 1 THEN 4699
 4668 LET Z4 = 1
