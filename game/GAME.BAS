@@ -1186,17 +1186,20 @@
 3434 IF X5 >= U4 THEN 3450
 3435 IF X4 <= 0 THEN 3450
 3436 LET X6 = X5 - INT(X5 / 128) * 128
-3437 LET X$ = Y$(X6)
-3438 FOR X3 = 6 TO 17
-3439 LET T$ = "0"
-3440 IF MID$(X$, X3 + 1, 1) = "0" THEN 3442
-3441 LET T$ = CHR$(196 - ASC(MID$(X$, X3, 1)) - 2 * ASC(MID$(X$, X3 + 2, 1)))
-3442 LET L$(X3) = LEFT$(L$(X3), X6) + T$ + MID$(L$(X3), X6 + 2)
-3443 NEXT X3
+3437 GOSUB 3460
 3444 LET X5 = X5 + 1
 3445 LET X4 = X4 - 1
 3446 GOTO 3434
 3450 RETURN
+3460 REM ---- column X6 (0 to 127) of L$ from Y$(X6), as 3430 says
+3461 LET X$ = Y$(X6)
+3462 FOR X3 = 6 TO 17
+3463 LET T$ = "0"
+3464 IF MID$(X$, X3 + 1, 1) = "0" THEN 3466
+3465 LET T$ = CHR$(196 - ASC(MID$(X$, X3, 1)) - 2 * ASC(MID$(X$, X3 + 2, 1)))
+3466 LET L$(X3) = LEFT$(L$(X3), X6) + T$ + MID$(L$(X3), X6 + 2)
+3467 NEXT X3
+3469 RETURN
 3500 REM ---- the dead tree, 10 pixels by 14 rows of bark (b), as I8 runs
 3501 REM (DATA 3590: row from its top, column from its middle, length): I5(),
 3502 REM I6(), I7(); I9$ the bark
