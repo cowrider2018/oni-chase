@@ -744,31 +744,28 @@
 2293 IF Z = 0 THEN 2296
 2294 LET R3 = -1
 2296 RETURN
-2300 REM ---- the leap: K1 1 the oni leaps in (20 rows up) toward 44 columns
-2301 REM ahead of the hero, 7 a tick, and swings once it stands there (or
-2302 REM after 36 ticks); 2 swings, creeping on, the club coming down on tick
-2303 REM 10 of 18; 3 knocked back by a blow, a hop toward 40 right of its
-2304 REM place (10 ticks); 4 runs back to its place (48 ticks at most), then
-2305 REM after a knock stands stunned for 12 ticks (K5 1). K2 counts the
-2306 REM ticks; K4 0 (it is drawn where it is)
+2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
+2301 REM down on Q0 (2464, about 44 columns ahead of the hero), and swings at
+2302 REM once; 2 swings where it stands, the club coming down on tick 10 of
+2303 REM 18; 3 knocked back by a blow, a hop toward 40 right of its place (10
+2304 REM ticks); 4 runs back to its place (48 ticks at most), then after a
+2305 REM knock stands stunned for 12 ticks (K5 1). K2 counts the ticks; K4 0
+2306 REM (it is drawn where it is)
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
 2313 LET Q9 = 1
 2314 ON K1 GOTO 2320, 2340, 2360, 2380
-2320 LET R9 = X + 44
-2321 LET R0 = 7
-2322 IF K2 > 1 THEN 2327
-2323 GOSUB 2464
-2324 IF K1 = 0 THEN 2333
-2327 GOSUB 2100
-2328 IF K2 >= 36 THEN 2331
-2329 IF R2 = 0 THEN 2398
-2330 IF ABS(O1 - R9) > 8 THEN 2398
-2331 LET K1 = 2
-2332 LET K2 = 0
-2333 RETURN
-2340 LET R9 = X + 44
-2341 LET R0 = 1
+2320 LET Q9 = 0
+2321 IF K2 > 1 THEN 2324
+2322 GOSUB 2464
+2323 IF K1 = 0 THEN 2329
+2324 LET R9 = O1
+2325 GOSUB 2100
+2326 IF R2 = 0 THEN 2329
+2327 LET K1 = 2
+2328 LET K2 = 0
+2329 RETURN
+2340 LET R9 = O1
 2342 LET Q9 = 0
 2343 GOSUB 2100
 2344 IF K2 <> 10 THEN 2348
@@ -824,6 +821,20 @@
 2420 LET T4 = O2 + 8
 2422 LET T5 = 4
 2424 RETURN
+2425 REM ---- the leap to Q0: Z2 ticks up 5 and falling as 2100 falls, to the top Z there; R6 across a tick for R5 ticks
+2426 LET Z1 = 5
+2427 LET Z3 = O2
+2428 LET Z2 = 0
+2429 LET Z1 = Z1 - F7
+2430 IF Z1 >= -6 THEN 2432
+2431 LET Z1 = -6
+2432 LET Z3 = Z3 + Z1
+2433 LET Z2 = Z2 + 1
+2434 IF Z1 > 0 THEN 2429
+2435 IF Z3 > Z THEN 2429
+2436 LET R5 = Z2
+2437 LET R6 = (Q0 - S8 - O1) / Z2
+2438 RETURN
 2440 REM ---- where to after a kick off the wall on side R3: toward a wall on
 2441 REM the other side within 5 cells, reaching above its head (2 walls),
 2442 REM else back to the same one (K3), to come down over that wall (Q0)
@@ -850,7 +861,7 @@
 2463 RETURN
 2464 REM ---- the leap's landing: the cell column nearest the one 44 columns
 2465 REM ahead of the hero, 6 cells either way, with a top 20 rows up at most;
-2466 REM Q0 its middle, and the leap (4 up). None: a rock instead
+2466 REM Q0 its middle, and the jump that comes down there (2425). None: a rock
 2467 LET N0 = 0
 2468 LET Z2 = INT((S8 + X + 44) / 16)
 2469 FOR K0 = 0 TO 12
@@ -867,12 +878,12 @@
 2480 LET O8 = 12
 2481 LET O3 = 1
 2482 RETURN
-2483 IF R2 = 0 THEN 2486
-2484 LET R1 = 4
+2483 GOSUB 2425
+2484 LET R1 = 5
 2485 LET R2 = 0
-2486 RETURN
-2487 REM a drop: walked off, to come down over the near end of the column
-2488 REM past the edge (Q0)
+2486 LET N0 = 0
+2487 RETURN
+2488 REM a drop: walked off, to come down over the near end of the column past the edge (Q0)
 2489 LET Q0 = 16 * INT(Z4 / 16) + 8 + 6 * R4
 2490 LET N0 = 1
 2491 RETURN
