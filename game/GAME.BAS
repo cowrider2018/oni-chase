@@ -39,7 +39,7 @@
 156 FOR I = 1 TO 192
 157 LET O$ = O$ + "l"
 158 NEXT I
-159 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3)
+159 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3), each its own press
 160 LET C$ = "ADW SUJIK"
 161 LET B0$ = "00000000000000000000"
 162 FOR I = 0 TO 127
@@ -164,7 +164,7 @@
 426 NEXT I
 428 LET Y8 = 0
 430 LET K$ = INKEY$
-432 IF K$ = "" THEN 470
+432 IF K$ = "" THEN 480
 434 LET Y8 = 1
 436 IF ASC(K$) < 97 THEN 440
 438 LET K$ = CHR$(ASC(K$) - 32)
@@ -173,8 +173,6 @@
 444 LET K(I) = 1
 446 NEXT I
 448 GOTO 430
-470 IF K(4) = 0 THEN 480
-472 LET K(3) = 1
 480 IF W = 0 THEN 510
 482 REM the title, or the end: wait for a key
 484 LET Z = RND
@@ -224,10 +222,12 @@
 1040 REM hurt: no control for 10 ticks
 1042 IF A1 < 10 THEN 1130
 1044 LET A = 0
-1100 REM ---- W or space (the press) is kept for 3 ticks (Q1); U strikes
+1100 REM ---- a press of W or of space, each on its own, is kept for 3 ticks (Q1); U strikes
 1101 GOSUB 1430
-1110 IF K(3) = 0 THEN 1116
-1112 IF M(3) = 1 THEN 1116
+1110 IF K(3) = 0 THEN 1112
+1111 IF M(3) = 0 THEN 1114
+1112 IF K(4) = 0 THEN 1116
+1113 IF M(4) = 1 THEN 1116
 1114 LET Q1 = 3
 1116 IF K(6) = 0 THEN 1130
 1118 IF M(6) = 1 THEN 1130
