@@ -8,6 +8,7 @@
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
+71 DIM G5(4), G6(4), G7(4)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
@@ -151,6 +152,9 @@
 374 LET I2(I) = -9999
 375 NEXT I
 381 LET I4 = 0
+382 LET F6 = -8
+383 LET F5 = 0
+384 GOSUB 3690
 385 LET U0 = 42
 386 GOSUB 3000
 387 LET X4 = 40
@@ -193,6 +197,7 @@
 555 GOSUB 3000
 556 LET X4 = 4
 557 GOSUB 3430
+558 GOSUB 3600
 560 GOSUB 2700
 580 FOR I = 1 TO 9
 582 LET M(I) = K(I)
@@ -277,17 +282,15 @@
 1238 LET Q1 = 0
 1240 REM ---- move across: the box is kept out of the blocks (1360) unless it
 1241 REM is passing through them (F2), and on the screen (12 at least); past
-1242 REM column 100 the camera follows (1380). Then F2 ends once clear of
-1243 REM them (1420); U3 the side a wall is on (1460)
+1242 REM column 100 the camera follows, and back under column 60 (1500).
+1243 REM Then F2 ends once clear of them (1420); U3 the side a wall is on (1460)
 1244 LET X = X + U2
 1246 IF X >= 12 THEN 1251
 1248 LET X = 12
 1250 LET U2 = 0
 1251 IF F2 = 1 THEN 1254
 1252 GOSUB 1360
-1254 IF X <= 100 THEN 1259
-1256 LET Z = X - 100
-1258 GOSUB 1380
+1254 GOSUB 1500
 1259 GOSUB 1420
 1260 GOSUB 1460
 1261 IF G = 2 THEN 1346
@@ -381,25 +384,25 @@
 1398 NEXT I
 1399 RETURN
 1400 REM ---- fallen out of the world: back where it last stood on both feet
-1401 REM (Q7, Q5; on the screen), else on the nearest block top to it (1560);
-1402 REM blinking and safe. After a cut (M4) it comes to new land (1343)
-1403 LET Z4 = Q7
-1404 IF Z4 >= S8 + 12 THEN 1406
-1405 LET Z4 = S8 + 12
-1406 LET Z3 = Q5 + 1
-1407 GOSUB 1950
-1408 IF Z >= Q5 - .5 THEN 1413
-1409 LET D1 = Z4
-1410 GOSUB 1560
-1411 LET Z4 = D4
-1412 LET Z = D5
-1413 LET X = Z4 - S8
-1414 LET Y = Z
-1415 LET V = 0
-1416 LET U2 = 0
-1417 LET G = 1
-1418 LET H = 36
-1419 RETURN
+1401 REM (Q7, Q5; on the screen, ahead of the falling edge F6), else on the
+1402 REM nearest block top to it (1560); blinking and safe
+1403 LET Z4 = S8 + 12
+1404 IF Z4 >= 16 * F6 + 12 THEN 1406
+1405 LET Z4 = 16 * F6 + 12
+1406 IF Z4 >= Q7 THEN 1408
+1407 LET Z4 = Q7
+1408 LET Z3 = Q5 + 1
+1409 GOSUB 1950
+1410 IF Z >= Q5 - .5 THEN 1415
+1411 LET D1 = Z4
+1412 GOSUB 1560
+1413 LET Z4 = D4
+1414 LET Z = D5
+1415 LET X = Z4 - S8
+1416 LET Y = Z
+1417 LET V = 0
+1418 LET U2 = 0
+1419 GOTO 1700
 1420 REM ---- passing through (F2 1) ends once the box holds no cell (1930)
 1421 IF F2 = 0 THEN 1429
 1422 LET Z9 = S8 + X
@@ -450,15 +453,34 @@
 1482 IF Z = 0 THEN 1490
 1484 LET U3 = -1
 1490 RETURN
+1500 REM ---- the camera follows the hero (1380): on past column 100, back
+1501 REM under column 60, but never so far back as to show more than 2 cell
+1502 REM columns behind the falling edge F6 (3600), nor left of world column 0
+1503 IF X <= 100 THEN 1507
+1504 LET Z = X - 100
+1505 GOSUB 1380
+1506 RETURN
+1507 IF X >= 60 THEN 1520
+1508 LET Z1 = 16 * F6 - 32
+1509 IF Z1 >= 0 THEN 1511
+1510 LET Z1 = 0
+1511 LET Z = X - 60
+1512 IF S8 + Z >= Z1 THEN 1514
+1513 LET Z = Z1 - S8
+1514 IF Z >= 0 THEN 1520
+1516 GOSUB 1380
+1520 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
-1561 REM with a top to land on, on the screen: its highest cell, D5 its top.
-1562 REM Columns out from D1's, ahead first; else the spot it last stood on
+1561 REM with a top to land on, on the screen and not falling (F6, 3600):
+1562 REM its highest cell, D5 its top. Columns out from D1's, ahead first;
+1563 REM else the spot it last stood on
 1564 LET E6 = 0
 1566 LET E7 = INT((E6 + 1) / 2)
 1568 IF E6 - INT(E6 / 2) * 2 = 0 THEN 1572
 1570 LET E7 = -E7
 1572 LET Z4 = 16 * (INT(D1 / 16) - E7) + 8
 1574 IF Z4 < S8 + 12 THEN 1584
+1575 IF Z4 < 16 * F6 THEN 1584
 1576 IF Z4 > S8 + 468 THEN 1584
 1578 LET Z3 = 999
 1580 GOSUB 1950
@@ -489,6 +511,10 @@
 1626 LET L3(H9) = 16 * Z1 / Z3
 1628 LET L4(H9) = 16 * Z2 / Z3 / 2.4
 1690 RETURN
+1700 REM ---- the end of 1400
+1701 LET G = 1
+1702 LET H = 36
+1703 RETURN
 1930 REM ---- Z = 1 if the hero's box with its feet at world column Z9, row
 1931 REM Z3 (its sides and middle, rows Z3 to Z3 + 14) holds a cell
 1932 LET Z6 = Z3
@@ -1213,6 +1239,64 @@
 3590 DATA 21, 0,-10,2, 0,2,2, 1,-8,2, 1,-4,2, 1,2,2, 1,8,2, 2,-6,4
 3591 DATA 2,0,2, 2,6,2, 3,-4,6, 3,4,2, 4,-2,6, 5,-2,4, 6,-2,4, 7,-2,4
 3592 DATA 8,-2,4, 9,-2,4, 10,-2,4, 11,-2,4, 12,-4,8, 13,-6,12
+3600 REM ---- the land falls behind the hero: every 24 ticks (a second) cell
+3601 REM column F6 starts to fall, and F6 is the next. A falling column (G5(),
+3602 REM 4 slots, -9999 empty) speeds up as the hero falls (G6() its speed,
+3603 REM G7() the rows fallen not yet made a cell) and drops a whole cell at a
+3604 REM time, its trees with it, until none is left on the screen. A column
+3605 REM more than 8 cells left of the screen is gone at once: F6 is at least
+3606 REM INT(S8 / 16) - 8
+3607 LET F5 = F5 + 1
+3608 IF F5 < 24 THEN 3620
+3609 LET F5 = 0
+3610 LET F4 = 1
+3611 IF G5(F4) = -9999 THEN 3615
+3612 LET F4 = F4 + 1
+3613 IF F4 <= 4 THEN 3611
+3614 GOTO 3620
+3615 LET G5(F4) = F6
+3616 LET G6(F4) = 0
+3617 LET G7(F4) = 0
+3618 LET F6 = F6 + 1
+3620 IF F6 >= INT(S8 / 16) - 8 THEN 3630
+3622 LET F3 = F6
+3624 GOSUB 3680
+3626 LET F6 = F6 + 1
+3628 GOTO 3620
+3630 FOR F4 = 1 TO 4
+3632 IF G5(F4) = -9999 THEN 3658
+3634 LET F3 = G5(F4)
+3636 IF F3 < INT(S8 / 16) - 8 THEN 3654
+3638 LET G6(F4) = G6(F4) + F7
+3640 LET G7(F4) = G7(F4) + G6(F4)
+3642 IF G7(F4) < D9 THEN 3658
+3644 LET G7(F4) = G7(F4) - D9
+3645 LET X6 = F3 - INT(F3 / 128) * 128
+3646 LET Y$(X6) = "0" + LEFT$(Y$(X6), 19)
+3647 GOSUB 3460
+3648 FOR Z0 = 0 TO 31
+3649 IF INT(I2(Z0) / 16) <> F3 THEN 3651
+3650 LET I3(Z0) = I3(Z0) - D9
+3651 NEXT Z0
+3652 IF LEFT$(Y$(X6), 18) <> LEFT$(B0$, 18) THEN 3642
+3654 GOSUB 3680
+3656 LET G5(F4) = -9999
+3658 NEXT F4
+3660 RETURN
+3680 REM ---- cell column F3 gone: no cells, no trees
+3681 LET X6 = F3 - INT(F3 / 128) * 128
+3682 LET Y$(X6) = B0$
+3683 GOSUB 3460
+3684 FOR Z0 = 0 TO 31
+3685 IF INT(I2(Z0) / 16) <> F3 THEN 3687
+3686 LET I2(Z0) = -9999
+3687 NEXT Z0
+3688 RETURN
+3690 REM ---- no column falling (3600)
+3691 FOR F4 = 1 TO 4
+3692 LET G5(F4) = -9999
+3693 NEXT F4
+3694 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
