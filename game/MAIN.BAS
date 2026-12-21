@@ -533,7 +533,7 @@
 1989 RETURN
 2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its
 2001 REM column, O2 its row, O3 its facing): it runs there as the hero runs
-2002 REM (2100), after the camera as it moves on and back after every leap.
+2002 REM (2100) at .8 of its speed (a running hero gains on it), back after leaps.
 2003 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to
 2004 REM go) or leaps in to swing its club (2300); cut, it is gone until the
 2005 REM hero comes to new land. N7 1 once its lives are gone: then it stands
@@ -543,7 +543,7 @@
 2009 LET V3 = V3 - SGN(V3)
 2010 IF K1 > 0 THEN 2300
 2011 LET R9 = O5
-2012 LET R0 = 4
+2012 LET R0 = .8 * P9
 2013 LET Q9 = 1
 2017 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
