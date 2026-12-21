@@ -583,7 +583,7 @@
 2105 REM (2280), R4 the way it heads; for R5 ticks after a kick it keeps the
 2106 REM kick's speed R6; R7 1 climbing (kicking off walls toward K3 until it
 2107 REM stands); R8 ticks before it may kick again; N0 1: it stops over world
-2108 REM column Q0 (where it means to land); N5 1 a jump this tick
+2108 REM column Q0 (where it means to land), 2 over a hole: runs on past it (2492); N5 1 a jump this tick
 2110 LET R4 = 0
 2111 LET Z9 = R9 - O1
 2112 IF ABS(Z9) <= 2 THEN 2116
@@ -604,7 +604,7 @@
 2131 LET R5 = R5 - 1
 2132 LET Z9 = R6
 2133 GOTO 2140
-2134 IF N0 = 0 THEN 2140
+2134 IF N0 <> 1 THEN 2140
 2136 IF (S8 + O1 - Q0) * SGN(Z9) < 0 THEN 2140
 2137 LET Z9 = 0
 2140 IF N5 = 0 THEN 2146
@@ -691,8 +691,8 @@
 2228 GOSUB 1970
 2229 IF Z = 1 THEN 2233
 2230 LET Q0 = Z4 + 6 * R4
-2231 LET N0 = 1
-2232 GOTO 2235
+2231 LET N0 = 2
+2232 GOTO 2234
 2233 LET R7 = 1
 2234 LET K3 = R4
 2235 LET K0 = 7
@@ -715,10 +715,10 @@
 2254 IF Z = 0 THEN 2256
 2255 LET O1 = 16 * INT(Z4 / 16) + 16 - S8 + 12.01
 2256 RETURN
-2260 REM ---- in the air: a jump meant to come down over Q0 heads there (2457);
+2260 REM ---- in the air: a jump meant to come down over Q0 heads there (2492);
 2261 REM on a wall it heads into (any, climbing), once slow, it kicks off (2440)
-2262 IF R7 + 1 - N0 <> 0 THEN 2264
-2263 GOSUB 2457
+2262 IF R7 + 1 - SGN(N0) <> 0 THEN 2264
+2263 GOSUB 2492
 2264 IF R3 = 0 THEN 2276
 2265 IF R7 = 1 THEN 2267
 2266 IF R3 <> R4 THEN 2276
@@ -901,6 +901,14 @@
 2489 LET Q0 = 16 * INT(Z4 / 16) + 8 + 6 * R4
 2490 LET N0 = 1
 2491 RETURN
+2492 REM ---- in the air, a jump meant for Q0: N0 1 heads there (2458); N0 2 (over a hole, K3 the way) too until past it, then runs on as 2110 steers, unless no top is ahead
+2493 IF N0 = 1 THEN 2458
+2494 IF (Q0 - S8 - O1) * K3 > 0 THEN 2458
+2495 LET Z4 = S8 + O1 + R4 * 16
+2496 LET Z3 = O2
+2497 GOSUB 1950
+2498 LET Z9 = Z9 * SGN(Z + 999)
+2499 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
 2501 REM rows). L5 0 none, 1 bouncing. L1 the middle of its bottom (on
 2502 REM screen), L2 the row under it (its top is 8 above), L3 and L4 its
