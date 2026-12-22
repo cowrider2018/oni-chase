@@ -146,13 +146,10 @@
 367 GOSUB 1950
 368 LET O2 = Z
 369 LET E8 = 0
-370 LET E5 = -1
 371 LET V6 = 0
 372 LET M8 = 0
 373 LET P0 = 60
 374 LET M9 = 0
-375 LET U0 = S0
-376 LET U4 = S1
 377 LET M0 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
@@ -386,8 +383,8 @@
 1394 LET L1(I) = L1(I) - Z
 1398 NEXT I
 1399 RETURN
-1400 REM ---- fallen out of the world: back on the floor stood on farthest from
-1401 REM the start (Q7, Q5, 1550), else on the nearest block top to it (1560);
+1400 REM ---- fallen out of the world: back on the floor last stood on
+1401 REM (Q7, Q5, 1550), else on the nearest block top to it (1560);
 1402 REM blinking and safe, the camera brought round to it (1700)
 1403 LET Z4 = Q7
 1408 LET Z3 = Q5 + 1
@@ -497,10 +494,11 @@
 1547 LET Y9 = 36
 1548 LET E8 = 1
 1549 GOTO 1720
-1550 REM ---- a floor stood on (both feet, not falling): kept to come back to (1740)
-1551 GOTO 1740
+1550 REM ---- a floor stood on (both feet, not falling, not in an area falling: rows B7 down): kept to come back to (1740)
+1551 IF Z8 < B7 THEN 1740
+1552 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
-1561 REM with a top to land on at most 16 rows over Q5 (the spot kept), in the land and not falling (Y7() of the row
+1561 REM with a top to land on at most 16 rows over Q5 (the spot kept), in the land, not falling (Y7() of the row 1950 found, Z8) and not in an area falling (rows B7 down):
 1562 REM 1950 found, Z8): its highest cell, D5 its top. Columns out from D1's, ahead first;
 1563 REM else the spot it last stood on
 1564 LET E6 = 0
@@ -512,14 +510,15 @@
 1576 IF Z4 > 16 * W6 THEN 1584
 1578 LET Z3 = Q5 + 16
 1580 GOSUB 1950
-1582 IF Z = -999 THEN 1584
-1583 IF Y7(Z8) = 0 THEN 1592
-1584 LET E6 = E6 + 1
-1586 IF E6 <= 48 THEN 1566
-1588 LET Z4 = Q7
-1590 LET Z = Q5
-1592 LET D4 = Z4
-1594 LET D5 = Z
+1582 IF Z = -999 THEN 1586
+1583 IF Y7(Z8) > 0 THEN 1586
+1584 IF Z8 < B7 THEN 1594
+1586 LET E6 = E6 + 1
+1588 IF E6 <= 48 THEN 1566
+1590 LET Z4 = Q7
+1592 LET Z = Q5
+1594 LET D4 = Z4
+1595 LET D5 = Z
 1596 RETURN
 1600 REM ---- the blow (tick 2 of a strike): on the oni within reach (Q8 1,
 1601 REM 2400), or on the log locked (Q8 2): struck away (L5 2, 2560) at 16
@@ -566,27 +565,15 @@
 1731 LET V1(Z0) = -9999
 1732 NEXT Z0
 1733 RETURN
-1740 REM ---- a floor stood on is kept to come back to after a fall (Q7, Q5)
-1741 REM when it is on a higher level than the one kept (M9: how many areas'
-1742 REM tops it stands at or above; U0, U4 where it was first stood on), or on
-1743 REM the same level the farthest yet from there (E5 that distance squared,
-1744 REM a row 2.4 columns). The areas below the kept level fall (3600)
+1740 REM ---- the floor last stood on (both feet, not falling) is kept to come back to after a fall (Q7, Q5); M9 the highest level stood on yet
+1741 REM (how many areas' tops it stands at or above): the areas below it fall (3600), and the camera and the oni go by it
 1745 LET Z0 = 0
 1746 IF Z0 >= D8 THEN 1750
 1747 IF Y < D9 * (D6 - V0(Z0)) THEN 1750
 1748 LET Z0 = Z0 + 1
 1749 GOTO 1746
-1750 IF Z0 < M9 THEN 1769
-1751 IF Z0 = M9 THEN 1756
+1750 IF Z0 <= M9 THEN 1761
 1752 LET M9 = Z0
-1753 LET U0 = S8 + X
-1754 LET U4 = Y
-1755 LET E5 = -1
-1756 LET Z1 = S8 + X - U0
-1757 LET Z2 = (Y - U4) * 2.4
-1758 LET Z = Z1 * Z1 + Z2 * Z2
-1759 IF Z < E5 THEN 1769
-1760 LET E5 = Z
 1761 LET Q7 = S8 + X
 1762 LET Q5 = Y
 1769 RETURN
