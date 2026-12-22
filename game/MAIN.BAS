@@ -290,12 +290,13 @@
 1259 GOSUB 1420
 1260 GOSUB 1460
 1261 IF G = 2 THEN 1346
-1262 REM ---- stand on the highest block top under the box at or below the feet
+1262 REM ---- stand on the highest block top under the box (its feet, 12 either side, and its middle, 1910) at or below the feet
 1264 LET Z4 = S8 + X - 12
 1266 LET Z3 = Y
 1268 GOSUB 1950
 1270 LET P1 = Z
 1272 LET Q6 = Z
+1273 GOSUB 1911
 1274 LET Z4 = S8 + X + 12
 1276 LET Z3 = Y
 1278 GOSUB 1950
@@ -651,6 +652,13 @@
 1903 GOSUB 1930
 1904 IF Z = 0 THEN 1324
 1905 GOTO 1342
+1910 REM ---- the top under the middle of the box too (as the oni always had): on a top one cell wide the box stands anywhere over it, never on neither foot
+1911 LET Z4 = S8 + X
+1912 LET Z3 = Y
+1913 GOSUB 1950
+1914 IF Z <= P1 THEN 1916
+1915 LET P1 = Z
+1916 RETURN
 1930 REM ---- Z = 1 if the hero's box with its feet at world column Z9, row
 1931 REM Z3 (its sides and middle, rows Z3 to Z3 + 14) holds a cell
 1932 LET Z6 = Z3
