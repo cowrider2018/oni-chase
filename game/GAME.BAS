@@ -58,7 +58,7 @@
 174 REM the kinds of piece the land is made of (3100, numbered 1 to 9 there),
 175 REM each piece one of those listed here at random: leave out a number to
 176 REM leave that kind out
-177 LET T0$ = "124579"
+177 LET T0$ = "12457"
 178 REM the oni slides down a wall at most H4 a tick; its kick off a wall H5
 179 REM away and H6 up
 180 LET H4 = 1.2
@@ -1187,11 +1187,11 @@
 3098 RETURN
 3100 REM ---- the next piece of land, of a kind picked from T0$ at random, after
 3101 REM coparkour's pieces: 1 flat, 2 stairs, 4 a big gap, 5 the high road, 7 a
-3102 REM wall shaft, 9 a fork (3, 6 and 8 taken out: flat if listed). Solid
+3102 REM wall shaft (3, 6, 8 and 9 taken out: flat if listed). Solid
 3103 REM ground (to the bottom) where it is flat or lowest, blocks a cell thick
 3104 REM elsewhere. H1 the row of the top a piece ends on
 3106 LET Z = ASC(MID$(T0$, INT(RND * LEN(T0$)) + 1, 1)) - 48
-3107 ON Z GOTO 3200, 3224, 3200, 3290, 3320, 3200, 3730, 3200, 3860
+3107 ON Z GOTO 3200, 3224, 3200, 3290, 3320, 3200, 3730, 3200, 3200
 3108 RETURN
 3110 REM ---- Z5 columns more: the ground's top on row Z6 (20 none), cells on
 3111 REM rows Z7 to Z8 too (Z7 0 none, 51 a dead tree on the ground)
@@ -1468,26 +1468,6 @@
 3765 LET Z5 = 4 + INT(RND * 3)
 3766 GOSUB 3130
 3767 RETURN
-3860 REM ---- 9 a fork: a gap of 2 to 3, then three stretches all one width (5
-3861 REM to 7): below, solid ground on row H1 (11 to 13), 2 rows lower, row H1
-3862 REM again; above, a block a cell thick 4 rows higher, 5 higher, 4 higher
-3863 REM (jumped up through from below)
-3864 GOSUB 3160
-3865 LET Z3 = 11
-3866 LET Z4 = 13
-3867 GOSUB 3150
-3868 LET Z9 = 5 + INT(RND * 3)
-3869 FOR Z1 = 1 TO 3
-3870 LET Z5 = Z9
-3871 LET Z6 = H1
-3872 LET Z7 = H1 - 4
-3873 IF Z1 <> 2 THEN 3876
-3874 LET Z6 = H1 + 2
-3875 LET Z7 = H1 - 5
-3876 LET Z8 = Z7
-3877 GOSUB 3112
-3878 NEXT Z1
-3879 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
