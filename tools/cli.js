@@ -118,7 +118,8 @@ function readPng(file, colour) {
 // the tree count and each tree (world column of its middle, the row it stands
 // on, the cell row under it); then a line a row of cells, top first, a
 // character a cell column as GAME.BAS draws it (L$, 4040): 0 none, 1 a cell,
-// 2 one with none above, 3 none below, 4 neither.
+// 2 one with none above, 3 none below, 4 neither. Then a line a row of the
+// same row falling and of it with the row under it gone (packLevel).
 const LEVEL = 'level.png';
 const LEVEL_LINE = 9800;
 const LEVEL_ROWS = 32;
@@ -180,6 +181,18 @@ function packLevel() {
     let s = '';
     for (let x = 0; x < W; x++) s += !cell(x, y) ? '0' : String(1 + (cell(x, y - 1) ? 0 : 1) + (cell(x, y + 1) ? 0 : 2));
     lines.push((LEVEL_LINE + 1 + y) + ' DATA "' + s + '"');
+  }
+  // then a line a row again: the row as it falls, apart from the rows round
+  // it (every cell 4), and as it is once the row under it has fallen away (1
+  // and 2 become 3 and 4), so GAME.BAS need not work them out cell by cell
+  for (let y = 0; y < H; y++) {
+    let a = '', b = '';
+    for (let x = 0; x < W; x++) {
+      if (!cell(x, y)) { a += '0'; b += '0'; continue; }
+      a += '4';
+      b += cell(x, y - 1) ? '3' : '4';
+    }
+    lines.push((LEVEL_LINE + 1 + H + y) + ' DATA "' + a + '","' + b + '"');
   }
   console.log(`level: ${W} by ${H} cells, ${trees.length} trees, the blue's top on row ${blueTop}`);
   return lines;
