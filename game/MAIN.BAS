@@ -336,6 +336,7 @@
 1318 IF V > 0 THEN 1330
 1320 IF Z2 < P1 THEN 1342
 1322 IF Y > P1 THEN 1342
+1323 IF F2 = 1 THEN 1900
 1324 LET Y = P1
 1326 LET V = 0
 1327 LET Q2 = 0
@@ -654,6 +655,12 @@
 1892 GOSUB 1930
 1893 LET F2 = Z
 1894 RETURN
+1900 REM ---- passing through (F2) and come down to a top: not stood on while the box there would still hold a cell (inside a wall or a thick platform); it falls on to the next
+1901 LET Z9 = S8 + X
+1902 LET Z3 = P1
+1903 GOSUB 1930
+1904 IF Z = 0 THEN 1324
+1905 GOTO 1342
 1930 REM ---- Z = 1 if the hero's box with its feet at world column Z9, row
 1931 REM Z3 (its sides and middle, rows Z3 to Z3 + 14) holds a cell
 1932 LET Z6 = Z3
