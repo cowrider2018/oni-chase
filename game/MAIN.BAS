@@ -8,7 +8,7 @@
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2), W6(2, 40)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
-71 DIM Y7(63), T4(31), H$(63), J$(63), Q$(79, 2), G$(9), G4(9, 2)
+71 DIM Y7(63), T4(31), H$(63), J$(63), Q$(191, 2), G$(23), G4(23, 2)
 72 DIM V0(7), V1(7), V2(7)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
@@ -1475,11 +1475,9 @@
 4067 LET C5 = -1
 4068 IF Z7 > C1 + 1 THEN 4070
 4069 IF Z7 > C1 - 46 THEN 4078
-4070 LET C6 = -1
-4071 LET C6 = C6 + 1
-4072 IF C6 >= C9 THEN 4075
-4073 IF G$(C6) <> W$ THEN 4071
-4074 GOTO 4130
+4070 GOSUB 4180
+4071 IF C6 >= 0 THEN 4130
+4072 GOTO 4075
 4075 IF Z7 < 2 THEN 4078
 4076 IF Z7 > 143 THEN 4078
 4077 GOSUB 4170
@@ -1532,19 +1530,35 @@
 4153 LET G4(C5, P7) = W5(P7)
 4154 NEXT P7
 4155 GOTO 4118
-4160 REM ---- the kept layers (C9 of them) hold for one P6 (where the cells start on the screen)
+4160 REM ---- the kept layers (C9 of them, C4 the slot after the last one found) hold for one P6 (where the cells start on the screen)
 4161 LET C8 = P6
 4162 LET C9 = 0
 4163 RETURN
-4170 REM ---- C5 the slot to keep a layer in (the next of 10, then round, C7), empty till it is made
-4171 IF C9 >= 10 THEN 4175
+4170 REM ---- C5 the slot to keep a layer in (the next of 24, then round, C7), empty till it is made
+4171 IF C9 >= 24 THEN 4175
 4172 LET C5 = C9
 4173 LET C9 = C9 + 1
 4174 GOTO 4177
 4175 LET C5 = C7
-4176 LET C7 = C7 + 1 - 10 * INT((C7 + 1) / 10)
+4176 LET C7 = C7 + 1 - 24 * INT((C7 + 1) / 24)
 4177 LET G$(C5) = ""
-4178 RETURN
+4178 LET C4 = C5 + 1
+4179 RETURN
+4180 REM ---- C6 the kept layer made as W$ (-1 none), looked for from slot C4
+4181 REM round: the layers come in the same order each tick, so mostly at once
+4182 LET C6 = -1
+4183 LET C3 = C9
+4184 LET Z = C4
+4185 IF C3 <= 0 THEN 4196
+4186 IF Z < C9 THEN 4188
+4187 LET Z = 0
+4188 IF G$(Z) = W$ THEN 4194
+4189 LET Z = Z + 1
+4190 LET C3 = C3 - 1
+4191 GOTO 4185
+4194 LET C6 = Z
+4195 LET C4 = Z + 1
+4196 RETURN
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
 4301 REM changed every 12 ticks (half a second); its bottom row on world row
 4302 REM L2 + 1, its middle at L1
