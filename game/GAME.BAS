@@ -53,11 +53,11 @@
 172 LET F8 = .56
 173 LET J9 = 5.5
 178 REM the oni slides down a wall at most H4 a tick; its kick off a wall H5
-179 REM away and H6 up; its jump J7 up, to .9 of the hero's height
+179 REM away and H6 up; its jump J7 up, as high as the hero's
 180 LET H4 = 1.2
 181 LET H5 = 3.6
 182 LET H6 = 5.6
-183 LET J7 = J8 * SQR(.9)
+183 LET J7 = J8
 184 GOSUB 3500
 185 GOSUB 7000
 186 LET W = 1
@@ -665,8 +665,8 @@
 1997 GOTO 1989
 1999 RETURN
 2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its column, O2 its row,
-2001 REM O3 its facing): it runs there as the hero runs (2100) at .9 of its speed (a running hero
-2002 REM gains on it), back after leaps. Once the hero has moved (O6 1) it runs on past O5 toward
+2001 REM O3 its facing): it runs there as the hero runs (2100), as fast, back after leaps.
+2002 REM Once the hero has moved (O6 1) it runs on past O5 toward
 2003 REM O4, off the screen's right edge and hidden.
 2004 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to
 2005 REM swing its club (2300); cut, it is gone until the hero comes to new land. N7 1 once its
@@ -676,7 +676,7 @@
 2009 LET V3 = V3 - SGN(V3)
 2010 IF K1 > 0 THEN 2300
 2011 LET R9 = O5
-2012 LET R0 = .9 * P9
+2012 LET R0 = P9
 2013 LET Q9 = 1
 2014 IF O6 = 0 THEN 2019
 2015 LET R9 = O4
