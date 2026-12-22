@@ -58,7 +58,7 @@
 174 REM the kinds of piece the land is made of (3100, numbered 1 to 9 there),
 175 REM each piece one of those listed here at random: leave out a number to
 176 REM leave that kind out
-177 LET T0$ = "123456789"
+177 LET T0$ = "124579"
 178 REM the oni slides down a wall at most H4 a tick; its kick off a wall H5
 179 REM away and H6 up
 180 LET H4 = 1.2
@@ -1186,12 +1186,12 @@
 3070 GOTO 3014
 3098 RETURN
 3100 REM ---- the next piece of land, of a kind picked from T0$ at random, after
-3101 REM coparkour's pieces: 1 flat, 2 stairs, 3 small blocks, 4 a big gap, 5
-3102 REM the high road, 6 a low wall, 7 a wall shaft, 8 a gate, 9 a fork. Solid
+3101 REM coparkour's pieces: 1 flat, 2 stairs, 4 a big gap, 5 the high road, 7 a
+3102 REM wall shaft, 9 a fork (3, 6 and 8 taken out: flat if listed). Solid
 3103 REM ground (to the bottom) where it is flat or lowest, blocks a cell thick
 3104 REM elsewhere. H1 the row of the top a piece ends on
 3106 LET Z = ASC(MID$(T0$, INT(RND * LEN(T0$)) + 1, 1)) - 48
-3107 ON Z GOTO 3200, 3224, 3260, 3290, 3320, 3350, 3730, 3800, 3860
+3107 ON Z GOTO 3200, 3224, 3200, 3290, 3320, 3200, 3730, 3200, 3860
 3108 RETURN
 3110 REM ---- Z5 columns more: the ground's top on row Z6 (20 none), cells on
 3111 REM rows Z7 to Z8 too (Z7 0 none, 51 a dead tree on the ground)
@@ -1283,19 +1283,6 @@
 3244 GOSUB 3130
 3245 NEXT Z1
 3246 RETURN
-3260 REM ---- 3 small blocks: 3 to 5 blocks 2 wide, a gap of 2 to 3 before each,
-3261 REM a row up or down at most (rows 8 to 15)
-3262 LET Z9 = 3 + INT(RND * 3)
-3263 FOR Z1 = 1 TO Z9
-3264 GOSUB 3160
-3265 LET H1 = H1 + INT(RND * 3) - 1
-3266 LET Z3 = 8
-3267 LET Z4 = 15
-3268 GOSUB 3150
-3269 LET Z5 = 2
-3270 GOSUB 3130
-3271 NEXT Z1
-3272 RETURN
 3290 REM ---- 4 a big gap: 4 wide (5 half the time when not landing higher),
 3291 REM then solid ground 10 to 14 wide, a row up or down at most (rows 10 to 15)
 3292 LET Z2 = INT(RND * 3) - 1
@@ -1328,25 +1315,6 @@
 3334 GOSUB 3130
 3335 NEXT Z1
 3336 RETURN
-3350 REM ---- 6 a low wall: a gap of 2 to 3, then solid ground 12 to 16 wide, a
-3351 REM row up or down at most (rows 10 to 15), with a wall a cell wide and 2
-3352 REM to 3 high on it 3 to 5 in, to jump over or kick up
-3353 GOSUB 3160
-3354 LET H1 = H1 + INT(RND * 3) - 1
-3355 LET Z3 = 10
-3356 LET Z4 = 15
-3357 GOSUB 3150
-3358 LET Z5 = 3 + INT(RND * 3)
-3359 LET Z9 = 11 + INT(RND * 5) - Z5
-3360 GOSUB 3140
-3361 LET Z5 = 1
-3362 LET Z6 = H1
-3363 LET Z7 = H1 - 2 - INT(RND * 2)
-3364 LET Z8 = H1 - 1
-3365 GOSUB 3112
-3366 LET Z5 = Z9
-3367 GOSUB 3140
-3368 RETURN
 3400 REM ---- column U4 is Z$; U4 on to the next
 3402 LET Y$(U4 - INT(U4 / 128) * 128) = Z$
 3404 LET U4 = U4 + 1
@@ -1462,100 +1430,64 @@
 3722 LET X$ = B0$
 3724 GOSUB 3463
 3726 RETURN
-3730 REM ---- 7 a wall shaft: a gap of 2 to 3 down to a floor of solid ground
-3731 REM on row 16, 4 to 5 wide; a pillar a cell wide on rows 9 to 11 over its
-3732 REM last cell, a gap of 2, a pillar on rows 12 to 14 over the chasm. Kick
-3733 REM from the low one to the high one and out to a block on row 8, 4 to 6
-3734 REM wide, past them; then a gap of 2 and a block on row 11, 4 to 6 wide
-3735 GOSUB 3160
-3736 LET H1 = 16
-3737 LET Z5 = 3 + INT(RND * 2)
-3738 GOSUB 3140
-3739 LET Z5 = 1
-3740 LET Z6 = 16
-3741 LET Z7 = 9
-3742 LET Z8 = 11
-3743 GOSUB 3112
-3744 LET Z5 = 2
-3745 GOSUB 3120
-3746 LET Z5 = 1
-3747 LET Z6 = 20
-3748 LET Z7 = 12
-3749 LET Z8 = 14
-3750 GOSUB 3112
-3751 LET H1 = 8
-3752 LET Z5 = 4 + INT(RND * 3)
-3753 GOSUB 3130
-3754 LET Z5 = 2
-3755 GOSUB 3120
-3756 LET H1 = 11
-3757 LET Z5 = 4 + INT(RND * 3)
-3758 GOSUB 3130
-3759 RETURN
-3800 REM ---- 8 a gate: a gap of 2 to 3, solid ground on row 13, 4 to 6 wide, a
-3801 REM gap of 3, a pillar 2 wide of solid ground up to row 6 (7 up, too high
-3802 REM to jump: kick up its left side), a gap of 3, solid ground on row 13 or
-3803 REM 14, 6 to 10 wide
-3804 GOSUB 3160
-3805 LET H1 = 13
-3806 LET Z5 = 4 + INT(RND * 3)
-3807 GOSUB 3140
-3808 LET Z5 = 3
-3809 GOSUB 3120
-3810 LET H1 = 6
-3811 LET Z5 = 2
-3812 GOSUB 3140
-3813 LET Z5 = 3
-3814 GOSUB 3120
-3815 LET H1 = 13 + INT(RND * 2)
-3816 LET Z5 = 6 + INT(RND * 5)
-3817 GOSUB 3140
-3818 RETURN
-3860 REM ---- 9 a fork: a gap of 2 to 3, solid ground 3 to 4 wide on row H1 (11
-3861 REM to 13); the low road, solid ground 2 rows lower, twice 6 to 8 wide
-3862 REM after a gap of 2; the high road, a block 3 rows higher from 3 past the
-3863 REM fork on to the merge; a gap of 2 and the merge, solid ground a row
-3864 REM lower than the fork, 6 to 9 wide
-3865 GOSUB 3160
-3866 LET Z3 = 11
-3867 LET Z4 = 13
-3868 GOSUB 3150
-3869 LET Z5 = 3 + INT(RND * 2)
-3870 GOSUB 3140
-3871 LET H2 = 0
-3872 LET H3 = 20
-3873 LET Z1 = 2
-3874 GOSUB 3900
-3875 LET H3 = H1 + 2
-3876 LET Z1 = 6 + INT(RND * 3)
-3877 GOSUB 3900
-3878 LET H3 = 20
-3879 LET Z1 = 2
-3880 GOSUB 3900
-3881 LET H3 = H1 + 2
-3882 LET Z1 = 6 + INT(RND * 3)
-3883 GOSUB 3900
-3884 LET H3 = 20
-3885 LET Z1 = 2
-3886 GOSUB 3900
-3887 LET H1 = H1 + 1
-3888 LET Z5 = 6 + INT(RND * 4)
-3889 GOSUB 3140
-3890 RETURN
-3900 REM ---- Z1 columns of the fork: the low road's top on row H3 (20 none),
-3901 REM the high road on row H1 - 3 from its column 3 on (H2 counts them)
-3902 IF Z1 <= 0 THEN 3918
-3904 LET Z5 = 1
-3905 LET Z6 = H3
-3906 LET Z7 = 0
-3907 IF H2 < 3 THEN 3910
-3908 LET Z7 = H1 - 3
-3909 LET Z8 = H1 - 3
-3910 GOSUB 3112
-3912 LET H2 = H2 + 1
-3914 LET Z1 = Z1 - 1
-3916 GOTO 3902
-3918 RETURN
+3730 REM ---- 7 a wall shaft: a gap of 2 to 3, solid ground 3 wide on row 14 or
+3731 REM 15 (so nothing past it is in reach from higher land), a gap of 2 to 3
+3732 REM down to a floor of solid ground on row 16, 4 to 5 wide; a pillar a cell
+3733 REM wide on rows 7 to 9 over its last cell, a gap of 2, a pillar on rows 10
+3734 REM to 12 over the chasm, its top 6 up from the floor (a jump goes 5). Kick
+3735 REM from the low one to the high one and out to a block on row 6, 4 to 6
+3736 REM wide, past them; then a gap of 2 and a block on row 9, 4 to 6 wide
+3737 GOSUB 3160
+3738 LET Z3 = 14
+3739 LET Z4 = 15
+3740 GOSUB 3150
+3741 LET Z5 = 3
+3742 GOSUB 3140
+3743 GOSUB 3160
+3744 LET H1 = 16
+3745 LET Z5 = 3 + INT(RND * 2)
+3746 GOSUB 3140
+3747 LET Z5 = 1
+3748 LET Z6 = 16
+3749 LET Z7 = 7
+3750 LET Z8 = 9
+3751 GOSUB 3112
+3752 LET Z5 = 2
+3753 GOSUB 3120
+3754 LET Z5 = 1
+3755 LET Z6 = 20
+3756 LET Z7 = 10
+3757 LET Z8 = 12
+3758 GOSUB 3112
+3759 LET H1 = 6
+3760 LET Z5 = 4 + INT(RND * 3)
+3761 GOSUB 3130
+3762 LET Z5 = 2
+3763 GOSUB 3120
+3764 LET H1 = 9
+3765 LET Z5 = 4 + INT(RND * 3)
+3766 GOSUB 3130
+3767 RETURN
+3860 REM ---- 9 a fork: a gap of 2 to 3, then three stretches all one width (5
+3861 REM to 7): below, solid ground on row H1 (11 to 13), 2 rows lower, row H1
+3862 REM again; above, a block a cell thick 4 rows higher, 5 higher, 4 higher
+3863 REM (jumped up through from below)
+3864 GOSUB 3160
+3865 LET Z3 = 11
+3866 LET Z4 = 13
+3867 GOSUB 3150
+3868 LET Z9 = 5 + INT(RND * 3)
+3869 FOR Z1 = 1 TO 3
+3870 LET Z5 = Z9
+3871 LET Z6 = H1
+3872 LET Z7 = H1 - 4
+3873 IF Z1 <> 2 THEN 3876
+3874 LET Z6 = H1 + 2
+3875 LET Z7 = H1 - 5
+3876 LET Z8 = Z7
+3877 GOSUB 3112
+3878 NEXT Z1
+3879 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
