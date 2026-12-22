@@ -144,6 +144,7 @@
 368 LET O2 = Z
 369 LET E8 = 0
 370 LET E5 = -1
+371 LET V6 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
 402 REM once a frame), then play one tick (24 a second). M() holds the keys of
@@ -223,8 +224,10 @@
 1118 IF M(6) = 1 THEN 1130
 1120 IF A > 0 THEN 1130
 1121 IF Q8 = 3 THEN 1800
-1122 LET A = 1
+1122 IF V6 = 0 THEN 1130
+1123 LET A = 1
 1124 LET A1 = 0
+1125 LET V6 = 0
 1130 REM ---- A and D (U1 the way held, F1 the way faced): the hero moves P9 a
 1131 REM tick the way held this tick, on the blocks or in the air, and stops at
 1132 REM once with neither. Not while hurt; for Q2 ticks after a kick off a wall
@@ -473,7 +476,7 @@
 1546 LET W = 2
 1547 LET Y9 = 36
 1548 LET E8 = 1
-1549 RETURN
+1549 GOTO 1720
 1550 REM ---- a floor stood on (both feet, not falling) is kept to come back to after a fall (Q7, Q5) if it is the farthest yet from the start (E5 the distance squared, in columns: a row 2.4)
 1551 LET Z1 = S8 + X - S0
 1552 LET Z2 = (Y - S1) * 2.4
@@ -536,6 +539,20 @@
 1709 LET Z = -S8
 1710 GOSUB 1380
 1711 RETURN
+1720 REM ---- a sword picked up (V6 1, one at a time): the hero's middle within
+1721 REM 16 columns and its feet within 12 rows of where it stands (V1(), V2(),
+1722 REM the row under it as it falls, Y7); gone with that row. U strikes once with it
+1723 FOR Z0 = 0 TO V5 - 1
+1724 IF V6 = 1 THEN 1732
+1725 IF V1(Z0) = -9999 THEN 1732
+1726 IF ABS(S8 + X - V1(Z0)) > 16 THEN 1732
+1727 LET Z8 = D6 - INT(V2(Z0) / D9 + .5)
+1728 IF Y7(Z8) >= 200 THEN 1732
+1729 IF ABS(Y - V2(Z0) + Y7(Z8)) > 12 THEN 1732
+1730 LET V6 = 1
+1731 LET V1(Z0) = -9999
+1732 NEXT Z0
+1733 RETURN
 1800 REM ---- U with a dead tree locked (Q8 3, tree H7, 2670): the swing (A 3)
 1801 REM round its knot (P3 its middle; P4 12 rows up its trunk, in columns: a
 1802 REM row is 2.4), the rope (H8) as long as from there to the hero's middle,
@@ -1156,19 +1173,20 @@
 2687 RETURN
 2700 REM ---- H9 the nearest bouncing log (2762, its arrow always shown); then
 2701 REM the lock (Q8) on the nearest (columns and rows added, E4) of what U
-2702 REM would act on, none while swinging: 1 the oni within 48 columns and 32
+2702 REM would act on, none while swinging: with a sword (V6 1), 1 the oni within 48 columns and 32
 2703 REM rows whatever it does, unless it blinks (U strikes it, 2400); 2 log H9
 2704 REM within as much (U strikes it back, 1610); 3 a dead tree (U swings, 2670)
 2708 LET Q8 = 0
 2709 GOSUB 2762
 2710 IF A = 3 THEN 2729
 2711 LET E4 = 9999
-2712 IF N7 > 0 THEN 2719
-2713 IF V3 > 0 THEN 2719
-2714 IF ABS(O2 - Y) > 32 THEN 2719
-2715 IF ABS(O1 - X) > 48 THEN 2719
-2716 LET Q8 = 1
-2717 LET E4 = ABS(O1 - X) + ABS(O2 - Y)
+2712 IF V6 = 0 THEN 2728
+2713 IF N7 > 0 THEN 2719
+2714 IF V3 > 0 THEN 2719
+2715 IF ABS(O2 - Y) > 32 THEN 2719
+2716 IF ABS(O1 - X) > 48 THEN 2719
+2717 LET Q8 = 1
+2718 LET E4 = ABS(O1 - X) + ABS(O2 - Y)
 2719 IF H9 = 0 THEN 2728
 2720 IF ABS(L1(H9) - X) > 48 THEN 2728
 2721 IF ABS(L2(H9) - 3.5 - Y) > 32 THEN 2728
@@ -1506,9 +1524,10 @@
 4116 NEXT P5
 4117 IF C5 >= 0 THEN 4150
 4118 NEXT B9
-4120 REM the trees, the goal's flag
+4120 REM the trees, the goal's flag, the swords
 4121 GOSUB 5300
 4122 GOSUB 5100
+4123 GOSUB 5500
 4124 GOTO 4300
 4125 REM over blank sky (clear of the mountains, screen rows C1 - 38 to C1 + 1)
 4126 REM a layer made before (G$() its W$) is laid as it was made (4130); one
@@ -1635,10 +1654,10 @@
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
-4600 REM the arrow from the nearest log (5000); the lock: four corners round
+4600 REM the arrow from the nearest log, with a sword (5000); the lock: four corners round
 4601 REM the oni, when a strike would reach it (Q8 1), round the log it would
 4602 REM strike back (Q8 2), or round the dead tree it would swing on (Q8 3)
-4603 IF H9 = 0 THEN 4605
+4603 IF H9 * V6 = 0 THEN 4605
 4604 GOSUB 5000
 4605 IF Q8 = 0 THEN 4800
 4606 IF Q8 = 2 THEN 4640
@@ -1666,7 +1685,8 @@
 4804 GOSUB 6300
 4806 LET M$ = " ONI CHASE   |   ONI LIFE " + Z$ + "   TIME "
 4820 GOSUB 6400
-4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   U STRIKE, OR SWING ON A DEAD TREE (W/A/S/D LETS GO)"
+4821 LET Z$ = Z$ + LEFT$("   SWORD IN HAND", 16 * V6)
+4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   U SWING ON A DEAD TREE (W/A/S/D LETS GO), OR STRIKE ONCE WITH A SWORD PICKED UP"
 4824 LET V$(1, 0) = LEFT$(M$, 160)
 4825 LET V$(1, 0) = V$(1, 0) + LEFT$(B$, 160 - LEN(V$(1, 0)))
 4826 LET V$(1, 1) = B$
@@ -1680,10 +1700,10 @@
 4846 LET M$ = "RUN WITH A AND D. W OR SPACE JUMPS, OR KICKS OFF A WALL. LEAP THE CLIFFS AND THE BOUNCING LOGS; THEY HURT ONLY FROM ABOVE."
 4848 LET J = 39
 4850 GOSUB 6500
-4852 LET M$ = "U STRIKES THE ONI IN REACH, OR HITS A LOG IN REACH BACK AT IT; BY A DEAD TREE, U SWINGS ON A ROPE TO THE OTHER SIDE, AND W, A, S OR D LETS GO."
+4852 LET M$ = "PICK UP A SWORD STUCK IN THE GROUND: U THEN STRIKES ONCE, THE ONI OR A LOG IN REACH. BY A DEAD TREE, U SWINGS ON A ROPE; W, A, S OR D LETS GO."
 4854 LET J = 45
 4856 GOSUB 6500
-4858 LET M$ = "HIT IT THREE TIMES, BY BLADE OR LOG, THEN CATCH IT; OR CLIMB TO THE GREEN FLAG UP ON THE RIGHT."
+4858 LET M$ = "HIT IT THREE TIMES, BY BLADE OR LOG, THEN CATCH IT; OR CLIMB TO THE GREEN FLAG AT THE TOP."
 4860 LET J = 51
 4862 GOSUB 6500
 4864 LET M$ = "PRESS ANY KEY TO GIVE CHASE"
@@ -1848,6 +1868,37 @@
 5438 LET Z8 = Z7
 5440 NEXT J
 5442 RETURN
+5500 REM ---- the swords stuck in the ground (V5; V1() the middle, -9999 picked
+5501 REM up; V2() the row stood on), down with the row under them as it falls
+5502 REM (Y7): a gold pommel and guard (u), a dark grip (a), the blade (k), 13
+5503 REM rows; gone with the row
+5504 FOR Z0 = 0 TO V5 - 1
+5505 IF V1(Z0) = -9999 THEN 5530
+5506 LET Z8 = D6 - INT(V2(Z0) / D9 + .5)
+5507 IF Y7(Z8) >= 200 THEN 5530
+5508 LET Z1 = INT(V1(Z0) - S7 + .5)
+5509 IF ABS(Z1 - 240) > 260 THEN 5530
+5510 LET Z2 = C1 - V2(Z0) + Y7(Z8) + 1
+5511 LET J = Z2 - 12
+5512 LET C = Z1 - 1
+5513 LET Z$ = "uu"
+5514 GOSUB 6000
+5515 FOR J = Z2 - 11 TO Z2 - 10
+5516 LET C = Z1 - 1
+5517 LET Z$ = "aa"
+5518 GOSUB 6000
+5519 NEXT J
+5520 LET J = Z2 - 9
+5521 LET C = Z1 - 5
+5522 LET Z$ = "uuuuuuuuuu"
+5523 GOSUB 6000
+5524 FOR J = Z2 - 8 TO Z2
+5525 LET C = Z1 - 1
+5526 LET Z$ = "kk"
+5527 GOSUB 6000
+5528 NEXT J
+5530 NEXT Z0
+5531 RETURN
 5997 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 5998 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 5999 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
