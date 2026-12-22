@@ -143,6 +143,7 @@
 367 GOSUB 1950
 368 LET O2 = Z
 369 LET E8 = 0
+370 LET E5 = -1
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
 402 REM once a frame), then play one tick (24 a second). M() holds the keys of
@@ -372,12 +373,10 @@
 1394 LET L1(I) = L1(I) - Z
 1398 NEXT I
 1399 RETURN
-1400 REM ---- fallen out of the world: back where it last stood on both feet
-1401 REM (Q7, Q5; on the screen), else on the nearest block top to it (1560);
-1402 REM blinking and safe
-1403 LET Z4 = S8 + 12
-1406 IF Z4 >= Q7 THEN 1408
-1407 LET Z4 = Q7
+1400 REM ---- fallen out of the world: back on the floor stood on farthest from
+1401 REM the start (Q7, Q5, 1550), else on the nearest block top to it (1560);
+1402 REM blinking and safe, the camera brought round to it (1700)
+1403 LET Z4 = Q7
 1408 LET Z3 = Q5 + 1
 1409 GOSUB 1950
 1410 IF Z >= Q5 - .5 THEN 1415
@@ -475,12 +474,17 @@
 1547 LET Y9 = 36
 1548 LET E8 = 1
 1549 RETURN
-1550 REM ---- the spot to come back to after a fall (1400)
-1551 LET Q7 = S8 + X
-1552 LET Q5 = Y
-1553 RETURN
+1550 REM ---- a floor stood on (both feet, not falling) is kept to come back to after a fall (Q7, Q5) if it is the farthest yet from the start (E5 the distance squared, in columns: a row 2.4)
+1551 LET Z1 = S8 + X - S0
+1552 LET Z2 = (Y - S1) * 2.4
+1553 LET Z = Z1 * Z1 + Z2 * Z2
+1554 IF Z < E5 THEN 1559
+1555 LET E5 = Z
+1556 LET Q7 = S8 + X
+1557 LET Q5 = Y
+1559 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
-1561 REM with a top to land on, on the screen and not falling (Y7() of the row
+1561 REM with a top to land on, in the land and not falling (Y7() of the row
 1562 REM 1950 found, Z8): its highest cell, D5 its top. Columns out from D1's, ahead first;
 1563 REM else the spot it last stood on
 1564 LET E6 = 0
@@ -488,8 +492,8 @@
 1568 IF E6 - INT(E6 / 2) * 2 = 0 THEN 1572
 1570 LET E7 = -E7
 1572 LET Z4 = 16 * (INT(D1 / 16) - E7) + 8
-1574 IF Z4 < S8 + 12 THEN 1584
-1576 IF Z4 > S8 + 468 THEN 1584
+1574 IF Z4 < 0 THEN 1584
+1576 IF Z4 > 16 * W6 THEN 1584
 1578 LET Z3 = 999
 1580 GOSUB 1950
 1582 IF Z = -999 THEN 1584
@@ -520,10 +524,18 @@
 1626 LET L3(H9) = 16 * Z1 / Z3
 1628 LET L4(H9) = 16 * Z2 / Z3 / 2.4
 1690 RETURN
-1700 REM ---- the end of 1400
-1701 LET G = 1
-1702 LET H = 36
-1703 RETURN
+1700 REM ---- the end of 1400: standing, blinking 36 ticks; the camera put with
+1701 REM the hero in the middle of the screen (as far as the land's ends let
+1702 REM it)
+1703 LET G = 1
+1704 LET H = 36
+1705 LET Z = X - 240
+1706 IF S8 + Z <= S2 THEN 1708
+1707 LET Z = S2 - S8
+1708 IF S8 + Z >= 0 THEN 1710
+1709 LET Z = -S8
+1710 GOSUB 1380
+1711 RETURN
 1800 REM ---- U with a dead tree locked (Q8 3, tree H7, 2670): the swing (A 3)
 1801 REM round its knot (P3 its middle; P4 12 rows up its trunk, in columns: a
 1802 REM row is 2.4), the rope (H8) as long as from there to the hero's middle,
