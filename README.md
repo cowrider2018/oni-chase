@@ -24,8 +24,8 @@
 | 美術（`img/*.png`）轉成 DATA | `node tools/cli.js pack` |
 | 合併出 `GAME.BAS` | `node tools/cli.js build` |
 | 檢查 `GAME.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
-| 試跑 bot：站遍每個落腳點，列出到不了的（約 1–2 分鐘） | `node tools/bot.js explore` |
-| 逃跑 bot：從起點到終點最快的路線和時間（幾分鐘） | `node tools/bot.js escape` |
+| 試跑 bot：站遍每個落腳點，列出到不了的（約 2–3 分鐘） | `node tools/bot.js explore` |
+| 逃跑 bot：從起點到終點最快的路線和時間（約 4 分鐘） | `node tools/bot.js escape` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
 ## 目錄

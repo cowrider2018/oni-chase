@@ -10,11 +10,18 @@
 //                               the goal flag, with the land falling as in
 //                               play; prints the time and the keys
 //
-// Both search the game breadth first. A step is STEP ticks of the same keys
-// (space, S and U pressed on its first tick only); the states after a step
-// are told apart by a coarse key (where the hero is, how it moves, what it is
-// doing), and a state already reached is not searched again. Steps are
-// tried in time order, so the first state to reach a place is the earliest.
+// Both search the game in time order. A step is STEP ticks of the same keys
+// (space, S and U pressed on its first tick only), to keep the search small;
+// in the air where a jump does something (against a wall, or just off an
+// edge) a step can be one tick, so no moment to kick off a wall is missed.
+// Each bot searches twice, with those one-tick steps and without: states
+// are merged by a coarse key, so each way finds some the other misses (the
+// first state at a key is kept, not always the best one). The test run
+// takes the footholds of both, the escape the faster way. The
+// states after a step are told apart by a coarse key (where the hero is, how
+// it moves, what it is doing), and a state already reached is not searched
+// again. States are taken tick by tick, so the first to reach a place is
+// the earliest.
 //
 // For the search the source is changed in two lines, only in memory: the oni
 // does not play (line 540) and nothing is drawn (line 600 prints one
@@ -125,10 +132,15 @@ function stateKey(v, withFall) {
 
 // One step from state s with move mv. Returns the state after it and what
 // happened in it.
-function step(m, s, mv, prevHold) {
+// Ticks of a step from state v: one where a jump in the air does something.
+const canKick = (v) => v.G === 0 && (!!v.U3 || v.U5 > 0);
+const stepTicks = (v, fine) => (fine && canKick(v) ? 1 : STEP);
+
+function step(m, s, mv, fine) {
   load(m, s);
   const out = { feet: [], fell: false, goal: false, ticks: 0 };
-  for (let t = 0; t < STEP; t++) {
+  const n = stepTicks(s.v, fine);
+  for (let t = 0; t < n; t++) {
     const keys = mv.hold ? [mv.hold] : [];
     if (t === 0 && mv.tap) keys.push(mv.tap);
     tick(m, keys);
@@ -153,10 +165,18 @@ function search(opts) {
   const k0 = stateKey(m.v, opts.fall);
   seen.set(k0, null);
   for (const f of footholds(m)) feet.set(f, { key: k0, at: 0 });
-  let layer = [{ key: k0, s: first }];
-  let t = 0, goal = null, tried = 0;
-  while (layer.length && t < opts.maxTicks && !(goal && opts.stopAtGoal)) {
-    const next = [];
+  // states waiting, by the tick they are at
+  const queue = new Map([[0, [{ key: k0, s: first }]]]);
+  let t = 0, goal = null, tried = 0, waiting = 1;
+  const push = (at, node) => {
+    if (!queue.has(at)) queue.set(at, []);
+    queue.get(at).push(node);
+    waiting++;
+  };
+  while (waiting && t < opts.maxTicks && !(goal && opts.stopAtGoal)) {
+    const layer = queue.get(t) || [];
+    queue.delete(t);
+    waiting -= layer.length;
     for (const node of layer) {
       const v = node.s.v;
       for (const mv of MOVES) {
@@ -165,7 +185,7 @@ function search(opts) {
         if (mv.jump && v.G === 0 && !v.U3 && !(v.U5 > 0)) continue;
         if (mv.name === '-' && v.G > 0 && v.A === 0) continue;   // standing still gets nowhere
         tried++;
-        const r = step(m, node.s, mv);
+        const r = step(m, node.s, mv, opts.fine);
         if (r.fell) continue;
         const key = stateKey(r.state.v, opts.fall);
         if (seen.has(key)) continue;
@@ -176,13 +196,12 @@ function search(opts) {
           if (opts.stopAtGoal) break;
           continue;                                    // the chase is over there
         }
-        next.push({ key, s: r.state });
+        push(t + r.ticks, { key, s: r.state });
       }
       if (goal && opts.stopAtGoal) break;
     }
-    layer = next;
-    t += STEP;
-    if (opts.progress) process.stderr.write('\r' + (t / TICK).toFixed(1) + ' s, ' + seen.size + ' states, ' + feet.size + ' footholds   ');
+    t++;
+    if (opts.progress && t % STEP === 0) process.stderr.write('\r' + (t / TICK).toFixed(1) + ' s, ' + seen.size + ' states, ' + feet.size + ' footholds   ');
   }
   if (opts.progress) process.stderr.write('\n');
   return { seen, feet, goal, tried, start: first.v };
@@ -214,6 +233,11 @@ function drawn(L, width, rows) {
 
 function explore() {
   const res = search({ fall: false, maxTicks: 24 * 600, progress: true });
+  const res2 = search({ fall: false, maxTicks: 24 * 600, progress: true, fine: true });
+  for (const [f, at] of res2.feet) if (!res.feet.has(f)) res.feet.set(f, at);
+  res.goal = res.goal || res2.goal;
+  res.tried += res2.tried;
+  for (const k of res2.seen.keys()) res.seen.set(k, null);
   const m = B.create(source(), { random: () => 0.5 });
   start(m);
   const L = m.a['L$'].data, width = m.v.W6;
@@ -234,7 +258,9 @@ function explore() {
 }
 
 function escape() {
-  const res = search({ fall: true, stopAtGoal: true, maxTicks: 24 * 300, progress: true });
+  const a = search({ fall: true, stopAtGoal: true, maxTicks: 24 * 300, progress: true });
+  const b = search({ fall: true, stopAtGoal: true, maxTicks: 24 * 300, progress: true, fine: true });
+  const res = !a.goal || (b.goal && b.goal.at < a.goal.at) ? b : a;
   if (!res.goal) { console.log('escape: the goal was not reached (' + res.seen.size + ' states)'); return 1; }
   console.log('escape: the goal in ' + (res.goal.at / TICK).toFixed(2) + ' s (' + res.goal.at + ' ticks, ' + res.seen.size + ' states)');
   const r = route(res.seen, res.goal.key);
