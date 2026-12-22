@@ -59,10 +59,11 @@
 176 REM leave that kind out
 177 LET T0$ = "12457"
 178 REM the oni slides down a wall at most H4 a tick; its kick off a wall H5
-179 REM away and H6 up
+179 REM away and H6 up; its jump J7 up, to .9 of the hero's height
 180 LET H4 = 1.2
 181 LET H5 = 3.6
 182 LET H6 = 5.6
+183 LET J7 = J8 * SQR(.9)
 184 GOSUB 3500
 185 GOSUB 7000
 186 LET W = 1
@@ -651,7 +652,7 @@
 2137 LET Z9 = 0
 2140 IF N5 = 0 THEN 2146
 2141 LET N5 = 0
-2142 LET R1 = J8
+2142 LET R1 = J7
 2143 LET R2 = 0
 2146 LET O1 = O1 + Z9
 2147 GOSUB 2244
@@ -1092,9 +1093,9 @@
 2790 RETURN
 2800 REM ---- over a hole, heading R4: T1 where to come down (6 past the near
 2801 REM end of a cell column) for the farthest top in the next 7 it can jump to:
-2802 REM 40 rows up at most, with room above, and its near end within reach of
+2802 REM 36 rows up at most, with room above, and its near end within reach of
 2803 REM the box's front (12 past its middle, 4 to spare) in the time it takes to
-2804 REM come down to it (T2 ticks: up at 6, less .4 a tick, falling 6 at most) at
+2804 REM come down to it (T2 ticks: up at J7, less .4 a tick, falling 6 at most) at
 2805 REM .95 of R0; none in reach: the nearest top (E3), -9999 none. A top with no
 2806 REM room above is a wall: none past it is tried; R7 1 if no top before it
 2807 LET T1 = -9999
@@ -1102,7 +1103,7 @@
 2809 LET Z2 = INT((S8 + O1 + R4 * 4) / 16)
 2810 FOR K0 = 1 TO 7
 2811 LET Z4 = 16 * (Z2 + K0 * R4) + 8
-2812 LET Z3 = O2 + 40
+2812 LET Z3 = O2 + 36
 2813 GOSUB 1950
 2814 IF Z = -999 THEN 2826
 2815 LET T3 = Z - O2
@@ -1112,9 +1113,9 @@
 2819 IF Z = 1 THEN 2834
 2820 IF E3 > -9999 THEN 2822
 2821 LET E3 = Z4 + 6 * R4
-2822 LET T2 = 30 - T3 / 6
+2822 LET T2 = J7 / .2 - T3 / 6
 2823 IF T3 < 0 THEN 2825
-2824 LET T2 = (6 + SQR(36 - .8 * T3)) / .4
+2824 LET T2 = (J7 + SQR(J7 * J7 - .8 * T3)) / .4
 2825 IF ABS(Z4 - 8 * R4 - S8 - O1) - 8 <= .95 * R0 * T2 THEN 2830
 2826 NEXT K0
 2827 IF T1 > -9999 THEN 2829
@@ -1458,7 +1459,7 @@
 3726 RETURN
 3730 REM ---- 7 a wall shaft: a gap of 2 to 3, solid ground 3 wide on row 14 or
 3731 REM 15 (so nothing past it is in reach from higher land), a gap of 2 to 3
-3732 REM down to a floor of solid ground on row 16, 4 to 5 wide; a pillar a cell
+3732 REM down to a floor of solid ground on row 16, 7 to 8 wide (too far to jump from that ground into the shaft); a pillar a cell
 3733 REM wide on rows 7 to 9 over its last cell, a gap of 2, a pillar on rows 10
 3734 REM to 12 over the chasm, its top 6 up from the floor (a jump goes 5). Kick
 3735 REM from the low one to the high one and out to a block on row 6, 4 to 6
@@ -1471,7 +1472,7 @@
 3742 GOSUB 3140
 3743 GOSUB 3160
 3744 LET H1 = 16
-3745 LET Z5 = 3 + INT(RND * 2)
+3745 LET Z5 = 6 + INT(RND * 2)
 3746 GOSUB 3140
 3747 LET Z5 = 1
 3748 LET Z6 = 16
