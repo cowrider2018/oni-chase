@@ -10,6 +10,8 @@
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
 71 DIM Y7(63), T4(31), H$(63), J$(63), Q$(191, 2), G$(23), G4(23, 2)
 72 DIM V0(7), V1(7), V2(7)
+73 DIM X0$(511, 11), X3(63)
+74 DIM A3$(63), A4(60), A5(60), A6(60), A7(60), A8(60), H1(40), H2(40)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
@@ -62,6 +64,7 @@
 186 LET W = 1
 187 GOSUB 191
 188 GOSUB 300
+189 PRINT " ";
 190 GOTO 400
 191 REM ---- E0$: 128 columns of 0 (a row of no cells; L$, the land's rows, is
 192 REM read at 3000); E$ a row on screen with no cell (31 of 0, then the 9
@@ -1415,7 +1418,13 @@
 3043 LET E9 = 0
 3044 LET F5 = 0
 3045 LET B7 = D7 + 1
-3046 RETURN
+3046 FOR I = 0 TO D7
+3047 LET X3(I) = 0
+3048 NEXT I
+3049 LET X4 = 0
+3050 LET X5 = 0
+3051 LET X6 = 2
+3052 RETURN
 3180 REM ---- J0: how far the hero can run (P9 a tick) while the oni's leap is
 3181 REM in the air, ground to ground at one height: the leap's ticks (5 up,
 3182 REM falling as 2100 falls: 24) but the first, when the hero has already
@@ -1478,6 +1487,103 @@
 3254 IF S8 + R9 >= 40 THEN 3240
 3255 LET R9 = 40 - S8
 3256 GOTO 3240
+3300 REM ---- A3$(r) the runs of cells of row r (X4), 3 characters each: its
+3301 REM first cell column + 32, its length + 32, 48 + its corners (1 top left,
+3302 REM 2 bottom left, 4 top right, 8 bottom right: an end cell with no cell
+3303 REM above it, or below; L$ kinds 2 and 4 none above, 3 and 4 none below)
+3304 LET A3$(X4) = ""
+3305 LET Z1 = -1
+3306 FOR Z0 = 0 TO W6
+3307 LET Z = ASC(MID$(L$(X4), Z0 + 1, 1)) - 48
+3308 IF Z = 0 THEN 3314
+3309 LET Z3 = Z
+3310 IF Z1 >= 0 THEN 3317
+3311 LET Z1 = Z0
+3312 LET Z2 = 1 - Z + 2 * INT(Z / 2) + 2 * INT(Z / 3)
+3313 GOTO 3317
+3314 IF Z1 < 0 THEN 3317
+3315 LET A3$(X4) = A3$(X4) + CHR$(32 + Z1) + CHR$(32 + Z0 - Z1) + CHR$(48 + Z2 + 4 * (1 - Z3 + 2 * INT(Z3 / 2)) + 8 * INT(Z3 / 3))
+3316 LET Z1 = -1
+3317 NEXT Z0
+3318 RETURN
+3350 REM ---- a layer of a row made into strips (4200) over the mountains: only
+3351 REM its runs of cells (A3$) laid from the strips over what is there, in
+3352 REM pieces each in one third of the screen and one strip (K5 of them: A4()
+3353 REM the third, A5() the column in it, A6() the strip, A7() the column in
+3354 REM it, A8() the length); on its top and bottom rows the 2 outer columns of
+3355 REM a rounded corner (G0 of them: H1() the world column, H2() 1 top, 2
+3356 REM bottom) get back what was there (kept in V$(1), the status row)
+3357 LET K5 = 0
+3358 LET G0 = 0
+3359 FOR Z0 = 1 TO LEN(A3$(B9)) STEP 3
+3360 LET Z1 = 16 * (ASC(MID$(A3$(B9), Z0, 1)) - 32)
+3361 LET Z2 = Z1 + 16 * (ASC(MID$(A3$(B9), Z0 + 1, 1)) - 32) - 1
+3362 LET Z3 = ASC(MID$(A3$(B9), Z0 + 2, 1)) - 48
+3363 IF Z2 < S7 + 1 THEN 3389
+3364 IF Z1 > S7 + 480 THEN 3389
+3365 IF Z3 = 0 THEN 3374
+3366 FOR Z4 = 0 TO 3
+3367 IF INT(Z3 / 2 ^ Z4) - 2 * INT(Z3 / 2 ^ (Z4 + 1)) = 0 THEN 3373
+3368 LET G0 = G0 + 1
+3369 LET H1(G0) = Z1
+3370 IF Z4 < 2 THEN 3372
+3371 LET H1(G0) = Z2 - 1
+3372 LET H2(G0) = Z4 - 2 * INT(Z4 / 2) + 1
+3373 NEXT Z4
+3374 IF Z1 >= S7 + 1 THEN 3376
+3375 LET Z1 = S7 + 1
+3376 IF Z2 <= S7 + 480 THEN 3378
+3377 LET Z2 = S7 + 480
+3378 LET Z4 = INT((Z1 - S7 - 1) / 160)
+3379 LET Z5 = INT(Z1 / 160)
+3380 LET Z6 = Z2
+3381 IF Z6 <= S7 + 160 * Z4 + 160 THEN 3383
+3382 LET Z6 = S7 + 160 * Z4 + 160
+3383 IF Z6 <= 160 * Z5 + 159 THEN 3385
+3384 LET Z6 = 160 * Z5 + 159
+3385 LET K5 = K5 + 1
+3386 LET A4(K5) = Z4
+3387 LET A5(K5) = Z1 - S7 - 160 * Z4
+3388 GOTO 3392
+3389 NEXT Z0
+3390 GOTO 3400
+3392 LET A6(K5) = Z5
+3393 LET A7(K5) = Z1 - 160 * Z5 + 1
+3394 LET A8(K5) = Z6 - Z1 + 1
+3395 LET Z1 = Z6 + 1
+3396 IF Z1 <= Z2 THEN 3378
+3397 GOTO 3389
+3400 FOR P5 = 0 TO 7
+3401 LET J = Z7 + P5
+3402 IF J > 150 THEN 4118
+3403 IF J < 2 THEN 3438
+3404 LET Z3 = 8 * B9 + P5
+3405 LET Z5 = 0
+3406 IF G0 = 0 THEN 3414
+3407 IF P5 = 0 THEN 3410
+3408 IF P5 <> 7 THEN 3414
+3409 LET Z5 = 1
+3410 LET Z5 = Z5 + 1
+3411 FOR P7 = 0 TO 2
+3412 LET V$(1, P7) = V$(J, P7)
+3413 NEXT P7
+3414 FOR Z0 = 1 TO K5
+3415 LET Z4 = A4(Z0)
+3416 LET V$(J, Z4) = LEFT$(V$(J, Z4), A5(Z0) - 1) + MID$(X0$(Z3, A6(Z0)), A7(Z0), A8(Z0)) + MID$(V$(J, Z4), A5(Z0) + A8(Z0))
+3417 NEXT Z0
+3418 IF Z5 = 0 THEN 3438
+3419 FOR Z0 = 1 TO G0
+3420 IF H2(Z0) <> Z5 THEN 3436
+3421 FOR Z6 = H1(Z0) - S7 TO H1(Z0) - S7 + 1
+3422 IF Z6 < 1 THEN 3435
+3423 IF Z6 > 480 THEN 3435
+3424 LET Z4 = INT((Z6 - 1) / 160)
+3425 LET Z1 = Z6 - 160 * Z4
+3426 LET V$(J, Z4) = LEFT$(V$(J, Z4), Z1 - 1) + MID$(V$(1, Z4), Z1, 1) + MID$(V$(J, Z4), Z1 + 1)
+3435 NEXT Z6
+3436 NEXT Z0
+3438 NEXT P5
+3439 GOTO 4118
 3500 REM ---- the dead tree, 10 pixels by 14 rows of bark (b), as I8 runs
 3501 REM (DATA 3590: row from its top, column from its middle, length): I5(),
 3502 REM I6(), I7(); I9$ the bark
@@ -1524,6 +1630,7 @@
 3650 RETURN
 3680 REM ---- row F4 gone: no cells, no trees on it
 3682 LET L$(F4) = E0$
+3683 LET X3(F4) = 0
 3684 FOR Z0 = 0 TO I0 - 1
 3686 IF T4(Z0) <> F4 THEN 3690
 3688 LET I2(Z0) = -9999
@@ -1538,8 +1645,11 @@
 3710 RETURN
 3712 LET F6 = F3
 3714 LET L$(F3) = H$(F3)
+3715 LET X3(F3) = 0
 3716 IF F3 = 0 THEN 3720
+3717 LET X6 = 1
 3718 LET L$(F3 - 1) = J$(F3 - 1)
+3719 LET X3(F3 - 1) = 0
 3720 LET F3 = F3 - 1
 3722 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2 (C1 follows the
@@ -1563,6 +1673,7 @@
 4029 LET V$(J, 1) = Z$
 4030 LET V$(J, 2) = Z$
 4032 NEXT K
+4034 GOSUB 4197
 4040 REM the land, a row of cells B9 at a time (0 to D7; row R's 8 screen rows
 4041 REM start at C1 + 2 - 8(D6 - R), Y7(R) lower while it falls; rows off the
 4042 REM screen are skipped): W$, what the 31 cell columns on screen hold there
@@ -1587,6 +1698,9 @@
 4061 GOTO 4063
 4062 LET W$ = MID$(L$(B9), X2 + 1) + LEFT$(L$(B9), X2 - 97) + "9"
 4063 IF W$ = E$ THEN 4118
+4064 IF X3(B9) <> 1 THEN 4067
+4065 IF Z7 > C1 + 1 THEN 4270
+4066 GOTO 4266
 4067 LET C5 = -1
 4068 IF Z7 > C1 + 1 THEN 4070
 4069 IF Z7 > C1 - 46 THEN 4078
@@ -1675,6 +1789,91 @@
 4194 LET C6 = Z
 4195 LET C4 = Z + 1
 4196 RETURN
+4197 IF X6 < 2 THEN 4200
+4198 LET X6 = 1
+4199 RETURN
+4200 LET I4 = 0
+4201 REM ---- the land as strips: X0$(8 r + P5, k), row P5 of cell row r over blank sky, world columns 160 k to 160 k + 159 (a screen column C
+4202 REM shows world column S7 + C). A third of a window of 30 cells is made a tick (X5
+4203 REM the next, of row X4; A2 the window, A0 its third), as 4040 makes a layer with the screen starting
+4204 REM at world column 480 A2 - 1 (P6 -15), the cells but that third and one either side left out, into V$(1) (the status row, made
+4205 REM later) for the corners. X3(r): 0 to be made (at the start, and once a
+4206 REM row changes as it falls, 3680, 3700), 2 being made, 1 made; X6 1 while
+4207 REM any may be left; 2 at the start, when the first tick is left out
+4208 IF X6 = 0 THEN 4259
+4209 LET Z0 = 0
+4210 IF X3(X4) = 0 THEN 4219
+4211 IF X3(X4) = 2 THEN 4223
+4212 LET X4 = X4 + 1
+4213 IF X4 <= D7 THEN 4215
+4214 LET X4 = 0
+4215 LET Z0 = Z0 + 1
+4216 IF Z0 <= D7 THEN 4210
+4217 LET X6 = 0
+4218 GOTO 4259
+4219 GOSUB 3300
+4220 LET X3(X4) = 2
+4221 LET X5 = 0
+4222 IF L$(X4) = E0$ THEN 4252
+4223 LET A2 = INT(X5 / 3)
+4224 LET A0 = X5 - 3 * A2
+4225 LET W$ = MID$("0" + L$(X4), 30 * A2 + 1, 32)
+4226 LET W$ = LEFT$(E0$, 10 * A0) + MID$(W$, 10 * A0 + 1, 12) + LEFT$(E0$, 20 - 10 * A0) + "9"
+4227 IF W$ = LEFT$(E0$, 32) + "9" THEN 4290
+4228 LET P6 = -15
+4229 GOSUB 6808
+4230 LET P7 = A0
+4231 FOR P5 = 0 TO 7
+4232 LET X7 = K8 * INT(ABS(P5 - 3.5) / 2.5)
+4233 LET Z$ = B$
+4234 IF W5(P7) = 0 THEN 4245
+4235 FOR P8 = 1 TO W4(P7)
+4236 LET Z = W6(P7, P8)
+4237 LET Z$ = LEFT$(Z$, Z - 1) + MID$(N$(P5, W3(P7, P8)), W1(P7, P8), W2(P7, P8)) + MID$(Z$, Z + W2(P7, P8))
+4238 NEXT P8
+4239 IF X7 = 0 THEN 4245
+4240 LET J = 1
+4241 LET V$(1, P7) = B$
+4242 GOSUB 6960
+4245 LET X0$(8 * X4 + P5, X5) = Z$
+4247 NEXT P5
+4248 LET X5 = X5 + 1
+4249 IF 10 * X5 <= W6 + 10 THEN 4259
+4252 IF X3(X4) <> 2 THEN 4255
+4253 LET X3(X4) = 1
+4255 LET X4 = X4 + 1
+4256 IF X4 <= D7 THEN 4259
+4257 LET X4 = 0
+4259 RETURN
+4266 IF Z7 <= C1 - 46 THEN 4270
+4267 GOTO 3350
+4268 REM a layer of a row made into strips (4200), over blank sky: each
+4269 REM third of each of its rows cut from them
+4270 FOR P5 = 0 TO 7
+4271 LET J = Z7 + P5
+4272 IF J > 150 THEN 4118
+4273 IF J < 2 THEN 4283
+4274 LET Z3 = 8 * B9 + P5
+4275 FOR P7 = 0 TO 2
+4276 LET Z = S7 + 160 * P7 + 1
+4277 LET Z1 = INT(Z / 160)
+4278 LET Z2 = Z - 160 * Z1
+4279 IF Z2 = 0 THEN 4286
+4281 LET V$(J, P7) = MID$(X0$(Z3, Z1), Z2 + 1) + LEFT$(X0$(Z3, Z1 + 1), Z2)
+4282 NEXT P7
+4283 NEXT P5
+4284 GOTO 4118
+4286 LET V$(J, P7) = X0$(Z3, Z1)
+4287 GOTO 4282
+4288 REM an empty third: blank, and on to the next this tick (6 at most, I4)
+4290 FOR P5 = 0 TO 7
+4291 LET X0$(8 * X4 + P5, X5) = B$
+4292 NEXT P5
+4293 LET X5 = X5 + 1
+4294 IF 10 * X5 > W6 + 10 THEN 4252
+4295 LET I4 = I4 + 1
+4296 IF I4 < 6 THEN 4223
+4297 GOTO 4259
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
 4301 REM changed every 12 ticks (half a second); its bottom row on world row
 4302 REM L2 + 1, its middle at L1
