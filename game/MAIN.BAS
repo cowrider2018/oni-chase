@@ -145,6 +145,7 @@
 369 LET E8 = 0
 370 LET E5 = -1
 371 LET V6 = 0
+372 LET M8 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
 402 REM once a frame), then play one tick (24 a second). M() holds the keys of
@@ -694,10 +695,11 @@
 2011 LET R9 = O5
 2012 LET R0 = P9
 2013 LET Q9 = 1
-2014 IF O6 = 0 THEN 2019
+2014 IF O6 = 0 THEN 2018
 2015 LET R9 = O4
-2016 IF S8 + R9 <= G1 THEN 2019
+2016 IF S8 + R9 <= G1 THEN 2018
 2017 LET R9 = G1 - S8
+2018 GOSUB 3240
 2019 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
 2022 LET O8 = O8 - 1
@@ -710,6 +712,7 @@
 2034 REM time for an act, once on the ground: a leap in (1 in 3, from 120 or
 2035 REM more ahead), else a rock
 2036 LET O9 = 36 + INT(RND * 48)
+2037 IF M8 = 1 THEN 2050
 2038 IF O1 - X < 120 THEN 2050
 2040 IF RND >= .35 THEN 2050
 2042 LET K1 = 1
@@ -816,7 +819,7 @@
 2198 RETURN
 2200 REM ---- on the blocks, heading R4, as fast as it can: a block ahead (within
 2201 REM 8 columns of the box) between its feet and head: a jump, over it or onto
-2202 REM it. Within 4 of an edge: a drop to blocks below is walked off, running
+2202 REM it. Within 4 of an edge: a log gap (3200) it leaps over; else a drop to blocks below is walked off, running
 2203 REM on as it falls (2488); over a hole it jumps to the farthest top it can
 2204 REM reach in the next 7 cell columns (2800), passing what lies between, to
 2205 REM come down past its near end (Q0) and run on; none, but a wall: it jumps
@@ -833,18 +836,27 @@
 2216 LET Z3 = O2
 2217 GOSUB 1950
 2218 IF Z >= O2 - .5 THEN 2239
-2219 IF Z > -999 THEN 2488
-2220 GOSUB 2800
-2221 IF T1 = -9999 THEN 2226
+2219 LET T0 = Z
+2220 GOSUB 3200
+2221 IF T1 = -9999 THEN 2229
 2222 LET Q0 = T1
 2223 LET N0 = 2
 2224 LET K3 = R4
-2225 GOTO 2241
-2226 IF R7 = 0 THEN 2238
-2227 LET K3 = R4
-2228 GOTO 2241
+2225 LET R5 = INT(T2)
+2226 LET R6 = (T1 - S8 - O1) / T2
+2227 GOTO 2241
+2229 IF T0 > -999 THEN 2488
+2230 GOSUB 2800
+2231 IF T1 = -9999 THEN 2236
+2232 LET Q0 = T1
+2233 LET N0 = 2
+2234 LET K3 = R4
+2235 GOTO 2241
+2236 IF R7 = 0 THEN 2238
+2237 GOTO 2240
 2238 LET Z9 = 0
 2239 RETURN
+2240 LET K3 = R4
 2241 LET N5 = 1
 2242 RETURN
 2244 REM ---- the oni's box against the blocks (as 1360 for the hero)
@@ -1124,7 +1136,8 @@
 2590 NEXT I
 2592 RETURN
 2600 REM ---- a rock leaves the oni's hands above its head, back at the hero:
-2601 REM there in about 80 ticks, 1 column a tick at least
+2601 REM there in about 80 ticks, 1 column a tick at least. By a log gap (M8
+2602 REM 1) it is lobbed (J9 up) to come down on the near side, 24 short of it
 2603 LET Z2 = 0
 2604 FOR Z1 = 4 TO 1 STEP -1
 2606 IF L5(Z1) <> 0 THEN 2610
@@ -1139,6 +1152,13 @@
 2624 LET L3(Z2) = -Z1
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
+2629 IF M8 = 0 THEN 2640
+2630 LET Z = O2 + 13 - M7
+2631 IF Z >= -20 THEN 2633
+2632 LET Z = -20
+2633 LET Z = (J9 + SQR(J9 * J9 + 4 * F8 / 2 * Z)) / F8
+2634 LET L3(Z2) = -(S8 + O1 - M5 + 24) / Z
+2635 LET L4(Z2) = J9
 2640 RETURN
 2650 REM ---- a log struck back meets the oni: it loses a life, stops what it
 2651 REM does (K1 0) and blinks 48 ticks, not to be hit; with no lives left it
@@ -1380,6 +1400,45 @@
 3193 IF Z3 > 0 THEN 3187
 3194 LET J0 = (Z2 - 1) * P9
 3196 RETURN
+3200 REM ---- a log gap: within 4 of an edge, the first top in the next 12 cell
+3201 REM columns within 16 rows of the oni's feet, with room above, is out of
+3202 REM its jump's reach (as 2800 works it out): T1 where to come down (as
+3203 REM 2800), T2 the jump's ticks (-9999: none). Heading right, M8 1: the gap
+3204 REM from world column M5 to M6 (the landing's first column, its top M7);
+3205 REM past it the oni waits and throws logs back over it till the hero is
+3206 REM over too (3240, 2600)
+3207 LET T1 = -9999
+3208 LET Z2 = INT((S8 + O1 + R4 * 4) / 16)
+3209 FOR K0 = 1 TO 12
+3210 LET Z4 = 16 * (Z2 + K0 * R4) + 8
+3211 LET Z3 = O2 + 16
+3212 GOSUB 1950
+3213 IF Z < O2 - 16 THEN 3223
+3214 LET T3 = Z - O2
+3215 LET Z6 = Z + 1
+3216 LET Z7 = Z + 14
+3217 GOSUB 1970
+3218 LET K0 = 12
+3219 IF Z = 1 THEN 3223
+3220 LET T2 = (J7 + SQR(J7 * J7 - .8 * T3)) / .4
+3221 IF ABS(Z4 - 8 * R4 - S8 - O1) - 8 <= .95 * R0 * T2 THEN 3223
+3222 LET T1 = Z4 + 6 * R4
+3223 NEXT K0
+3224 IF T1 = -9999 THEN 3238
+3226 IF R4 < 0 THEN 3238
+3227 LET M5 = 16 * Z2
+3228 LET M6 = Z4 - 8
+3229 LET M7 = O2 + T3
+3230 LET M8 = 1
+3238 RETURN
+3240 REM ---- past a log gap (M8 1): the oni stands 20 into the far side (R9)
+3241 REM till the hero's middle is 8 into it, then the gap is done (M8 0)
+3242 IF M8 = 0 THEN 3248
+3243 IF S8 + X < M6 + 8 THEN 3246
+3244 LET M8 = 0
+3245 RETURN
+3246 LET R9 = M6 + 20 - S8
+3248 RETURN
 3500 REM ---- the dead tree, 10 pixels by 14 rows of bark (b), as I8 runs
 3501 REM (DATA 3590: row from its top, column from its middle, length): I5(),
 3502 REM I6(), I7(); I9$ the bark
