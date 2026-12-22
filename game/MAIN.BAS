@@ -339,15 +339,18 @@
 1327 LET Q2 = 0
 1328 LET G = 1
 1329 GOTO 1490
-1330 REM going up: the box come into a cell from below passes into it (F2 1):
-1331 REM the hero jumps up through the blocks; it lands on a top coming down
-1332 IF F2 = 1 THEN 1490
-1333 LET Z9 = S8 + X
-1334 LET Z3 = Y
-1335 GOSUB 1930
-1336 IF Z = 0 THEN 1490
-1337 LET F2 = 1
-1338 GOTO 1490
+1330 REM going up: the head (row Y + 14) in a block at either side stops under it, as the oni (2180)
+1331 IF F2 = 1 THEN 1490
+1332 LET Z6 = Y + 14
+1333 LET Z7 = Z6
+1334 LET Z4 = S8 + X - 12
+1335 GOSUB 1970
+1336 IF Z = 1 THEN 1340
+1337 LET Z4 = S8 + X + 12
+1338 GOSUB 1970
+1339 IF Z = 0 THEN 1490
+1340 LET Y = D9 * INT(Z6 / D9) - 15
+1341 LET V = 0
 1342 IF Y >= -40 THEN 1490
 1344 GOTO 1400
 1345 REM ---- on rock Q4, which carries it (2553); off its ends it falls
