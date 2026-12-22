@@ -24,6 +24,8 @@
 | 美術（`img/*.png`）轉成 DATA | `node tools/cli.js pack` |
 | 合併出 `GAME.BAS` | `node tools/cli.js build` |
 | 檢查 `GAME.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
+| 試跑 bot：站遍每個落腳點，列出到不了的（約 1–2 分鐘） | `node tools/bot.js explore` |
+| 逃跑 bot：從起點到終點最快的路線和時間（幾分鐘） | `node tools/bot.js escape` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
 ## 目錄
@@ -34,6 +36,7 @@
 | `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16）、`m_*` 鬼（24×24），`stone.png` 地形的鵝卵石（8×8）、`level.png` 地形（彩色，一像素一格），檔名就是動作和第幾張 |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check` |
+| `tools/bot.js` | 測關卡的兩個 bot（只按鍵玩真的 `GAME.BAS`） |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格 |
 | `web/ink.js` | 墨色：GW-BASIC 的 16 色換成紙上的墨色，再依字元調明暗 |
 | `docs/` | 理念、規格 |
