@@ -489,7 +489,7 @@
 1557 LET Q5 = Y
 1559 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
-1561 REM with a top to land on, in the land and not falling (Y7() of the row
+1561 REM with a top to land on at most 16 rows over Q5 (the spot kept), in the land and not falling (Y7() of the row
 1562 REM 1950 found, Z8): its highest cell, D5 its top. Columns out from D1's, ahead first;
 1563 REM else the spot it last stood on
 1564 LET E6 = 0
@@ -499,7 +499,7 @@
 1572 LET Z4 = 16 * (INT(D1 / 16) - E7) + 8
 1574 IF Z4 < 0 THEN 1584
 1576 IF Z4 > 16 * W6 THEN 1584
-1578 LET Z3 = 999
+1578 LET Z3 = Q5 + 16
 1580 GOSUB 1950
 1582 IF Z = -999 THEN 1584
 1583 IF Y7(Z8) = 0 THEN 1592
