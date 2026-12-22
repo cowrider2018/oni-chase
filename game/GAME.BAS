@@ -147,6 +147,11 @@
 370 LET E5 = -1
 371 LET V6 = 0
 372 LET M8 = 0
+373 LET P0 = 60
+374 LET M9 = 0
+375 LET U0 = S0
+376 LET U4 = S1
+377 LET M0 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
 402 REM once a frame), then play one tick (24 a second). M() holds the keys of
@@ -444,21 +449,31 @@
 1482 IF Z = 0 THEN 1490
 1484 LET U3 = -1
 1490 RETURN
-1500 REM ---- the camera follows the hero (1380): on past column 100, back
-1501 REM under column 60, but no further than the land's ends (S8 from 0 to S2)
-1502 REM so the hero may come up to either edge of the screen
-1503 IF X <= 100 THEN 1507
-1504 LET Z = X - 100
-1505 GOTO 1511
-1507 IF X >= 60 THEN 1520
-1508 LET Z = X - 60
-1511 IF S8 + Z <= S2 THEN 1513
-1512 LET Z = S2 - S8
-1513 IF S8 + Z >= 0 THEN 1515
-1514 LET Z = -S8
-1515 IF Z = 0 THEN 1520
-1516 GOSUB 1380
-1520 RETURN
+1500 REM ---- the camera follows the hero (1380), keeping it in columns P0 to
+1501 REM P0 + 40 but no further than the land's ends (S8 from 0 to S2), so the
+1502 REM hero may come up to either edge of the screen. The levels go right,
+1503 REM left, right: on a level kept as the M9th (1740), M0 1 on the odd ones,
+1504 REM P0 goes to 316 (the hero 30% in from the right), else to 60, over 2
+1505 REM seconds; with it the oni's place (O5) and where it runs on to (O4)
+1506 LET M0 = M9 - 2 * INT(M9 / 2)
+1507 LET O5 = 400 - 320 * M0
+1508 LET O4 = 508 - 536 * M0
+1509 LET Z = 60 + 256 * M0
+1510 IF ABS(Z - P0) <= 256 / 48 THEN 1512
+1511 LET Z = P0 + 256 / 48 * SGN(Z - P0)
+1512 LET P0 = Z
+1513 LET Z = 0
+1514 IF X <= P0 + 40 THEN 1516
+1515 LET Z = X - P0 - 40
+1516 IF X >= P0 THEN 1518
+1517 LET Z = X - P0
+1518 IF S8 + Z <= S2 THEN 1521
+1519 LET Z = S2 - S8
+1521 IF S8 + Z >= 0 THEN 1523
+1522 LET Z = -S8
+1523 IF Z = 0 THEN 1525
+1524 GOSUB 1380
+1525 RETURN
 1530 REM ---- the camera up and down: C1 (world row 0 is screen row C1 + 2)
 1531 REM keeps the hero's feet (screen row C1 - Y + 1) on rows 60 to 110, C1
 1532 REM from 123 (the ground on row 125) to 8 D6 + 10 (the land's top, world
@@ -479,15 +494,8 @@
 1547 LET Y9 = 36
 1548 LET E8 = 1
 1549 GOTO 1720
-1550 REM ---- a floor stood on (both feet, not falling) is kept to come back to after a fall (Q7, Q5) if it is the farthest yet from the start (E5 the distance squared, in columns: a row 2.4)
-1551 LET Z1 = S8 + X - S0
-1552 LET Z2 = (Y - S1) * 2.4
-1553 LET Z = Z1 * Z1 + Z2 * Z2
-1554 IF Z < E5 THEN 1559
-1555 LET E5 = Z
-1556 LET Q7 = S8 + X
-1557 LET Q5 = Y
-1559 RETURN
+1550 REM ---- a floor stood on (both feet, not falling): kept to come back to (1740)
+1551 GOTO 1740
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
 1561 REM with a top to land on at most 16 rows over Q5 (the spot kept), in the land and not falling (Y7() of the row
 1562 REM 1950 found, Z8): its highest cell, D5 its top. Columns out from D1's, ahead first;
@@ -534,7 +542,7 @@
 1702 REM it)
 1703 LET G = 1
 1704 LET H = 36
-1705 LET Z = X - 240
+1705 LET Z = X - P0 - 20
 1706 IF S8 + Z <= S2 THEN 1708
 1707 LET Z = S2 - S8
 1708 IF S8 + Z >= 0 THEN 1710
@@ -555,6 +563,30 @@
 1731 LET V1(Z0) = -9999
 1732 NEXT Z0
 1733 RETURN
+1740 REM ---- a floor stood on is kept to come back to after a fall (Q7, Q5)
+1741 REM when it is on a higher level than the one kept (M9: how many areas'
+1742 REM tops it stands at or above; U0, U4 where it was first stood on), or on
+1743 REM the same level the farthest yet from there (E5 that distance squared,
+1744 REM a row 2.4 columns). The areas below the kept level fall (3600)
+1745 LET Z0 = 0
+1746 IF Z0 >= D8 THEN 1750
+1747 IF Y < D9 * (D6 - V0(Z0)) THEN 1750
+1748 LET Z0 = Z0 + 1
+1749 GOTO 1746
+1750 IF Z0 < M9 THEN 1769
+1751 IF Z0 = M9 THEN 1756
+1752 LET M9 = Z0
+1753 LET U0 = S8 + X
+1754 LET U4 = Y
+1755 LET E5 = -1
+1756 LET Z1 = S8 + X - U0
+1757 LET Z2 = (Y - U4) * 2.4
+1758 LET Z = Z1 * Z1 + Z2 * Z2
+1759 IF Z < E5 THEN 1769
+1760 LET E5 = Z
+1761 LET Q7 = S8 + X
+1762 LET Q5 = Y
+1769 RETURN
 1800 REM ---- U with a dead tree locked (Q8 3, tree H7, 2670): the swing (A 3)
 1801 REM round its knot (P3 its middle; P4 12 rows up its trunk, in columns: a
 1802 REM row is 2.4), the rope (H8) as long as from there to the hero's middle,
@@ -700,7 +732,7 @@
 2015 LET R9 = O4
 2016 IF S8 + R9 <= G1 THEN 2018
 2017 LET R9 = G1 - S8
-2018 GOSUB 3240
+2018 GOSUB 3250
 2019 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
 2022 LET O8 = O8 - 1
@@ -714,7 +746,7 @@
 2035 REM more ahead), else a rock
 2036 LET O9 = 36 + INT(RND * 48)
 2037 IF M8 = 1 THEN 2050
-2038 IF O1 - X < 120 THEN 2050
+2038 IF O1 - X - 999 * M0 < 120 THEN 2050
 2040 IF RND >= .35 THEN 2050
 2042 LET K1 = 1
 2044 LET K2 = 0
@@ -1147,10 +1179,10 @@
 2612 IF Z2 = 0 THEN 2640
 2614 LET L1(Z2) = O1
 2616 LET L2(Z2) = O2 + 13
-2618 LET Z1 = (O1 - X) / 80
+2618 LET Z1 = ABS(O1 - X) / 80
 2620 IF Z1 >= 1 THEN 2624
 2622 LET Z1 = 1
-2624 LET L3(Z2) = -Z1
+2624 LET L3(Z2) = -Z1 * SGN(O1 - X + .01)
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
 2629 IF M8 = 0 THEN 2640
@@ -1158,7 +1190,7 @@
 2631 IF Z >= -20 THEN 2633
 2632 LET Z = -20
 2633 LET Z = (J9 + SQR(J9 * J9 + 4 * F8 / 2 * Z)) / F8
-2634 LET L3(Z2) = -(S8 + O1 - M5 + 24) / Z
+2634 LET L3(Z2) = (M5 - 24 * U6 - S8 - O1) / Z
 2635 LET L4(Z2) = J9
 2640 RETURN
 2650 REM ---- a log struck back meets the oni: it loses a life, stops what it
@@ -1404,8 +1436,8 @@
 3200 REM ---- a log gap: within 4 of an edge, the first top in the next 12 cell
 3201 REM columns within 16 rows of the oni's feet, with room above, is out of
 3202 REM its jump's reach (as 2800 works it out): T1 where to come down (as
-3203 REM 2800), T2 the jump's ticks (-9999: none). Heading right, M8 1: the gap
-3204 REM from world column M5 to M6 (the landing's first column, its top M7);
+3203 REM (-9999: none). M8 1: the gap, the way U6, from world column M5 (the
+3204 REM near end) to M6 (the far end), its top M7; past it the oni waits and
 3205 REM past it the oni waits and throws logs back over it till the hero is
 3206 REM over too (3240, 2600)
 3207 LET T1 = -9999
@@ -1426,20 +1458,27 @@
 3222 LET T1 = Z4 + 6 * R4
 3223 NEXT K0
 3224 IF T1 = -9999 THEN 3238
-3226 IF R4 < 0 THEN 3238
-3227 LET M5 = 16 * Z2
-3228 LET M6 = Z4 - 8
+3227 LET M5 = 16 * Z2 + 8 - 8 * R4
+3228 LET M6 = Z4 - 8 * R4
 3229 LET M7 = O2 + T3
 3230 LET M8 = 1
+3231 LET U6 = R4
 3238 RETURN
 3240 REM ---- past a log gap (M8 1): the oni stands 20 into the far side (R9)
 3241 REM till the hero's middle is 8 into it, then the gap is done (M8 0)
 3242 IF M8 = 0 THEN 3248
-3243 IF S8 + X < M6 + 8 THEN 3246
+3243 IF (S8 + X - M6) * U6 < 8 THEN 3246
 3244 LET M8 = 0
 3245 RETURN
-3246 LET R9 = M6 + 20 - S8
+3246 LET R9 = M6 + 20 * U6 - S8
 3248 RETURN
+3250 REM ---- on a level that goes left (M0 1) the oni runs on no further left
+3251 REM than world column 40, facing left; then a log gap (3240)
+3252 IF M0 = 0 THEN 3240
+3253 LET O3 = -1
+3254 IF S8 + R9 >= 40 THEN 3240
+3255 LET R9 = 40 - S8
+3256 GOTO 3240
 3500 REM ---- the dead tree, 10 pixels by 14 rows of bark (b), as I8 runs
 3501 REM (DATA 3590: row from its top, column from its middle, length): I5(),
 3502 REM I6(), I7(); I9$ the bark
@@ -1455,19 +1494,18 @@
 3591 DATA 2,0,2, 2,6,2, 3,-4,6, 3,4,2, 4,-2,6, 5,-2,4, 6,-2,4, 7,-2,4
 3592 DATA 8,-2,4, 9,-2,4, 10,-2,4, 11,-2,4, 12,-4,8, 13,-6,12
 3600 REM ---- the land inside the blue falls once the hero has left it: from
-3601 REM the tick it stands at or above an area's top (V0(E9), the next area
-3602 REM up; B7 the top of the highest left, E9 how many), a row a second (F5
-3603 REM counting), from the bottom (row D7) up to B7, a row with no cell gone
-3604 REM at once (3700). A falling row (from F6 down) slides down a row a tick
-3605 REM as one (Y7()), its trees with it, and is gone once 200 down
-3606 IF E9 >= D8 THEN 3614
-3607 IF G <> 1 THEN 3614
-3608 IF Y < D9 * (D6 - V0(E9)) THEN 3614
-3609 LET B7 = V0(E9)
-3610 IF E9 > 0 THEN 3612
-3611 LET F5 = 23
-3612 LET E9 = E9 + 1
-3613 GOTO 3606
+3601 REM the tick a spot kept to come back to is at or above an area's top
+3602 REM (M9, 1740; V0(E9) the next area up; B7 the top of the highest left,
+3603 REM E9 how many), a row a second (F5 counting), from the bottom (row D7)
+3604 REM up to B7, a row with no cell gone at once (3700). A falling row (from
+3605 REM F6 down) slides down a row a tick as one (Y7()), its trees with it,
+3606 REM and is gone once 200 down
+3607 IF E9 >= M9 THEN 3614
+3608 LET B7 = V0(E9)
+3609 IF E9 > 0 THEN 3611
+3610 LET F5 = 23
+3611 LET E9 = E9 + 1
+3612 GOTO 3607
 3614 IF E9 = 0 THEN 3650
 3615 LET F5 = F5 + 1
 3616 IF F5 < 24 THEN 3630
