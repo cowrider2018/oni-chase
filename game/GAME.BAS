@@ -6,7 +6,7 @@
 40 KEY OFF
 50 CLS
 60 DIM V$(150, 2), K(9), M(9), A$(40), P$(15), L$(31), D$(4), N$(7, 12), K6(64), K7(64)
-61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
+61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2), W6(2, 40)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
 71 DIM Y7(31), T4(31), H$(31), J$(31), Q$(79, 2), G$(9), G4(9, 2)
@@ -533,11 +533,14 @@
 1940 LET Z4 = Z9 + 12
 1941 GOSUB 1970
 1942 RETURN
-1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
-1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
-1952 REM Row R (0 to 31) tops at world row 8(30 - R), Y7(R) lower: rows from
-1953 REM F6 down are falling (3600), each lower than the one above it
-1954 LET Z5 = INT(Z4 / 16)
+1943 REM ---- Z = the top (world row) of the highest cell at world column Z4
+1944 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
+1945 REM Row R (0 to 31) tops at world row 8(30 - R), Y7(R) lower: rows from
+1946 REM F6 down are falling (3600), each lower than the one above it
+1947 REM 1970: Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
+1948 REM Z7 (Z6 the lower), else 0: rows above F6 where they are, then the
+1949 REM falling ones (1950), Y7() lower
+1950 LET Z5 = INT(Z4 / 16)
 1955 LET Z5 = Z5 - INT(Z5 / 128) * 128 + 1
 1956 LET Z = -999
 1957 LET Z8 = 30 - INT((Z3 + .5) / D9)
@@ -553,10 +556,7 @@
 1967 LET Z8 = Z8 + 1
 1968 GOTO 1962
 1969 RETURN
-1970 REM ---- Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
-1971 REM Z7 (Z6 the lower), else 0: rows above F6 where they are, then the
-1972 REM falling ones (1950), Y7() lower
-1973 LET Z5 = INT(Z4 / 16)
+1970 LET Z5 = INT(Z4 / 16)
 1974 LET Z5 = Z5 - INT(Z5 / 128) * 128 + 1
 1975 LET Z = 0
 1976 LET Z8 = 29 - INT(Z7 / D9)
@@ -1348,9 +1348,6 @@
 4061 GOTO 4063
 4062 LET W$ = MID$(L$(B9), X2 + 1) + LEFT$(L$(B9), X2 - 97) + "9"
 4063 IF W$ = E$ THEN 4118
-4064 REM over blank sky (clear of the mountains, screen rows C1 - 38 to C1 + 1)
-4065 REM a layer made before (G$() its W$) is laid as it was made (4130); one
-4066 REM wholly on the screen is kept as it is made (C5 the slot, 4150)
 4067 LET C5 = -1
 4068 IF Z7 > C1 + 1 THEN 4070
 4069 IF Z7 > C1 - 46 THEN 4078
@@ -1363,7 +1360,7 @@
 4076 IF Z7 > 143 THEN 4078
 4077 GOSUB 4170
 4078 IF W$ = F0$ THEN 4081
-4079 GOSUB 6800
+4079 GOSUB 6808
 4080 LET F0$ = W$
 4081 LET Z7 = C1 + 2 - D9 * (30 - B9) + Y7(B9)
 4083 FOR P5 = 0 TO 7
@@ -1373,15 +1370,13 @@
 4087 LET X7 = K8 * INT(ABS(P5 - 3.5) / 2.5)
 4088 FOR P7 = 0 TO 2
 4089 IF W5(P7) = 0 THEN 4114
-4090 LET Z$ = ""
+4090 LET Z$ = V$(J, P7)
 4091 FOR P8 = 1 TO W4(P7)
-4092 IF W3(P7, P8) = 0 THEN 4096
-4093 LET Z$ = Z$ + MID$(N$(P5, W3(P7, P8)), W1(P7, P8), W2(P7, P8))
-4094 GOTO 4098
-4096 LET Z$ = Z$ + MID$(V$(J, P7), W1(P7, P8), W2(P7, P8))
+4092 LET Z = W6(P7, P8)
+4093 LET Z$ = LEFT$(Z$, Z - 1) + MID$(N$(P5, W3(P7, P8)), W1(P7, P8), W2(P7, P8)) + MID$(Z$, Z + W2(P7, P8))
 4098 NEXT P8
 4100 IF X7 = 0 THEN 4104
-4102 GOSUB 6950
+4102 GOSUB 6960
 4104 LET V$(J, P7) = Z$
 4106 IF C5 < 0 THEN 4114
 4108 LET Q$(8 * C5 + P5, P7) = Z$
@@ -1393,6 +1388,9 @@
 4121 GOSUB 5300
 4122 GOSUB 5100
 4124 GOTO 4300
+4125 REM over blank sky (clear of the mountains, screen rows C1 - 38 to C1 + 1)
+4126 REM a layer made before (G$() its W$) is laid as it was made (4130); one
+4127 REM wholly on the screen is kept as it is made (C5 the slot, 4150, 4170)
 4130 REM a layer kept in slot C6: its rows laid as they were made
 4131 FOR P5 = 0 TO 7
 4132 LET J = Z7 + P5
@@ -1680,10 +1678,10 @@
 5332 GOSUB 6000
 5334 NEXT Z0
 5352 RETURN
-6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
-6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
-6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
-6003 IF J < 2 THEN 6029
+5997 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
+5998 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
+5999 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
+6000 IF J < 2 THEN 6029
 6004 IF J > 150 THEN 6029
 6006 IF C >= 1 THEN 6012
 6008 IF C + LEN(Z$) <= 1 THEN 6029
@@ -1796,11 +1794,11 @@
 6737 LET Z$ = "ss"
 6738 GOSUB 6000
 6739 RETURN
-6800 REM ---- one layer of cells, each third P7 of the screen as W4(P7) pieces:
-6801 REM piece P8 is W2 columns cut from N$ at W1, of kind W3 (4040's W$ kinds;
-6802 REM 4 more with its first 2 columns outline, there being nothing left of the
-6803 REM run, 8 more with its last 2, nothing right of it), or of kind 0, what was
-6804 REM there (W1 its column in the third); W5(P7) 1 if any are cells. Where an
+6800 REM ---- one layer of cells, each third P7 of the screen as W4(P7) pieces
+6801 REM of cells laid over what is there: piece P8 is W2 columns cut from N$
+6802 REM at W1, of kind W3 (4040's W$ kinds; 4 more with its first 2 columns
+6803 REM outline, there being nothing left of the run, 8 more with its last 2,
+6804 REM nothing right of it), at column W6 of the third; W5(P7) 1 if any. Where an
 6805 REM outlined side meets an outlined top or bottom is a corner (K8 of them: K6
 6806 REM its 2 outer columns, K7 1 top left, 2 top right, 3 bottom left, 4 bottom
 6807 REM right). W$ ends in 9, ending the last run
@@ -1852,24 +1850,23 @@
 6875 LET N9 = Z4
 6876 LET T9 = Z3 + 8
 6877 GOTO 6846
-6900 REM add columns N8 to N9 (cut at Z4) as a piece of kind T9, if any: kinds
-6901 REM 9 to 12 are cut from the end of N$, so its outline is their last 2
-6902 IF N9 <= Z4 THEN 6906
+6898 REM add columns N8 to N9 (cut at Z4) as a piece of kind T9, if any: kinds
+6899 REM 9 to 12 are cut from the end of N$, so its outline is their last 2
+6900 IF N9 <= Z4 THEN 6906
 6904 LET N9 = Z4
 6906 IF N8 > N9 THEN 6918
+6907 IF T9 = 0 THEN 6918
 6908 LET W4(P7) = W4(P7) + 1
 6910 LET Z5 = W4(P7)
 6911 LET W2(P7, Z5) = N9 - N8 + 1
 6912 LET W3(P7, Z5) = T9
-6913 LET W1(P7, Z5) = N8 - 160 * P7
-6914 IF T9 = 0 THEN 6918
+6913 LET W6(P7, Z5) = N8 - 160 * P7
 6915 LET W1(P7, Z5) = N8 - P6 - 16 * INT((N8 - P6) / 16) + 1
 6916 IF T9 < 9 THEN 6918
 6917 LET W1(P7, Z5) = 193 - W2(P7, Z5)
 6918 RETURN
-6920 REM the corners of a side at columns X9, X9 + 1 (X8 1 left, 2 right) of a
-6921 REM run of kind Z3: at the top if 2 or 4, at the bottom if 3 or 4
-6922 IF Z3 = 1 THEN 6918
+6919 REM the corners of a side at columns X9, X9 + 1 (X8 1 left, 2 right) of a run of kind Z3: at the top if 2 or 4, at the bottom if 3 or 4
+6920 IF Z3 = 1 THEN 6918
 6924 IF Z3 = 3 THEN 6932
 6926 LET K8 = K8 + 1
 6928 LET K6(K8) = X9
