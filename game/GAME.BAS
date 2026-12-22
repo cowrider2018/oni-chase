@@ -807,8 +807,9 @@
 2137 LET Z9 = 0
 2140 IF N5 = 0 THEN 2146
 2141 LET N5 = 0
-2142 LET R1 = J7
+2142 LET R1 = J7 - J5
 2143 LET R2 = 0
+2144 LET J5 = 0
 2146 LET O1 = O1 + Z9
 2147 GOSUB 2244
 2148 GOSUB 2280
@@ -881,7 +882,7 @@
 2218 IF Z >= O2 - .5 THEN 2239
 2219 LET T0 = Z
 2220 GOSUB 3200
-2221 IF T1 = -9999 THEN 2229
+2221 IF T1 = -9999 THEN 3100
 2222 LET Q0 = T1
 2223 LET N0 = 2
 2224 LET K3 = R4
@@ -1433,6 +1434,53 @@
 3050 LET X5 = 0
 3051 LET X6 = 2
 3052 RETURN
+3100 REM ---- a tree gap: a dead tree (its middle in the next 12 cell columns, its foot within 80 rows of the oni's), which the oni cannot swing on: it leaps at a fixed speed (as a log gap, 2222, but throws no logs)
+3101 REM to the first top in those columns within 40 rows of its feet, with room above (T1, T2 as 3200); the jump as high as the cells over the way between let it (J6 up, at most its own; J5 less than J7); none: on as before (2229)
+3102 LET T1 = -9999
+3103 FOR K0 = 0 TO I0 - 1
+3104 LET Z = (I2(K0) - S8 - O1) * R4
+3105 IF Z <= 0 THEN 3109
+3106 IF Z >= 192 THEN 3109
+3107 IF ABS(I3(K0) - O2) > 80 THEN 3109
+3108 LET T1 = 0
+3109 NEXT K0
+3110 IF T1 = -9999 THEN 2229
+3111 LET T1 = -9999
+3112 LET Z2 = INT((S8 + O1 + R4 * 4) / 16)
+3113 FOR K0 = 1 TO 12
+3114 LET Z4 = 16 * (Z2 + K0 * R4) + 8
+3115 LET Z3 = O2 + 40
+3116 GOSUB 1950
+3117 IF Z < O2 - 40 THEN 3126
+3118 LET T3 = Z - O2
+3119 LET Z6 = Z + 1
+3120 LET Z7 = Z + 14
+3121 GOSUB 1970
+3122 IF Z = 1 THEN 3126
+3123 LET T1 = Z4 + 6 * R4
+3124 LET T5 = K0
+3125 LET K0 = 12
+3126 NEXT K0
+3127 IF T1 = -9999 THEN 2229
+3128 REM the highest its head may go over the way (J6 rows over its feet), 8 less a try, no lower than 4 over where it lands
+3129 LET J6 = J7 * J7 / .8
+3130 LET Z6 = O2 + 16
+3131 LET Z7 = O2 + J6 + 14
+3132 LET Z = 0
+3133 FOR K0 = 1 TO T5 - 1
+3134 LET Z4 = 16 * (Z2 + K0 * R4) + 8
+3135 GOSUB 1970
+3136 IF Z = 0 THEN 3138
+3137 LET K0 = 99
+3138 NEXT K0
+3139 IF Z = 0 THEN 3144
+3140 IF J6 - 8 < T3 + 4 THEN 3144
+3141 IF J6 - 8 < 4 THEN 3144
+3142 LET J6 = J6 - 8
+3143 GOTO 3131
+3144 LET J5 = J7 - SQR(.8 * J6)
+3145 LET T2 = (J7 - J5 + SQR((J7 - J5) ^ 2 - .8 * T3)) / .4
+3146 GOTO 2222
 3180 REM ---- J0: how far the hero can run (P9 a tick) while the oni's leap is
 3181 REM in the air, ground to ground at one height: the leap's ticks (5 up,
 3182 REM falling as 2100 falls: 24) but the first, when the hero has already
