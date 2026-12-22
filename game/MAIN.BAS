@@ -4,11 +4,11 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
+60 DIM V$(150, 2), K(9), M(9), A$(40), P$(15), L$(31), D$(4), N$(7, 12), K6(64), K7(64)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
-71 DIM G5(4), G6(4), Y7(127)
+71 DIM Y7(31), T4(31)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
@@ -41,11 +41,6 @@
 158 NEXT I
 159 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3), each its own press
 160 LET C$ = "ADW SUJIK"
-161 LET B0$ = "00000000000000000000"
-162 FOR I = 0 TO 127
-163 LET Y$(I) = B0$
-164 NEXT I
-165 LET G3$ = "11111111111111111111"
 166 REM the hero's jump: its speed and fall per tick (about 41 rows high, two
 167 REM blocks up but not three; about 30 ticks in the air). The rocks' fall per
 168 REM tick and bounce (24 rows high); D9 the rows of a cell (16 columns wide)
@@ -54,10 +49,6 @@
 171 LET F7 = .4
 172 LET F8 = .56
 173 LET J9 = 5.5
-174 REM the kinds of piece the land is made of (3100, numbered 1 to 9 there),
-175 REM each piece one of those listed here at random: leave out a number to
-176 REM leave that kind out
-177 LET T0$ = "12457"
 178 REM the oni slides down a wall at most H4 a tick; its kick off a wall H5
 179 REM away and H6 up; its jump J7 up, to .9 of the hero's height
 180 LET H4 = 1.2
@@ -70,15 +61,12 @@
 187 GOSUB 191
 188 GOSUB 300
 190 GOTO 400
-191 REM ---- L$(r), row r of the ground as 4040 draws it (3430), 128 columns of
-192 REM 0 at first; E$ a row on screen with no cell (31 of 0, then the 9 that
-193 REM ends the last run)
-194 LET Z$ = "0000000000000000"
-195 LET Z$ = Z$ + Z$ + Z$ + Z$ + Z$ + Z$ + Z$ + Z$
-196 FOR I = 0 TO 19
-197 LET L$(I) = Z$
-198 NEXT I
-199 LET E$ = LEFT$(Z$, 31) + "9"
+191 REM ---- E0$: 128 columns of 0 (a row of no cells; L$, the land's rows, is
+192 REM read at 3000); E$ a row on screen with no cell (31 of 0, then the 9
+193 REM that ends the last run)
+194 LET E0$ = "0000000000000000"
+195 LET E0$ = E0$ + E0$ + E0$ + E0$ + E0$ + E0$ + E0$ + E0$
+199 LET E$ = LEFT$(E0$, 31) + "9"
 200 REM D$(k): kind k twice, for 6800 to step through a run 2 columns at a time
 201 FOR I = 0 TO 4
 202 LET D$(I) = CHR$(48 + I) + CHR$(48 + I)
@@ -102,11 +90,13 @@
 220 NEXT J
 221 NEXT I
 222 RETURN
-300 REM ---- start a chase: the hero standing at column 100 on the ground, the
-301 REM oni at its place O5 on the right of the screen. World row 0 (the
-302 REM ground) is screen row 125
-310 LET X = 100
-312 LET Y = 0
+300 REM ---- start a chase: the land as drawn (img/level.png, read at 3000),
+301 REM the hero on its start, the oni at its place O5 on the right of the
+302 REM screen; the camera at the left end, down at the ground (C1 123: world
+303 REM row 0 on screen row 125)
+304 GOSUB 3000
+310 LET X = S0
+312 LET Y = S1
 316 LET V = 0
 317 LET U2 = 0
 318 LET G = 1
@@ -130,7 +120,6 @@
 343 LET N0 = 0
 344 LET O1 = O5
 345 LET N5 = 0
-346 LET O2 = 0
 347 LET V3 = 0
 348 LET O3 = 1
 349 LET O4 = 508
@@ -142,33 +131,16 @@
 355 LET K1 = 0
 356 LET N6 = 3
 357 LET N7 = 0
+358 LET Q5 = S1
 359 LET Q8 = 0
-360 LET U4 = -8
-361 LET Q7 = 100
+361 LET Q7 = S0
 362 GOSUB 2990
-363 REM the land from world column -128 on (3000): its first piece 56 cells
-364 REM of solid ground on row 14 (to cell 48), no trees; H1 the row of the
-365 REM top it ends on. 42 columns made now, the rest 2 a tick (U0)
-366 LET U4 = -8
-367 LET X5 = -8
-368 LET G1$ = ""
-369 LET G2$ = ""
-370 LET G4$ = ""
-371 LET W9 = 0
-372 LET H1 = 14
-373 FOR I = 0 TO 31
-374 LET I2(I) = -9999
-375 NEXT I
-376 LET Z5 = 56
-378 GOSUB 3140
-381 LET I4 = 0
-382 LET F6 = -8
-383 LET F5 = 0
-384 GOSUB 3690
-385 LET U0 = 42
-386 GOSUB 3000
-387 LET X4 = 40
-388 GOSUB 3430
+364 REM the oni on the highest top at its place
+365 LET Z4 = O5
+366 LET Z3 = 999
+367 GOSUB 1950
+368 LET O2 = Z
+369 LET E8 = 0
 390 RETURN
 400 REM ---- one frame: read every key the shell sent (it sends each held key
 402 REM once a frame), then play one tick (24 a second). M() holds the keys of
@@ -201,13 +173,9 @@
 499 GOTO 580
 510 LET S9 = S9 + 1
 530 GOSUB 1000
+532 GOSUB 1530
 540 GOSUB 2000
 550 GOSUB 2500
-554 LET U0 = 2
-555 GOSUB 3000
-556 LET X4 = 4
-557 GOSUB 3430
-558 GOSUB 3600
 560 GOSUB 2700
 580 FOR I = 1 TO 9
 582 LET M(I) = K(I)
@@ -301,6 +269,9 @@
 1251 IF F2 = 1 THEN 1254
 1252 GOSUB 1360
 1254 GOSUB 1500
+1255 IF X <= 468 THEN 1259
+1256 LET X = 468
+1257 LET U2 = 0
 1259 GOSUB 1420
 1260 GOSUB 1460
 1261 IF G = 2 THEN 1346
@@ -396,11 +367,9 @@
 1398 NEXT I
 1399 RETURN
 1400 REM ---- fallen out of the world: back where it last stood on both feet
-1401 REM (Q7, Q5; on the screen, ahead of the falling edge F6), else on the
-1402 REM nearest block top to it (1560); blinking and safe
+1401 REM (Q7, Q5; on the screen), else on the nearest block top to it (1560);
+1402 REM blinking and safe
 1403 LET Z4 = S8 + 12
-1404 IF Z4 >= 16 * F6 + 12 THEN 1406
-1405 LET Z4 = 16 * F6 + 12
 1406 IF Z4 >= Q7 THEN 1408
 1407 LET Z4 = Q7
 1408 LET Z3 = Q5 + 1
@@ -466,25 +435,43 @@
 1484 LET U3 = -1
 1490 RETURN
 1500 REM ---- the camera follows the hero (1380): on past column 100, back
-1501 REM under column 60, but never so far back as to show more than 2 cell
-1502 REM columns behind the falling edge F6 (3600), nor left of world column 0
+1501 REM under column 60, but no further than the land's ends (S8 from 0 to S2)
+1502 REM so the hero may come up to either edge of the screen
 1503 IF X <= 100 THEN 1507
 1504 LET Z = X - 100
-1505 GOSUB 1380
-1506 RETURN
+1505 GOTO 1511
 1507 IF X >= 60 THEN 1520
-1508 LET Z1 = 16 * F6 - 32
-1509 IF Z1 >= 0 THEN 1511
-1510 LET Z1 = 0
-1511 LET Z = X - 60
-1512 IF S8 + Z >= Z1 THEN 1514
-1513 LET Z = Z1 - S8
-1514 IF Z >= 0 THEN 1520
+1508 LET Z = X - 60
+1511 IF S8 + Z <= S2 THEN 1513
+1512 LET Z = S2 - S8
+1513 IF S8 + Z >= 0 THEN 1515
+1514 LET Z = -S8
+1515 IF Z = 0 THEN 1520
 1516 GOSUB 1380
 1520 RETURN
+1530 REM ---- the camera up and down: C1 (world row 0 is screen row C1 + 2)
+1531 REM keeps the hero's feet (screen row C1 - Y + 1) on rows 60 to 110, C1
+1532 REM from 123 (the ground on row 125) to 250 (the land's top, world row 240,
+1533 REM on row 12). Then the goal reached ends the chase (W 2, E8 1)
+1534 LET Z = INT(Y + .5)
+1535 IF C1 - Z + 1 <= 110 THEN 1537
+1536 LET C1 = Z + 109
+1537 IF C1 - Z + 1 >= 60 THEN 1539
+1538 LET C1 = Z + 59
+1539 IF C1 >= 123 THEN 1541
+1540 LET C1 = 123
+1541 IF C1 <= 250 THEN 1543
+1542 LET C1 = 250
+1543 IF ABS(S8 + X - (G7 + G8) / 2) > (G8 - G7) / 2 + 12 THEN 1549
+1544 IF Y < G9 - 4 THEN 1549
+1545 IF Y > G9 + H0 THEN 1549
+1546 LET W = 2
+1547 LET Y9 = 36
+1548 LET E8 = 1
+1549 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
-1561 REM with a top to land on, on the screen and not falling (F6, 3600):
-1562 REM its highest cell, D5 its top. Columns out from D1's, ahead first;
+1561 REM with a top to land on, on the screen: its highest cell, D5 its top.
+1562 REM Columns out from D1's, ahead first;
 1563 REM else the spot it last stood on
 1564 LET E6 = 0
 1566 LET E7 = INT((E6 + 1) / 2)
@@ -492,7 +479,6 @@
 1570 LET E7 = -E7
 1572 LET Z4 = 16 * (INT(D1 / 16) - E7) + 8
 1574 IF Z4 < S8 + 12 THEN 1584
-1575 IF Z4 < 16 * F6 THEN 1584
 1576 IF Z4 > S8 + 468 THEN 1584
 1578 LET Z3 = 999
 1580 GOSUB 1950
@@ -542,37 +528,53 @@
 1942 RETURN
 1950 REM ---- Z = the top (world row) of the highest cell at world column Z4
 1951 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
-1952 REM Row R (0 to 19) tops at world row 8(14 - R), Y7() lower while falling
-1953 LET Z5 = INT(Z4 / 16)
-1954 LET Z5 = Z5 - INT(Z5 / 128) * 128
-1955 LET Z = -999
-1956 LET Z8 = 14 - INT((Z3 + Y7(Z5) + .5) / D9)
-1957 IF Z8 >= 0 THEN 1960
-1958 LET Z8 = 0
-1960 IF Z8 > 19 THEN 1966
-1961 IF MID$(Y$(Z5), Z8 + 1, 1) <> "0" THEN 1964
-1962 LET Z8 = Z8 + 1
-1963 GOTO 1960
-1964 LET Z = D9 * (14 - Z8) - Y7(Z5)
-1966 RETURN
+1952 REM Row R (0 to 31) tops at world row 8(30 - R), Y7(R) lower: rows from
+1953 REM F6 down are falling (3600), each lower than the one above it
+1954 LET Z5 = INT(Z4 / 16)
+1955 LET Z5 = Z5 - INT(Z5 / 128) * 128 + 1
+1956 LET Z = -999
+1957 LET Z8 = 30 - INT((Z3 + .5) / D9)
+1958 IF Z8 <= F6 THEN 1960
+1959 LET Z8 = F6
+1960 IF Z8 >= 0 THEN 1962
+1961 LET Z8 = 0
+1962 IF Z8 > 31 THEN 1969
+1963 IF MID$(L$(Z8), Z5, 1) = "0" THEN 1967
+1964 LET Z = D9 * (30 - Z8) - Y7(Z8)
+1965 IF Z <= Z3 + .5 THEN 1969
+1966 LET Z = -999
+1967 LET Z8 = Z8 + 1
+1968 GOTO 1962
+1969 RETURN
 1970 REM ---- Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
-1971 REM Z7 (Z6 the lower), else 0. Below row 19 is row 19; Y7() as in 1950
-1972 LET Z5 = INT(Z4 / 16)
-1973 LET Z5 = Z5 - INT(Z5 / 128) * 128
-1974 LET Z = 0
-1975 LET Z8 = 13 - INT((Z7 + Y7(Z5)) / D9)
-1976 LET Z1 = 13 - INT((Z6 + Y7(Z5)) / D9)
-1977 IF Z8 >= 0 THEN 1979
-1978 LET Z8 = 0
-1979 IF Z1 <= 19 THEN 1981
-1980 LET Z1 = 19
-1981 IF Z8 > Z1 THEN 1989
-1982 IF MID$(Y$(Z5), Z8 + 1, 1) = "0" THEN 1985
-1983 LET Z = 1
-1984 RETURN
-1985 LET Z8 = Z8 + 1
-1986 GOTO 1981
-1989 RETURN
+1971 REM Z7 (Z6 the lower), else 0: rows above F6 where they are, then the
+1972 REM falling ones (1950), Y7() lower
+1973 LET Z5 = INT(Z4 / 16)
+1974 LET Z5 = Z5 - INT(Z5 / 128) * 128 + 1
+1975 LET Z = 0
+1976 LET Z8 = 29 - INT(Z7 / D9)
+1977 LET Z1 = 29 - INT(Z6 / D9)
+1978 IF Z8 >= 0 THEN 1980
+1979 LET Z8 = 0
+1980 IF Z1 < F6 THEN 1982
+1981 LET Z1 = F6 - 1
+1982 IF Z8 > Z1 THEN 1987
+1983 IF MID$(L$(Z8), Z5, 1) = "0" THEN 1986
+1984 LET Z = 1
+1985 RETURN
+1986 LET Z8 = Z8 + 1
+1987 IF Z8 <= Z1 THEN 1983
+1988 LET Z8 = F6
+1989 IF Z8 > 31 THEN 1999
+1990 LET Z1 = D9 * (29 - Z8) - Y7(Z8)
+1991 IF Z1 + 7 < Z6 THEN 1999
+1992 IF Z1 > Z7 THEN 1996
+1993 IF MID$(L$(Z8), Z5, 1) = "0" THEN 1996
+1994 LET Z = 1
+1995 RETURN
+1996 LET Z8 = Z8 + 1
+1997 GOTO 1989
+1999 RETURN
 2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its column, O2 its row,
 2001 REM O3 its facing): it runs there as the hero runs (2100) at .9 of its speed (a running hero
 2002 REM gains on it), back after leaps. Once the hero has moved (O6 1) it runs on past O5 toward
@@ -589,6 +591,8 @@
 2013 LET Q9 = 1
 2014 IF O6 = 0 THEN 2019
 2015 LET R9 = O4
+2016 IF S8 + R9 <= G1 THEN 2019
+2017 LET R9 = G1 - S8
 2019 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
 2022 LET O8 = O8 - 1
@@ -1006,7 +1010,7 @@
 2573 GOSUB 2650
 2574 GOTO 2590
 2576 IF ABS(L1(I) - 240) > 280 THEN 2582
-2578 IF ABS(L2(I) - 40) > 120 THEN 2582
+2578 IF ABS(L2(I) - C1 + 83) > 120 THEN 2582
 2580 GOTO 2590
 2582 LET L5(I) = 0
 2584 GOTO 2590
@@ -1069,7 +1073,7 @@
 2739 LET Z9 = S8 + O5
 2740 GOSUB 2425
 2750 LET O1 = Q0 - S8
-2751 LET O2 = 96
+2751 LET O2 = C1 - 27
 2752 LET R1 = 0
 2753 LET R2 = 0
 2754 LET R5 = 0
@@ -1180,77 +1184,32 @@
 2994 LET L5(I) = 0
 2995 NEXT I
 2998 RETURN
-3000 REM ---- the ground, a column of 20 cells at a time (screen column X is
-3001 REM world column S8 + X; cell column K is columns 16K to 16K + 15):
-3002 REM Y$(K mod 128) holds the last 128 round, a character a cell from the top
-3003 REM (row 0) down, 0 empty. Row R's top is world row 8(14 - R). U4 is the
-3004 REM next column, made while it is less than 1120 ahead, U0 at most. The
-3005 REM columns still to make are G1$, G2$ and G4$, a letter each, put there a
-3006 REM piece at a time (3100): in G1$ A + the row of its ground's top, cells
-3007 REM from there to the bottom (U for none); in G2$ and G4$ A + the rows of
-3008 REM the first and last of a run of cells more (A for none), or in G2$ t for a
-3009 REM dead tree on the ground: I2() its middle, I3() its foot, a ring of 32 (I4)
-3014 IF 16 * U4 >= S8 + 1120 THEN 3098
-3015 IF U0 <= 0 THEN 3098
-3016 IF G1$ <> "" THEN 3020
-3018 GOSUB 3100
-3020 LET Z1 = ASC(G1$) - 65
-3022 LET Z2 = ASC(G2$) - 65
-3023 LET Z3 = ASC(G4$) - 65
-3024 LET G1$ = MID$(G1$, 2)
-3025 LET G2$ = MID$(G2$, 2)
-3026 LET G4$ = MID$(G4$, 2)
-3028 LET Z$ = LEFT$(B0$, Z1) + LEFT$(G3$, 20 - Z1)
-3030 IF Z2 = 0 THEN 3068
-3032 IF Z2 > 19 THEN 3060
-3034 LET Z$ = LEFT$(Z$, Z2) + LEFT$(G3$, Z3 - Z2 + 1) + MID$(Z$, Z3 + 2)
-3036 GOTO 3068
-3060 LET I2(I4) = 16 * U4 + 8
-3062 LET I3(I4) = D9 * (14 - Z1)
-3064 LET I4 = I4 + 1 - 32 * INT((I4 + 1) / 32)
-3068 GOSUB 3400
-3069 LET U0 = U0 - 1
-3070 GOTO 3014
-3098 RETURN
-3100 REM ---- the next piece of land, of a kind picked from T0$ at random, after
-3101 REM coparkour's pieces: 1 flat, 2 stairs, 4 a big gap, 5 the high road, 7 a
-3102 REM wall shaft (3, 6, 8 and 9 taken out: flat if listed). Solid
-3103 REM ground (to the bottom) where it is flat or lowest, blocks a cell thick
-3104 REM elsewhere. H1 the row of the top a piece ends on
-3106 LET Z = ASC(MID$(T0$, INT(RND * LEN(T0$)) + 1, 1)) - 48
-3107 ON Z GOTO 3200, 3224, 3200, 3290, 3320, 3200, 3730, 3200, 3200
-3108 RETURN
-3110 REM ---- Z5 columns more: the ground's top on row Z6 (20 none), cells on
-3111 REM rows Z7 to Z8 too (Z7 0 none, 51 a dead tree on the ground)
-3112 IF Z5 <= 0 THEN 3119
-3113 LET G1$ = G1$ + CHR$(65 + Z6)
-3114 LET G2$ = G2$ + CHR$(65 + Z7)
-3115 LET G4$ = G4$ + CHR$(65 + Z8)
-3116 LET Z5 = Z5 - 1
-3117 GOTO 3112
-3119 RETURN
-3120 REM ---- a gap of Z5 columns
-3122 LET Z6 = 20
-3123 LET Z7 = 0
-3124 GOTO 3112
-3130 REM ---- a block a cell thick, Z5 wide, on row H1
-3132 LET Z6 = 20
-3133 LET Z7 = H1
-3134 LET Z8 = H1
-3135 GOTO 3112
-3140 REM ---- solid ground Z5 wide, its top on row H1
-3142 LET Z6 = H1
-3143 LET Z7 = 0
-3144 GOTO 3112
-3150 REM ---- H1 kept to rows Z3 (the highest) to Z4
-3152 IF H1 >= Z3 THEN 3155
-3153 LET H1 = Z3
-3155 IF H1 <= Z4 THEN 3159
-3156 LET H1 = Z4
-3159 RETURN
-3160 REM ---- a gap of 2 to 3, the run up to most pieces
-3162 LET Z5 = 2 + INT(RND * 2)
-3164 GOTO 3122
+3000 REM ---- the land as drawn (img/level.png, packed at 9800): W6 cell
+3001 REM columns (world columns 0 to 16 W6 - 1; the camera's S8 goes to S2, the
+3002 REM oni to G1), B7 the top row of the land that falls (3600), the start
+3003 REM (S0, S1: the world column of its middle, the row stood on), the goal
+3004 REM (world columns G7 to G8, standing on row G9, H0 rows high), I0 dead
+3005 REM trees (I2() the middle, I3() the row stood on, T4() the cell row under
+3006 REM it; -9999 none). L$(r) is row r of cells (0 the top; its top on world
+3007 REM row 8(30 - r)), 128 columns, cell column K at character K mod 128 + 1:
+3008 REM 0 no cell, 1 a cell, 2 one with none above, 3 none below, 4 neither.
+3009 REM F6 the first row falling (32 none), Y7() how far down each row is
+3010 RESTORE 9800
+3012 READ W6, B7, S0, S1, G7, G8, G9, H0, I0
+3014 FOR I = 0 TO 31
+3016 LET I2(I) = -9999
+3018 IF I >= I0 THEN 3022
+3020 READ I2(I), I3(I), T4(I)
+3022 NEXT I
+3024 FOR I = 0 TO 31
+3026 READ Z$
+3028 LET L$(I) = Z$ + MID$(E0$, W6 + 1)
+3030 LET Y7(I) = 0
+3032 NEXT I
+3034 LET S2 = 16 * W6 - 480
+3036 LET G1 = 16 * W6 - 40
+3038 LET F6 = 32
+3040 RETURN
 3180 REM ---- J0: how far the hero can run (P9 a tick) while the oni's leap is
 3181 REM in the air, ground to ground at one height: the leap's ticks (5 up,
 3182 REM falling as 2100 falls: 24) but the first, when the hero has already
@@ -1267,113 +1226,6 @@
 3193 IF Z3 > 0 THEN 3187
 3194 LET J0 = (Z2 - 1) * P9
 3196 RETURN
-3200 REM ---- 1 flat: a gap of 2 to 3, then solid ground 8 to 16 wide, a row up
-3201 REM or down at most (rows 10 to 15). A dead tree, 7 in 100, on a cell of
-3202 REM it but its first and last, 10 cells or more of flat (W9) from the last
-3203 GOSUB 3160
-3204 LET H1 = H1 + INT(RND * 3) - 1
-3205 LET Z3 = 10
-3206 LET Z4 = 15
-3207 GOSUB 3150
-3208 LET Z9 = 8 + INT(RND * 9)
-3209 FOR Z1 = 1 TO Z9
-3210 LET W9 = W9 + 1
-3211 LET Z7 = 0
-3212 IF Z1 < 2 THEN 3218
-3213 IF Z1 >= Z9 THEN 3218
-3214 IF W9 < 10 THEN 3218
-3215 IF RND >= .07 THEN 3218
-3216 LET Z7 = 51
-3217 LET W9 = 0
-3218 LET Z5 = 1
-3219 LET Z6 = H1
-3220 GOSUB 3112
-3221 NEXT Z1
-3222 RETURN
-3224 REM ---- 2 stairs: 3 to 4 blocks 2 to 3 wide, a gap of 1 to 2 before each,
-3225 REM each 1 to 2 rows up or down (rows 8 to 15): up from row 13 or lower,
-3226 REM down from row 10 or higher, else up 55 in 100
-3227 LET Z2 = 1
-3228 IF H1 >= 13 THEN 3235
-3229 IF H1 <= 10 THEN 3234
-3230 IF RND < .55 THEN 3235
-3234 LET Z2 = -1
-3235 LET Z9 = 3 + INT(RND * 2)
-3236 FOR Z1 = 1 TO Z9
-3237 LET Z5 = 1 + INT(RND * 2)
-3238 GOSUB 3120
-3239 LET H1 = H1 - Z2 * (1 + INT(RND * 2))
-3240 LET Z3 = 8
-3241 LET Z4 = 15
-3242 GOSUB 3150
-3243 LET Z5 = 2 + INT(RND * 2)
-3244 GOSUB 3130
-3245 NEXT Z1
-3246 RETURN
-3290 REM ---- 4 a big gap: 4 wide (5 half the time when not landing higher),
-3291 REM then solid ground 10 to 14 wide, a row up or down at most (rows 10 to 15)
-3292 LET Z2 = INT(RND * 3) - 1
-3293 LET H1 = H1 + Z2
-3294 LET Z3 = 10
-3295 LET Z4 = 15
-3296 GOSUB 3150
-3297 LET Z5 = 4
-3298 IF Z2 < 0 THEN 3301
-3299 IF RND < .5 THEN 3301
-3300 LET Z5 = 5
-3301 GOSUB 3120
-3302 LET Z5 = 10 + INT(RND * 5)
-3303 GOSUB 3140
-3304 RETURN
-3320 REM ---- 5 the high road: 2 to 3 blocks 4 to 7 wide, a gap of 2 to 3 before
-3321 REM each, the first 3 rows up, the rest a row up or down at most (rows 7
-3322 REM to 15)
-3323 LET Z9 = 2 + INT(RND * 2)
-3324 FOR Z1 = 1 TO Z9
-3325 GOSUB 3160
-3326 LET Z2 = INT(RND * 3) - 1
-3327 IF Z1 > 1 THEN 3329
-3328 LET Z2 = -3
-3329 LET H1 = H1 + Z2
-3330 LET Z3 = 7
-3331 LET Z4 = 15
-3332 GOSUB 3150
-3333 LET Z5 = 4 + INT(RND * 4)
-3334 GOSUB 3130
-3335 NEXT Z1
-3336 RETURN
-3400 REM ---- column U4 is Z$; U4 on to the next
-3402 LET Y$(U4 - INT(U4 / 128) * 128) = Z$
-3404 LET U4 = U4 + 1
-3406 RETURN
-3410 REM ---- Z1 columns of Z$
-3412 IF Z1 <= 0 THEN 3420
-3414 GOSUB 3400
-3416 LET Z1 = Z1 - 1
-3418 GOTO 3412
-3420 RETURN
-3430 REM ---- L$ for at most X4 more columns, from X5 on up to the last made
-3431 REM (U4 - 1): row r of column K is character K mod 128 + 1 of L$(r), for
-3432 REM rows 6 to 17 (those on screen): 0 no cell, 1 a cell, 2 one with none
-3433 REM above, 3 none below, 4 neither
-3434 IF X5 >= U4 THEN 3450
-3435 IF X4 <= 0 THEN 3450
-3436 LET X6 = X5 - INT(X5 / 128) * 128
-3437 GOSUB 3460
-3444 LET X5 = X5 + 1
-3445 LET X4 = X4 - 1
-3446 GOTO 3434
-3450 RETURN
-3460 REM ---- column X6 (0 to 127) of L$ from Y$(X6), as 3430 says; from
-3461 REM 3463, from X$ instead
-3462 LET X$ = Y$(X6)
-3463 FOR X3 = 6 TO 17
-3464 LET T$ = "0"
-3465 IF MID$(X$, X3 + 1, 1) = "0" THEN 3467
-3466 LET T$ = CHR$(196 - ASC(MID$(X$, X3, 1)) - 2 * ASC(MID$(X$, X3 + 2, 1)))
-3467 LET L$(X3) = LEFT$(L$(X3), X6) + T$ + MID$(L$(X3), X6 + 2)
-3468 NEXT X3
-3469 RETURN
 3500 REM ---- the dead tree, 10 pixels by 14 rows of bark (b), as I8 runs
 3501 REM (DATA 3590: row from its top, column from its middle, length): I5(),
 3502 REM I6(), I7(); I9$ the bark
@@ -1388,138 +1240,30 @@
 3590 DATA 21, 0,-10,2, 0,2,2, 1,-8,2, 1,-4,2, 1,2,2, 1,8,2, 2,-6,4
 3591 DATA 2,0,2, 2,6,2, 3,-4,6, 3,4,2, 4,-2,6, 5,-2,4, 6,-2,4, 7,-2,4
 3592 DATA 8,-2,4, 9,-2,4, 10,-2,4, 11,-2,4, 12,-4,8, 13,-6,12
-3600 REM ---- the land falls behind the hero: every 24 ticks (a second) cell
-3601 REM column F6 starts to fall (3700), and F6 is the next. A falling column
-3602 REM (G5(), 4 slots, -9999 empty) slides down a row a tick as one, its
-3603 REM trees with it (Y7() rows down, drawn by 5300), and is gone once its
-3604 REM top is below the screen (G6() rows down). A column more than 8 cells
-3605 REM left of the screen is gone at once: F6 is at least INT(S8 / 16) - 8
-3607 LET F5 = F5 + 1
-3608 IF F5 < 24 THEN 3620
-3609 LET F5 = 0
-3610 LET F4 = 1
-3611 IF G5(F4) = -9999 THEN 3615
-3612 LET F4 = F4 + 1
-3613 IF F4 <= 4 THEN 3611
-3614 GOTO 3620
-3615 GOSUB 3700
-3618 LET F6 = F6 + 1
-3620 IF F6 >= INT(S8 / 16) - 8 THEN 3630
-3622 LET F3 = F6
-3624 GOSUB 3680
-3626 LET F6 = F6 + 1
-3628 GOTO 3620
-3630 FOR F4 = 1 TO 4
-3632 IF G5(F4) = -9999 THEN 3658
-3634 LET F3 = G5(F4)
-3636 IF F3 < INT(S8 / 16) - 8 THEN 3654
-3638 LET X6 = F3 - INT(F3 / 128) * 128
-3640 LET Y7(X6) = Y7(X6) + 1
-3642 FOR Z0 = 0 TO 31
-3644 IF INT(I2(Z0) / 16) <> F3 THEN 3648
-3646 LET I3(Z0) = I3(Z0) - 1
-3648 NEXT Z0
-3650 IF Y7(X6) < G6(F4) THEN 3658
-3654 GOSUB 3680
-3656 LET G5(F4) = -9999
-3658 NEXT F4
-3660 RETURN
-3680 REM ---- cell column F3 gone: no cells, no trees
-3681 LET X6 = F3 - INT(F3 / 128) * 128
-3682 LET Y$(X6) = B0$
-3683 LET Y7(X6) = 0
-3684 GOSUB 3460
-3685 FOR Z0 = 0 TO 31
-3686 IF INT(I2(Z0) / 16) <> F3 THEN 3688
-3687 LET I2(Z0) = -9999
-3688 NEXT Z0
-3689 RETURN
-3690 REM ---- no column falling (3600)
-3691 FOR F4 = 1 TO 4
-3692 IF G5(F4) = -9999 THEN 3696
-3693 LET X6 = G5(F4) - INT(G5(F4) / 128) * 128
-3694 LET Y7(X6) = 0
-3695 LET G5(F4) = -9999
-3696 NEXT F4
-3698 RETURN
-3700 REM ---- column F6 starts to fall in slot F4: not drawn in the layers (L$)
-3701 REM any more but by 5300; G6() the rows down that take the top of its
-3702 REM highest cell (row Z8, at screen row 13 + 8 Z8) below the screen
-3704 LET G5(F4) = F6
-3706 LET X6 = F6 - INT(F6 / 128) * 128
-3708 LET Y7(X6) = 0
-3710 LET Z8 = 0
-3712 IF Z8 > 19 THEN 3720
-3714 IF MID$(Y$(X6), Z8 + 1, 1) <> "0" THEN 3720
-3716 LET Z8 = Z8 + 1
-3718 GOTO 3712
-3720 LET G6(F4) = 138 - D9 * Z8
-3722 LET X$ = B0$
-3724 GOSUB 3463
-3726 RETURN
-3730 REM ---- 7 a wall shaft: a gap of 2 to 3, solid ground 3 wide on row 14 or
-3731 REM 15 (so nothing past it is in reach from higher land), a gap of 2 to 3
-3732 REM down to a floor of solid ground on row 16, 7 to 8 wide (too far to jump from that ground into the shaft); a pillar a cell
-3733 REM wide on rows 7 to 9 over its last cell, a gap of 2, a pillar on rows 10
-3734 REM to 12 over the chasm, its top 6 up from the floor (a jump goes 5). Kick
-3735 REM from the low one to the high one and out to a block on row 6, 4 to 6
-3736 REM wide, past them; then a gap of 2 and a block on row 9, 4 to 6 wide
-3737 GOSUB 3160
-3738 LET Z3 = 14
-3739 LET Z4 = 15
-3740 GOSUB 3150
-3741 LET Z5 = 3
-3742 GOSUB 3140
-3743 GOSUB 3160
-3744 LET H1 = 16
-3745 LET Z5 = 6 + INT(RND * 2)
-3746 GOSUB 3140
-3747 LET Z5 = 1
-3748 LET Z6 = 16
-3749 LET Z7 = 7
-3750 LET Z8 = 9
-3751 GOSUB 3112
-3752 LET Z5 = 2
-3753 GOSUB 3120
-3754 LET Z5 = 1
-3755 LET Z6 = 20
-3756 LET Z7 = 10
-3757 LET Z8 = 12
-3758 GOSUB 3112
-3759 LET H1 = 6
-3760 LET Z5 = 4 + INT(RND * 3)
-3761 GOSUB 3130
-3762 LET Z5 = 2
-3763 GOSUB 3120
-3764 LET H1 = 9
-3765 LET Z5 = 4 + INT(RND * 3)
-3766 GOSUB 3130
-3767 RETURN
-4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
-4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
-4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
+4000 REM ---- draw. Screen row J shows world row C1 - J + 2 (C1 follows the
+4001 REM hero up and down, 1530): the sky, the mountains (A$(K), K rows above
+4002 REM world row 0, passing at a third of the run), the land. A row is three
+4003 REM strings of 160: V$(J, 0) to V$(J, 2)
 4004 LET Z = INT(S8 / 3)
 4006 LET Z1 = Z - INT(Z / 160) * 160
 4008 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
-4012 FOR J = 2 TO 84
+4012 FOR J = 2 TO 150
 4014 LET V$(J, 0) = B$
 4016 LET V$(J, 1) = B$
 4018 LET V$(J, 2) = B$
 4020 NEXT J
-4022 FOR J = 85 TO 124
-4024 LET Z$ = MID$(A$(125 - J), Z1 + 1, 80) + MID$(A$(125 - J), Z2 + 1, 80)
-4026 LET V$(J, 0) = Z$
-4028 LET V$(J, 1) = Z$
+4022 FOR K = 1 TO 40
+4023 LET J = C1 + 2 - K
+4024 IF J > 150 THEN 4032
+4025 IF J < 2 THEN 4032
+4026 LET Z$ = MID$(A$(K), Z1 + 1, 80) + MID$(A$(K), Z2 + 1, 80)
+4028 LET V$(J, 0) = Z$
+4029 LET V$(J, 1) = Z$
 4030 LET V$(J, 2) = Z$
-4032 NEXT J
-4034 FOR J = 125 TO 150
-4036 LET V$(J, 0) = B$
-4037 LET V$(J, 1) = B$
-4038 LET V$(J, 2) = B$
-4039 NEXT J
-4040 REM the ground, a row of cells B9 at a time (6 to 17, the rows it can
-4041 REM fill on screen; row R's 8 screen rows start at 13 + 8R, row 14 the
-4042 REM ground's top at 125): W$, what the 31 cell columns on screen hold there
+4032 NEXT K
+4040 REM the land, a row of cells B9 at a time (0 to 31; row R's 8 screen rows
+4041 REM start at C1 + 2 - 8(30 - R), Y7(R) lower while it falls; rows off the
+4042 REM screen are skipped): W$, what the 31 cell columns on screen hold there
 4043 REM (L$, column 0 starting at screen column P6: 0 nothing, 1 a cell, 2 one
 4044 REM with none above, 3 none below, 4 neither; a row with none is skipped),
 4045 REM then each third of the screen as pieces (6800), then its 8 rows made of
@@ -1530,20 +1274,24 @@
 4052 LET P6 = 16 * P2 - S7
 4053 LET F0$ = ""
 4054 LET X2 = P2 - INT(P2 / 128) * 128
-4055 FOR B9 = 6 TO 17
-4056 IF X2 > 97 THEN 4059
-4057 LET W$ = MID$(L$(B9), X2 + 1, 31) + "9"
-4058 GOTO 4061
-4059 LET W$ = MID$(L$(B9), X2 + 1) + LEFT$(L$(B9), X2 - 97) + "9"
-4061 IF W$ = E$ THEN 4118
-4062 IF W$ = F0$ THEN 4065
-4063 GOSUB 6800
-4064 LET F0$ = W$
-4065 LET Z7 = 13 + D9 * B9
-4066 FOR P5 = 0 TO 7
-4068 LET J = Z7 + P5
+4055 FOR B9 = 0 TO 31
+4056 LET Z7 = C1 + 2 - D9 * (30 - B9) + Y7(B9)
+4057 IF Z7 > 150 THEN 4118
+4058 IF Z7 < -6 THEN 4118
+4059 IF X2 > 97 THEN 4062
+4060 LET W$ = MID$(L$(B9), X2 + 1, 31) + "9"
+4061 GOTO 4063
+4062 LET W$ = MID$(L$(B9), X2 + 1) + LEFT$(L$(B9), X2 - 97) + "9"
+4063 IF W$ = E$ THEN 4118
+4064 IF W$ = F0$ THEN 4067
+4065 GOSUB 6800
+4066 LET F0$ = W$
+4067 LET Z7 = C1 + 2 - D9 * (30 - B9) + Y7(B9)
+4068 FOR P5 = 0 TO 7
+4069 LET J = Z7 + P5
 4070 IF J > 150 THEN 4118
-4071 LET X7 = K8 * INT(ABS(P5 - 3.5) / 2.5)
+4071 IF J < 2 THEN 4116
+4072 LET X7 = K8 * INT(ABS(P5 - 3.5) / 2.5)
 4082 FOR P7 = 0 TO 2
 4084 IF W5(P7) = 0 THEN 4114
 4086 LET Z$ = ""
@@ -1559,7 +1307,7 @@
 4114 NEXT P7
 4116 NEXT P5
 4118 NEXT B9
-4120 REM the trees
+4120 REM the trees, the goal's flag
 4121 GOSUB 5300
 4122 GOSUB 5100
 4124 GOTO 4300
@@ -1678,14 +1426,16 @@
 4852 LET M$ = "PRESS U WHEN THE ONI IS IN REACH, SWINGING OR NOT, TO KNOCK IT BACK. U ON A LOG IN REACH HITS IT BACK AT THE ONI."
 4854 LET J = 45
 4856 GOSUB 6500
-4858 LET M$ = "HIT IT THREE TIMES, BY BLADE OR LOG, THEN CATCH IT."
+4858 LET M$ = "HIT IT THREE TIMES, BY BLADE OR LOG, THEN CATCH IT; OR CLIMB TO THE GREEN FLAG UP ON THE RIGHT."
 4860 LET J = 51
 4862 GOSUB 6500
 4864 LET M$ = "PRESS ANY KEY TO GIVE CHASE"
 4866 LET J = 60
 4868 GOTO 4898
 4870 LET M$ = "*   YOU CAUGHT THE ONI!   *"
-4872 LET J = 36
+4871 IF E8 = 0 THEN 4873
+4872 LET M$ = "*   YOU REACHED THE FLAG!   *"
+4873 LET J = 36
 4874 GOSUB 6500
 4876 GOSUB 6400
 4878 LET M$ = "TIME " + Z$
@@ -1798,35 +1548,25 @@
 5261 LET Z1 = Z1 + 12
 5263 NEXT Z0
 5298 RETURN
-5300 REM ---- the falling columns (3600), Y7() rows down: each cell 16 columns
-5301 REM of stone (N$), outlined both sides; a cell with none above outlined
-5302 REM on top, its corners rounded as 6950 rounds them
-5304 FOR F4 = 1 TO 4
-5306 IF G5(F4) = -9999 THEN 5350
-5308 LET F3 = G5(F4)
-5310 IF 16 * F3 - S7 < -15 THEN 5350
-5312 IF 16 * F3 - S7 > 480 THEN 5350
-5314 LET X6 = F3 - INT(F3 / 128) * 128
-5316 FOR Z8 = 6 TO 17
-5318 IF MID$(Y$(X6), Z8 + 1, 1) = "0" THEN 5348
-5320 LET Z5 = 0
-5322 IF MID$(Y$(X6), Z8, 1) <> "0" THEN 5326
-5324 LET Z5 = 1
-5326 FOR P5 = 0 TO 7
-5328 LET J = 13 + D9 * Z8 + P5 + Y7(X6)
-5330 IF J > 150 THEN 5350
-5332 LET C = 16 * F3 - S7
-5334 LET Z$ = LEFT$(N$(P5, 5), 14) + "ll"
-5336 IF Z5 = 0 THEN 5344
-5338 IF P5 > 1 THEN 5344
-5339 LET Z$ = "llll" + MID$(N$(1, 1), 5, 8) + "llll"
-5340 IF P5 = 1 THEN 5344
-5341 LET C = C + 2
-5342 LET Z$ = LEFT$(O$, 12)
-5344 GOSUB 6000
-5346 NEXT P5
-5348 NEXT Z8
-5350 NEXT F4
+5300 REM ---- the goal's flag: a pole of a (2 columns) up from the row it
+5301 REM stands on (G9), H0 rows, 6 columns in from its left (G7); a green
+5302 REM pennant (t) on its top 5 rows, narrowing from 14 columns to 2
+5304 LET C = G7 + 6 - S7
+5306 IF C < -20 THEN 5352
+5308 IF C > 482 THEN 5352
+5310 LET Z1 = C1 - G9 + 1
+5312 FOR Z0 = 0 TO H0 - 1
+5314 LET J = Z1 - Z0
+5316 LET C = G7 + 6 - S7
+5318 LET Z$ = "aa"
+5320 GOSUB 6000
+5322 NEXT Z0
+5324 FOR Z0 = 0 TO 4
+5326 LET J = Z1 - H0 + 1 + Z0
+5328 LET C = G7 + 8 - S7
+5330 LET Z$ = LEFT$("tttttttttttttt", 2 * INT((14 - 3 * Z0) / 2))
+5332 GOSUB 6000
+5334 NEXT Z0
 5352 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In

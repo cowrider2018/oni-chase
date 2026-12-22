@@ -31,7 +31,7 @@
 | 路徑 | 內容 |
 |---|---|
 | `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`GAME.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
-| `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16）、`m_*` 鬼（24×24），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張 |
+| `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16）、`m_*` 鬼（24×24），`stone.png` 地形的鵝卵石（8×8）、`level.png` 地形（彩色，一像素一格），檔名就是動作和第幾張 |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check` |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格 |
