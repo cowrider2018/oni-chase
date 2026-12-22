@@ -278,4 +278,4 @@ if (require.main === module) {
   if (!run) { console.log('usage: node tools/bot.js explore | escape'); process.exit(2); }
   process.exit(run());
 }
-module.exports = { search, drawn, source };
+module.exports = { search, drawn, source, tick, save, load, start, stateKey, MOVES, STEP, TICK, CELL, rowTop, canKick, footholds };

@@ -3,7 +3,7 @@
  * Tools for game/GAME.BAS (the utilitarian route).
  *
  *   node tools/cli.js pack    img/*.png (and their mirror images), img/level.png -> game/ART.BAS
- *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
+ *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS + game/NAV.BAS -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *
  * The art format and the frame table are described in docs/architecture.md,
@@ -352,6 +352,8 @@ function numbered(file) {
 
 function build() {
   const all = numbered('MAIN.BAS').concat(numbered('ART.BAS'));
+  // the oni's way (tools/nav.js), made from GAME.BAS: none yet, the build goes on without it
+  if (fs.existsSync(GAME('NAV.BAS'))) all.push(...numbered('NAV.BAS'));
   const seen = new Map();
   for (const l of all) {
     if (seen.has(l.n)) throw new Error(`line ${l.n} is in both ${seen.get(l.n)} and ${l.file}`);
@@ -395,6 +397,8 @@ function check() {
   const fails = [];
   const bytes = Buffer.byteLength(src);
   console.log(`size: ${bytes} bytes (no limit since the 240x50 turn; reported only)`);
+  const nav = require('./nav');
+  if (nav.madeWith() !== nav.signature()) fails.push('game/NAV.BAS is not made from this land and body: run node tools/nav.js, then build');
   const m = B.create(src, { strict: true, random: seeded(1) });
   console.log('strict compile: ok');
   const counts = [];
