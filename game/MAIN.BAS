@@ -783,7 +783,7 @@
 2119 LET R7 = 0
 2120 LET N0 = 0
 2121 IF Q9 = 0 THEN 2130
-2122 GOSUB 2200
+2122 GOSUB 3170
 2123 GOTO 2130
 2124 IF Q9 = 0 THEN 2130
 2125 GOSUB 2260
@@ -799,6 +799,7 @@
 2142 LET R1 = J7 - J5
 2143 LET R2 = 0
 2144 LET J5 = 0
+2145 GOSUB 3160
 2146 LET O1 = O1 + Z9
 2147 GOSUB 2244
 2148 GOSUB 2280
@@ -831,7 +832,7 @@
 2175 LET O2 = Z2
 2176 LET R1 = 0
 2177 LET R2 = 1
-2178 RETURN
+2178 GOTO 3165
 2180 REM going up: the head (row O2 + 14) in a block stops under it
 2181 LET Z6 = O2 + 14
 2182 LET Z7 = Z6
@@ -843,7 +844,7 @@
 2188 IF Z = 0 THEN 2198
 2189 LET O2 = D9 * INT(Z6 / D9) - 15
 2190 LET R1 = 0
-2191 RETURN
+2191 GOTO 3150
 2192 LET O2 = Z2
 2193 GOTO 2194
 2194 IF O2 >= -40 THEN 2198
@@ -1470,6 +1471,27 @@
 3144 LET J5 = J7 - SQR(.8 * J6)
 3145 LET T2 = (J7 - J5 + SQR((J7 - J5) ^ 2 - .8 * T3)) / .4
 3146 GOTO 2222
+3150 REM ---- its head knocked (2189): no climbing nor kicking off a wall till it stands (R8, cleared on landing, 3165), so it comes down where it was heading; W9 counts the knocks from the take-off (3170)
+3151 LET R7 = 0
+3152 LET R8 = 999
+3153 LET W9 = W9 + 1
+3154 RETURN
+3160 REM ---- a jump from the blocks: where it took off (W7, W8)
+3161 LET W7 = S8 + O1
+3162 LET W8 = O2
+3163 RETURN
+3165 LET R8 = 0
+3166 RETURN
+3167 REM ---- on the blocks, before 2200: its head knocked twice (W9) jumping from about where it stands (16 columns of the take-off W7, the same row W8),
+3170 REM it stands there and takes no jump, not to knock it over and over; moved off it, the knocks are counted afresh
+3171 IF W9 = 0 THEN 2200
+3172 IF ABS(S8 + O1 - W7) > 16 THEN 3177
+3173 IF ABS(O2 - W8) > 1 THEN 3177
+3174 IF W9 < 2 THEN 2200
+3175 LET Z9 = 0
+3176 RETURN
+3177 LET W9 = 0
+3178 GOTO 2200
 3180 REM ---- J0: how far the hero can run (P9 a tick) while the oni's leap is
 3181 REM in the air, ground to ground at one height: the leap's ticks (5 up,
 3182 REM falling as 2100 falls: 24) but the first, when the hero has already
