@@ -573,7 +573,7 @@
 1986 GOTO 1981
 1989 RETURN
 2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its column, O2 its row,
-2001 REM O3 its facing): it runs there as the hero runs (2100) at .75 of its speed (a running hero
+2001 REM O3 its facing): it runs there as the hero runs (2100) at .9 of its speed (a running hero
 2002 REM gains on it), back after leaps. Once the hero has moved (O6 1) it runs on past O5 toward
 2003 REM O4, off the screen's right edge and hidden.
 2004 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to
@@ -584,7 +584,7 @@
 2009 LET V3 = V3 - SGN(V3)
 2010 IF K1 > 0 THEN 2300
 2011 LET R9 = O5
-2012 LET R0 = .75 * P9
+2012 LET R0 = .9 * P9
 2013 LET Q9 = 1
 2014 IF O6 = 0 THEN 2019
 2015 LET R9 = O4
@@ -702,13 +702,13 @@
 2194 IF O2 >= -40 THEN 2198
 2197 GOSUB 2730
 2198 RETURN
-2200 REM ---- on the blocks, heading R4: a block ahead (within 8 columns of
-2201 REM the box) between its feet and head: a jump, over it or onto it.
-2202 REM Within 4 of an edge: a drop to blocks below is walked off; over a
-2203 REM hole it looks 7 cell columns on for a top it can jump to (40 rows up
-2204 REM at most, with room above it) and jumps, to come down over its near
-2205 REM end (Q0); none, but a wall: it jumps at the wall to climb it (K3);
-2206 REM neither: it waits at the edge
+2200 REM ---- on the blocks, heading R4, as fast as it can: a block ahead (within
+2201 REM 8 columns of the box) between its feet and head: a jump, over it or onto
+2202 REM it. Within 4 of an edge: a drop to blocks below is walked off, running
+2203 REM on as it falls (2488); over a hole it jumps to the farthest top it can
+2204 REM reach in the next 7 cell columns (2800), passing what lies between, to
+2205 REM come down past its near end (Q0) and run on; none, but a wall: it jumps
+2206 REM at the wall to climb it (K3); neither: it waits at the edge
 2207 IF R4 = 0 THEN 2239
 2208 LET Z6 = O2 + 1
 2209 LET Z7 = O2 + 14
@@ -717,29 +717,20 @@
 2212 IF Z = 0 THEN 2215
 2213 LET N5 = 1
 2214 RETURN
-2215 LET Z4 = S8 + O1 + R4 * 16
+2215 LET Z4 = S8 + O1 + R4 * 4
 2216 LET Z3 = O2
 2217 GOSUB 1950
 2218 IF Z >= O2 - .5 THEN 2239
-2219 IF Z > -999 THEN 2489
-2220 LET Z2 = INT(Z4 / 16)
-2221 FOR K0 = 1 TO 7
-2222 LET Z4 = 16 * (Z2 + K0 * R4) + 8
-2223 LET Z3 = O2 + 40
-2224 GOSUB 1950
-2225 IF Z = -999 THEN 2236
-2226 LET Z6 = Z + 1
-2227 LET Z7 = Z + 14
-2228 GOSUB 1970
-2229 IF Z = 1 THEN 2233
-2230 LET Q0 = Z4 + 6 * R4
-2231 LET N0 = 2
-2232 GOTO 2234
-2233 LET R7 = 1
-2234 LET K3 = R4
-2235 LET K0 = 7
-2236 NEXT K0
-2237 IF N0 + R7 > 0 THEN 2241
+2219 IF Z > -999 THEN 2488
+2220 GOSUB 2800
+2221 IF T1 = -9999 THEN 2226
+2222 LET Q0 = T1
+2223 LET N0 = 2
+2224 LET K3 = R4
+2225 GOTO 2241
+2226 IF R7 = 0 THEN 2238
+2227 LET K3 = R4
+2228 GOTO 2241
 2238 LET Z9 = 0
 2239 RETURN
 2241 LET N5 = 1
@@ -939,9 +930,9 @@
 2485 LET R2 = 0
 2486 LET N0 = 0
 2487 RETURN
-2488 REM a drop: walked off, to come down over the near end of the column past the edge (Q0)
-2489 LET Q0 = 16 * INT(Z4 / 16) + 8 + 6 * R4
-2490 LET N0 = 1
+2488 LET Q0 = 16 * INT(Z4 / 16) + 8 + 6 * R4
+2489 LET N0 = 2
+2490 LET K3 = R4
 2491 RETURN
 2492 REM ---- in the air, a jump meant for Q0: N0 1 heads there (2458); N0 2 (over a hole, K3 the way) too until past it, then runs on as 2110 steers, unless no top is ahead
 2493 IF N0 = 1 THEN 2458
@@ -1099,6 +1090,42 @@
 2779 LET H9 = Z0
 2780 NEXT Z0
 2790 RETURN
+2800 REM ---- over a hole, heading R4: T1 where to come down (6 past the near
+2801 REM end of a cell column) for the farthest top in the next 7 it can jump to:
+2802 REM 40 rows up at most, with room above, and its near end within reach of
+2803 REM the box's front (12 past its middle, 4 to spare) in the time it takes to
+2804 REM come down to it (T2 ticks: up at 6, less .4 a tick, falling 6 at most) at
+2805 REM .95 of R0; none in reach: the nearest top (E3), -9999 none. A top with no
+2806 REM room above is a wall: none past it is tried; R7 1 if no top before it
+2807 LET T1 = -9999
+2808 LET E3 = -9999
+2809 LET Z2 = INT((S8 + O1 + R4 * 4) / 16)
+2810 FOR K0 = 1 TO 7
+2811 LET Z4 = 16 * (Z2 + K0 * R4) + 8
+2812 LET Z3 = O2 + 40
+2813 GOSUB 1950
+2814 IF Z = -999 THEN 2826
+2815 LET T3 = Z - O2
+2816 LET Z6 = Z + 1
+2817 LET Z7 = Z + 14
+2818 GOSUB 1970
+2819 IF Z = 1 THEN 2834
+2820 IF E3 > -9999 THEN 2822
+2821 LET E3 = Z4 + 6 * R4
+2822 LET T2 = 30 - T3 / 6
+2823 IF T3 < 0 THEN 2825
+2824 LET T2 = (6 + SQR(36 - .8 * T3)) / .4
+2825 IF ABS(Z4 - 8 * R4 - S8 - O1) - 8 <= .95 * R0 * T2 THEN 2830
+2826 NEXT K0
+2827 IF T1 > -9999 THEN 2829
+2828 LET T1 = E3
+2829 RETURN
+2830 LET T1 = Z4 + 6 * R4
+2831 GOTO 2826
+2834 IF E3 > -9999 THEN 2836
+2835 LET R7 = 1
+2836 LET K0 = 7
+2837 GOTO 2826
 2850 REM ---- bouncing rock I meets the hero's box. Landed on from above (the
 2851 REM hero's feet, E2 before it moved, not below the rock's top, E1 + 8
 2852 REM before it moved, and overlapping by 5 columns or more) it is stood on.
