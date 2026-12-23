@@ -134,8 +134,7 @@
 346 LET O2 = 0
 347 LET V3 = 0
 348 LET O3 = 1
-349 LET O4 = 508
-350 LET O6 = 0
+349 LET O4 = 2 * P9
 351 GOSUB 3180
 352 LET O8 = 0
 353 LET O9 = 36
@@ -246,7 +245,6 @@
 1112 IF K(4) = 0 THEN 1116
 1113 IF M(4) = 1 THEN 1116
 1114 LET Q1 = 3
-1115 LET O6 = 1
 1116 IF K(6) = 0 THEN 1130
 1118 IF M(6) = 1 THEN 1130
 1120 IF A > 0 THEN 1130
@@ -265,7 +263,6 @@
 1146 LET U1 = Z
 1148 IF Z = 0 THEN 1152
 1150 LET F1 = Z
-1151 LET O6 = 1
 1152 IF Q2 = 0 THEN 1158
 1154 LET Q2 = Q2 - 1
 1156 GOTO 1200
@@ -575,9 +572,9 @@
 1986 GOTO 1981
 1989 RETURN
 2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its column, O2 its row,
-2001 REM O3 its facing): it runs there as the hero runs (2100) at .9 of its speed (a running hero
-2002 REM gains on it), back after leaps. Once the hero has moved (O6 1) it runs on past O5 toward
-2003 REM O4, off the screen's right edge and hidden.
+2001 REM O3 its facing): it runs there as the hero runs (2100), O4 a tick at most (twice the hero's
+2002 REM speed), so the hero never gains on it for long and it never leaves the screen; back fast after
+2003 REM leaps and blows at the same speed.
 2004 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to
 2005 REM swing its club (2300); cut, it is gone until the hero comes to new land. N7 1 once its
 2006 REM lives are gone: then it stands still until the hero reaches it
@@ -586,10 +583,13 @@
 2009 LET V3 = V3 - SGN(V3)
 2010 IF K1 > 0 THEN 2300
 2011 LET R9 = O5
-2012 LET R0 = .9 * P9
+2012 LET R0 = O4
 2013 LET Q9 = 1
-2014 IF O6 = 0 THEN 2019
-2015 LET R9 = O4
+2014 REM fallen back to within 64 of the hero, or off the screen's right edge:
+2015 REM it drops back from the top of the screen at its place (2730)
+2016 IF O1 - X < 64 THEN 2018
+2017 IF O1 <= 480 THEN 2019
+2018 GOSUB 2730
 2019 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
 2022 LET O8 = O8 - 1
@@ -788,12 +788,12 @@
 2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
 2301 REM down on Q0 (2464: J0 past 40 beyond the hero's right side), and swings
 2302 REM at once; 2 swings where it stands, the club coming down on tick 10 of
-2303 REM 18; 3 knocked back a little by a blow (2400, 2356); 4 runs back to
-2304 REM its place (48 ticks at most); 5 runs back fast after a blow. K2 counts the ticks; K4 0
+2303 REM 18; 3 knocked back a little by a blow (2400, 2356). Each ends in
+2304 REM the chase (K1 0), which runs it back to its place. K2 counts the ticks; K4 0
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
 2313 LET Q9 = 0
-2314 ON K1 GOTO 2320, 2340, 2356, 2382, 2392
+2314 ON K1 GOTO 2320, 2340, 2356
 2320 IF K2 > 1 THEN 2323
 2321 GOSUB 2464
 2322 IF K1 = 0 THEN 2331
@@ -808,14 +808,12 @@
 2342 IF K2 <> 10 THEN 2346
 2344 GOSUB 2900
 2346 IF K2 < 18 THEN 2398
-2348 LET K1 = 4
-2350 LET K2 = 0
-2352 LET O3 = 1
+2348 GOSUB 2382
 2354 RETURN
 2356 LET R9 = O1
 2358 GOSUB 2100
 2360 IF R2 = 0 THEN 2398
-2362 LET K1 = 5 * SGN(N6)
+2362 LET K1 = 0
 2363 LET K2 = 0
 2364 IF N6 > 0 THEN 2398
 2365 LET N7 = 1
@@ -834,42 +832,31 @@
 2378 LET R5 = Z2
 2379 LET R6 = (Q0 - S8 - O1) / Z2
 2380 RETURN
-2382 LET R9 = O5
-2383 LET R0 = 6
-2384 LET Q9 = 1
-2385 GOSUB 2100
-2386 IF K2 >= 48 THEN 2389
-2387 IF R2 = 0 THEN 2398
-2388 IF ABS(O1 - O5) > 4 THEN 2398
-2389 LET R7 = 0
-2390 LET K1 = 0
-2391 RETURN
-2392 LET R9 = O5
-2393 LET R0 = 3.2 * P9
-2394 LET Q9 = 1
-2395 GOSUB 2100
-2396 IF ABS(O1 - O5) > 2 THEN 2398
-2397 LET K1 = 0
+2382 REM ---- one jump (5 up, 2368) back to its place: the cell column with
+2383 REM a top nearest O5 + J0 on the screen (the camera runs on with the hero
+2384 REM meanwhile, 2425); K1 3 until it lands (2356), K1 0 with no top
+2385 LET K1 = 0
+2386 LET K2 = 0
+2387 LET O3 = 1
+2388 LET Z9 = S8 + O5 + J0
+2389 GOSUB 2425
+2390 IF Z = -999 THEN 2398
+2391 GOSUB 2368
+2392 LET R1 = 5
+2393 LET R2 = 0
+2394 LET N0 = 0
+2395 LET R7 = 0
+2396 LET K1 = 3
 2398 RETURN
 2400 REM ---- a blow lands on the oni, whatever it does, unless it is blinking:
-2401 REM it loses a life and is knocked back a little (K1 3): a low hop (3 up)
-2402 REM 3 columns a tick away from the hero for 8 ticks; blinking 48 ticks
-2403 REM (V3), not to be hit. Landed, it runs back to its place at 4 times its
-2404 REM speed across (K1 5, 2392) and runs on as before once there; with no
-2405 REM lives left it stands still (N7 1, 2356)
+2401 REM it loses a life, blinks 48 ticks (V3), not to be hit, and leaps
+2402 REM back to its place (2382); with no lives left it stands still
+2403 REM where it lands (N7 1, 2356)
 2407 IF V3 > 0 THEN 2424
 2408 LET N6 = N6 - 1
-2409 LET K1 = 3
-2410 LET K2 = 0
 2411 LET O8 = 0
 2412 LET V3 = 48
-2413 LET O3 = 1
-2414 LET R6 = 3 * SGN(O1 - X + .5)
-2415 LET R5 = 8
-2416 LET R1 = 3
-2417 LET R2 = 0
-2418 LET N0 = 0
-2419 LET R7 = 0
+2413 GOSUB 2382
 2424 RETURN
 2425 REM ---- Q0: the middle of the cell column nearest world column Z9 with a
 2426 REM top, 8 cells either way (0, +1, -1, ...); Z its top, -999 when none
@@ -1583,7 +1570,6 @@
 4410 LET A9 = 3
 4411 LET F9 = 1
 4412 IF N7 > 0 THEN 4430
-4413 IF K1 = 5 THEN 4422
 4414 IF K1 = 2 THEN 4440
 4415 IF K1 > 0 THEN 4430
 4417 IF O8 < 4 THEN 4420
