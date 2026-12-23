@@ -2,8 +2,8 @@
 /*
  * Tools for game/GAME.BAS (the utilitarian route).
  *
- *   node tools/cli.js pack    img/*.png (and their mirror images), img/level.png -> game/ART.BAS
- *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS + game/NAV.BAS -> game/GAME.BAS
+ *   node tools/cli.js pack    img/*.png (and their mirror images)  -> game/ART.BAS
+ *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *
  * The art format and the frame table are described in docs/architecture.md,
@@ -60,9 +60,8 @@ const BUDGET = { stmts: 16000, frames: 600 };
 const SCREEN = { cols: 480, rows: 150 };
 
 // A PNG as rows of grey levels (null for white): 8-bit RGB or RGBA, not
-// interlaced, as the pictures are drawn; with colour, as rgba (rows of
-// [R, G, B], null where clear). Only zlib, no packages.
-function readPng(file, colour) {
+// interlaced, as the pictures are drawn. Only zlib, no packages.
+function readPng(file) {
   const buf = fs.readFileSync(file);
   let p = 8, w, h, type, idat = [];
   while (p < buf.length) {
@@ -86,112 +85,18 @@ function readPng(file, colour) {
       out[dst + i] = v & 255;
     }
   }
-  // rgba[y][x]: [R, G, B], or null where it is clear
-  const rgba = [];
+  const rows = [];
   for (let y = 0; y < h; y++) {
     const r = [];
     for (let x = 0; x < w; x++) {
-      const o = y * stride + x * bpp;
-      r.push(bpp === 4 && out[o + 3] < 128 ? null : [out[o], out[o + 1], out[o + 2]]);
+      const o = y * stride + x * bpp, [R, G, B] = [out[o], out[o + 1], out[o + 2]];
+      if (bpp === 4 && out[o + 3] === 0) { r.push(null); continue; }
+      if (R !== G || G !== B) throw new Error(`${path.basename(file)}: pixel ${x},${y} is not grey`);
+      r.push(R === 255 ? null : R);
     }
-    rgba.push(r);
+    rows.push(r);
   }
-  if (colour) return { w, h, rgba };
-  const rows = rgba.map((r, y) => r.map((c, x) => {
-    if (!c) return null;
-    const [R, G, B] = c;
-    if (R !== G || G !== B) throw new Error(`${path.basename(file)}: pixel ${x},${y} is not grey`);
-    return R === 255 ? null : R;
-  }));
   return { w, h, rows };
-}
-
-// The land, img/level.png (my drawing): a pixel a cell (16 columns by
-// 8 rows). Black is a cell, white or clear nothing, red a dead tree (the one
-// to swing on), green the start (the lowest green) and the goal (the other),
-// yellow a sword stuck in the ground, purple a record point (a piece of
-// purple, no cell). What is drawn is cut
-// to its bounds and must be LEVEL_ROWS high or less; the top of its last row
-// but one is world row 0 (MAIN.BAS 1950). One DATA line at LEVEL_LINE: the
-// width in cells, the last row, the start (world column of its middle, world
-// row it stands on), the goal (its left and right world columns, the row it
-// stands on, its height in rows), the tree count and each tree (world column
-// of its middle, the row it stands on, the cell row under it), the sword
-// count and each sword (world column of its middle, the row it stands on),
-// the record point count and each one (the same);
-// then a line a row of cells, top first, a
-// character a cell column as GAME.BAS draws it (L$, 4040): 0 none, 1 a cell,
-// 2 one with none above, 3 none below, 4 neither.
-const LEVEL = 'level.png';
-const LEVEL_LINE = 9800;
-const LEVEL_ROWS = 96;
-function packLevel() {
-  const { w, h, rgba } = readPng(path.join(ROOT, 'img', LEVEL), true);
-  const kind = (c, x, y) => {
-    if (!c) return '.';
-    const [R, G, B] = c;
-    if (R > 230 && G > 230 && B > 230) return '.';
-    if (R < 80 && G < 80 && B < 80) return '#';
-    if (R > 150 && G < 100 && B < 100) return 'R';
-    if (R > 200 && G > 150 && B < 80) return 'Y';
-    if (G > 120 && R < 120 && B < 120) return 'G';
-    if (R > 150 && G < 100 && B > 150) return 'P';
-    throw new Error(`${LEVEL}: pixel ${x},${y} is none of black, red, yellow, green, purple or white`);
-  };
-  const k = rgba.map((r, y) => r.map((c, x) => kind(c, x, y)));
-  let x0 = w, x1 = -1, y0 = h, y1 = -1;
-  k.forEach((r, y) => r.forEach((v, x) => { if (v !== '.') { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));
-  const W = x1 - x0 + 1, H = y1 - y0 + 1;
-  if (H < 20 || H > LEVEL_ROWS) throw new Error(`${LEVEL}: the land is ${H} rows high, not 20 to ${LEVEL_ROWS}`);
-  const ground = H - 2;
-  if (W < 30 || W > 97) throw new Error(`${LEVEL}: the land is ${W} columns wide, not 30 to 97`);
-  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? '.' : k[y + y0][x + x0]);
-  // the pieces of one colour, 4 ways joined, as their bounds
-  const pieces = (want) => {
-    const seen = new Set(), out = [];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (at(x, y) !== want || seen.has(x + ',' + y)) continue;
-      const b = { x0: x, x1: x, y0: y, y1: y }, todo = [[x, y]];
-      seen.add(x + ',' + y);
-      while (todo.length) {
-        const [a, c] = todo.pop();
-        b.x0 = Math.min(b.x0, a); b.x1 = Math.max(b.x1, a); b.y0 = Math.min(b.y0, c); b.y1 = Math.max(b.y1, c);
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const n = (a + dx) + ',' + (c + dy);
-          if (at(a + dx, c + dy) === want && !seen.has(n)) { seen.add(n); todo.push([a + dx, c + dy]); }
-        }
-      }
-      out.push(b);
-    }
-    return out;
-  };
-  const top = (row) => 8 * (ground - row);
-  const mid = (b) => 8 * (b.x0 + b.x1 + 1);
-  const greens = pieces('G').sort((a, b) => b.y1 - a.y1 || a.x0 - b.x0);
-  if (greens.length !== 2) throw new Error(`${LEVEL}: ${greens.length} green pieces, not 2 (the start and the goal)`);
-  const [start, goal] = greens;
-  const trees = pieces('R');
-  if (trees.length > 32) throw new Error(`${LEVEL}: more than 32 trees`);
-  const swords = pieces('Y');
-  if (swords.length > 8) throw new Error(`${LEVEL}: more than 8 swords`);
-  const head = [W, H - 1, mid(start), top(start.y1 + 1),
-    16 * goal.x0, 16 * (goal.x1 + 1), top(goal.y1 + 1), 8 * (goal.y1 - goal.y0 + 1), trees.length];
-  for (const t of trees) head.push(mid(t), top(t.y1 + 1), t.y1 + 1);
-  head.push(swords.length);
-  for (const t of swords) head.push(mid(t), top(t.y1 + 1));
-  const points = pieces('P');
-  if (points.length > 16) throw new Error(`${LEVEL}: more than 16 record points`);
-  head.push(points.length);
-  for (const t of points) head.push(mid(t), top(t.y1 + 1));
-  const cell = (x, y) => at(x, y) === '#';
-  const lines = [LEVEL_LINE + ' DATA ' + head.join(',')];
-  for (let y = 0; y < H; y++) {
-    let s = '';
-    for (let x = 0; x < W; x++) s += !cell(x, y) ? '0' : String(1 + (cell(x, y - 1) ? 0 : 1) + (cell(x, y + 1) ? 0 : 2));
-    lines.push((LEVEL_LINE + 1 + y) + ' DATA "' + s + '"');
-  }
-  console.log(`level: ${W} by ${H} cells, ${trees.length} trees, ${swords.length} swords, ${points.length} record points`);
-  return lines;
 }
 
 // The frames of a clip, in order: img/<clip>.png, or img/<clip>_<n>[_<m>...].png.
@@ -301,7 +206,6 @@ function pack() {
     if (!SHADES[v]) throw new Error(`${TILE}: grey ${v} has no shade (SHADES)`);
     return SHADES[v][0];
   }).join('') + '"').join(','));
-  out.push(...packLevel());
   entries.forEach((dl, k) => {
     out.push((ENTRY_LINE + 2 * k) + ' RESTORE ' + dl);
     out.push((ENTRY_LINE + 2 * k + 1) + ' RETURN');
@@ -330,8 +234,6 @@ function numbered(file) {
 
 function build() {
   const all = numbered('MAIN.BAS').concat(numbered('ART.BAS'));
-  // the oni's way (tools/nav.js), made from GAME.BAS: none yet, the build goes on without it
-  if (fs.existsSync(GAME('NAV.BAS'))) all.push(...numbered('NAV.BAS'));
   const seen = new Map();
   for (const l of all) {
     if (seen.has(l.n)) throw new Error(`line ${l.n} is in both ${seen.get(l.n)} and ${l.file}`);
@@ -375,8 +277,6 @@ function check() {
   const fails = [];
   const bytes = Buffer.byteLength(src);
   console.log(`size: ${bytes} bytes (no limit since the 240x50 turn; reported only)`);
-  const nav = require('./nav');
-  if (nav.madeWith() !== nav.signature()) fails.push('game/NAV.BAS is not made from this land and body: run node tools/nav.js, then build');
   const m = B.create(src, { strict: true, random: seeded(1) });
   console.log('strict compile: ok');
   const counts = [];
