@@ -4,15 +4,15 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(9), M(9), A$(40), P$(15), L$(63), D$(4), N$(7, 12), K6(64), K7(64)
+60 DIM V$(150, 2), K(9), M(9), A$(40), P$(15), L$(95), D$(4), N$(7, 12), K6(64), K7(64)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2), W6(2, 40)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
-71 DIM Y7(63), T4(31), H$(63), J$(63), Q$(191, 2), G$(23), G4(23, 2)
-72 DIM V0(7), V1(7), V2(7)
-73 DIM X0$(511, 11), X3(63)
-74 DIM A3$(63), A4(60), A5(60), A6(60), A7(60), A8(60), H1(40), H2(40)
-75 DIM S3$(63), S4$(199), U0(199), Y4(199), D0(199), D2(199), V7(199), V8(199), V9(199), L6(199), L7(199), L8(199), L9(199), G2(199), W0(40)
+71 DIM T4(31), Q$(191, 2), G$(23), G4(23, 2)
+72 DIM V1(7), V2(7), W7(15), W8(15)
+73 DIM X0$(767, 11), X3(95)
+74 DIM A3$(95), A4(60), A5(60), A6(60), A7(60), A8(60), H1(40), H2(40)
+75 DIM S3$(95), S4$(199), U0(199), Y4(199), D0(199), D2(199), V7(199), V8(199), V9(199), L6(199), L7(199), L8(199), L9(199), G2(199), W0(40)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
@@ -97,8 +97,7 @@
 221 NEXT I
 222 RETURN
 300 REM ---- start a chase: the land as drawn (img/level.png, read at 3000),
-301 REM the hero on its start, the oni at its place O5 on the right of the
-302 REM screen; the camera at the left end, down at the ground (C1 123: world
+301 REM the hero on its start, the oni at column 400 of the screen; the camera at the left end, down at the ground (C1 123: world
 303 REM row 0 on screen row 125)
 304 GOSUB 3000
 310 LET X = S0
@@ -129,7 +128,6 @@
 346 LET O0 = 0
 347 LET V3 = 0
 348 LET O3 = 1
-349 LET O4 = 508
 350 LET O6 = 0
 351 GOSUB 3180
 352 LET O8 = 0
@@ -142,17 +140,16 @@
 359 LET Q8 = 0
 361 LET Q7 = S0
 362 GOSUB 2990
-364 REM the oni on the highest top at its place, no more than 40 rows over the start
-365 LET Z4 = O5
-366 LET Z3 = S1 + 40
-367 GOSUB 1950
-368 LET O2 = Z
+364 REM the oni on the highest top no more than 16 rows over the start, in the cell column nearest column 400 with one (1560; Q5 is the start)
+365 LET D1 = 400
+366 GOSUB 1560
+367 LET O1 = D4 - S8
+368 LET O2 = D5
 369 LET E8 = 0
 370 LET J3 = 0
 371 LET V6 = 0
 372 LET M8 = 0
-373 LET P0 = 60
-374 LET M9 = 0
+373 LET P0 = 220
 375 LET H3 = 99999
 376 LET S5 = 0
 377 LET M0 = 0
@@ -191,7 +188,6 @@
 532 GOSUB 1530
 540 GOSUB 2000
 550 GOSUB 2500
-558 GOSUB 3600
 560 GOSUB 2700
 580 FOR I = 1 TO 9
 582 LET M(I) = K(I)
@@ -310,7 +306,7 @@
 1280 IF Z <= P1 THEN 1282
 1281 LET P1 = Z
 1282 IF G = 0 THEN 1300
-1283 REM a top sunk 1.5 rows at most (a row falling, 3600) is ridden down (below world row -40, out of the world: 1400); lower, off an edge: falling, a jump still allowed for 2 ticks
+1283 REM a top sunk 1.5 rows at most is ridden down (below world row -40, out of the world: 1400); lower, off an edge: falling, a jump still allowed for 2 ticks
 1284 IF P1 < Y - 1.5 THEN 1287
 1285 LET Y = P1
 1286 GOTO 1290
@@ -321,11 +317,8 @@
 1291 IF Y < -40 THEN 1906
 1292 IF B0 = 1 THEN 1490
 1293 LET R = R + 1
-1294 IF ABS(U2) > .5 THEN 1296
+1294 IF ABS(U2) > .5 THEN 1299
 1295 LET R = 0
-1296 IF Q6 <> Z THEN 1490
-1297 IF Y7(Z8) > 0 THEN 1490
-1298 GOSUB 1550
 1299 GOTO 1490
 1300 REM ---- in the air: falling at most 6 a tick, or H4 sliding down a wall
 1301 REM held toward
@@ -394,8 +387,8 @@
 1394 LET L1(I) = L1(I) - Z
 1398 NEXT I
 1399 RETURN
-1400 REM ---- fallen out of the world: back on the floor last stood on
-1401 REM (Q7, Q5, 1550), else on the nearest block top to it (1560);
+1400 REM ---- fallen out of the world: back on the last record point touched
+1401 REM (Q7, Q5, 1740; the start before any), else on the nearest block top to it (1560);
 1402 REM blinking and safe, the camera brought round to it (1700)
 1403 LET Z4 = Q7
 1408 LET Z3 = Q5 + 1
@@ -461,18 +454,8 @@
 1484 LET U3 = -1
 1490 RETURN
 1500 REM ---- the camera follows the hero (1380), keeping it in columns P0 to
-1501 REM P0 + 40 but no further than the land's ends (S8 from 0 to S2), so the
-1502 REM hero may come up to either edge of the screen. The levels go right,
-1503 REM left, right: on a level kept as the M9th (1740), M0 1 on the odd ones,
-1504 REM P0 goes to 316 (the hero 30% in from the right), else to 60, over 2
-1505 REM seconds; with it the oni's place (O5) and where it runs on to (O4)
-1506 LET M0 = M9 - 2 * INT(M9 / 2)
-1507 LET O5 = 400 - 320 * M0
-1508 LET O4 = 508 - 536 * M0
-1509 LET Z = 60 + 256 * M0
-1510 IF ABS(Z - P0) <= 256 / 48 THEN 1512
-1511 LET Z = P0 + 256 / 48 * SGN(Z - P0)
-1512 LET P0 = Z
+1501 REM P0 + 40 (220: the middle of the screen) but no further than the land's ends (S8 from 0 to S2), so the
+1502 REM hero may come up to either edge of the screen
 1513 LET Z = 0
 1514 IF X <= P0 + 40 THEN 1516
 1515 LET Z = X - P0 - 40
@@ -505,12 +488,9 @@
 1547 LET Y9 = 36
 1548 LET E8 = 1
 1549 GOTO 1720
-1550 REM ---- a floor stood on (both feet, not falling, not in an area falling: rows B7 down): kept to come back to (1740)
-1551 IF Z8 < B7 THEN 1740
-1552 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
-1561 REM with a top to land on at most 16 rows over Q5 (the spot kept), in the land, not falling (Y7() of the row 1950 found, Z8) and not in an area falling (rows B7 down):
-1562 REM 1950 found, Z8): its highest cell, D5 its top. Columns out from D1's, ahead first;
+1561 REM with a top to land on at most 16 rows over Q5 (the point kept), in the land:
+1562 REM its highest cell, D5 its top. Columns out from D1's, ahead first;
 1563 REM else the spot it last stood on
 1564 LET E6 = 0
 1566 LET E7 = INT((E6 + 1) / 2)
@@ -522,8 +502,7 @@
 1578 LET Z3 = Q5 + 16
 1580 GOSUB 1950
 1582 IF Z = -999 THEN 1586
-1583 IF Y7(Z8) > 0 THEN 1586
-1584 IF Z8 < B7 THEN 1594
+1584 GOTO 1594
 1586 LET E6 = E6 + 1
 1588 IF E6 <= 48 THEN 1566
 1590 LET Z4 = Q7
@@ -563,28 +542,28 @@
 1710 GOSUB 1380
 1711 RETURN
 1720 REM ---- a sword picked up (V6 1, one at a time): the hero's middle within
-1721 REM 16 columns and its feet within 12 rows of where it stands (V1(), V2(),
-1722 REM the row under it as it falls, Y7); gone with that row. U strikes once with it
+1721 REM 16 columns and its feet within 12 rows of where it stands (V1(), V2()). U strikes once with it
 1723 FOR Z0 = 0 TO V5 - 1
 1724 IF V6 = 1 THEN 1732
 1725 IF V1(Z0) = -9999 THEN 1732
 1726 IF ABS(S8 + X - V1(Z0)) > 16 THEN 1732
-1727 LET Z8 = D6 - INT(V2(Z0) / D9 + .5)
-1728 IF Y7(Z8) >= 200 THEN 1732
-1729 IF ABS(Y - V2(Z0) + Y7(Z8)) > 12 THEN 1732
+1729 IF ABS(Y - V2(Z0)) > 12 THEN 1732
 1730 LET V6 = 1
 1731 LET V1(Z0) = -9999
 1732 NEXT Z0
-1733 RETURN
-1740 REM ---- the floor last stood on (both feet, not falling) is kept to come back to after a fall (Q7, Q5); M9 the highest level stood on yet
-1741 REM (how many areas' tops it stands at or above): the areas below it fall (3600), and the camera and the oni go by it
-1745 LET Z0 = 0
-1746 IF Z0 >= D8 THEN 1750
-1747 IF Y < D9 * (D6 - V0(Z0)) THEN 1750
-1748 LET Z0 = Z0 + 1
-1749 GOTO 1746
-1750 IF Z0 <= M9 THEN 1761
-1752 LET M9 = Z0
+1733 GOTO 1740
+1740 REM ---- a record point touched (K3; W7() the middle, -9999 once taken; W8() the row stood on, its box 32 columns by 16 rows): the hero's box
+1741 REM over it, it is kept to come back to after a fall (Q7, Q5), in place of the one before; taken, it is gone and cannot be taken again
+1742 FOR Z0 = 0 TO K3 - 1
+1743 IF W7(Z0) = -9999 THEN 1750
+1744 IF ABS(S8 + X - W7(Z0)) >= 28 THEN 1750
+1745 IF Y >= W8(Z0) + 16 THEN 1750
+1746 IF Y + 14 <= W8(Z0) THEN 1750
+1747 LET Q7 = W7(Z0)
+1748 LET Q5 = W8(Z0)
+1749 LET W7(Z0) = -9999
+1750 NEXT Z0
+1751 RETURN
 1761 LET Q7 = S8 + X
 1762 LET Q5 = Y
 1769 RETURN
@@ -661,7 +640,7 @@
 1905 GOTO 1342
 1906 IF B0 = 1 THEN 1490
 1907 GOTO 1400
-1908 REM 1292: standing (the hero, not the oni moving by its body, B0): the run counts on while moving; a spot with blocks under both sides of the box, not falling (Z8 the row 1950 found), is kept to come back to (Q7, Q5)
+1908 REM 1292: standing (the hero, not the oni moving by its body, B0): the run counts on while moving
 1909 REM 1906: below world row -40: the hero comes back (1400); the oni moving by its body (B0) goes on with its own (2100)
 1910 REM ---- the top under the middle of the box too (as the oni always had): on a top one cell wide the box stands anywhere over it, never on neither foot
 1911 LET Z4 = S8 + X
@@ -685,22 +664,18 @@
 1942 RETURN
 1943 REM ---- Z = the top (world row) of the highest cell at world column Z4
 1944 REM whose top is at or below row Z3 (half a row of slack), -999 if none.
-1945 REM Row R (0 to D7) tops at world row 8(D6 - R), Y7(R) lower: rows from
-1946 REM F6 down are falling (3600), each lower than the one above it
-1947 REM 1970: Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
-1948 REM Z7 (Z6 the lower), else 0: rows above F6 where they are, then the
-1949 REM falling ones (1950), Y7() lower
+1945 REM Row R (0 to D7) tops at world row 8(D6 - R)
+1946 REM 1970: Z = 1 if a cell at world column Z4 holds any of world rows Z6 to
+1947 REM Z7 (Z6 the lower), else 0
 1950 LET Z5 = INT(Z4 / 16)
 1955 LET Z5 = Z5 - INT(Z5 / 128) * 128 + 1
 1956 LET Z = -999
 1957 LET Z8 = D6 - INT((Z3 + .5) / D9)
-1958 IF Z8 <= F6 THEN 1960
-1959 LET Z8 = F6
 1960 IF Z8 >= 0 THEN 1962
 1961 LET Z8 = 0
 1962 IF Z8 > D7 THEN 1969
 1963 IF MID$(L$(Z8), Z5, 1) = "0" THEN 1967
-1964 LET Z = D9 * (D6 - Z8) - Y7(Z8)
+1964 LET Z = D9 * (D6 - Z8)
 1965 IF Z <= Z3 + .5 THEN 1969
 1966 LET Z = -999
 1967 LET Z8 = Z8 + 1
@@ -713,25 +688,15 @@
 1977 LET Z1 = D6 - 1 - INT(Z6 / D9)
 1978 IF Z8 >= 0 THEN 1980
 1979 LET Z8 = 0
-1980 IF Z1 < F6 THEN 1982
-1981 LET Z1 = F6 - 1
+1980 IF Z1 <= D7 THEN 1982
+1981 LET Z1 = D7
 1982 IF Z8 > Z1 THEN 1987
 1983 IF MID$(L$(Z8), Z5, 1) = "0" THEN 1986
 1984 LET Z = 1
 1985 RETURN
 1986 LET Z8 = Z8 + 1
 1987 IF Z8 <= Z1 THEN 1983
-1988 LET Z8 = F6
-1989 IF Z8 > D7 THEN 1999
-1990 LET Z1 = D9 * (D6 - 1 - Z8) - Y7(Z8)
-1991 IF Z1 + 7 < Z6 THEN 1999
-1992 IF Z1 > Z7 THEN 1996
-1993 IF MID$(L$(Z8), Z5, 1) = "0" THEN 1996
-1994 LET Z = 1
-1995 RETURN
-1996 LET Z8 = Z8 + 1
-1997 GOTO 1989
-1999 RETURN
+1988 RETURN
 2000 REM ---- the oni (O1 its column, O2 its row, O3 its facing) moves by the hero's body (2100) with keys of its own: its way to the goal (5600, NAV.BAS),
 2001 REM keeping 125 ticks of the way nearer the goal than the hero (H3, how far the hero's foothold is), waiting there; past a log gap it waits for the hero.
 2002 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to swing its club (2300), and goes on its way after;
@@ -1136,19 +1101,16 @@
 2724 LET E4 = Z9
 2728 GOSUB 2670
 2729 RETURN
-2730 REM ---- the oni drops back from the top of the screen over the cell
-2731 REM column nearest its place with a top (2425, Q0), blinking 48 ticks
-2732 REM (V3), after a fall out of the world. With no lives left (N7 1) it
-2733 REM stands still where it comes down
+2730 REM ---- the oni comes back on the spot the hero would come back to (Q7, Q5: a record point or the start, 1740), blinking 48 ticks
+2731 REM (V3), after a fall out of the world (a safety: its way, 5600, never falls). With no lives left (N7 1) it
+2732 REM stands still where it comes back
 2734 IF N6 > 0 THEN 2738
 2735 LET N7 = 1
 2738 LET K1 = 0
-2739 LET Z9 = S8 + O5
-2740 GOSUB 2425
-2750 LET O1 = Q0 - S8
-2751 LET O2 = C1 - 27
-2752 LET R1 = 0
-2753 LET R2 = 0
+2739 LET O1 = Q7 - S8
+2740 LET O2 = Q5
+2750 LET R1 = 0
+2751 LET R2 = 1
 2754 LET O7 = 0
 2755 LET U7 = 0
 2756 LET G3 = -1
@@ -1227,21 +1189,16 @@
 3000 REM ---- the land as drawn (img/level.png, packed at 9800): W6 cell
 3001 REM columns (world columns 0 to 16 W6 - 1; the camera's S8 goes to S2, the
 3002 REM oni to G1), rows 0 (the top) to D7, row D6 (the last but one) topping
-3003 REM at world row 0; D8 areas that fall (3600), V0() the top row of each,
-3004 REM the lowest first; the start (S0, S1: the world column of its middle,
+3003 REM at world row 0; the start (S0, S1: the world column of its middle,
 3005 REM the row stood on), the goal (world columns G7 to G8, standing on row
 3006 REM G9, H0 rows high), I0 dead trees (I2() the middle, I3() the row stood
 3007 REM on, T4() the cell row under it; -9999 none), V5 swords (V1() the
-3008 REM middle, V2() the row stood on). L$(r) is row r of cells (its top on
+3008 REM middle, V2() the row stood on), K3 record points (W7() the middle, W8() the row stood on). L$(r) is row r of cells (its top on
 3009 REM world row 8(D6 - r)), 128 columns, cell column K at character K mod
 3010 REM 128 + 1: 0 no cell, 1 a cell, 2 one with none above, 3 none below, 4
-3011 REM neither. F6 the first row falling (D7 + 1 none), Y7() how far down
-3012 REM each row is (3600)
+3011 REM neither
 3013 RESTORE 9800
-3014 READ W6, D7, D8
-3015 FOR I = 0 TO D8 - 1
-3016 READ V0(I)
-3017 NEXT I
+3014 READ W6, D7
 3018 READ S0, S1, G7, G8, G9, H0, I0
 3019 FOR I = 0 TO 31
 3020 LET I2(I) = -9999
@@ -1252,24 +1209,17 @@
 3025 FOR I = 0 TO V5 - 1
 3026 READ V1(I), V2(I)
 3027 NEXT I
-3028 FOR I = 0 TO D7
-3029 READ Z$
-3030 LET L$(I) = Z$ + MID$(E0$, W6 + 1)
-3031 LET Y7(I) = 0
-3032 NEXT I
-3033 FOR I = 0 TO D7
-3034 READ Z$, T$
-3035 LET H$(I) = Z$ + MID$(E0$, W6 + 1)
-3036 LET J$(I) = T$ + MID$(E0$, W6 + 1)
-3037 NEXT I
+3028 READ K3
+3029 FOR I = 0 TO K3 - 1
+3030 READ W7(I), W8(I)
+3031 NEXT I
+3032 FOR I = 0 TO D7
+3033 READ Z$
+3034 LET L$(I) = Z$ + MID$(E0$, W6 + 1)
+3035 NEXT I
 3038 LET S2 = 16 * W6 - 480
 3039 LET G1 = 16 * W6 - 40
 3040 LET D6 = D7 - 1
-3041 LET F6 = D7 + 1
-3042 LET F3 = D7
-3043 LET E9 = 0
-3044 LET F5 = 0
-3045 LET B7 = D7 + 1
 3046 FOR I = 0 TO D7
 3047 LET X3(I) = 0
 3048 NEXT I
@@ -1404,59 +1354,6 @@
 3590 DATA 21, 0,-10,2, 0,2,2, 1,-8,2, 1,-4,2, 1,2,2, 1,8,2, 2,-6,4
 3591 DATA 2,0,2, 2,6,2, 3,-4,6, 3,4,2, 4,-2,6, 5,-2,4, 6,-2,4, 7,-2,4
 3592 DATA 8,-2,4, 9,-2,4, 10,-2,4, 11,-2,4, 12,-4,8, 13,-6,12
-3600 REM ---- the land inside the blue falls once the hero has left it: from
-3601 REM the tick a spot kept to come back to is at or above an area's top
-3602 REM (M9, 1740; V0(E9) the next area up; B7 the top of the highest left,
-3603 REM E9 how many), a row a second (F5 counting), from the bottom (row D7)
-3604 REM up to B7, a row with no cell gone at once (3700). A falling row (from
-3605 REM F6 down) slides down a row a tick as one (Y7()), its trees with it,
-3606 REM and is gone once 200 down
-3607 IF E9 >= M9 THEN 3614
-3608 LET B7 = V0(E9)
-3609 IF E9 > 0 THEN 3611
-3610 LET F5 = 23
-3611 LET E9 = E9 + 1
-3612 GOTO 3607
-3614 IF E9 = 0 THEN 3650
-3615 LET F5 = F5 + 1
-3616 IF F5 < 24 THEN 3630
-3618 LET F5 = 0
-3620 IF F3 < B7 THEN 3630
-3622 GOSUB 3700
-3630 FOR F4 = F6 TO D7
-3632 IF Y7(F4) >= 200 THEN 3648
-3634 LET Y7(F4) = Y7(F4) + 1
-3636 FOR Z0 = 0 TO I0 - 1
-3638 IF T4(Z0) <> F4 THEN 3642
-3640 LET I3(Z0) = I3(Z0) - 1
-3642 NEXT Z0
-3644 IF Y7(F4) < 200 THEN 3648
-3646 GOSUB 3680
-3648 NEXT F4
-3650 RETURN
-3680 REM ---- row F4 gone: no cells, no trees on it
-3682 LET L$(F4) = E0$
-3683 LET X3(F4) = 0
-3684 FOR Z0 = 0 TO I0 - 1
-3686 IF T4(Z0) <> F4 THEN 3690
-3688 LET I2(Z0) = -9999
-3690 NEXT Z0
-3692 RETURN
-3700 REM ---- row F3 starts to fall (F6 F3), drawn apart from the rows round it
-3701 REM (H$; the row above gets its bottom outline, J$); then F3 the next up.
-3702 REM A row with no cell is gone at once, the next tried
-3704 IF L$(F3) <> E0$ THEN 3712
-3706 LET F3 = F3 - 1
-3708 IF F3 >= B7 THEN 3704
-3710 RETURN
-3712 LET F6 = F3
-3714 LET L$(F3) = H$(F3)
-3715 LET X3(F3) = 0
-3716 IF F3 = 0 THEN 3720
-3717 LET X6 = 1
-3718 LET L$(F3 - 1) = J$(F3 - 1)
-3719 LET X3(F3 - 1) = 0
-3720 LET F3 = F3 - 1
 3722 RETURN
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2 (C1 follows the
 4001 REM hero up and down, 1530): the sky, the mountains (A$(K), K rows above
@@ -1481,7 +1378,7 @@
 4032 NEXT K
 4034 GOSUB 4197
 4040 REM the land, a row of cells B9 at a time (0 to D7; row R's 8 screen rows
-4041 REM start at C1 + 2 - 8(D6 - R), Y7(R) lower while it falls; rows off the
+4041 REM start at C1 + 2 - 8(D6 - R); rows off the
 4042 REM screen are skipped): W$, what the 31 cell columns on screen hold there
 4043 REM (L$, column 0 starting at screen column P6: 0 nothing, 1 a cell, 2 one
 4044 REM with none above, 3 none below, 4 neither; a row with none is skipped),
@@ -1496,7 +1393,7 @@
 4053 IF P6 = C8 THEN 4055
 4054 GOSUB 4160
 4055 FOR B9 = 0 TO D7
-4056 LET Z7 = C1 + 2 - D9 * (D6 - B9) + Y7(B9)
+4056 LET Z7 = C1 + 2 - D9 * (D6 - B9)
 4057 IF Z7 > 150 THEN 4118
 4058 IF Z7 < -6 THEN 4118
 4059 IF X2 > 97 THEN 4062
@@ -1519,7 +1416,7 @@
 4078 IF W$ = F0$ THEN 4081
 4079 GOSUB 6808
 4080 LET F0$ = W$
-4081 LET Z7 = C1 + 2 - D9 * (D6 - B9) + Y7(B9)
+4081 LET Z7 = C1 + 2 - D9 * (D6 - B9)
 4083 FOR P5 = 0 TO 7
 4084 LET J = Z7 + P5
 4085 IF J > 150 THEN 4118
@@ -1603,8 +1500,7 @@
 4202 REM shows world column S7 + C). A third of a window of 30 cells is made a tick (X5
 4203 REM the next, of row X4; A2 the window, A0 its third), as 4040 makes a layer with the screen starting
 4204 REM at world column 480 A2 - 1 (P6 -15), the cells but that third and one either side left out, into V$(1) (the status row, made
-4205 REM later) for the corners. X3(r): 0 to be made (at the start, and once a
-4206 REM row changes as it falls, 3680, 3700), 2 being made, 1 made; X6 1 while
+4205 REM later) for the corners. X3(r): 0 to be made (at the start), 2 being made, 1 made; X6 1 while
 4207 REM any may be left; 2 at the start, when the first tick is left out
 4208 IF X6 = 0 THEN 4259
 4209 LET Z0 = 0
@@ -1971,16 +1867,13 @@
 5440 NEXT J
 5442 RETURN
 5500 REM ---- the swords stuck in the ground (V5; V1() the middle, -9999 picked
-5501 REM up; V2() the row stood on), down with the row under them as it falls
-5502 REM (Y7): a gold pommel and guard (u), a dark grip (a), the blade (k), 13
-5503 REM rows; gone with the row
+5501 REM up; V2() the row stood on): a gold pommel and guard (u), a dark grip (a), the blade (k), 13
+5502 REM rows
 5504 FOR Z0 = 0 TO V5 - 1
 5505 IF V1(Z0) = -9999 THEN 5530
-5506 LET Z8 = D6 - INT(V2(Z0) / D9 + .5)
-5507 IF Y7(Z8) >= 200 THEN 5530
 5508 LET Z1 = INT(V1(Z0) - S7 + .5)
 5509 IF ABS(Z1 - 240) > 260 THEN 5530
-5510 LET Z2 = C1 - V2(Z0) + Y7(Z8) + 1
+5510 LET Z2 = C1 - V2(Z0) + 1
 5511 LET J = Z2 - 12
 5512 LET C = Z1 - 1
 5513 LET Z$ = "uu"
@@ -2000,7 +1893,25 @@
 5527 GOSUB 6000
 5528 NEXT J
 5530 NEXT Z0
-5531 RETURN
+5531 GOTO 5540
+5540 REM ---- the record points not yet taken (K3; W7() the middle, W8() the row stood on): a dark pole (a), 14 rows, and a purple pennant (v)
+5541 FOR Z0 = 0 TO K3 - 1
+5542 IF W7(Z0) = -9999 THEN 5559
+5543 LET Z1 = INT(W7(Z0) - S7 + .5)
+5544 IF ABS(Z1 - 240) > 260 THEN 5559
+5545 LET Z2 = C1 - W8(Z0) + 1
+5546 FOR J = Z2 - 13 TO Z2
+5547 LET C = Z1 - 4
+5548 LET Z$ = "aa"
+5549 GOSUB 6000
+5550 NEXT J
+5551 FOR J = Z2 - 13 TO Z2 - 8
+5552 LET C = Z1 - 2
+5553 LET Z$ = LEFT$("vvvvvvvvvv", 10 - 2 * ABS(J - Z2 + 10.5) + 1)
+5554 GOSUB 6000
+5555 NEXT J
+5559 NEXT Z0
+5560 RETURN
 5600 REM ---- the oni's way (NAV.BAS, read at 5700): the keys J1, J2 for this tick. On a run (G3 the foothold it started from, G5 its tick) the keys are its letters
 5601 REM (a none, c A, e D, one more with the jump), or none on a leap; once it stands after it, the run is over, and over a log gap's leap (L6) the gap is kept (M8, as 2600)
 5602 LET J1 = 0

@@ -3,12 +3,10 @@
 // only by pressing keys, a tick at a time; the rules stay in the BASIC.
 //
 //   node tools/bot.js explore   the test run: every foothold the hero can
-//                               reach from the start (the land does not
-//                               fall), and the footholds drawn in
+//                               reach from the start, and the footholds drawn in
 //                               img/level.png that it cannot reach
 //   node tools/bot.js escape    the escape: the fastest way from the start to
-//                               the goal flag, with the land falling as in
-//                               play; prints the time and the keys
+//                               the goal flag; prints the time and the keys
 //
 // Both search the game in time order. A step is STEP ticks of the same keys
 // (space, S and U pressed on its first tick only), to keep the search small;
@@ -66,9 +64,9 @@ function source() {
 }
 
 // ----- the machine, a tick at a time -----
-// The arrays play changes (keys, logs, trees, the falling rows, swords); the
+// The arrays play changes (keys, logs, trees, swords, record points); the
 // rest are read only, or the drawing's, and are shared between states.
-const LIVE = new Set(['K', 'M', 'L1', 'L2', 'L3', 'L4', 'L5', 'I2', 'I3', 'Y7', 'L$', 'V1']);
+const LIVE = new Set(['K', 'M', 'L1', 'L2', 'L3', 'L4', 'L5', 'I2', 'I3', 'L$', 'V1', 'W7']);
 const SKIP = { has: (k) => !LIVE.has(k) };
 
 function tick(m, keys) {
@@ -119,8 +117,8 @@ function footholds(m) {
   return out;
 }
 
-function stateKey(v, withFall) {
-  const f = withFall ? '|' + v.E9 : '';
+function stateKey(v) {
+  const f = '';
   const x = Math.round(wx(v) / GRID);
   if (v.G > 0 && v.A !== 3) return 'g' + v.G + ',' + x + ',' + Math.round(v.Y) + f;
   let k = x + ',' + Math.round(v.Y / 4) + ',' + Math.round(v.V / 1.5) + ',' + v.A + ',' + v.F2;
@@ -158,11 +156,10 @@ function step(m, s, mv, fine) {
 function search(opts) {
   const m = B.create(source(), { random: () => 0.5 });
   start(m);
-  if (!opts.fall) { m.v.E9 = m.v.D8; m.v.F3 = -1; }  // no area ever falls
   const first = save(m);
   const seen = new Map();                              // state key -> { from, move }
   const feet = new Map();                              // foothold -> state key, tick
-  const k0 = stateKey(m.v, opts.fall);
+  const k0 = stateKey(m.v);
   seen.set(k0, null);
   for (const f of footholds(m)) feet.set(f, { key: k0, at: 0 });
   // states waiting, by the tick they are at
@@ -187,7 +184,7 @@ function search(opts) {
         tried++;
         const r = step(m, node.s, mv, opts.fine);
         if (r.fell) continue;
-        const key = stateKey(r.state.v, opts.fall);
+        const key = stateKey(r.state.v);
         if (seen.has(key)) continue;
         seen.set(key, { from: node.key, move: mv.name, ticks: r.ticks });
         for (const f of r.feet) if (!feet.has(f)) feet.set(f, { key, at: t + r.ticks });
@@ -232,8 +229,8 @@ function drawn(L, width, rows) {
 }
 
 function explore() {
-  const res = search({ fall: false, maxTicks: 24 * 600, progress: true });
-  const res2 = search({ fall: false, maxTicks: 24 * 600, progress: true, fine: true });
+  const res = search({ maxTicks: 24 * 600, progress: true });
+  const res2 = search({ maxTicks: 24 * 600, progress: true, fine: true });
   for (const [f, at] of res2.feet) if (!res.feet.has(f)) res.feet.set(f, at);
   res.goal = res.goal || res2.goal;
   res.tried += res2.tried;
@@ -258,8 +255,8 @@ function explore() {
 }
 
 function escape() {
-  const a = search({ fall: true, stopAtGoal: true, maxTicks: 24 * 300, progress: true });
-  const b = search({ fall: true, stopAtGoal: true, maxTicks: 24 * 300, progress: true, fine: true });
+  const a = search({ stopAtGoal: true, maxTicks: 24 * 300, progress: true });
+  const b = search({ stopAtGoal: true, maxTicks: 24 * 300, progress: true, fine: true });
   const res = !a.goal || (b.goal && b.goal.at < a.goal.at) ? b : a;
   if (!res.goal) { console.log('escape: the goal was not reached (' + res.seen.size + ' states)'); return 1; }
   console.log('escape: the goal in ' + (res.goal.at / TICK).toFixed(2) + ' s (' + res.goal.at + ' ticks, ' + res.seen.size + ' states)');

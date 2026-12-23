@@ -109,24 +109,22 @@ function readPng(file, colour) {
 // The land, img/level.png (my drawing): a pixel a cell (16 columns by
 // 8 rows). Black is a cell, white or clear nothing, red a dead tree (the one
 // to swing on), green the start (the lowest green) and the goal (the other),
-// yellow a sword stuck in the ground, blue the edge of an area of land that
-// falls once the hero has left it (blue is no cell): each blue of its own
-// shade is one area, from its top row to its bottom row. What is drawn is cut
+// yellow a sword stuck in the ground, purple a record point (a piece of
+// purple, no cell). What is drawn is cut
 // to its bounds and must be LEVEL_ROWS high or less; the top of its last row
 // but one is world row 0 (MAIN.BAS 1950). One DATA line at LEVEL_LINE: the
-// width in cells, the last row, the count of blue areas and each one's top
-// row (the lowest area first), the start (world column of its middle, world
+// width in cells, the last row, the start (world column of its middle, world
 // row it stands on), the goal (its left and right world columns, the row it
 // stands on, its height in rows), the tree count and each tree (world column
 // of its middle, the row it stands on, the cell row under it), the sword
-// count and each sword (world column of its middle, the row it stands on);
+// count and each sword (world column of its middle, the row it stands on),
+// the record point count and each one (the same);
 // then a line a row of cells, top first, a
 // character a cell column as GAME.BAS draws it (L$, 4040): 0 none, 1 a cell,
-// 2 one with none above, 3 none below, 4 neither. Then a line a row of the
-// same row falling and of it with the row under it gone (packLevel).
+// 2 one with none above, 3 none below, 4 neither.
 const LEVEL = 'level.png';
 const LEVEL_LINE = 9800;
-const LEVEL_ROWS = 64;
+const LEVEL_ROWS = 96;
 function packLevel() {
   const { w, h, rgba } = readPng(path.join(ROOT, 'img', LEVEL), true);
   const kind = (c, x, y) => {
@@ -137,8 +135,8 @@ function packLevel() {
     if (R > 150 && G < 100 && B < 100) return 'R';
     if (R > 200 && G > 150 && B < 80) return 'Y';
     if (G > 120 && R < 120 && B < 120) return 'G';
-    if (B > 150 && R < 120) return 'B' + c.join(',');
-    throw new Error(`${LEVEL}: pixel ${x},${y} is none of black, red, yellow, green, blue or white`);
+    if (R > 150 && G < 100 && B > 150) return 'P';
+    throw new Error(`${LEVEL}: pixel ${x},${y} is none of black, red, yellow, green, purple or white`);
   };
   const k = rgba.map((r, y) => r.map((c, x) => kind(c, x, y)));
   let x0 = w, x1 = -1, y0 = h, y1 = -1;
@@ -174,25 +172,17 @@ function packLevel() {
   const [start, goal] = greens;
   const trees = pieces('R');
   if (trees.length > 32) throw new Error(`${LEVEL}: more than 32 trees`);
-  // each shade of blue: its top and bottom rows, the lowest first
-  const areas = new Map();
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const v = at(x, y);
-    if (v[0] !== 'B' || v.length === 1) continue;
-    const a = areas.get(v) || { y0: y, y1: y };
-    a.y0 = Math.min(a.y0, y); a.y1 = Math.max(a.y1, y);
-    areas.set(v, a);
-  }
-  const blue = [...areas.values()].sort((a, b) => b.y1 - a.y1);
-  if (!blue.length) throw new Error(`${LEVEL}: no blue edge`);
-  if (blue.length > 8) throw new Error(`${LEVEL}: more than 8 blue areas`);
   const swords = pieces('Y');
   if (swords.length > 8) throw new Error(`${LEVEL}: more than 8 swords`);
-  const head = [W, H - 1, blue.length, ...blue.map((b) => b.y0), mid(start), top(start.y1 + 1),
+  const head = [W, H - 1, mid(start), top(start.y1 + 1),
     16 * goal.x0, 16 * (goal.x1 + 1), top(goal.y1 + 1), 8 * (goal.y1 - goal.y0 + 1), trees.length];
   for (const t of trees) head.push(mid(t), top(t.y1 + 1), t.y1 + 1);
   head.push(swords.length);
   for (const t of swords) head.push(mid(t), top(t.y1 + 1));
+  const points = pieces('P');
+  if (points.length > 16) throw new Error(`${LEVEL}: more than 16 record points`);
+  head.push(points.length);
+  for (const t of points) head.push(mid(t), top(t.y1 + 1));
   const cell = (x, y) => at(x, y) === '#';
   const lines = [LEVEL_LINE + ' DATA ' + head.join(',')];
   for (let y = 0; y < H; y++) {
@@ -200,19 +190,7 @@ function packLevel() {
     for (let x = 0; x < W; x++) s += !cell(x, y) ? '0' : String(1 + (cell(x, y - 1) ? 0 : 1) + (cell(x, y + 1) ? 0 : 2));
     lines.push((LEVEL_LINE + 1 + y) + ' DATA "' + s + '"');
   }
-  // then a line a row again: the row as it falls, apart from the rows round
-  // it (every cell 4), and as it is once the row under it has fallen away (1
-  // and 2 become 3 and 4), so GAME.BAS need not work them out cell by cell
-  for (let y = 0; y < H; y++) {
-    let a = '', b = '';
-    for (let x = 0; x < W; x++) {
-      if (!cell(x, y)) { a += '0'; b += '0'; continue; }
-      a += '4';
-      b += cell(x, y - 1) ? '3' : '4';
-    }
-    lines.push((LEVEL_LINE + 1 + H + y) + ' DATA "' + a + '","' + b + '"');
-  }
-  console.log(`level: ${W} by ${H} cells, ${trees.length} trees, ${swords.length} swords, blue areas from rows ${blue.map((b) => b.y0 + '-' + b.y1).join(', ')}`);
+  console.log(`level: ${W} by ${H} cells, ${trees.length} trees, ${swords.length} swords, ${points.length} record points`);
   return lines;
 }
 

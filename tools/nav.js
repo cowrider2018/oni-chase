@@ -43,8 +43,6 @@ function machine(withOni) {
   if (!/^30000 /m.test(src)) src += '30000 REM\r\n30001 DATA 0,0\r\n';
   const m = B.create(src, { random: () => 0.5 });
   bot.start(m);
-  m.v.E9 = m.v.D8;      // no area falls
-  m.v.F3 = -1;
   return m;
 }
 
@@ -354,8 +352,24 @@ function write(res) {
     line('DATA ' + [num(s.x), s.Y, d, kind].join(',') + ',"' + keys + '",' + lp.map(num).join(','));
   }
   fs.writeFileSync(NAV, out.join('\r\n') + '\r\n');
-  const lost = L.nodes.filter((_, n) => !Number.isFinite(dist[n]));
-  console.log('NAV.BAS: ' + L.nodes.length + ' footholds, ' + (L.nodes.length - lost.length) + ' with a way to the goal');
+  // only footholds the hero or the oni can come to matter: those reached by
+  // the ways out from the start's foothold and the oni's (the rest, such as
+  // tops outside a closed cave, have no way and need none)
+  const v = res.m.v;
+  const reach = new Set(), todo = [];
+  for (const [x, Y] of [[v.S0, v.S1], [v.S8 + v.O1, v.O2]]) {
+    const n = L.locate(x, Y);
+    if (n >= 0 && !reach.has(n)) { reach.add(n); todo.push(n); }
+  }
+  while (todo.length) {
+    const n = todo.pop();
+    for (const e of res.edges[n]) if (e.to !== undefined && !reach.has(e.to)) { reach.add(e.to); todo.push(e.to); }
+  }
+  const lost = L.nodes.filter((_, n) => reach.has(n) && !Number.isFinite(dist[n]));
+  const away = L.nodes.filter((_, n) => !reach.has(n)).length;
+  console.log('NAV.BAS: ' + L.nodes.length + ' footholds, ' + reach.size + ' reached from the start, ' +
+    (reach.size - lost.length) + ' of them with a way to the goal (' + away + ' never reached)');
+  if (!reach.size) { console.log('  the start stands on no foothold'); return 1; }
   for (const nd of lost) console.log('  no way to the goal from row ' + nd.r + ', cell ' + nd.c);
   return lost.length;
 }
@@ -379,6 +393,7 @@ function test() {
     v.G3 = -1; v.O9 = 1e9; v.O8 = 0; v.M8 = 0; v.V3 = 0;
     let t = 0, ok = false, why = '';
     for (; t < limit; t++) {
+      m.v.M8 = 0;   // the hero is taken as over every log gap: the oni does not wait for it there
       bot.tick(m, []);
       const w = m.v;
       if (w.S5 > 0) { why = 'fell at ' + Math.round(w.S8 + w.O1) + ',' + Math.round(w.O2); break; }
