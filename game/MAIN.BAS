@@ -235,7 +235,6 @@
 1122 IF V6 = 0 THEN 1130
 1123 LET A = 1
 1124 LET A1 = 0
-1125 LET V6 = 0
 1130 REM ---- A and D (U1 the way held, F1 the way faced): the hero moves P9 a
 1131 REM tick the way held this tick, on the blocks or in the air, and stops at
 1132 REM once with neither. Not while hurt; for Q2 ticks after a kick off a wall
@@ -541,8 +540,8 @@
 1709 LET Z = -S8
 1710 GOSUB 1380
 1711 RETURN
-1720 REM ---- a sword picked up (V6 1, one at a time): the hero's middle within
-1721 REM 16 columns and its feet within 12 rows of where it stands (V1(), V2()). U strikes once with it
+1720 REM ---- the sword picked up (V6 1): the hero's middle within
+1721 REM 16 columns and its feet within 12 rows of where it stands (V1(), V2()). From then on U strikes, as often as wanted; before, it cannot strike
 1723 FOR Z0 = 0 TO V5 - 1
 1724 IF V6 = 1 THEN 1732
 1725 IF V1(Z0) = -9999 THEN 1732
@@ -1684,7 +1683,7 @@
 4806 LET M$ = " ONI CHASE   |   ONI LIFE " + Z$ + "   TIME "
 4820 GOSUB 6400
 4821 LET Z$ = Z$ + LEFT$("   SWORD IN HAND", 16 * V6)
-4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   U SWING ON A DEAD TREE (W/A/S/D LETS GO), OR STRIKE ONCE WITH A SWORD PICKED UP"
+4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   U SWING ON A DEAD TREE (W/A/S/D LETS GO), OR STRIKE ONCE THE SWORD IS PICKED UP"
 4824 LET V$(1, 0) = LEFT$(M$, 160)
 4825 LET V$(1, 0) = V$(1, 0) + LEFT$(B$, 160 - LEN(V$(1, 0)))
 4826 LET V$(1, 1) = B$
