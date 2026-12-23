@@ -222,6 +222,7 @@
 1040 REM hurt: no control for 10 ticks
 1042 IF A1 < 10 THEN 1130
 1044 LET A = 0
+1046 GOTO 1100
 1050 GOTO 1850
 1100 REM ---- a press of W or of space, each on its own, is kept for 3 ticks (Q1); U strikes
 1101 GOSUB 1430
