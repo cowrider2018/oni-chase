@@ -138,6 +138,7 @@
 355 LET K1 = 0
 356 LET N6 = 3
 357 LET N7 = 0
+358 LET G8 = 0
 359 LET Q8 = 0
 360 LET U4 = -8
 361 LET Q7 = 100
@@ -581,6 +582,7 @@
 2011 LET R9 = O5
 2012 LET R0 = O4
 2013 LET Q9 = 1
+2018 IF O8 > 0 THEN 2020
 2019 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
 2022 LET O8 = O8 - 1
@@ -590,15 +592,22 @@
 2030 LET O9 = O9 - 1
 2032 IF O9 > 0 THEN 2028
 2033 IF R2 = 0 THEN 2028
-2034 REM time for an act, once on the ground: a leap in (1 in 3, from 120 or
-2035 REM more ahead), else a rock
-2036 LET O9 = 36 + INT(RND * 48)
-2038 IF O1 - X < 120 THEN 2050
-2040 IF RND >= .35 THEN 2050
-2042 LET K1 = 1
-2044 LET K2 = 0
-2046 LET O3 = -1
-2048 RETURN
+2034 REM time for an act, once on the ground: a card from a bag of three (one leap in, two
+2035 REM rocks), filled again once empty (G8 cards left, G9 1 while the leap is in it);
+2036 REM stopped (R7 1) it throws, drawing none. O9 ticks to the next
+2037 LET O9 = 36 + INT(RND * 48)
+2038 IF R7 > 0 THEN 2050
+2039 IF G8 > 0 THEN 2042
+2040 LET G8 = 3
+2041 LET G9 = 1
+2042 LET Z = G9 / G8
+2043 LET G8 = G8 - 1
+2044 IF RND >= Z THEN 2050
+2045 LET G9 = 0
+2046 LET K1 = 1
+2047 LET K2 = 0
+2048 LET O3 = -1
+2049 RETURN
 2050 LET O8 = 12
 2052 RETURN
 2080 REM beaten: it stands where the last blow left it (the camera moves it
@@ -660,9 +669,10 @@
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
 2313 LET Q9 = 0
-2314 ON K1 GOTO 2320, 2340, 2356
-2320 IF K2 > 1 THEN 2323
-2321 GOSUB 2464
+2314 ON K1 GOTO 2316, 2340, 2356
+2316 IF K2 > 1 THEN 2323
+2317 LET G0 = O1 - X
+2318 GOSUB 2464
 2322 IF K1 = 0 THEN 2331
 2323 LET R9 = O1
 2326 GOSUB 2100
@@ -675,6 +685,7 @@
 2342 IF K2 <> 10 THEN 2346
 2344 GOSUB 2900
 2346 IF K2 < 18 THEN 2398
+2347 LET Z9 = S8 + X + G0 + J0
 2348 GOSUB 2382
 2354 RETURN
 2356 LET R9 = O1
@@ -699,13 +710,12 @@
 2378 LET R2 = 0
 2379 LET R7 = 0
 2380 RETURN
-2382 REM ---- one leap (2367) back to its place: the cell column with
-2383 REM a top nearest O5 + J0 on the screen (the camera runs on with the hero
-2384 REM meanwhile, 2425); K1 3 until it lands (2356), K1 0 with no top
+2382 REM ---- one leap (2367) back to its place: the cell column with a top nearest
+2383 REM world column Z9 (set by the caller, 2425); K1 3 until it lands (2356), K1 0
+2384 REM with no top
 2385 LET K1 = 0
 2386 LET K2 = 0
 2387 LET O3 = 1
-2388 LET Z9 = S8 + O5 + J0
 2389 GOSUB 2425
 2390 IF Z = -999 THEN 2398
 2391 LET C4 = Z
@@ -718,6 +728,7 @@
 2403 REM where it lands (N7 1, 2356)
 2407 IF V3 > 0 THEN 2424
 2408 LET N6 = N6 - 1
+2410 LET Z9 = S8 + O5 + J0
 2411 LET O8 = 0
 2412 LET V3 = 48
 2413 GOSUB 2382
