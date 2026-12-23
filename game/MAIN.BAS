@@ -125,6 +125,7 @@
 338 LET S8 = 0
 339 LET R7 = 0
 340 LET Q3 = 0
+341 LET P3 = 0
 342 LET O5 = 400
 344 LET O1 = O5
 346 LET O2 = 0
@@ -632,7 +633,9 @@
 2116 LET O2 = C4
 2117 LET R1 = 0
 2118 LET R2 = 1
-2119 RETURN
+2119 LET R7 = 0
+2120 LET P3 = 0
+2121 RETURN
 2130 IF R7 > 0 THEN 2198
 2131 LET Z9 = R9 - O1
 2132 IF Z9 <= 0 THEN 2198
@@ -657,7 +660,8 @@
 2160 IF Q9 = 0 THEN 2198
 2161 GOSUB 2800
 2162 IF R5 > 0 THEN 2198
-2163 LET R7 = 1
+2163 IF P3 = 1 THEN 2198
+2164 LET R7 = 1
 2198 RETURN
 2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
 2301 REM down on Q0 (2464: J0 past 40 beyond the hero's right side), and swings
@@ -700,29 +704,29 @@
 2362 LET K1 = 0
 2363 LET K2 = 0
 2366 RETURN
-2367 REM ---- a leap to world column Q0, landing on row C4: up C3 (5 at least, else
-2368 REM just enough to clear 4 rows over C4), C7 the time it lands at, R5 ticks, R6
-2369 REM across a tick. It ends a stop (R7 0)
-2370 LET C8 = C4 - O2
-2371 LET C3 = 5
-2372 IF C8 + 4 <= 31.25 THEN 2374
-2373 LET C3 = SQR(.8 * (C8 + 4))
-2374 LET C7 = (C3 - .2 + SQR((C3 - .2) * (C3 - .2) - .8 * C8)) / .4
-2375 LET R5 = INT(C7) + 1
-2376 LET R6 = (Q0 - S8 - O1) / R5
-2377 LET R1 = C3
-2378 LET R2 = 0
-2379 LET R7 = 0
-2380 RETURN
+2367 REM ---- a leap to world column Q0, landing on row C4: up C3 (5 at least, H0 at least, else just enough to clear 4 rows
+2368 REM over C4; H0 back to 0), C7 the time it lands at, R5 ticks, R6 across a tick. Landed, a stop is over (2119)
+2369 LET C8 = C4 - O2
+2370 LET C3 = 5
+2371 IF C8 + 4 <= 28.8 THEN 2373
+2372 LET C3 = .2 + SQR(.8 * (C8 + 4))
+2373 IF C3 >= H0 THEN 2375
+2374 LET C3 = H0
+2375 LET H0 = 0
+2376 LET C7 = (C3 - .2 + SQR((C3 - .2) * (C3 - .2) - .8 * C8)) / .4
+2377 LET R5 = INT(C7) + 1
+2378 LET R6 = (Q0 - S8 - O1) / R5
+2379 LET R1 = C3
+2380 LET R2 = 0
+2381 RETURN
 2382 REM ---- one leap (2367) back to its place: the cell column with a top nearest
 2383 REM world column Z9 (set by the caller, 2425); K1 3 until it lands (2356), K1 0
 2384 REM with no top
 2385 LET K1 = 0
 2386 LET K2 = 0
 2387 LET O3 = 1
-2389 GOSUB 2425
-2390 IF Z = -999 THEN 2398
-2391 LET C4 = Z
+2389 GOSUB 2747
+2390 IF D2 = 1 THEN 2398
 2392 GOSUB 2367
 2396 LET K1 = 3
 2398 RETURN
@@ -751,19 +755,6 @@
 2422 NEXT K5
 2423 GOSUB 2367
 2424 RETURN
-2425 REM ---- Q0: the middle of the cell column nearest world column Z9 with a
-2426 REM top, 8 cells either way (0, +1, -1, ...); Z its top, -999 when none
-2428 LET Z2 = INT(Z9 / 16)
-2429 LET Q0 = 16 * Z2 + 8
-2430 FOR K0 = 0 TO 16
-2431 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
-2432 LET Z3 = 999
-2433 GOSUB 1950
-2434 IF Z = -999 THEN 2437
-2435 LET Q0 = Z4
-2436 LET K0 = 16
-2437 NEXT K0
-2439 RETURN
 2440 REM ---- knocked back: one leap (2367) to the first top ahead with room above, its
 2441 REM cell column a cell (16 columns) or more past the box's front, 7 cells at most;
 2442 REM K1 3 until it lands (2356). None: it stays (K1 0)
@@ -777,17 +768,13 @@
 2450 GOSUB 1950
 2451 IF Z = -999 THEN 2460
 2452 LET C4 = Z
-2453 LET Z6 = Z + 1
-2454 LET Z7 = Z + 14
-2455 GOSUB 1970
-2456 IF Z = 1 THEN 2460
-2457 LET Q0 = Z4
-2458 GOSUB 2367
-2459 LET K1 = 3
-2460 IF K1 = 0 THEN 2462
-2461 LET K5 = 6
-2462 NEXT K5
-2463 RETURN
+2453 GOSUB 2730
+2454 IF Z = 1 THEN 2460
+2455 GOSUB 2367
+2456 LET K1 = 3
+2457 LET K5 = 6
+2460 NEXT K5
+2461 RETURN
 2464 REM ---- the leap's landing, fixed at take-off: Z9, J0 (how far the hero can run in the leap, 3180) past 40 beyond the hero's right side (X + 52);
 2465 REM if its cell column has no top 20 rows up at most, the nearest middle of one that has, 6 cells either way. Q0 there, and the leap there (2367). None: a rock
 2466 LET Z9 = S8 + X + 52 + J0
@@ -795,21 +782,22 @@
 2468 LET H7 = 0
 2469 FOR K0 = 0 TO 12
 2470 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
-2471 LET Z3 = O2 + 20
+2471 LET Z3 = O2 + 40
 2472 GOSUB 1950
-2473 IF Z = -999 THEN 2477
-2474 LET Q0 = Z4 + (Z9 - Z4) * (1 - SGN(K0))
-2475 LET H7 = 1
-2476 LET K0 = 12
-2477 NEXT K0
-2478 IF H7 = 1 THEN 2483
-2479 LET K1 = 0
-2480 LET O8 = 12
-2481 LET O3 = 1
-2482 RETURN
-2483 LET C4 = Z
-2484 GOSUB 2367
-2487 RETURN
+2473 IF Z = -999 THEN 2479
+2474 LET C4 = Z
+2475 GOSUB 2730
+2476 IF Z = 1 THEN 2479
+2477 LET H7 = 1
+2478 LET K0 = 12
+2479 NEXT K0
+2480 IF H7 = 1 THEN 2485
+2481 LET K1 = 0
+2482 LET O8 = 12
+2483 LET O3 = 1
+2484 RETURN
+2485 GOSUB 2367
+2486 RETURN
 2488 LET Q0 = Z4
 2489 LET C4 = -60
 2490 LET K5 = 16
@@ -924,6 +912,38 @@
 2720 IF ABS(L2(H9) - 3.5 - Y) > 32 THEN 2722
 2721 LET Q8 = 2
 2722 RETURN
+2730 REM ---- a clean landing on top C4 of the cell column round Z4, for the leaps it is made to take: its box clear of cells (rows C4 + .5 to C4 + 14) at the middle, 4.1 left or 4.1 right. Q0 there and Z 0; Z 1 none
+2731 LET H8 = Z4
+2732 LET Z6 = C4 + .5
+2733 LET Z7 = C4 + 14
+2734 FOR H2 = 0 TO 2
+2735 LET Q0 = H8 + 4.1 * (H2 - 3 * INT(H2 / 2))
+2736 LET Z4 = Q0 - 12
+2737 GOSUB 1970
+2738 IF Z = 1 THEN 2744
+2739 LET Z4 = Q0
+2740 GOSUB 1970
+2741 IF Z = 1 THEN 2744
+2742 LET Z4 = Q0 + 12
+2743 GOSUB 1970
+2744 LET H2 = H2 + 9 * (1 - Z)
+2745 NEXT H2
+2746 RETURN
+2747 REM ---- D2 0: Q0, C4 a clean landing (2730) in the cell column nearest world column Z9 with a top, 96 rows up at most (0, +1, -1, ... 8 cells either way); D2 1 none
+2748 LET Z2 = INT(Z9 / 16)
+2749 LET D2 = 1
+2750 FOR K0 = 0 TO 16
+2751 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
+2752 LET Z3 = O2 + 96
+2753 GOSUB 1950
+2754 IF Z = -999 THEN 2760
+2755 LET C4 = Z
+2756 GOSUB 2730
+2757 IF Z = 1 THEN 2760
+2758 LET D2 = 0
+2759 LET K0 = 16
+2760 NEXT K0
+2761 RETURN
 2762 REM ---- H9: the nearest bouncing log, columns and rows apart added (its
 2763 REM middle to the hero's); 0 none
 2766 LET H9 = 0
@@ -936,62 +956,79 @@
 2779 LET H9 = Z0
 2780 NEXT Z0
 2790 RETURN
-2800 REM ---- plan a leap from where it stands: the farthest of the next cell columns (from
-2801 REM the one its front would walk into, 7 on) whose highest top, 56 rows up at most, has
-2802 REM room above, can be reached (up 7 at most, R0 a tick across at most) and is clear
-2803 REM of cells all the way (2850). R5 0: none
-2804 LET C9 = INT((S8 + O1 + Z9 + 12) / 16)
-2805 FOR K5 = 7 TO 0 STEP -1
-2806 LET Z4 = 16 * (C9 + K5) + 8
-2807 LET Z3 = O2 + 56
-2808 GOSUB 1950
-2809 IF Z = -999 THEN 2828
-2810 LET C4 = Z
-2811 LET Z6 = Z + 1
-2812 LET Z7 = Z + 14
-2813 GOSUB 1970
-2814 IF Z = 1 THEN 2828
-2815 LET Q0 = 16 * (C9 + K5) + 8
-2816 GOSUB 2367
-2817 IF C3 > 7 THEN 2826
-2818 IF R6 > R0 THEN 2826
-2819 GOSUB 2850
-2820 IF Z = 1 THEN 2826
-2821 RETURN
-2826 LET R5 = 0
-2827 LET R2 = 1
-2828 LET R1 = 0
-2829 NEXT K5
-2830 RETURN
-2850 REM ---- Z 1 if the leap set up by 2367 meets a cell: for each cell column G7 its box
-2851 REM sweeps, the times D6 to D7 the box is over it and the lowest (D8) and highest
-2852 REM (H8) its feet are then (the top of the parabola if between), its body there
-2853 REM looked up in the blocks (1970)
+2800 REM ---- plan a leap from where it stands, over as many ticks as it takes (P3 1 meanwhile, at most 3 leaps checked
+2801 REM for cells a tick, P0). Cell columns from the one its front would walk into (C9), the farthest of 8 first (P4):
+2802 REM its top 96 rows up at most with room above (else the next top down there); tries D0 0 to 8: landing at the
+2803 REM column's middle, 4.1 left or 4.1 right, each up 5, 7 or 9 (the least that does), R0 a tick across at most, clear
+2804 REM of cells all the way (2850). R5 > 0: the leap; R5 0 and P3 0: none
+2805 IF P3 = 1 THEN 2810
+2806 LET C9 = INT((S8 + O1 + Z9 + 12) / 16)
+2807 LET P4 = 7
+2808 LET D0 = 0
+2809 LET P3 = 1
+2810 LET P0 = 0
+2811 IF P4 < 0 THEN 2846
+2812 LET Z4 = 16 * (C9 + P4) + 8
+2813 LET Z3 = O2 + 96
+2814 GOSUB 1950
+2815 IF Z = -999 THEN 2840
+2816 LET C4 = Z
+2817 LET Z6 = Z + 1
+2818 LET Z7 = Z + 14
+2819 GOSUB 1970
+2820 IF Z = 0 THEN 2822
+2821 LET Z3 = C4 - 9
+2822 IF Z = 1 THEN 2814
+2823 LET Z = INT(D0 / 3)
+2824 LET Q0 = 16 * (C9 + P4) + 8 + 4.1 * (Z - 3 * INT(Z / 2))
+2825 LET H3 = 5 + 2 * (D0 - 3 * Z)
+2826 LET H0 = H3
+2827 GOSUB 2367
+2828 LET D0 = D0 + 1
+2829 IF C3 > 9 THEN 2836
+2830 IF R6 > R0 THEN 2836
+2831 IF H3 = 5 THEN 2833
+2832 IF C3 > H3 + .001 THEN 2836
+2833 LET P0 = P0 + 1
+2834 GOSUB 2850
+2835 IF Z = 0 THEN 2848
+2836 LET R5 = 0
+2837 LET R2 = 1
+2838 LET R1 = 0
+2839 IF D0 < 9 THEN 2843
+2840 LET P4 = P4 - 1
+2841 LET D0 = 0
+2842 IF P0 < 3 THEN 2811
+2843 IF P0 >= 3 THEN 2847
+2844 IF D0 = 0 THEN 2811
+2845 GOTO 2823
+2846 LET P3 = 0
+2847 RETURN
+2848 LET P3 = 0
+2849 RETURN
+2850 REM ---- Z 1 if the leap set up by 2367 meets a cell coming down. Going up it passes
+2851 REM through cells, as the hero does, so only from the top of the parabola (C6 ticks in)
+2852 REM on: for each cell column G7 its box sweeps, the times D6 to D7 the box is over it,
+2853 REM its feet then from H8 down to D8, its body there looked up in the blocks (1970)
 2854 LET C5 = S8 + O1
-2855 LET C6 = R6
-2856 FOR G7 = INT((C5 - 12) / 16) TO INT((Q0 + 12) / 16)
-2857 LET D6 = (16 * G7 - 12 - C5) / C6
-2858 IF D6 >= 0 THEN 2860
-2859 LET D6 = 0
-2860 LET D7 = (16 * G7 + 28 - C5) / C6
-2861 IF D7 <= C7 THEN 2863
-2862 LET D7 = C7
-2863 LET D8 = C3 * D6 - .2 * D6 * (D6 + 1)
-2864 LET H8 = C3 * D7 - .2 * D7 * (D7 + 1)
-2865 IF D8 <= H8 THEN 2869
-2866 LET Z = D8
-2867 LET D8 = H8
-2868 LET H8 = Z
-2869 LET Z = 2.5 * C3 - .5
-2870 IF Z <= D6 THEN 2873
-2871 IF Z >= D7 THEN 2873
-2872 LET H8 = C3 * Z - .2 * Z * (Z + 1)
-2873 LET Z4 = 16 * G7 + 8
-2874 LET Z6 = O2 + D8 + .5
-2875 LET Z7 = O2 + H8 + 14
-2876 GOSUB 1970
-2877 IF Z = 0 THEN 2880
-2878 LET G7 = 99999
+2855 LET C6 = 2.5 * C3 - .5
+2856 LET Z = 0
+2857 FOR G7 = INT((C5 + R6 * C6 - 12) / 16) TO INT((Q0 + 12) / 16)
+2858 LET D6 = (16 * G7 - 12 - C5) / R6
+2859 IF D6 >= C6 THEN 2861
+2860 LET D6 = C6
+2861 LET D7 = (16 * G7 + 28 - C5) / R6
+2862 IF D7 <= C7 THEN 2864
+2863 LET D7 = C7
+2864 IF D6 >= D7 THEN 2880
+2865 LET H8 = C3 * D6 - .2 * D6 * (D6 + 1)
+2866 LET D8 = C3 * D7 - .2 * D7 * (D7 + 1)
+2867 LET Z4 = 16 * G7 + 8
+2868 LET Z6 = O2 + D8 + .5
+2869 LET Z7 = O2 + H8 + 14
+2870 GOSUB 1970
+2871 IF Z = 0 THEN 2880
+2872 LET G7 = 99999
 2880 NEXT G7
 2881 RETURN
 2882 IF H > 0 THEN 2898
