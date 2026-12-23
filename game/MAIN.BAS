@@ -127,7 +127,9 @@
 340 LET Q3 = 0
 341 LET P3 = 0
 342 LET O5 = 400
+343 LET M0 = 0
 344 LET O1 = O5
+345 LET S0 = 0
 346 LET O2 = 0
 347 LET V3 = 0
 348 LET O3 = 1
@@ -571,7 +573,7 @@
 2000 REM ---- the oni keeps to its place O5 on the right of the screen (O1 its column, O2 its row,
 2001 REM O3 its facing): it walks right toward it (2100), O4 a tick at most (twice the hero's
 2002 REM speed), and stands once there or past it; where it cannot walk on it leaps, planned
-2003 REM before take-off so it never falls (2800), and with no leap to make it stops for good.
+2003 REM before take-off so it never falls (2200), and with no leap to make it stops for good.
 2004 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to
 2005 REM swing its club (2300). N7 1 once it is caught (2400): it leaps into the next hole
 2006 REM and the chase is won once it is down (2080)
@@ -604,25 +606,35 @@
 2043 LET G8 = G8 - 1
 2044 IF RND >= Z THEN 2050
 2045 LET G9 = 0
-2046 LET K1 = 1
-2047 LET K2 = 0
-2048 LET O3 = -1
-2049 RETURN
+2046 GOSUB 2452
+2047 RETURN
 2050 LET O8 = 12
 2052 RETURN
-2080 REM caught: the leap into the hole (2400) runs on; once it is down the chase is won
-2082 LET R9 = O1
-2083 LET Q9 = 0
-2084 GOSUB 2100
-2086 IF R2 = 0 THEN 2098
-2088 LET W = 2
-2090 LET Y9 = 36
-2098 RETURN
+2080 REM caught: a leap it is on runs on; then the leap into the hole (2400, M0 1 till it is set) is searched for
+2081 REM (2200, P3 1 meanwhile) and runs on, over a hole then the drop (M0 2, 2830); once down the chase is won (none: where it stands)
+2082 IF R5 > 0 THEN 2092
+2083 IF M0 = 0 THEN 2092
+2084 IF M0 = 2 THEN 2091
+2085 LET M1 = 3
+2086 LET M2 = INT((S8 + O1 + 12) / 16) + 1
+2087 LET M3 = 17
+2088 LET M4 = 56
+2089 GOSUB 2200
+2090 GOTO 2816
+2091 GOSUB 2830
+2092 LET R9 = O1
+2093 LET Q9 = 0
+2094 GOSUB 2100
+2095 IF R2 = 0 THEN 2099
+2096 IF M0 > 0 THEN 2099
+2097 LET W = 2
+2098 LET Y9 = 36
+2099 RETURN
 2100 REM ---- the oni moves. In a leap (R5 ticks left) it flies R6 a tick across and R1 up,
 2101 REM less F7 a tick (no fall limit, so the leap is one parabola), and lands on row C4 when
 2102 REM R5 runs out. On the blocks it walks right toward column R9 on the screen, R0 a tick
 2103 REM at most, while no cell is in its body ahead and its box still stands on row O2 (either
-2104 REM side or the middle); else, if Q9 1, it plans a leap (2800); none: it stops (R7 1),
+2104 REM side or the middle); else, if Q9 1, it plans a leap (2200); none: it stops (R7 1),
 2105 REM for good until a leap it is made to take (2367)
 2110 IF R5 = 0 THEN 2130
 2111 LET R5 = R5 - 1
@@ -658,29 +670,127 @@
 2150 LET O1 = O1 + Z9
 2151 RETURN
 2160 IF Q9 = 0 THEN 2198
-2161 GOSUB 2800
-2162 IF R5 > 0 THEN 2198
-2163 IF P3 = 1 THEN 2198
-2164 LET R7 = 1
+2161 IF P3 = 1 THEN 2167
+2162 LET M1 = 0
+2163 LET M2 = INT((S8 + O1 + Z9 + 12) / 16)
+2164 LET M3 = 8
+2165 LET M4 = 96
+2167 GOSUB 2200
+2168 IF R5 > 0 THEN 2198
+2169 IF P3 = 1 THEN 2198
+2170 LET R7 = 1
 2198 RETURN
-2300 REM ---- the leap: K1 1 the oni leaps in, one jump (5 up) that comes
-2301 REM down on Q0 (2464: J0 past 40 beyond the hero's right side), and swings
-2302 REM at once; 2 swings where it stands, the club coming down on tick 10 of
-2303 REM 18; 3 knocked back a little by a blow (2400, 2356). Each ends in
-2304 REM the chase (K1 0), which runs it back to its place. K2 counts the ticks; K4 0
+2200 REM ---- the leap search, over as many ticks as it takes (P3 1 meanwhile, 0 starts it afresh; at most 3 leaps
+2201 REM checked for cells a tick, P0): M3 cell columns from M2 (P4 counts them), by M1: 0 the farthest of 8 ahead
+2202 REM first (the chase), 1 the nearest ahead first (knocked back), 2 the nearest either way first (the leap in,
+2203 REM the leap back), 3 holes two cells wide (caught, 2800). In each, the top M4 rows up at most with room above
+2204 REM (else the next top down there); tries D0 0 to 8: landing at the middle (M5 in), 4.1 left or right, each up
+2205 REM 5, 7 or 9 (the least that does), the chase R0 a tick across at most, clear of cells all the way (2260).
+2206 REM R5 > 0: the leap; R5 0 and P3 0: none
+2207 IF P3 = 1 THEN 2212
+2208 LET P4 = 0
+2209 LET D0 = 0
+2210 LET P3 = 1
+2211 LET R8 = 999999
+2212 LET P0 = 0
+2213 IF P4 >= M3 THEN 2256
+2214 LET M6 = M2 + P4
+2215 IF M1 <> 0 THEN 2217
+2216 LET M6 = M2 + 7 - P4
+2217 IF M1 <> 2 THEN 2219
+2218 LET M6 = M2 + INT((P4 + 1) / 2) * (2 * (P4 - 2 * INT(P4 / 2)) - 1)
+2219 LET M5 = 8
+2220 LET Z4 = 16 * M6 + 8
+2221 LET Z3 = O2 + M4
+2222 IF M1 = 3 THEN 2802
+2223 GOSUB 1950
+2224 IF Z = -999 THEN 2250
+2225 LET C4 = Z
+2226 LET Z6 = Z + 1
+2227 LET Z7 = Z + 14
+2228 GOSUB 1970
+2229 IF Z = 0 THEN 2232
+2230 LET Z3 = C4 - 9
+2231 GOTO 2223
+2232 LET Z = INT(D0 / 3)
+2233 LET Q0 = 16 * M6 + M5 + 4.1 * (Z - 3 * INT(Z / 2))
+2234 LET H3 = 5 + 2 * (D0 - 3 * Z)
+2235 LET H0 = H3
+2236 GOSUB 2367
+2237 LET D0 = D0 + 1
+2238 IF C3 > 9 THEN 2246
+2239 IF M1 > 0 THEN 2241
+2240 IF R6 > R0 THEN 2246
+2241 IF H3 = 5 THEN 2243
+2242 IF C3 > H3 + .001 THEN 2246
+2243 LET P0 = P0 + 1
+2244 GOSUB 2258
+2245 IF Z = 0 THEN 2256
+2246 LET R5 = 0
+2247 LET R2 = 1
+2248 LET R1 = 0
+2249 IF D0 < 9 THEN 2252
+2250 LET P4 = P4 + 1
+2251 LET D0 = 0
+2252 IF P0 >= 3 THEN 2257
+2253 IF D0 = 0 THEN 2213
+2254 GOTO 2232
+2256 LET P3 = 0
+2257 RETURN
+2258 REM ---- Z 1 if the leap set up by 2367 meets a cell coming down, either way across. Going up it passes through
+2259 REM cells, as the hero does, so only from the top of the parabola (C6 ticks in) to the last tick (R5, on Q0 and C4),
+2260 REM and not past column R8 (the screen's right edge for the leap off it, 2811) and the hero's run meanwhile: for
+2261 REM each cell column G7 its box (12 either side) sweeps (M7 to M8), the times D6 to D7 the box is over it, its feet
+2262 REM then from H8 down to D8 (not below C4), its body there looked up in the blocks (1970)
+2263 LET C5 = S8 + O1
+2264 LET C6 = 2.5 * C3 - .5
+2265 LET Z = 0
+2266 LET M7 = C5 + R6 * C6
+2267 LET M8 = (M7 + Q0 + ABS(M7 - Q0)) / 2
+2268 LET M7 = M7 + Q0 - M8
+2269 LET M9 = R8 + P9 * R5
+2270 LET M8 = (M8 + M9 - ABS(M8 - M9)) / 2
+2272 FOR G7 = INT((M7 - 12) / 16) TO INT((M8 + 12) / 16)
+2273 LET D6 = C6
+2274 LET D7 = R5
+2275 IF ABS(R6) < .001 THEN 2286
+2276 LET H8 = (16 * G7 - 12 - C5) / R6
+2277 LET D8 = (16 * G7 + 28 - C5) / R6
+2278 IF H8 <= D8 THEN 2282
+2279 LET M9 = H8
+2280 LET H8 = D8
+2281 LET D8 = M9
+2282 IF H8 <= D6 THEN 2284
+2283 LET D6 = H8
+2284 IF D8 >= D7 THEN 2286
+2285 LET D7 = D8
+2286 IF D6 >= D7 THEN 2298
+2287 LET H8 = C3 * D6 - .2 * D6 * (D6 + 1)
+2288 IF H8 >= C8 THEN 2290
+2289 LET H8 = C8
+2290 LET D8 = C3 * D7 - .2 * D7 * (D7 + 1)
+2291 IF D8 >= C8 THEN 2293
+2292 LET D8 = C8
+2293 LET Z4 = 16 * G7 + 8
+2294 LET Z6 = O2 + D8 + .5
+2295 LET Z7 = O2 + H8 + 14
+2296 GOSUB 1970
+2297 LET G7 = G7 + 99999 * Z
+2298 NEXT G7
+2299 RETURN
+2300 REM ---- the acts: K1 1 the leap in, which comes down on Q0 (2452: J0 past 40 beyond the hero's right side),
+2301 REM then 2 swings where it stands, the club coming down on tick 10 of 18; 3 a leap (knocked back by a log,
+2302 REM the leap back) that ends in the chase (K1 0), which runs it back to its place; 4 knocked back by a
+2303 REM counter, then the leap back; 5 a leap searched for (2466) where it stands. K2 counts the ticks; K4 0
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
 2313 LET Q9 = 0
-2314 ON K1 GOTO 2316, 2340, 2356, 2332
-2316 IF K2 > 1 THEN 2323
-2317 LET G0 = O1 - X
-2318 GOSUB 2464
-2322 IF K1 = 0 THEN 2331
-2323 LET R9 = O1
-2326 GOSUB 2100
-2327 IF R2 = 0 THEN 2331
-2328 LET K1 = 2
-2329 LET K2 = 0
+2314 ON K1 GOTO 2316, 2340, 2356, 2332, 2468
+2316 LET R9 = O1
+2317 GOSUB 2100
+2318 IF R2 = 0 THEN 2331
+2319 LET K1 = 2
+2320 LET K2 = 0
 2331 RETURN
 2332 REM K1 4: knocked back by a counter (2400); landed, the leap back (2382) to where
 2333 REM the hero is plus its lead before the leap in (G0) plus J0
@@ -719,89 +829,81 @@
 2379 LET R1 = C3
 2380 LET R2 = 0
 2381 RETURN
-2382 REM ---- one leap (2367) back to its place: the cell column with a top nearest
-2383 REM world column Z9 (set by the caller, 2425); K1 3 until it lands (2356), K1 0
-2384 REM with no top
-2385 LET K1 = 0
-2386 LET K2 = 0
-2387 LET O3 = 1
-2389 GOSUB 2747
-2390 IF D2 = 1 THEN 2398
-2392 GOSUB 2367
-2396 LET K1 = 3
+2382 REM ---- the leap back to its place: a search (K1 5) for the cell column nearest world column Z9 (set by
+2383 REM the caller) with a top 96 rows up at most, 8 cells either way; K1 3 on the leap (2356), K1 0 with none
+2385 LET K2 = 0
+2386 LET O3 = 1
+2387 LET M1 = 2
+2388 LET M2 = INT(Z9 / 16)
+2389 LET M3 = 17
+2390 LET M4 = 96
+2391 LET S1 = 3
+2392 LET S2 = 0
+2393 LET S0 = 1
+2394 LET K1 = 5
 2398 RETURN
 2400 REM ---- a blow lands on the oni, unless it is blinking. In an act (K1 > 0: the leap
 2401 REM in, the swing, the leaps back) it is a counter: across speed O4 times .98, blinking
 2402 REM 48 ticks (V3), not to be hit, knocked back (2440) and then the leap back (K1 4).
-2403 REM Chasing (K1 0, lifting a rock too) it is caught (N7 1): one leap into the
-2404 REM first hole ahead, a cell column with no top 56 rows up at most within 16 cells of
-2405 REM its front, down to row -60; none: off the screen's right edge at its height
+2403 REM Chasing (K1 0, lifting a rock too) it is caught (N7 1): then the leap into a hole
+2404 REM (2080)
 2406 IF V3 > 0 THEN 2424
 2407 IF K1 = 0 THEN 2413
 2408 LET O4 = O4 * .98
 2409 LET V3 = 48
-2410 GOSUB 2440
-2411 LET K1 = 4
-2412 RETURN
+2410 LET S1 = 4
+2411 LET S2 = 4
+2412 GOTO 2440
 2413 LET N7 = 1
-2414 LET Q0 = S8 + 560
-2415 LET C4 = O2
-2416 FOR K5 = 1 TO 16
-2417 LET Z4 = 16 * INT((S8 + O1 + 12) / 16 + K5) + 8
-2418 LET Z3 = O2 + 56
-2419 GOSUB 1950
-2420 IF Z > -999 THEN 2422
-2421 GOSUB 2488
-2422 NEXT K5
-2423 GOSUB 2367
+2414 LET M0 = 1
+2415 LET P3 = 0
 2424 RETURN
-2440 REM ---- knocked back: one leap (2367) to the first top ahead with room above, its
-2441 REM cell column a cell (16 columns) or more past the box's front, 7 cells at most;
-2442 REM K1 3 until it lands (2356). None: it stays (K1 0)
-2443 LET K1 = 0
-2444 LET K2 = 0
-2445 LET O3 = 1
-2446 LET C9 = INT((S8 + O1 + 28) / 16) + 1
-2447 FOR K5 = 0 TO 6
-2448 LET Z4 = 16 * (C9 + K5) + 8
-2449 LET Z3 = O2 + 56
-2450 GOSUB 1950
-2451 IF Z = -999 THEN 2460
-2452 LET C4 = Z
-2453 GOSUB 2730
-2454 IF Z = 1 THEN 2460
-2455 GOSUB 2367
-2456 LET K1 = 3
-2457 LET K5 = 6
-2460 NEXT K5
-2461 RETURN
-2464 REM ---- the leap's landing, fixed at take-off: Z9, J0 (how far the hero can run in the leap, 3180) past 40 beyond the hero's right side (X + 52);
-2465 REM if its cell column has no top 20 rows up at most, the nearest middle of one that has, 6 cells either way. Q0 there, and the leap there (2367). None: a rock
-2466 LET Z9 = S8 + X + 52 + J0
-2467 LET Z2 = INT(Z9 / 16)
-2468 LET H7 = 0
-2469 FOR K0 = 0 TO 12
-2470 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
-2471 LET Z3 = O2 + 40
-2472 GOSUB 1950
-2473 IF Z = -999 THEN 2479
-2474 LET C4 = Z
-2475 GOSUB 2730
-2476 IF Z = 1 THEN 2479
-2477 LET H7 = 1
-2478 LET K0 = 12
-2479 NEXT K0
-2480 IF H7 = 1 THEN 2485
-2481 LET K1 = 0
-2482 LET O8 = 12
-2483 LET O3 = 1
-2484 RETURN
-2485 GOSUB 2367
-2486 RETURN
-2488 LET Q0 = Z4
-2489 LET C4 = -60
-2490 LET K5 = 16
-2491 RETURN
+2440 REM ---- knocked back: a search (K1 5) for a leap to the first top ahead with room above, 56 rows up at
+2441 REM most, its cell column a cell (16 columns) or more past the box's front, 7 cells at most; then K1 S1 on
+2442 REM the leap, S2 with none (set by the caller)
+2443 LET K2 = 0
+2444 LET O3 = 1
+2445 LET M1 = 1
+2446 LET M2 = INT((S8 + O1 + 28) / 16) + 1
+2447 LET M3 = 7
+2448 LET M4 = 56
+2449 LET S0 = 1
+2450 LET K1 = 5
+2451 RETURN
+2452 REM ---- the leap in: a search (K1 5) for the top nearest J0 (how far the hero can run in the leap, 3180)
+2453 REM past 40 beyond the hero's right side (X + 52), 40 rows up at most, 6 cells either way; K1 1 on the
+2454 REM leap, a rock with none. G0 its lead now, for the leap back
+2455 LET G0 = O1 - X
+2456 LET O3 = -1
+2457 LET K2 = 0
+2458 LET M1 = 2
+2459 LET M2 = INT((S8 + X + 52 + J0) / 16)
+2460 LET M3 = 13
+2461 LET M4 = 40
+2462 LET S1 = 1
+2463 LET S2 = -1
+2464 LET S0 = 1
+2465 LET K1 = 5
+2466 RETURN
+2467 REM ---- K1 5: once a leap it is on is down, a leap searched for (2200) where it stands (S0 1: afresh); then
+2468 IF R5 = 0 THEN 2473
+2469 LET R9 = O1
+2470 GOSUB 2100
+2471 RETURN
+2472 REM K1 S1 on the leap, S2 with none (-1: it lifts a rock instead)
+2473 IF S0 = 0 THEN 2476
+2474 LET S0 = 0
+2475 LET P3 = 0
+2476 GOSUB 2200
+2477 IF P3 = 1 THEN 2487
+2478 LET K1 = S1
+2479 IF R5 > 0 THEN 2487
+2480 LET K1 = S2
+2481 IF K1 >= 0 THEN 2487
+2482 LET K1 = 0
+2483 LET O8 = 12
+2484 LET O3 = 1
+2487 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
 2501 REM rows). L5 0 none, 1 bouncing. L1 the middle of its bottom (on
 2502 REM screen), L2 the row under it (its top is 8 above), L3 and L4 its
@@ -889,12 +991,13 @@
 2628 LET L5(Z2) = 1
 2640 RETURN
 2650 REM ---- a log struck back meets the oni: across speed O4 times .98, it stops what it
-2651 REM does, blinks 48 ticks (V3), not to be hit, and is knocked back (2440)
+2651 REM does, blinks 48 ticks (V3), not to be hit, and is knocked back (2440), then chases
 2652 LET O4 = O4 * .98
 2653 LET O8 = 0
 2654 LET V3 = 48
-2655 GOSUB 2440
-2656 RETURN
+2655 LET S1 = 3
+2656 LET S2 = 0
+2657 GOTO 2440
 2700 REM ---- H9 the nearest bouncing log (2762, its arrow always shown); then
 2701 REM the lock (Q8): 1 on the oni within 48 columns and 32 rows whatever it
 2702 REM does, unless it blinks (U strikes it, 2400), else 2 on log H9 within
@@ -912,38 +1015,6 @@
 2720 IF ABS(L2(H9) - 3.5 - Y) > 32 THEN 2722
 2721 LET Q8 = 2
 2722 RETURN
-2730 REM ---- a clean landing on top C4 of the cell column round Z4, for the leaps it is made to take: its box clear of cells (rows C4 + .5 to C4 + 14) at the middle, 4.1 left or 4.1 right. Q0 there and Z 0; Z 1 none
-2731 LET H8 = Z4
-2732 LET Z6 = C4 + .5
-2733 LET Z7 = C4 + 14
-2734 FOR H2 = 0 TO 2
-2735 LET Q0 = H8 + 4.1 * (H2 - 3 * INT(H2 / 2))
-2736 LET Z4 = Q0 - 12
-2737 GOSUB 1970
-2738 IF Z = 1 THEN 2744
-2739 LET Z4 = Q0
-2740 GOSUB 1970
-2741 IF Z = 1 THEN 2744
-2742 LET Z4 = Q0 + 12
-2743 GOSUB 1970
-2744 LET H2 = H2 + 9 * (1 - Z)
-2745 NEXT H2
-2746 RETURN
-2747 REM ---- D2 0: Q0, C4 a clean landing (2730) in the cell column nearest world column Z9 with a top, 96 rows up at most (0, +1, -1, ... 8 cells either way); D2 1 none
-2748 LET Z2 = INT(Z9 / 16)
-2749 LET D2 = 1
-2750 FOR K0 = 0 TO 16
-2751 LET Z4 = 16 * (Z2 + INT((K0 + 1) / 2) * (2 * (K0 - 2 * INT(K0 / 2)) - 1)) + 8
-2752 LET Z3 = O2 + 96
-2753 GOSUB 1950
-2754 IF Z = -999 THEN 2760
-2755 LET C4 = Z
-2756 GOSUB 2730
-2757 IF Z = 1 THEN 2760
-2758 LET D2 = 0
-2759 LET K0 = 16
-2760 NEXT K0
-2761 RETURN
 2762 REM ---- H9: the nearest bouncing log, columns and rows apart added (its
 2763 REM middle to the hero's); 0 none
 2766 LET H9 = 0
@@ -956,81 +1027,58 @@
 2779 LET H9 = Z0
 2780 NEXT Z0
 2790 RETURN
-2800 REM ---- plan a leap from where it stands, over as many ticks as it takes (P3 1 meanwhile, at most 3 leaps checked
-2801 REM for cells a tick, P0). Cell columns from the one its front would walk into (C9), the farthest of 8 first (P4):
-2802 REM its top 96 rows up at most with room above (else the next top down there); tries D0 0 to 8: landing at the
-2803 REM column's middle, 4.1 left or 4.1 right, each up 5, 7 or 9 (the least that does), R0 a tick across at most, clear
-2804 REM of cells all the way (2850). R5 > 0: the leap; R5 0 and P3 0: none
-2805 IF P3 = 1 THEN 2810
-2806 LET C9 = INT((S8 + O1 + Z9 + 12) / 16)
-2807 LET P4 = 7
-2808 LET D0 = 0
-2809 LET P3 = 1
-2810 LET P0 = 0
-2811 IF P4 < 0 THEN 2846
-2812 LET Z4 = 16 * (C9 + P4) + 8
-2813 LET Z3 = O2 + 96
-2814 GOSUB 1950
-2815 IF Z = -999 THEN 2840
-2816 LET C4 = Z
-2817 LET Z6 = Z + 1
-2818 LET Z7 = Z + 14
-2819 GOSUB 1970
-2820 IF Z = 0 THEN 2822
-2821 LET Z3 = C4 - 9
-2822 IF Z = 1 THEN 2814
-2823 LET Z = INT(D0 / 3)
-2824 LET Q0 = 16 * (C9 + P4) + 8 + 4.1 * (Z - 3 * INT(Z / 2))
-2825 LET H3 = 5 + 2 * (D0 - 3 * Z)
-2826 LET H0 = H3
-2827 GOSUB 2367
-2828 LET D0 = D0 + 1
-2829 IF C3 > 9 THEN 2836
-2830 IF R6 > R0 THEN 2836
-2831 IF H3 = 5 THEN 2833
-2832 IF C3 > H3 + .001 THEN 2836
-2833 LET P0 = P0 + 1
-2834 GOSUB 2850
-2835 IF Z = 0 THEN 2848
-2836 LET R5 = 0
-2837 LET R2 = 1
-2838 LET R1 = 0
-2839 IF D0 < 9 THEN 2843
-2840 LET P4 = P4 - 1
-2841 LET D0 = 0
-2842 IF P0 < 3 THEN 2811
-2843 IF P0 >= 3 THEN 2847
-2844 IF D0 = 0 THEN 2811
-2845 GOTO 2823
-2846 LET P3 = 0
-2847 RETURN
-2848 LET P3 = 0
-2849 RETURN
-2850 REM ---- Z 1 if the leap set up by 2367 meets a cell coming down. Going up it passes
-2851 REM through cells, as the hero does, so only from the top of the parabola (C6 ticks in)
-2852 REM on: for each cell column G7 its box sweeps, the times D6 to D7 the box is over it,
-2853 REM its feet then from H8 down to D8, its body there looked up in the blocks (1970)
-2854 LET C5 = S8 + O1
-2855 LET C6 = 2.5 * C3 - .5
-2856 LET Z = 0
-2857 FOR G7 = INT((C5 + R6 * C6 - 12) / 16) TO INT((Q0 + 12) / 16)
-2858 LET D6 = (16 * G7 - 12 - C5) / R6
-2859 IF D6 >= C6 THEN 2861
-2860 LET D6 = C6
-2861 LET D7 = (16 * G7 + 28 - C5) / R6
-2862 IF D7 <= C7 THEN 2864
-2863 LET D7 = C7
-2864 IF D6 >= D7 THEN 2880
-2865 LET H8 = C3 * D6 - .2 * D6 * (D6 + 1)
-2866 LET D8 = C3 * D7 - .2 * D7 * (D7 + 1)
-2867 LET Z4 = 16 * G7 + 8
-2868 LET Z6 = O2 + D8 + .5
-2869 LET Z7 = O2 + H8 + 14
-2870 GOSUB 1970
-2871 IF Z = 0 THEN 2880
-2872 LET G7 = 99999
-2880 NEXT G7
-2881 RETURN
+2800 REM ---- the leap search (2200) when caught (M1 3): P4 a cell column with no top M4 rows up at most and the next one
+2801 REM too, landing over them (M5 16, between) at its own row, to drop from (2830); past 15 off the screen's right edge at its height, checked up to the screen's edge
+2802 IF P4 = 16 THEN 2811
+2803 GOSUB 1950
+2804 IF Z > -999 THEN 2250
+2805 LET Z4 = Z4 + 16
+2806 GOSUB 1950
+2807 IF Z > -999 THEN 2250
+2808 LET M5 = 16
+2809 LET C4 = O2
+2810 GOTO 2232
+2811 LET R8 = S8 + 492
+2812 LET M6 = 0
+2813 LET M5 = S8 + 560
+2814 LET C4 = O2
+2815 GOTO 2232
+2816 REM ---- caught: M0 0 once the leap is set (or there is none), 2 if it is the leap over a hole
+2817 LET M0 = P3
+2818 IF R5 = 0 THEN 2821
+2819 IF M5 <> 16 THEN 2821
+2820 LET M0 = 2
+2821 RETURN
+2830 REM ---- the drop into the hole, once over it (M0 2): straight down from the speed it came down at (R1, less F7 a
+2831 REM tick) to row -60 (C4), R5 ticks
+2832 LET M0 = 0
+2833 LET R6 = 0
+2834 LET R1 = C3 - .4 * C7 - .2
+2835 LET Z = .2 - R1
+2836 LET R5 = INT((SQR(Z * Z + .8 * (O2 + 60)) - Z) / .4) + 1
+2837 LET C4 = -60
+2838 LET R2 = 0
+2839 RETURN
+2850 REM ---- bouncing rock I meets the hero's box. Landed on from above (the
+2851 REM hero's feet, E2 before it moved, not below the rock's top, E1 + 8
+2852 REM before it moved, and overlapping by 5 columns or more) it is stood on.
+2853 REM Come down on the hero from above (its bottom, E1, not below the top of
+2854 REM the hero's head, E2 + 14, before) it hurts, unless the hero is safe.
+2855 REM Anything else, from the side or below, only pushes the hero out to the
+2856 REM side nearer it
+2857 IF L5(I) <> 1 THEN 2898
+2858 IF ABS(L1(I) - X) > 36 THEN 2898
+2860 IF L2(I) + 8 < Y THEN 2898
+2862 IF L2(I) > Y + 14 THEN 2898
+2866 IF E2 < E1 + 7 THEN 2880
+2868 IF ABS(L1(I) - X) > 31 THEN 2880
+2870 LET Y = L2(I) + 8
+2872 LET V = 0
+2874 LET G = 2
+2876 LET Q4 = I
+2877 LET U5 = 0
+2878 RETURN
+2880 IF E1 < E2 + 13 THEN 2886
 2882 IF H > 0 THEN 2898
 2884 GOSUB 2960
 2885 RETURN
@@ -1138,7 +1186,7 @@
 3180 REM ---- J0: how far the hero can run (P9 a tick) while the oni's leap is
 3181 REM in the air, ground to ground at one height: the leap's ticks (5 up,
 3182 REM falling as 2100 falls: 24) but the first, when the hero has already
-3183 REM moved as it is aimed, times P9: 73.6. Worked out once (2464)
+3183 REM moved as it is aimed, times P9: 73.6. Worked out once (2452)
 3184 LET Z1 = 5
 3185 LET Z3 = 0
 3186 LET Z2 = 0
