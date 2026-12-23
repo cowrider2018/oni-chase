@@ -1190,6 +1190,7 @@
 2878 RETURN
 2880 IF E1 < E2 + 13 THEN 2886
 2882 IF H > 0 THEN 2898
+2883 LET Z = SGN(X - L1(I) + .01)
 2884 GOSUB 2960
 2885 RETURN
 2886 LET Z = L1(I) + 36.01
@@ -1206,14 +1207,15 @@
 2904 IF (X - O1) * O3 < -12 THEN 2928
 2906 IF (X - O1) * O3 > 52 THEN 2928
 2908 IF ABS(Y - O2) > 12 THEN 2928
+2910 LET Z = SGN(X - O1 + .01)
 2912 GOSUB 2960
 2928 RETURN
-2960 REM ---- the hero is hit: no control for 10 ticks, knocked 24 columns back,
+2960 REM ---- the hero is hit: no control for 10 ticks, knocked 24 columns away from the log or the oni (Z, the side it is on),
 2961 REM 1.5 seconds blinking and safe
 2962 LET A = 2
 2964 LET A1 = 0
 2966 LET H = 36
-2968 LET X = X - 24
+2968 LET X = X + 24 * Z
 2969 LET U2 = 0
 2972 LET V = 3
 2974 LET G = 0
