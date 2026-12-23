@@ -136,7 +136,6 @@
 353 LET O9 = 36
 354 LET E = 0
 355 LET K1 = 0
-356 LET N6 = 3
 357 LET N7 = 0
 358 LET G8 = 0
 359 LET Q8 = 0
@@ -573,8 +572,8 @@
 2002 REM speed), and stands once there or past it; where it cannot walk on it leaps, planned
 2003 REM before take-off so it never falls (2800), and with no leap to make it stops for good.
 2004 REM Every O9 ticks it stops to lift a rock (O8 ticks, thrown with 3 to go) or leaps in to
-2005 REM swing its club (2300); cut, it is gone until the hero comes to new land. N7 1 once its
-2006 REM lives are gone: then it stands still until the hero reaches it
+2005 REM swing its club (2300). N7 1 once it is caught (2400): it leaps into the next hole
+2006 REM and the chase is won once it is down (2080)
 2007 LET E = E + 1
 2008 IF N7 > 0 THEN 2080
 2009 LET V3 = V3 - SGN(V3)
@@ -610,12 +609,11 @@
 2049 RETURN
 2050 LET O8 = 12
 2052 RETURN
-2080 REM beaten: it stands where the last blow left it (the camera moves it
-2081 REM back); reached by the hero, the chase is won
+2080 REM caught: the leap into the hole (2400) runs on; once it is down the chase is won
 2082 LET R9 = O1
 2083 LET Q9 = 0
 2084 GOSUB 2100
-2086 IF ABS(O1 - X) > 40 THEN 2098
+2086 IF R2 = 0 THEN 2098
 2088 LET W = 2
 2090 LET Y9 = 36
 2098 RETURN
@@ -669,7 +667,7 @@
 2310 LET K2 = K2 + 1
 2312 LET K4 = 0
 2313 LET Q9 = 0
-2314 ON K1 GOTO 2316, 2340, 2356
+2314 ON K1 GOTO 2316, 2340, 2356, 2332
 2316 IF K2 > 1 THEN 2323
 2317 LET G0 = O1 - X
 2318 GOSUB 2464
@@ -680,6 +678,14 @@
 2328 LET K1 = 2
 2329 LET K2 = 0
 2331 RETURN
+2332 REM K1 4: knocked back by a counter (2400); landed, the leap back (2382) to where
+2333 REM the hero is plus its lead before the leap in (G0) plus J0
+2334 LET R9 = O1
+2335 GOSUB 2100
+2336 IF R2 = 0 THEN 2398
+2337 LET Z9 = S8 + X + G0 + J0
+2338 GOSUB 2382
+2339 RETURN
 2340 LET R9 = O1
 2341 GOSUB 2100
 2342 IF K2 <> 10 THEN 2346
@@ -693,8 +699,6 @@
 2360 IF R2 = 0 THEN 2398
 2362 LET K1 = 0
 2363 LET K2 = 0
-2364 IF N6 > 0 THEN 2398
-2365 LET N7 = 1
 2366 RETURN
 2367 REM ---- a leap to world column Q0, landing on row C4: up C3 (5 at least, else
 2368 REM just enough to clear 4 rows over C4), C7 the time it lands at, R5 ticks, R6
@@ -722,16 +726,30 @@
 2392 GOSUB 2367
 2396 LET K1 = 3
 2398 RETURN
-2400 REM ---- a blow lands on the oni, whatever it does, unless it is blinking:
-2401 REM it loses a life, blinks 48 ticks (V3), not to be hit, and leaps
-2402 REM back to its place (2382); with no lives left it stands still
-2403 REM where it lands (N7 1, 2356)
-2407 IF V3 > 0 THEN 2424
-2408 LET N6 = N6 - 1
-2410 LET Z9 = S8 + O5 + J0
-2411 LET O8 = 0
-2412 LET V3 = 48
-2413 GOSUB 2382
+2400 REM ---- a blow lands on the oni, unless it is blinking. In an act (K1 > 0: the leap
+2401 REM in, the swing, the leaps back) it is a counter: across speed O4 times .98, blinking
+2402 REM 48 ticks (V3), not to be hit, knocked back (2440) and then the leap back (K1 4).
+2403 REM Chasing (K1 0, lifting a rock too) it is caught (N7 1): one leap into the
+2404 REM first hole ahead, a cell column with no top 56 rows up at most within 16 cells of
+2405 REM its front, down to row -60; none: off the screen's right edge at its height
+2406 IF V3 > 0 THEN 2424
+2407 IF K1 = 0 THEN 2413
+2408 LET O4 = O4 * .98
+2409 LET V3 = 48
+2410 GOSUB 2440
+2411 LET K1 = 4
+2412 RETURN
+2413 LET N7 = 1
+2414 LET Q0 = S8 + 560
+2415 LET C4 = O2
+2416 FOR K5 = 1 TO 16
+2417 LET Z4 = 16 * INT((S8 + O1 + 12) / 16 + K5) + 8
+2418 LET Z3 = O2 + 56
+2419 GOSUB 1950
+2420 IF Z > -999 THEN 2422
+2421 GOSUB 2488
+2422 NEXT K5
+2423 GOSUB 2367
 2424 RETURN
 2425 REM ---- Q0: the middle of the cell column nearest world column Z9 with a
 2426 REM top, 8 cells either way (0, +1, -1, ...); Z its top, -999 when none
@@ -746,6 +764,30 @@
 2436 LET K0 = 16
 2437 NEXT K0
 2439 RETURN
+2440 REM ---- knocked back: one leap (2367) to the first top ahead with room above, its
+2441 REM cell column a cell (16 columns) or more past the box's front, 7 cells at most;
+2442 REM K1 3 until it lands (2356). None: it stays (K1 0)
+2443 LET K1 = 0
+2444 LET K2 = 0
+2445 LET O3 = 1
+2446 LET C9 = INT((S8 + O1 + 28) / 16) + 1
+2447 FOR K5 = 0 TO 6
+2448 LET Z4 = 16 * (C9 + K5) + 8
+2449 LET Z3 = O2 + 56
+2450 GOSUB 1950
+2451 IF Z = -999 THEN 2460
+2452 LET C4 = Z
+2453 LET Z6 = Z + 1
+2454 LET Z7 = Z + 14
+2455 GOSUB 1970
+2456 IF Z = 1 THEN 2460
+2457 LET Q0 = Z4
+2458 GOSUB 2367
+2459 LET K1 = 3
+2460 IF K1 = 0 THEN 2462
+2461 LET K5 = 6
+2462 NEXT K5
+2463 RETURN
 2464 REM ---- the leap's landing, fixed at take-off: Z9, J0 (how far the hero can run in the leap, 3180) past 40 beyond the hero's right side (X + 52);
 2465 REM if its cell column has no top 20 rows up at most, the nearest middle of one that has, 6 cells either way. Q0 there, and the leap there (2367). None: a rock
 2466 LET Z9 = S8 + X + 52 + J0
@@ -768,6 +810,10 @@
 2483 LET C4 = Z
 2484 GOSUB 2367
 2487 RETURN
+2488 LET Q0 = Z4
+2489 LET C4 = -60
+2490 LET K5 = 16
+2491 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
 2501 REM rows). L5 0 none, 1 bouncing. L1 the middle of its bottom (on
 2502 REM screen), L2 the row under it (its top is 8 above), L3 and L4 its
@@ -854,18 +900,13 @@
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
 2640 RETURN
-2650 REM ---- a log struck back meets the oni: it loses a life, stops what it
-2651 REM does (K1 0) and blinks 48 ticks, not to be hit; with no lives left it
-2652 REM stands still (N7 1)
-2653 LET N6 = N6 - 1
-2654 LET K1 = 0
-2655 LET K2 = 0
-2656 LET O8 = 0
-2658 LET V3 = 48
-2659 LET O3 = 1
-2660 IF N6 > 0 THEN 2662
-2661 LET N7 = 1
-2662 RETURN
+2650 REM ---- a log struck back meets the oni: across speed O4 times .98, it stops what it
+2651 REM does, blinks 48 ticks (V3), not to be hit, and is knocked back (2440)
+2652 LET O4 = O4 * .98
+2653 LET O8 = 0
+2654 LET V3 = 48
+2655 GOSUB 2440
+2656 RETURN
 2700 REM ---- H9 the nearest bouncing log (2762, its arrow always shown); then
 2701 REM the lock (Q8): 1 on the oni within 48 columns and 32 rows whatever it
 2702 REM does, unless it blinks (U strikes it, 2400), else 2 on log H9 within
@@ -1408,7 +1449,6 @@
 4460 LET Z6 = O1
 4462 LET Z7 = O2 + K4
 4464 GOSUB 6200
-4466 GOSUB 5200
 4470 LET Q3 = S8
 4471 IF N7 = 0 THEN 4500
 4473 LET J = C1 - INT(O2 + .5) - 17
@@ -1462,9 +1502,9 @@
 4648 GOSUB 6700
 4650 GOTO 4800
 4800 REM the status row, and the messages of the title and the end
-4802 LET Z = N6
+4802 LET Z = INT(O4 / P9 * 50 + .5)
 4804 GOSUB 6300
-4806 LET M$ = " ONI CHASE   |   ONI LIFE " + Z$ + "   TIME "
+4806 LET M$ = " ONI CHASE   |   ONI SPEED " + Z$ + "%   TIME "
 4820 GOSUB 6400
 4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   U STRIKE"
 4824 LET V$(1, 0) = LEFT$(M$, 160)
@@ -1480,10 +1520,10 @@
 4846 LET M$ = "RUN WITH A AND D. W OR SPACE JUMPS, OR KICKS OFF A WALL. LEAP THE CLIFFS AND THE BOUNCING LOGS; THEY HURT ONLY FROM ABOVE."
 4848 LET J = 39
 4850 GOSUB 6500
-4852 LET M$ = "PRESS U WHEN THE ONI IS IN REACH, SWINGING OR NOT, TO KNOCK IT BACK. U ON A LOG IN REACH HITS IT BACK AT THE ONI."
+4852 LET M$ = "PRESS U ON THE ONI AS IT LEAPS IN TO SWING, OR ON A LOG IN REACH TO HIT IT BACK: EACH HIT SLOWS THE ONI."
 4854 LET J = 45
 4856 GOSUB 6500
-4858 LET M$ = "HIT IT THREE TIMES, BY BLADE OR LOG, THEN CATCH IT."
+4858 LET M$ = "THEN CATCH IT ON THE RUN AND STRIKE IT ONCE."
 4860 LET J = 51
 4862 GOSUB 6500
 4864 LET M$ = "PRESS ANY KEY TO GIVE CHASE"
@@ -1567,42 +1607,6 @@
 5127 NEXT Z3
 5130 NEXT Z0
 5132 RETURN
-5200 REM ---- the oni's lives (N6) as hearts of red pixels (s) over its head:
-5201 REM each 5 pixels across (10 columns) by 4 rows, a pixel apart, the bottom
-5202 REM row 3 rows above the lock's top. Centred on its head, which in clip A9
-5203 REM is 5 columns behind its middle (O1, the middle of the figure with the
-5204 REM club), but on it when lifting the rock (6, 15)
-5205 IF N6 <= 0 THEN 5298
-5207 LET Z1 = INT(O1 + .5) - 6 * N6 + 1
-5209 IF A9 = 6 THEN 5219
-5211 IF A9 = 15 THEN 5219
-5213 LET Z1 = Z1 + 5
-5215 IF A9 > 9 THEN 5219
-5217 LET Z1 = Z1 - 10
-5219 LET Z2 = C1 - INT(O2 + K4 + .5) - 21
-5221 FOR Z0 = 1 TO N6
-5223 LET J = Z2
-5225 LET C = Z1 + 2
-5227 LET Z$ = "ss"
-5229 GOSUB 6000
-5231 LET C = Z1 + 6
-5233 LET Z$ = "ss"
-5235 GOSUB 6000
-5237 LET J = Z2 + 1
-5239 LET C = Z1
-5241 LET Z$ = "ssssssssss"
-5243 GOSUB 6000
-5245 LET J = Z2 + 2
-5247 LET C = Z1 + 2
-5249 LET Z$ = "ssssss"
-5251 GOSUB 6000
-5253 LET J = Z2 + 3
-5255 LET C = Z1 + 4
-5257 LET Z$ = "ss"
-5259 GOSUB 6000
-5261 LET Z1 = Z1 + 12
-5263 NEXT Z0
-5298 RETURN
 5300 REM ---- the falling columns (3600), Y7() rows down: each cell 16 columns
 5301 REM of stone (N$), outlined both sides; a cell with none above outlined
 5302 REM on top, its corners rounded as 6950 rounds them
