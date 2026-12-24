@@ -1424,7 +1424,7 @@
 3509 RETURN
 3510 REM ---- the words drawn in pixels (6500): no letter over 5 by 5: word I is S5(I) pixels by S6(I) rows,
 3511 REM and E8$(I, r) the runs of its row r, two letters each: the column the run
-3512 REM starts at (A the first), its length (A 1); S4$ red pixels
+3512 REM starts at (A the first), its length (A 1)
 3513 RESTORE 3792
 3514 FOR I = 1 TO 8
 3515 READ S5(I), S6(I)
@@ -1432,7 +1432,6 @@
 3517 READ E8$(I, J)
 3518 NEXT J
 3519 NEXT I
-3520 LET S4$ = "ssssssssssssssssssss"
 3521 RETURN
 3589 REM the tree: b.....b... .b.b..b..b ..bb.b..b. ...bbb.b.. ....bbb... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ...bbbb... ..bbbbbb..
 3590 DATA 21, 0,-10,2, 0,2,2, 1,-8,2, 1,-4,2, 1,2,2, 1,8,2, 2,-6,4
@@ -1782,28 +1781,19 @@
 4633 LET N3 = C1 - INT(O2 + K4 + .5) - 15
 4634 LET N4 = N3 + 17
 4635 GOSUB 6700
-4636 GOTO 4660
+4636 GOTO 4650
 4640 LET N1 = INT(L1(H9) + .5) - 27
 4642 LET N2 = N1 + 54
 4644 LET N3 = C1 - INT(L2(H9) + .5) - 8
 4646 LET N4 = N3 + 11
 4648 GOSUB 6700
-4650 REM the key to press: F over a button going up and down (words 1 and 8, 6 ticks each),
-4651 REM 2 rows clear of the box, and of the log's arrowhead (its middle on world row
-4652 REM Z7 / 2.4, 5000) when that is higher; kept on the screen
-4653 LET D3 = C1 - INT(Z7 / 2.4) - 14
-4654 IF D3 < N3 - 13 THEN 4662
-4660 LET D3 = N3 - 13
-4662 IF D3 >= 1 THEN 4666
-4664 LET D3 = 1
-4666 LET D2 = N1 + INT((N2 - N1 - 9) / 2)
-4668 IF D2 >= 1 THEN 4672
-4670 LET D2 = 1
-4672 IF D2 <= 471 THEN 4676
-4674 LET D2 = 471
-4676 LET P0$ = S4$
-4680 LET I = 1 + 7 * (INT(S9 / 6) - 2 * INT(S9 / 12))
-4682 GOSUB 6500
+4650 REM the key to press, at the top middle of the screen in the mountains' colour (j): F
+4652 REM over a button going up and down (words 1 and 8, 6 ticks each)
+4660 LET D3 = 36
+4662 LET D2 = 236
+4664 LET P0$ = I1$
+4666 LET I = 1 + 7 * (INT(S9 / 6) - 2 * INT(S9 / 12))
+4668 GOSUB 6500
 4800 REM the words of the title and the end, dark (b)
 4802 IF W = 0 THEN 4900
 4804 LET P0$ = I9$
@@ -2122,7 +2112,7 @@
 6616 LET Z4 = Z4 + 160
 6618 IF Z4 < N2 THEN 6604
 6620 RETURN
-6700 REM ---- four corners of a box: columns N1 to N2, screen rows N3 to N4, in red pixels (s, 2 columns each): 2 across and 1 more down or up
+6700 REM ---- four corners of a box: columns N1 to N2, screen rows N3 to N4, in pixels of 2 columns (6740): 2 across and 1 more down or up
 6702 LET J = N3
 6704 GOSUB 6720
 6706 LET J = N4
@@ -2132,20 +2122,32 @@
 6714 LET J = N4 - 1
 6716 GOSUB 6730
 6718 RETURN
-6720 LET C = N1
-6722 LET Z$ = "ssss"
-6724 GOSUB 6000
+6720 LET Z6 = 4
+6722 LET C = N1
+6724 GOSUB 6740
 6726 LET C = N2 - 3
-6727 LET Z$ = "ssss"
-6728 GOSUB 6000
+6728 GOSUB 6740
 6729 RETURN
-6730 LET C = N1
-6732 LET Z$ = "ss"
-6734 GOSUB 6000
+6730 LET Z6 = 2
+6732 LET C = N1
+6734 GOSUB 6740
 6736 LET C = N2 - 1
-6737 LET Z$ = "ss"
-6738 GOSUB 6000
+6738 GOSUB 6740
 6739 RETURN
+6740 REM ---- Z6 columns from C of row J in the mountains' colour (j), but clear where a mountain is
+6742 IF J < 1 THEN 6766
+6744 IF J > 150 THEN 6766
+6746 LET Z$ = ""
+6748 FOR Z5 = C TO C + Z6 - 1
+6750 LET T$ = "j"
+6752 IF ABS(Z5 - 240.5) > 240 THEN 6760
+6754 LET T0 = INT((Z5 - 1) / 160)
+6756 IF MID$(V$(J, T0), Z5 - 160 * T0, 1) <> "j" THEN 6760
+6758 LET T$ = " "
+6760 LET Z$ = Z$ + T$
+6762 NEXT Z5
+6764 GOSUB 6000
+6766 RETURN
 6800 REM ---- one layer of cells, each third P7 of the screen as W4(P7) pieces:
 6801 REM piece P8 is W2 columns cut from N$ at W1, of kind W3 (4040's W$ kinds;
 6802 REM 4 more with its first 2 columns outline, there being nothing left of the
