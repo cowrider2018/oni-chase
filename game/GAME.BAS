@@ -884,8 +884,11 @@
 2416 LET R5 = 13
 2417 LET R1 = 2.7333
 2418 LET R6 = 32 / 13
-2419 IF O1 >= X THEN 2424
+2419 IF O1 >= X THEN 2421
 2420 LET R6 = -R6
+2421 IF G <> 2 THEN 2424
+2422 LET G = 0
+2423 LET V = 0
 2424 RETURN
 2440 REM ---- knocked back: a search (K1 5) for a leap to the first top ahead with room above, 56 rows up at
 2441 REM most, its cell column a cell or more past the box's front, 7 cells at most; then K1 S1 on the leap, S2 with none (set by the caller)
@@ -1121,9 +1124,10 @@
 2853 REM Come down on the hero from above (its bottom, E1, not below the top of
 2854 REM the hero's head, E2 + 14, before) it hurts, unless the hero is safe.
 2855 REM Anything else, from the side or below, only pushes the hero out to the
-2856 REM side nearer it
+2856 REM side nearer it. Once the oni is caught (N7) it goes through the hero (2421: who drops off it)
 2857 IF L5(I) <> 1 THEN 2898
 2858 IF ABS(L1(I) - X) > 36 THEN 2898
+2859 IF N7 > 0 THEN 2898
 2860 IF L2(I) + 8 < Y THEN 2898
 2862 IF L2(I) > Y + 14 THEN 2898
 2866 IF E2 < E1 + 7 THEN 2880
