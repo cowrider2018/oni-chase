@@ -1220,6 +1220,7 @@
 2970 LET U2 = 0
 2972 LET V = 3
 2974 LET G = 0
+2976 PLAY "s_hit.wav"
 2980 RETURN
 2990 REM ---- no rocks
 2992 FOR I = 1 TO 4
