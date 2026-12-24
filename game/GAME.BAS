@@ -728,7 +728,7 @@
 2214 LET M6 = M2 + P4
 2215 IF M1 <> 0 THEN 2217
 2216 LET M6 = M2 + 7 - P4
-2217 IF M1 <> 2 THEN 2219
+2217 IF INT(M1) <> 2 THEN 2219
 2218 LET M6 = M2 + INT((P4 + 1) / 2) * (2 * (P4 - 2 * INT(P4 / 2)) - 1)
 2219 LET M5 = 8
 2220 LET Z4 = 16 * M6 + 8
@@ -747,10 +747,10 @@
 2233 LET Q0 = 16 * M6 + M5 + 4.1 * (Z - 3 * INT(Z / 2))
 2234 IF M1 = 3 THEN 2822
 2235 LET H3 = 1 + 4 * SGN(D0 - 5 * Z) + 2 * (D0 - 5 * Z - 1) * SGN(D0 - 5 * Z) - 10.5 * INT((D0 - 5 * Z) / 4)
-2236 LET H0 = H3
+2236 GOSUB 2845
 2237 GOSUB 2367
 2238 LET D0 = D0 + 1
-2239 IF C3 > 9 THEN 2251
+2239 IF C3 > 9 + 10 * (M1 - INT(M1)) THEN 2251
 2240 LET N6 = R0 * (1 + 1.5 * (1 - SGN(INT(H3))))
 2241 IF ABS(R6) > N6 + SGN(M1) * (5 * P9 - N6) THEN 2251
 2242 IF H3 = 5 THEN 2244
@@ -834,7 +834,6 @@
 2334 LET R9 = O1
 2335 GOSUB 2100
 2336 IF R2 = 0 THEN 2398
-2337 LET Z9 = S8 + X + G0 + J0
 2338 GOSUB 2382
 2339 RETURN
 2340 GOSUB 2724
@@ -864,12 +863,13 @@
 2379 LET R1 = C3
 2380 LET R2 = 0
 2381 RETURN
-2382 REM ---- the leap back to its place: a search (K1 5) for the cell column nearest world column Z9 (set by
-2383 REM the caller) with a top 96 rows up at most, 8 cells either way; K1 3 on the leap (2356), K1 0 with none
+2382 REM ---- the leap back to its place: a search (K1 5) for the cell column nearest the hero plus its lead before the leap in (G0) plus J0,
+2383 REM a top 96 rows up at most, 8 cells either way; K1 3 on the leap (2356). S3 0 the usual arcs; 1 none of them clear (the pit of a wall
+2384 REM shaft): high ones over the pillars (M1 2.5, 2845), 110 columns on for the hero runs on meanwhile; 2 the same after a hop (2494)
 2385 LET K2 = 0
 2386 LET O3 = 1
-2387 LET M1 = 2
-2388 LET M2 = INT(Z9 / 16)
+2387 LET M1 = 2 + SGN(S3) / 2
+2388 LET M2 = INT((S8 + X + G0 + J0 + 110 * SGN(S3)) / 16)
 2389 LET M3 = 17
 2390 LET M4 = 96
 2391 LET S1 = 3
@@ -897,8 +897,8 @@
 2418 LET O0 = 0
 2424 RETURN
 2440 REM ---- knocked back: a search (K1 5) for a leap to the first top ahead with room above, 56 rows up at
-2441 REM most, its cell column a cell (16 columns) or more past the box's front, 7 cells at most; then K1 S1 on
-2442 REM the leap, S2 with none (set by the caller)
+2441 REM most, its cell column a cell or more past the box's front, 7 cells at most; then K1 S1 on the leap, S2 with none (set by the caller)
+2442 LET S3 = 0
 2443 LET K2 = 0
 2444 LET O3 = 1
 2445 LET M1 = 1
@@ -923,7 +923,7 @@
 2464 LET S0 = 1
 2465 LET K1 = 5
 2466 RETURN
-2467 REM ---- K1 5: once a leap it is on is down, a leap searched for (2200) where it stands (S0 1: afresh); then
+2467 REM ---- K1 5: once a leap it is on is down, a leap searched for (2200) where it stands (S0 1: afresh). No leap back: high arcs (S3 1); none: a hop to 3 cells left or near (S3 2), then high arcs again; then the chase
 2468 IF R5 = 0 THEN 2473
 2469 LET R9 = O1
 2470 GOSUB 2100
@@ -939,11 +939,23 @@
 2480 LET K1 = S1
 2481 IF R5 > 0 THEN 2487
 2482 LET K1 = S2
-2483 IF K1 >= 0 THEN 2487
+2483 IF K1 >= 0 THEN 2488
 2484 LET K1 = 0
 2485 LET O8 = 12
 2486 LET O3 = 1
 2487 RETURN
+2488 IF S1 <> 3 THEN 2487
+2489 IF M1 < 2 THEN 2487
+2490 IF S3 = 2 THEN 2487
+2491 IF S3 = 1 THEN 2494
+2492 LET S3 = 1
+2493 GOTO 2382
+2494 LET S3 = 2
+2495 GOSUB 2382
+2496 LET M1 = 2
+2497 LET M2 = INT((S8 + O1) / 16) - 3
+2498 LET S1 = 4
+2499 RETURN
 2500 REM ---- the rocks: bricks 3 cells wide and 1 high (48 columns by 8
 2501 REM rows). L5 0 none, 1 bouncing. L1 the middle of its bottom (on
 2502 REM screen), L2 the row under it (its top is 8 above), L3 and L4 its
@@ -1076,7 +1088,7 @@
 2743 LET R5 = 0
 2744 LET R2 = 1
 2745 RETURN
-2746 REM ---- the swing over: the leap kept (2724) at once, K1 3; else a search afresh (2382) if it was still on, the chase if none
+2746 REM ---- the swing over: the leap kept (2724) at once, K1 3; else a search (2382), afresh if it was still on, of the high arcs if it found none
 2747 LET K2 = 0
 2748 LET O3 = 1
 2749 IF V0 = 0 THEN 2757
@@ -1087,11 +1099,9 @@
 2754 LET R2 = 0
 2755 LET K1 = 3
 2756 RETURN
-2757 LET K1 = 0
-2758 IF S0 <> 2 THEN 2761
-2759 LET Z9 = S8 + X + G0 + J0
-2760 GOSUB 2382
-2761 RETURN
+2757 LET S3 = 1 - S0 / 2
+2758 GOSUB 2382
+2759 RETURN
 2762 REM ---- H9: the nearest bouncing log, columns and rows apart added (its
 2763 REM middle to the hero's); 0 none
 2766 LET H9 = 0
@@ -1148,6 +1158,11 @@
 2842 IF N0 > C7 THEN 2844
 2843 LET N5 = C3 * N0 - .2 * N0 * (N0 + 1)
 2844 RETURN
+2845 REM ---- H3, H0 the speed up a leap searched for tries: as in 2235, but 10 to 14 for the high arcs (M1 2.5)
+2846 IF M1 <> 2.5 THEN 2848
+2847 LET H3 = 10 + D0 - 5 * Z
+2848 LET H0 = H3
+2849 RETURN
 2850 REM ---- bouncing rock I meets the hero's box. Landed on from above (the
 2851 REM hero's feet, E2 before it moved, not below the rock's top, E1 + 8
 2852 REM before it moved, and overlapping by 5 columns or more) it is stood on.
