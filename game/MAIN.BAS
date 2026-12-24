@@ -60,11 +60,10 @@
 176 REM leave that kind out
 177 LET T0$ = "12457"
 178 REM the oni slides down a wall at most H4 a tick; its kick off a wall H5
-179 REM away and H6 up; its jump J7 up, to .9 of the hero's height
+179 REM away and H6 up
 180 LET H4 = 1.2
 181 LET H5 = 3.6
 182 LET H6 = 5.6
-183 LET J7 = J8 * SQR(.9)
 184 GOSUB 3500
 185 GOSUB 7000
 186 LET W = 1
@@ -1418,12 +1417,6 @@
 3402 LET Y$(U4 - INT(U4 / 128) * 128) = Z$
 3404 LET U4 = U4 + 1
 3406 RETURN
-3410 REM ---- Z1 columns of Z$
-3412 IF Z1 <= 0 THEN 3420
-3414 GOSUB 3400
-3416 LET Z1 = Z1 - 1
-3418 GOTO 3412
-3420 RETURN
 3430 REM ---- L$ for at most X4 more columns, from X5 on up to the last made
 3431 REM (U4 - 1): row r of column K is character K mod 128 + 1 of L$(r), for
 3432 REM rows 6 to 17 (those on screen): 0 no cell, 1 a cell, 2 one with none
@@ -2278,18 +2271,6 @@
 6534 GOSUB 6000
 6536 NEXT Z5
 6538 RETURN
-6600 REM ---- lay N2 columns of R$, from its column Z3 + 1 on, at screen column
-6601 REM C2 of row J, 160 at a time (R$ repeats every 32, or is all one letter)
-6602 LET Z4 = 0
-6604 LET C = C2 + Z4
-6606 LET Z = N2 - Z4
-6608 IF Z <= 160 THEN 6612
-6610 LET Z = 160
-6612 LET Z$ = MID$(R$, Z3 + 1, Z)
-6614 GOSUB 6000
-6616 LET Z4 = Z4 + 160
-6618 IF Z4 < N2 THEN 6604
-6620 RETURN
 6740 REM ---- Z6 columns from C of row J in the mountains' colour (j), but clear where a mountain is
 6742 IF J < 1 THEN 6766
 6744 IF J > 150 THEN 6766
