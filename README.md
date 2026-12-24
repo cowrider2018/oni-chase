@@ -37,7 +37,7 @@
 | `tools/cli.js` | `pack`、`build`、`check`、`dist` |
 | `web/index.html` | 網頁外殼，跑 `game/ONICHASE.BAS`，每秒 24 格 |
 | `sfx/` | 音效。`ONICHASE.BAS` 用 `PLAY "檔名"` 播 |
-| `web/ink.js` | 墨色：GW-BASIC 的 16 色換成紙上的墨色，再依字元調明暗 |
+| `web/ink.js` | 顏色：紙色和每個方塊字母的顏色 |
 | `docs/` | 理念、規格 |
 
 舊外觀（天狗、舊的鬼、Blender 參考圖、剪影轉字元的工具、JS 原型）2026-12-19 移除。
