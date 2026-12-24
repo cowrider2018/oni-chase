@@ -1086,7 +1086,7 @@
 2624 LET L3(Z2) = -Z1
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
-2630 PLAY "s_jump.wav"
+2630 PLAY "log_throw.wav"
 2640 RETURN
 2650 REM ---- a log struck back meets the oni: across speed O4 times .8, it stops what it
 2651 REM does, blinks 48 ticks (V3), not to be hit, and is knocked back (2440), then chases
