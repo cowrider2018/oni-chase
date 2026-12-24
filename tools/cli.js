@@ -2,7 +2,7 @@
 /*
  * Tools for game/ONICHASE.BAS (the utilitarian route).
  *
- *   node tools/cli.js pack    img/*.png (and their mirror images)  -> game/ART.BAS
+ *   node tools/cli.js pack    img/*.png (and most mirror images)  -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/ONICHASE.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
  *   node tools/cli.js dist    the page, the engine, the sounds and ONICHASE.BAS in one HTML -> dist/
@@ -25,14 +25,15 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // its grey is a shade character, darkest @ to lightest . (see SHADES).
 // Clips in table order: the clip number is the position in this list (1-based);
 // clips 11-20 are clips 1-10 mirrored. The pictures face right (the samurai) or
-// hold the club on the right (the oni). A clip given as [name, picture, first
-// row, last row] is a strip cut out of one picture. The log (the rock the oni
-// throws) is log_1 and log_2, 24 by 8 pixels.
+// hold the club on the right (the oni). The log (the rock the oni throws) is
+// log_1 and log_2, 24 by 8 pixels.
 const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_run', 'm_attack', 'm_drop', 'log', 's_jump', 's_attack', 'm_jump'];
 // A clip that stands on another clip's anchor, its own figure being of another
 // width: the oni leaps with its club behind it, and must not shift at take-off.
 const ANCHOR_AS = { m_jump: 'm_run' };
-const MIRRORED = true;
+// Clips the game only draws as they are: no mirror image is made, and their
+// mirrored numbers give the clip itself.
+const ONE_WAY = ['m_attack', 'log', 'm_jump'];
 // grey -> [block character, COLOR]: each grey the pictures use has its own
 // letter, a (darkest) to i, then k for the blade's 188, l m n for the
 // stone, o p q r for the log, which the web shell paints as a solid cell of that
@@ -174,11 +175,10 @@ function pack() {
   const entries = [];      // per frame: first DATA line
   const clipList = [];     // per clip: list of frame numbers (0-based, global)
   let ln = DATA_LINE;
-  const all = CLIPS.map((c) => [c, false]).concat(MIRRORED ? CLIPS.map((c) => [c, true]) : []);
+  const all = CLIPS.map((c) => [c, false]).concat(CLIPS.map((c) => [c, true]));
   for (const [clip, mirror] of all) {
-    const frames = Array.isArray(clip)
-      ? [(({ w, h, rows }) => ({ name: clip[0], w, h, rows: rows.slice(clip[2], clip[3] + 1) }))(readPng(path.join(ROOT, 'img', clip[1])))]
-      : clipFrames(clip);
+    if (mirror && ONE_WAY.includes(clip)) { clipList.push(clipList[CLIPS.indexOf(clip)]); continue; }
+    const frames = clipFrames(clip);
     const anchor = anchorOf((ANCHOR_AS[clip] ? clipFrames(ANCHOR_AS[clip]) : frames)[0]);
     const list = [];
     frames.forEach((frame) => {
@@ -223,7 +223,7 @@ function pack() {
   fs.writeFileSync(GAME('ART.BAS'), out.join('\r\n') + '\r\n');
   const bytes = fs.statSync(GAME('ART.BAS')).size;
   console.log(`ART.BAS: ${entries.length} frames in ${all.length} clips, ${dataLines.length} DATA lines, ${bytes} bytes`);
-  all.forEach(([c, m], i) => console.log(`  clip ${i + 1} ${Array.isArray(c) ? c[0] : c}${m ? ' mirrored' : ''}: ${clipList[i].length} frames`));
+  all.forEach(([c, m], i) => console.log(`  clip ${i + 1} ${c}${m ? (ONE_WAY.includes(c) ? ' again' : ' mirrored') : ''}: ${clipList[i].length} frames`));
 }
 
 function numbered(file) {
