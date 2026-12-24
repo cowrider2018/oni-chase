@@ -1801,13 +1801,24 @@
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
-4600 REM the arrow from the nearest log (4660); the lock: four corners round
-4601 REM the oni, when a strike would reach it (Q8 1), or round the log it
-4602 REM would strike back (Q8 2)
+4600 REM the arrow from the nearest log (5000); the lock: four corners round
+4601 REM what a strike would reach (Q8: 1 the oni, 2 log H9); with nothing in
+4602 REM reach, round the first of them within 4 times that (2715: 192 columns, 128 rows)
 4603 IF H9 = 0 THEN 4605
 4604 GOSUB 5000
-4605 IF Q8 = 0 THEN 4650
-4606 IF Q8 = 2 THEN 4640
+4605 LET Z8 = Q8
+4606 IF Z8 > 0 THEN 4626
+4607 IF W + N7 > 0 THEN 4650
+4608 IF V3 > 0 THEN 4616
+4609 IF ABS(O2 - Y) > 128 THEN 4616
+4610 IF ABS(O1 - X) > 192 THEN 4616
+4611 LET Z8 = 1
+4612 GOTO 4626
+4616 IF H9 = 0 THEN 4650
+4617 IF ABS(L1(H9) - X) > 192 THEN 4650
+4618 IF ABS(L2(H9) - 3.5 - Y) > 128 THEN 4650
+4619 LET Z8 = 2
+4626 IF Z8 = 2 THEN 4640
 4630 LET N1 = INT(O1 + .5) - 17
 4632 LET N2 = N1 + 34
 4633 LET N3 = C1 - INT(O2 + K4 + .5) - 15
