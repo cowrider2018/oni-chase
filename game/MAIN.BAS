@@ -40,7 +40,7 @@
 157 LET O$ = O$ + "l"
 158 NEXT I
 159 REM keys, by their numbers K(1) to K(9); the space bar (4) jumps like W (3), each its own press
-160 LET C$ = "ADW SUJIK"
+160 LET C$ = "ADW SFJIK"
 161 LET B0$ = "00000000000000000000"
 162 FOR I = 0 TO 127
 163 LET Y$(I) = B0$
@@ -250,7 +250,7 @@
 1040 REM hurt: no control for 10 ticks
 1042 IF A1 < 10 THEN 1130
 1044 LET A = 0
-1100 REM ---- a press of W or of space, each on its own, is kept for 3 ticks (Q1); U strikes
+1100 REM ---- a press of W or of space, each on its own, is kept for 3 ticks (Q1); F strikes
 1101 GOSUB 1430
 1110 IF K(3) = 0 THEN 1112
 1111 IF M(3) = 0 THEN 1114
@@ -1051,7 +1051,7 @@
 2657 GOTO 2440
 2700 REM ---- H9 the nearest bouncing log (2762, its arrow always shown); then
 2701 REM the lock (Q8): 1 on the oni within 48 columns and 32 rows whatever it
-2702 REM does, unless it blinks (U strikes it, 2400), else 2 on log H9 within
+2702 REM does, unless it blinks (F strikes it, 2400), else 2 on log H9 within
 2703 REM as much, else 0
 2708 LET Q8 = 0
 2709 GOSUB 2762
@@ -1700,7 +1700,7 @@
 4804 GOSUB 6300
 4806 LET M$ = " ONI CHASE   |   ONI SPEED " + Z$ + "%   TIME "
 4820 GOSUB 6400
-4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   U STRIKE"
+4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   F STRIKE"
 4824 LET V$(1, 0) = LEFT$(M$, 160)
 4825 LET V$(1, 0) = V$(1, 0) + LEFT$(B$, 160 - LEN(V$(1, 0)))
 4826 LET V$(1, 1) = B$
@@ -1714,7 +1714,7 @@
 4846 LET M$ = "RUN WITH A AND D. W OR SPACE JUMPS, OR KICKS OFF A WALL. LEAP THE CLIFFS AND THE BOUNCING LOGS; THEY HURT ONLY FROM ABOVE."
 4848 LET J = 39
 4850 GOSUB 6500
-4852 LET M$ = "PRESS U ON THE ONI AS IT LEAPS IN TO SWING, OR ON A LOG IN REACH TO HIT IT BACK: EACH HIT SLOWS THE ONI."
+4852 LET M$ = "PRESS F ON THE ONI AS IT LEAPS IN TO SWING, OR ON A LOG IN REACH TO HIT IT BACK: EACH HIT SLOWS THE ONI."
 4854 LET J = 45
 4856 GOSUB 6500
 4858 LET M$ = "THEN CATCH IT ON THE RUN AND STRIKE IT ONCE."

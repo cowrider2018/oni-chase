@@ -268,7 +268,7 @@ function scriptKeys(i) {
   keys.push(k < 70 ? 'd' : k < 100 ? 'A' : 'd');
   if (k % 16 < 5) keys.push(k % 32 < 16 ? 'w' : ' ');
   if (k % 16 === 9 || k % 16 === 10) keys.push('W');
-  if (k % 10 === 3) keys.push(k % 20 === 3 ? 'u' : 'U');
+  if (k % 10 === 3) keys.push(k % 20 === 3 ? 'f' : 'F');
   if (k % 25 === 7) keys.push('j');
   if (k === 110) keys.push('s');
   if (k === 50) keys.push('k');
