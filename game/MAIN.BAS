@@ -1421,10 +1421,10 @@
 3507 NEXT Z0
 3508 LET I9$ = "bbbbbbbbbbbbbbbbbbbb"
 3509 RETURN
-3510 REM ---- the words drawn in pixels (6500): word I is S5(I) pixels by S6(I) rows,
+3510 REM ---- the words drawn in pixels (6500): no letter over 5 by 5: word I is S5(I) pixels by S6(I) rows,
 3511 REM and E8$(I, r) the runs of its row r, two letters each: the column the run
 3512 REM starts at (A the first), its length (A 1); S4$ red pixels
-3513 RESTORE 3808
+3513 RESTORE 3806
 3514 FOR I = 1 TO 7
 3515 READ S5(I), S6(I)
 3516 FOR J = 0 TO S6(I) - 1
@@ -1546,77 +1546,62 @@
 3767 RETURN
 3799 REM ---- the words (3510), 1 to 7: drawn here, then as runs
 3800 REM Press F
-3801 REM ####..........................#####
-3802 REM #...#.........................#....
-3803 REM #...#.#.##..###...###..###....#....
-3804 REM ####..##...#...#.#....#.......####.
-3805 REM #.....#....#####..##...##.....#....
-3806 REM #.....#....#........#....#....#....
-3807 REM #.....#.....###..###..###.....#....
-3808 DATA 35, 7
-3809 DATA "AD_E","AAEA_A","AAEAGAIBMCSCXC_A","ADGBLAPARAWA_D","AAGALESBXB_A","AAGALAUAZA_A","AAGAMCRCWC_A"
-3810 REM PRESS
-3811 REM ####..####..#####..####..####
-3812 REM #...#.#...#.#.....#.....#....
-3813 REM #...#.#...#.#.....#.....#....
-3814 REM ####..####..####...###...###.
-3815 REM #.....#.#...#.........#.....#
-3816 REM #.....#..#..#.........#.....#
-3817 REM #.....#...#.#####.####..####.
-3818 DATA 29, 7
-3819 DATA "ADGDMETDZD","AAEAGAKAMASAYA","AAEAGAKAMASAYA","ADGDMDTCZC","AAGAIAMAWA]A","AAGAJAMAWA]A","AAGAKAMESDYD"
-3820 REM ANY
-3821 REM .###..#...#.#...#
-3822 REM #...#.##..#.#...#
-3823 REM #...#.#.#.#..#.#.
-3824 REM #####.#..##...#..
-3825 REM #...#.#...#...#..
-3826 REM #...#.#...#...#..
-3827 REM #...#.#...#...#..
-3828 DATA 17, 7
-3829 DATA "BCGAKAMAQA","AAEAGBKAMAQA","AAEAGAIAKANAPA","AEGAJBOA","AAEAGAKAOA","AAEAGAKAOA","AAEAGAKAOA"
-3830 REM KEY
-3831 REM #...#.#####.#...#
-3832 REM #..#..#.....#...#
-3833 REM #.#...#......#.#.
-3834 REM ##....####....#..
-3835 REM #.#...#.......#..
-3836 REM #..#..#.......#..
-3837 REM #...#.#####...#..
-3838 DATA 17, 7
-3839 DATA "AAEAGEMAQA","AADAGAMAQA","AACAGANAPA","ABGDOA","AACAGAOA","AADAGAOA","AAEAGEOA"
-3840 REM Thanks
-3841 REM #####.#.................#........
-3842 REM ..#...#.................#........
-3843 REM ..#...####...###..####..#..#..###
-3844 REM ..#...#...#.....#.#...#.#.#..#...
-3845 REM ..#...#...#..####.#...#.##....##.
-3846 REM ..#...#...#.#...#.#...#.#.#.....#
-3847 REM ..#...#...#..####.#...#.#..#.###.
-3848 DATA 33, 7
-3849 DATA "AEGAYA","CAGAYA","CAGDNCSDYA\A_C","CAGAKAQASAWAYA[A^A","CAGAKANDSAWAYB_B","CAGAKAMAQASAWAYA[AaA","CAGAKANDSAWAYA\A^C"
-3850 REM For
-3851 REM #####...........
-3852 REM #...............
-3853 REM #......###..#.##
-3854 REM ####..#...#.##..
-3855 REM #.....#...#.#...
-3856 REM #.....#...#.#...
-3857 REM #......###..#...
-3858 DATA 16, 7
-3859 DATA "AE","AA","AAHCMAOB","ADGAKAMB","AAGAKAMA","AAGAKAMA","AAHCMA"
-3860 REM Playing
-3861 REM ####..##..............#............
-3862 REM #...#..#...........................
-3863 REM #...#..#...###..#...#.#.####...####
-3864 REM ####...#......#.#...#.#.#...#.#...#
-3865 REM #......#...####.#...#.#.#...#.#...#
-3866 REM #......#..#...#.#...#.#.#...#.#...#
-3867 REM #.....###..####..####.#.#...#..####
-3868 REM ....................#.............#
-3869 REM .................###...........###.
-3870 DATA 35, 9
-3871 DATA "ADGBWA","AAEAHA","AAEAHALCQAUAWAYD`D","ADHAOAQAUAWAYA]A_AcA","AAHALDQAUAWAYA]A_AcA","AAHAKAOAQAUAWAYA]A_AcA","AAGCLDRDWAYA]A`D","UAcA","RC`C"
+3801 REM ####........................#####
+3802 REM #...#.#.#..##...###..###....#....
+3803 REM ####..##..#.##.##...##......####.
+3804 REM #.....#...##.....##...##....#....
+3805 REM #.....#....###.###..###.....#....
+3806 DATA 33, 5
+3807 DATA "AD]E","AAEAGAIALBQCVC]A","ADGBKAMBPBUB]D","AAGAKBRBWB]A","AAGALCPCUC]A"
+3808 REM PRESS
+3809 REM ####..####..#####..####..####
+3810 REM #...#.#...#.#.....#.....#....
+3811 REM ####..####..####...###...###.
+3812 REM #.....#..#..#.........#.....#
+3813 REM #.....#...#.#####.####..####.
+3814 DATA 29, 5
+3815 DATA "ADGDMETDZD","AAEAGAKAMASAYA","ADGDMDTCZC","AAGAJAMAWA]A","AAGAKAMESDYD"
+3816 REM ANY
+3817 REM .###..#...#.#...#
+3818 REM #...#.##..#..#.#.
+3819 REM #####.#.#.#...#..
+3820 REM #...#.#..##...#..
+3821 REM #...#.#...#...#..
+3822 DATA 17, 5
+3823 DATA "BCGAKAMAQA","AAEAGBKANAPA","AEGAIAKAOA","AAEAGAJBOA","AAEAGAKAOA"
+3824 REM KEY
+3825 REM #...#.#####.#...#
+3826 REM #..#..#......#.#.
+3827 REM ###...####....#..
+3828 REM #..#..#.......#..
+3829 REM #...#.#####...#..
+3830 DATA 17, 5
+3831 DATA "AAEAGEMAQA","AADAGANAPA","ACGDOA","AADAGAOA","AAEAGEOA"
+3832 REM Thanks
+3833 REM #####.#..............#........
+3834 REM ..#...#.....###.###..#..#..###
+3835 REM ..#...###..#..#.#..#.###..##..
+3836 REM ..#...#..#.#..#.#..#.#.#....##
+3837 REM ..#...#..#..###.#..#.#..#.###.
+3838 DATA 30, 5
+3839 DATA "AEGAVA","CAGAMCQCVAYA\C","CAGCLAOAQATAVC[B","CAGAJALAOAQATAVAXA]B","CAGAJAMCQATAVAYA[C"
+3840 REM For
+3841 REM #####.........
+3842 REM #......##..#.#
+3843 REM ####..#..#.##.
+3844 REM #.....#..#.#..
+3845 REM #......##..#..
+3846 DATA 14, 5
+3847 DATA "AE","AAHBLANA","ADGAJALB","AAGAJALA","AAHBLA"
+3848 REM Playing
+3849 REM ####..#...........#..........
+3850 REM #...#.#..###.#..#...###...###
+3851 REM ####..#.#..#.#..#.#.#..#.#..#
+3852 REM #.....#.#..#..###.#.#..#..###
+3853 REM #.....#..###....#.#.#..#....#
+3854 REM .............###.........###.
+3855 DATA 29, 6
+3856 DATA "ADGASA","AAEAGAJCNAQAUC[C","ADGAIALANAQASAUAXAZA]A","AAGAIALAOCSAUAXA[C","AAGAJCQASAUAXA]A","NCZC"
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 1 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
@@ -1784,16 +1769,16 @@
 4648 GOSUB 6700
 4650 REM "Press F" over the box, 2 rows clear of it, and of the log's arrowhead (its
 4651 REM middle on world row Z7 / 2.4, 5000) when that is higher; kept on the screen
-4652 LET D3 = C1 - INT(Z7 / 2.4) - 10
-4653 IF D3 < N3 - 9 THEN 4662
-4660 LET D3 = N3 - 9
+4652 LET D3 = C1 - INT(Z7 / 2.4) - 8
+4653 IF D3 < N3 - 7 THEN 4662
+4660 LET D3 = N3 - 7
 4662 IF D3 >= 1 THEN 4666
 4664 LET D3 = 1
-4666 LET D2 = N1 + INT((N2 - N1 - 69) / 2)
+4666 LET D2 = N1 + INT((N2 - N1 - 65) / 2)
 4668 IF D2 >= 1 THEN 4672
 4670 LET D2 = 1
-4672 IF D2 <= 411 THEN 4676
-4674 LET D2 = 411
+4672 IF D2 <= 415 THEN 4676
+4674 LET D2 = 415
 4676 LET P0$ = S4$
 4678 LET S4 = 2
 4680 LET I = 1
@@ -1806,24 +1791,24 @@
 4810 IF W = 2 THEN 4840
 4812 REM PRESS ANY KEY
 4814 LET I = 2
-4816 LET D2 = 95
+4816 LET D2 = 99
 4818 GOSUB 6500
 4820 LET I = 3
 4822 LET D2 = 231
 4824 GOSUB 6500
 4826 LET I = 4
-4828 LET D2 = 319
+4828 LET D2 = 315
 4830 GOSUB 6500
 4832 GOTO 4900
 4840 REM Thanks For Playing
 4842 LET I = 5
-4844 LET D2 = 53
+4844 LET D2 = 79
 4846 GOSUB 6500
 4848 LET I = 6
-4850 LET D2 = 205
+4850 LET D2 = 215
 4852 GOSUB 6500
 4854 LET I = 7
-4856 LET D2 = 289
+4856 LET D2 = 287
 4858 GOSUB 6500
 4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
