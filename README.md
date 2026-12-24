@@ -8,13 +8,13 @@
 
 1. **[TODOS.md](TODOS.md) 最上面的階段**：現在要做出什麼、做到什麼程度算完成、步驟順序。2026-12-20 起是橫向的平台跑酷（跑、跳、蹬牆、斬），像素圖畫成純色方塊，畫面 480×150。2026-12-24 已經充分可玩，剩上架和微調。
 2. **[docs/architecture.md](docs/architecture.md)**：
-   - 「不變式」和「`GAME.BAS` 合約」：能用哪些語法，預算多少。
+   - 「不變式」和「`ONICHASE.BAS` 合約」：能用哪些語法，預算多少。
    - 「Jam 版方向」：已定的玩法和暫定值。
    - 「Jam 版外殼」：網頁外殼可以做什麼、不能做什麼。
 3. **[docs/philosophy.md](docs/philosophy.md)**：為什麼這樣設計。遇到取捨時，用它的「自洽檢查」判斷。
 4. 要動美術時，看 architecture.md 的「美術資料格式」：`img/` 的 PNG 怎麼轉成字元。
 
-最重要的一條線：**遊戲規則只能寫在 `game/GAME.BAS`**。JS 只有直譯器（`tools/basic.js`）和外殼（顯示、節拍、送鍵）。jam 規則要求寫明用哪種 BASIC 方言開發，遊戲邏輯若在 JS 就不算數。
+最重要的一條線：**遊戲規則只能寫在 `game/ONICHASE.BAS`**。JS 只有直譯器（`tools/basic.js`）和外殼（顯示、節拍、送鍵）。jam 規則要求寫明用哪種 BASIC 方言開發，遊戲邏輯若在 JS 就不算數。
 
 ## 常用指令
 
@@ -22,8 +22,8 @@
 |---|---|
 | 檢查引擎 | `node tools/basic.test.js` |
 | 美術（`img/*.png`）轉成 DATA | `node tools/cli.js pack` |
-| 合併出 `GAME.BAS` | `node tools/cli.js build` |
-| 檢查 `GAME.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
+| 合併出 `ONICHASE.BAS` | `node tools/cli.js build` |
+| 檢查 `ONICHASE.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
 | 打包成 itch 要上傳的單一 HTML（寫到 `dist/`） | `node tools/cli.js dist` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
@@ -31,12 +31,12 @@
 
 | 路徑 | 內容 |
 |---|---|
-| `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`GAME.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
+| `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`ONICHASE.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
 | `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16，`s_attack` 第 2、3 張 24×16）、`m_*` 鬼（24×24），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張 |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check`、`dist` |
-| `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格 |
-| `sfx/` | 音效。`GAME.BAS` 用 `PLAY "檔名"` 播 |
+| `web/index.html` | 網頁外殼，跑 `game/ONICHASE.BAS`，每秒 24 格 |
+| `sfx/` | 音效。`ONICHASE.BAS` 用 `PLAY "檔名"` 播 |
 | `web/ink.js` | 墨色：GW-BASIC 的 16 色換成紙上的墨色，再依字元調明暗 |
 | `docs/` | 理念、規格 |
 

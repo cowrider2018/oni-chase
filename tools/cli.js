@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /*
- * Tools for game/GAME.BAS (the utilitarian route).
+ * Tools for game/ONICHASE.BAS (the utilitarian route).
  *
  *   node tools/cli.js pack    img/*.png (and their mirror images)  -> game/ART.BAS
- *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
+ *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/ONICHASE.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
- *   node tools/cli.js dist    the page, the engine, the sounds and GAME.BAS in one HTML -> dist/
+ *   node tools/cli.js dist    the page, the engine, the sounds and ONICHASE.BAS in one HTML -> dist/
  *
  * The art format and the frame table are described in docs/architecture.md,
  * "美術資料格式".
@@ -247,8 +247,8 @@ function build() {
   }
   all.sort((a, b) => a.n - b.n);
   // CRLF line ends: GW-BASIC loads an ASCII program written by DOS tools.
-  fs.writeFileSync(GAME('GAME.BAS'), all.map((l) => l.text).join('\r\n') + '\r\n');
-  console.log(`GAME.BAS: ${all.length} lines, ${fs.statSync(GAME('GAME.BAS')).size} bytes`);
+  fs.writeFileSync(GAME('ONICHASE.BAS'), all.map((l) => l.text).join('\r\n') + '\r\n');
+  console.log(`ONICHASE.BAS: ${all.length} lines, ${fs.statSync(GAME('ONICHASE.BAS')).size} bytes`);
 }
 
 // A repeatable random sequence for the check run (a small LCG).
@@ -278,7 +278,7 @@ function scriptKeys(i) {
 }
 
 function check() {
-  const file = GAME('GAME.BAS');
+  const file = GAME('ONICHASE.BAS');
   const src = fs.readFileSync(file, 'utf8');
   const fails = [];
   const bytes = Buffer.byteLength(src);
@@ -306,8 +306,8 @@ function check() {
   else console.log('check passed');
 }
 
-// What itch.io gets: web/index.html with its scripts, sounds and GAME.BAS put inside,
-// one file that also runs when opened from a folder, and GAME.BAS to read.
+// What itch.io gets: web/index.html with its scripts, sounds and ONICHASE.BAS put inside,
+// one file that also runs when opened from a folder, and ONICHASE.BAS to read.
 function dist() {
   const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
   let html = read('web', 'index.html');
@@ -319,15 +319,15 @@ function dist() {
   };
   const engine = '<script src="../tools/basic.js"></script>';
   put(engine, '<script>', read('tools', 'basic.js'));
-  put('<script src="ink.js"></script>', '<script type="text/plain" id="bas">\n' + read('game', 'GAME.BAS') + '</script>\n<script>', read('web', 'ink.js'));
+  put('<script src="ink.js"></script>', '<script type="text/plain" id="bas">\n' + read('game', 'ONICHASE.BAS') + '</script>\n<script>', read('web', 'ink.js'));
   const sounds = {};
-  for (const [, f] of read('game', 'GAME.BAS').matchAll(/ PLAY "([^"]+)"/g)) sounds[f] = fs.readFileSync(path.join(ROOT, 'sfx', f)).toString('base64');
+  for (const [, f] of read('game', 'ONICHASE.BAS').matchAll(/ PLAY "([^"]+)"/g)) sounds[f] = fs.readFileSync(path.join(ROOT, 'sfx', f)).toString('base64');
   html = html.replace('<script type="text/plain" id="bas">', (tag) => `<script type="application/json" id="sfx">${JSON.stringify(sounds)}</script>\n${tag}`);
   const out = path.join(ROOT, 'dist');
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'oni-chase.html'), html);
-  fs.copyFileSync(GAME('GAME.BAS'), path.join(out, 'GAME.BAS'));
-  for (const f of ['oni-chase.html', 'GAME.BAS']) console.log(`dist/${f}: ${fs.statSync(path.join(out, f)).size} bytes`);
+  fs.copyFileSync(GAME('ONICHASE.BAS'), path.join(out, 'ONICHASE.BAS'));
+  for (const f of ['oni-chase.html', 'ONICHASE.BAS']) console.log(`dist/${f}: ${fs.statSync(path.join(out, f)).size} bytes`);
 }
 
 const cmd = process.argv[2];

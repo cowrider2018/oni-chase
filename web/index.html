@@ -19,13 +19,13 @@
 <script src="ink.js"></script>
 <script>
   /*
-   * The jam shell for game/GAME.BAS (docs/architecture.md, "Jam 版外殼"):
+   * The jam shell for game/ONICHASE.BAS (docs/architecture.md, "Jam 版外殼"):
    * a screen of 1:2.4 cells, sized to whatever the frames are (480x150).
    * It only shows the frames, plays the sounds, keeps the beat and sends keys; every game rule
-   * is in GAME.BAS.
+   * is in ONICHASE.BAS.
    */
   const ASPECT = 2.4, FPS = 24;
-  let COLS = 160, ROWS = 50;           // follows the frames GAME.BAS prints (WIDTH 160, 50)
+  let COLS = 160, ROWS = 50;           // follows the frames ONICHASE.BAS prints (WIDTH 160, 50)
   const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
   const KEYS = new Set(['w', 'a', 's', 'd', 'f', 'i', 'j', 'k', ' ']);
   // the arrows, sent as GW-BASIC's own codes for them
@@ -183,8 +183,8 @@
   // The packed page (tools/cli.js dist) carries the program in itself.
   const packed = document.getElementById('bas');
   (packed ? Promise.resolve(packed.textContent.trim())
-    : fetch('../game/GAME.BAS', { cache: 'no-store' })
-      .then((r) => { if (!r.ok) throw new Error('cannot load game/GAME.BAS'); return r.text(); }))
+    : fetch('../game/ONICHASE.BAS', { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('cannot load game/ONICHASE.BAS'); return r.text(); }))
     .then((src) => {
       const m = TinyBasic.create(src);
       loadSounds(src);

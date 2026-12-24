@@ -1,5 +1,5 @@
 /*
- * TinyBasic - the engine that runs GAME.BAS (the utilitarian route).
+ * TinyBasic - the engine that runs ONICHASE.BAS (the utilitarian route).
  *
  * Dialect: a GW-BASIC subset, one statement per numbered line.
  *   LET  PRINT  GOTO  GOSUB  RETURN  IF..THEN <line>  ON..GOTO
