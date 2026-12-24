@@ -1597,14 +1597,15 @@
 4400 REM the oni: m_run running on with the camera (3 pictures, 4 ticks each),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
 4402 REM swinging (drawn facing left, never mirrored), m_jump in the air (R2 0, or
-4403 REM M0 2: over its hole), m_stand otherwise. Seeing stars when beaten
-4404 IF V3 - INT(V3 / 4) * 4 >= 2 THEN 4470
+4403 REM M0 2: over its hole; picture 2 flying left, 1 right or straight up, by R6,
+4404 REM never mirrored), m_stand otherwise. Seeing stars when beaten
+4406 IF V3 - INT(V3 / 4) * 4 >= 2 THEN 4470
 4410 LET A9 = 3
 4411 LET F9 = 1
 4412 IF N7 > 0 THEN 4426
 4414 IF K1 = 2 THEN 4440
 4415 IF K1 > 0 THEN 4426
-4416 IF R2 = 0 THEN 4428
+4416 IF R2 = 0 THEN 4450
 4417 IF O8 < 4 THEN 4420
 4418 LET A9 = 6
 4419 LET F9 = INT((12 - O8) / 3) + 1
@@ -1613,9 +1614,8 @@
 4422 LET A9 = 4
 4423 LET F9 = INT((E - 1) / 4) - INT((E - 1) / 12) * 3 + 1
 4425 GOTO 4430
-4426 IF M0 = 2 THEN 4428
-4427 IF R2 > 0 THEN 4430
-4428 LET A9 = 10
+4426 IF M0 = 2 THEN 4450
+4427 IF R2 = 0 THEN 4450
 4430 IF O3 > 0 THEN 4460
 4432 LET A9 = A9 + 10
 4433 GOTO 4460
@@ -1624,6 +1624,9 @@
 4444 IF F9 <= 4 THEN 4460
 4446 LET F9 = 4
 4448 GOTO 4460
+4450 LET A9 = 10
+4452 IF R6 >= 0 THEN 4460
+4454 LET F9 = 2
 4460 LET Z6 = O1
 4462 LET Z7 = O2 + K4
 4464 GOSUB 6200
