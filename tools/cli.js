@@ -27,7 +27,7 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // hold the club on the right (the oni). A clip given as [name, picture, first
 // row, last row] is a strip cut out of one picture. The log (the rock the oni
 // throws) is log_1 and log_2, 24 by 8 pixels.
-const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_walk', 'm_attack', 'm_drop', 'log', 's_jump', 's_attack'];
+const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_run', 'm_attack', 'm_drop', 'log', 's_jump', 's_attack'];
 const MIRRORED = true;
 // grey -> [block character, COLOR]: each grey the pictures use has its own
 // letter, a (darkest) to i, then k for the blade's 188, l m n for the

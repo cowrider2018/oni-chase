@@ -1594,7 +1594,7 @@
 4312 LET Z7 = L2(I)
 4314 GOSUB 6200
 4330 NEXT I
-4400 REM the oni: m_walk running on with the camera (a frame every 4 ticks),
+4400 REM the oni: m_run running on with the camera (3 pictures, 4 ticks each),
 4401 REM m_drop lifting the rock (thrown at the end of frame 3), m_attack
 4402 REM swinging (drawn facing left, never mirrored), m_stand otherwise.
 4403 REM Seeing stars when beaten
@@ -1610,7 +1610,7 @@
 4420 IF O8 > 0 THEN 4430
 4421 IF S8 <= Q3 THEN 4430
 4422 LET A9 = 4
-4423 LET F9 = INT((E - 1) / 4) - INT((E - 1) / 16) * 4 + 1
+4423 LET F9 = INT((E - 1) / 4) - INT((E - 1) / 12) * 3 + 1
 4430 IF O3 > 0 THEN 4460
 4432 LET A9 = A9 + 9
 4433 GOTO 4460
