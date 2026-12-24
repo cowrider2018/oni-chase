@@ -9,7 +9,7 @@
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
-71 DIM G5(4), G6(4), Y7(127)
+71 DIM G5(4), G6(4), Y7(127), Q$(7, 15)
 80 REM what is printed over the screen in colour (6030): B1 pieces, each at
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
@@ -102,7 +102,19 @@
 219 LET N$(I, J + 8) = LEFT$(N$(I, J), 190) + "ll"
 220 NEXT J
 221 NEXT I
-222 RETURN
+222 REM Q$(r, k): row r of a falling cell (5300), of kind k - 4 INT(k / 4) + 1, its first 2 columns outline if INT(k / 4) is odd, its last 2 if k > 7
+223 REM (corners left square)
+224 FOR I = 0 TO 7
+225 FOR J = 0 TO 15
+226 LET Z$ = LEFT$(N$(I, J - 4 * INT(J / 4) + 1), 16)
+227 IF INT(J / 4) = 2 * INT(J / 8) THEN 229
+228 LET Z$ = "ll" + MID$(Z$, 3)
+229 IF J < 8 THEN 231
+230 LET Z$ = LEFT$(Z$, 14) + "ll"
+231 LET Q$(I, J) = Z$
+232 NEXT J
+233 NEXT I
+234 RETURN
 300 REM ---- start a chase: the hero standing at column 100 on the ground, the
 301 REM oni at its place O5 on the right of the screen. World row 0 (the
 302 REM ground) is screen row 125
@@ -1770,47 +1782,46 @@
 5130 NEXT Z0
 5132 RETURN
 5300 REM ---- the falling columns (3600), Y7() rows down: each cell 16 columns
-5301 REM of stone (N$), outlined both sides; a cell with none above outlined
-5302 REM on top, its corners rounded as 6950 rounds them. Rows are laid into
-5303 REM V$() here (5360), or by 6000 while anything is kept in colour (6026)
-5304 FOR F4 = 1 TO 4
-5306 IF G5(F4) = -9999 THEN 5350
+5301 REM of stone, row P5 from Q$(P5, k) (224): kind W8 + 1, outline on top
+5302 REM with no cell above, at the bottom with none below; a side outlined on
+5303 REM each row where the column beside is air (5400), so the edge steps down
+5304 REM as they fall apart. Then the left side of F6 (5420). Rows are laid into
+5305 REM V$() here (5360), or by 6000 while anything is kept in colour (6026)
+5306 FOR F4 = 1 TO 4
+5307 IF G5(F4) = -9999 THEN 5350
 5308 LET F3 = G5(F4)
-5310 IF 16 * F3 - S7 < -14 THEN 5350
-5312 IF 16 * F3 - S7 > 480 THEN 5350
-5314 LET X6 = F3 - INT(F3 / 128) * 128
-5315 GOSUB 5360
+5309 IF 16 * F3 - S7 < -14 THEN 5350
+5310 IF 16 * F3 - S7 > 480 THEN 5350
+5311 LET X6 = F3 - INT(F3 / 128) * 128
+5312 GOSUB 5360
+5313 GOSUB 5400
 5316 FOR Z8 = 6 TO 17
-5318 IF MID$(Y$(X6), Z8 + 1, 1) = "0" THEN 5348
-5320 LET Z5 = 0
-5322 IF MID$(Y$(X6), Z8, 1) <> "0" THEN 5325
-5324 LET Z5 = 1
-5325 LET T3 = 13 + D9 * Z8 + Y7(X6)
+5317 IF MID$(Y$(X6), Z8 + 1, 1) = "0" THEN 5348
+5318 LET W8 = 147 - ASC(MID$(Y$(X6), Z8, 1)) - 2 * ASC(MID$(Y$(X6), Z8 + 2, 1))
+5319 LET V8 = 49 - ASC(MID$(H$, Z8 + V4, 1))
+5320 LET V9 = 49 - ASC(MID$(H$, Z8 + V4 + 1, 1))
+5321 LET W6 = 49 - ASC(MID$(I$, Z8 + V6, 1))
+5322 LET W7 = 49 - ASC(MID$(I$, Z8 + V6 + 1, 1))
+5323 LET T3 = 13 + D9 * Z8 + Y7(X6)
 5326 FOR P5 = 0 TO 7
 5327 LET J = T3 + P5
 5328 IF J > 150 THEN 5350
-5329 LET G$ = LEFT$(N$(P5, 5), 14) + "ll"
-5330 IF Z5 = 0 THEN 5334
-5331 IF P5 > 1 THEN 5334
-5332 IF P5 = 0 THEN 5340
-5333 LET G$ = "llll" + MID$(N$(1, 1), 5, 8) + "llll"
-5334 IF T2 = 0 THEN 5343
-5335 LET V$(J, T0) = LEFT$(V$(J, T0), T1 - 1) + MID$(G$, T4, T5) + MID$(V$(J, T0), T1 + T5)
-5336 IF T6 = 0 THEN 5346
-5337 LET V$(J, T0 + 1) = MID$(G$, T4 + T5, T6) + MID$(V$(J, T0 + 1), T6 + 1)
-5338 GOTO 5346
-5340 LET C = 16 * F3 - S7 + 2
-5341 LET Z$ = LEFT$(O$, 12)
-5342 GOTO 5345
+5329 LET X0 = W8 + 2 * (V8 + V9 + (V9 - V8) * SGN(P5 - V5 + .5)) + 4 * (W6 + W7 + (W7 - W6) * SGN(P5 - V7 + .5))
+5330 IF T2 = 0 THEN 5343
+5331 LET V$(J, T0) = LEFT$(V$(J, T0), T1 - 1) + MID$(Q$(P5, X0), T4, T5) + MID$(V$(J, T0), T1 + T5)
+5332 IF U6 = 0 THEN 5346
+5333 LET V$(J, T0 + 1) = MID$(Q$(P5, X0), T4 + T5, U6) + MID$(V$(J, T0 + 1), U6 + 1)
+5334 GOTO 5346
 5343 LET C = 16 * F3 - S7
-5344 LET Z$ = G$
+5344 LET Z$ = Q$(P5, X0)
 5345 GOSUB 6000
 5346 NEXT P5
 5348 NEXT Z8
 5350 NEXT F4
+5351 GOSUB 5430
 5352 RETURN
 5360 REM ---- T2 1 if column F3's rows are laid in by 5300: from character T4
-5361 REM of a row, T5 into third T0 at column T1, the next T6 into third T0 + 1
+5361 REM of a row, T5 into third T0 at column T1, the next U6 into third T0 + 1
 5362 LET T2 = 0
 5363 IF B1 > 0 THEN 5380
 5364 IF B5 <> 7 THEN 5380
@@ -1824,12 +1835,67 @@
 5372 LET T5 = 17 - T4
 5373 IF C + T5 <= 481 THEN 5375
 5374 LET T5 = 481 - C
-5375 LET T6 = 0
+5375 LET U6 = 0
 5376 IF T1 + T5 <= 161 THEN 5379
-5377 LET T6 = T1 + T5 - 161
+5377 LET U6 = T1 + T5 - 161
 5378 LET T5 = 161 - T1
 5379 LET T2 = 1
 5380 RETURN
+5400 REM ---- the columns beside F3 (slot X6): H$ the left one's rows, its row
+5401 REM n at character n + 21. It is Y7() lower by 8 (20 - V4) + V5, so row Z8
+5402 REM of F3 has beside it on rows P5 below V5 character Z8 + V4 of H$, on
+5403 REM the rest Z8 + V4 + 1 (1 cell, 0 air); I$, V6 and V7 the right one's
+5404 LET Z5 = F3 - 1 - INT((F3 - 1) / 128) * 128
+5405 LET H$ = Y$(Z5)
+5406 IF LEN(H$) = 20 THEN 5408
+5407 LET H$ = B0$
+5408 LET H$ = B0$ + H$ + B0$
+5409 LET Z = Y7(Z5) - Y7(X6)
+5410 LET V4 = 20 - INT(Z / 8)
+5411 LET V5 = Z - 8 * INT(Z / 8)
+5412 LET Z5 = F3 + 1 - INT((F3 + 1) / 128) * 128
+5413 LET I$ = Y$(Z5)
+5414 IF LEN(I$) = 20 THEN 5416
+5415 LET I$ = B0$
+5416 LET I$ = B0$ + I$ + B0$
+5417 LET Z = Y7(Z5) - Y7(X6)
+5418 LET V6 = 20 - INT(Z / 8)
+5419 LET V7 = Z - 8 * INT(Z / 8)
+5420 RETURN
+5430 REM ---- the left side of F6, the first column standing (4040 leaves it
+5431 REM bare, 6859): outlined on each row where the column left of it, falling
+5432 REM or gone, is air (5400); the loop stops at the screen bottom (row 150)
+5433 LET F3 = F6
+5434 LET C = 16 * F3 - S7
+5435 IF C < -1 THEN 5470
+5436 IF C > 480 THEN 5470
+5437 LET X6 = F3 - INT(F3 / 128) * 128
+5438 GOSUB 5400
+5439 LET T2 = 0
+5440 IF C < 1 THEN 5447
+5441 LET T0 = INT((C - 1) / 160)
+5442 LET T1 = C - 160 * T0
+5443 IF T1 > 159 THEN 5447
+5444 IF B1 > 0 THEN 5447
+5445 IF B5 <> 7 THEN 5447
+5446 LET T2 = 1
+5447 FOR Z8 = 6 TO 17
+5448 IF MID$(Y$(X6), Z8 + 1, 1) = "0" THEN 5468
+5449 LET V8 = 49 - ASC(MID$(H$, Z8 + V4, 1))
+5450 LET V9 = 49 - ASC(MID$(H$, Z8 + V4 + 1, 1))
+5451 LET T3 = 13 + D9 * Z8
+5452 LET Z = 7 - (8 - V5) * (1 - V9)
+5453 FOR P5 = V5 * (1 - V8) TO (Z + 150 - T3 - ABS(Z - 150 + T3)) / 2
+5454 LET J = T3 + P5
+5455 IF T2 = 0 THEN 5458
+5456 LET V$(J, T0) = LEFT$(V$(J, T0), T1 - 1) + "ll" + MID$(V$(J, T0), T1 + 2)
+5457 GOTO 5466
+5458 LET C = 16 * F3 - S7
+5459 LET Z$ = "ll"
+5460 GOSUB 6000
+5466 NEXT P5
+5468 NEXT Z8
+5470 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
@@ -1983,7 +2049,7 @@
 6856 LET W5(P7) = 1
 6857 LET X1 = 0
 6858 IF Z1 <> P6 + 16 * Z7 THEN 6865
-6859 IF Z7 = 0 THEN 6865
+6859 IF Z7 * (P2 + Z7 - F6) = 0 THEN 6865
 6860 IF MID$(W$, Z7, 1) <> "0" THEN 6865
 6861 LET X1 = 4
 6862 LET X9 = Z1
