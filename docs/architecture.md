@@ -66,7 +66,7 @@
   - `check`：先跑嚴格模式，再用一段固定按鍵（每格可以同時按住好幾個鍵，照外殼的送法）和固定亂數跑 600 格（25 秒），回報每格敘述數的最大值和平均值；任一格超過 16,000，或畫面不是 480×150，就失敗
   - `pack`：`img/` 的像素圖（含左右鏡像）轉成 DATA 行，加上跳到各影格的查表（見「美術資料格式」），寫成 `game/ART.BAS`
   - `build`：手寫的 `game/MAIN.BAS` 加上 `game/ART.BAS`，合併成 `game/GAME.BAS`（玩家拿到的單一檔案，CRLF 換行），檢查行號不重疊、每行不超過 255 字
-  - `dist`：`web/index.html`、`web/ink.js`、`tools/basic.js`、`game/GAME.BAS` 合成單一個 HTML，寫出 `dist/`（不進 git）：`index.html`（雙擊就能玩）、`oni-chase-web.zip`（只裝那個 `index.html`，上傳 itch 的網頁版）、`GAME.BAS`（附給人讀的程式碼）
+  - `dist`：`web/index.html`、`web/ink.js`、`tools/basic.js`、`game/GAME.BAS` 合成單一個 HTML，寫出 `dist/`（不進 git）：`oni-chase.html`（上傳 itch 的網頁版，雙擊也能玩）、`GAME.BAS`（附給人讀的程式碼）。用的是現有的 `GAME.BAS`，改過程式或圖要先 `pack`、`build`、`check`
 - `web/index.html`：jam 版外殼，跑 `game/GAME.BAS`。canvas 畫出字元畫面（照每格畫面的大小自動調整，現在 480×150），每格寬高 1:2.4；把鍵盤轉給 `INKEY$`。規則見「Jam 版外殼」。
 - 節拍：每收到一格畫面，就等到下一個 1/24 秒再繼續。
 - 顯示：綠棕報紙色系 6 階墨色，配米色紙底；字元畫在 canvas 上，避開中文版 Chrome 的最小字級限制。`COLOR` 7 以外的顏色是印刷墨色（見「Jam 版外殼」）。

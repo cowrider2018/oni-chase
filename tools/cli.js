@@ -5,6 +5,7 @@
  *   node tools/cli.js pack    img/*.png (and their mirror images)  -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
+ *   node tools/cli.js dist    the page, the engine and GAME.BAS in one HTML -> dist/
  *
  * The art format and the frame table are described in docs/architecture.md,
  * "美術資料格式".
@@ -305,10 +306,31 @@ function check() {
   else console.log('check passed');
 }
 
+// What itch.io gets: web/index.html with its scripts and GAME.BAS put inside,
+// one file that also runs when opened from a folder, and GAME.BAS to read.
+function dist() {
+  const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+  let html = read('web', 'index.html');
+  const put = (tag, open, text) => {
+    if (html.split(tag).length !== 2) throw new Error(`web/index.html should have ${tag} once`);
+    if (/<\/script|<!--/i.test(text)) throw new Error(`${tag}: the text would end its script element`);
+    // a function, so that $ in the text stays as it is
+    html = html.replace(tag, () => `${open}\n${text}</script>`);
+  };
+  const engine = '<script src="../tools/basic.js"></script>';
+  put(engine, '<script>', read('tools', 'basic.js'));
+  put('<script src="ink.js"></script>', '<script type="text/plain" id="bas">\n' + read('game', 'GAME.BAS') + '</script>\n<script>', read('web', 'ink.js'));
+  const out = path.join(ROOT, 'dist');
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, 'oni-chase.html'), html);
+  fs.copyFileSync(GAME('GAME.BAS'), path.join(out, 'GAME.BAS'));
+  for (const f of ['oni-chase.html', 'GAME.BAS']) console.log(`dist/${f}: ${fs.statSync(path.join(out, f)).size} bytes`);
+}
+
 const cmd = process.argv[2];
-const cmds = { pack, build, check };
+const cmds = { pack, build, check, dist };
 if (!cmds[cmd]) {
-  console.log('usage: node tools/cli.js pack|build|check');
+  console.log('usage: node tools/cli.js pack|build|check|dist');
   process.exitCode = 2;
 } else {
   try { cmds[cmd](); } catch (e) { console.error('ERROR', e.message); process.exitCode = 1; }

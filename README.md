@@ -24,6 +24,7 @@
 | 美術（`img/*.png`）轉成 DATA | `node tools/cli.js pack` |
 | 合併出 `GAME.BAS` | `node tools/cli.js build` |
 | 檢查 `GAME.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
+| 打包成 itch 要上傳的單一 HTML（寫到 `dist/`） | `node tools/cli.js dist` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
 ## 目錄
@@ -33,7 +34,7 @@
 | `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`GAME.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
 | `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16，`s_attack` 第 2、3 張 24×16）、`m_*` 鬼（24×24），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張 |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
-| `tools/cli.js` | `pack`、`build`、`check` |
+| `tools/cli.js` | `pack`、`build`、`check`、`dist` |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格 |
 | `web/ink.js` | 墨色：GW-BASIC 的 16 色換成紙上的墨色，再依字元調明暗 |
 | `docs/` | 理念、規格 |

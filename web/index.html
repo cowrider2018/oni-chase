@@ -139,6 +139,10 @@
     if (i >= 0) held.splice(i, 1);
   });
   addEventListener('blur', () => { held.length = 0; });
+  // On itch.io the game is a frame inside the page: take the keys at once if
+  // the browser lets it, and whenever the game is clicked.
+  window.focus();
+  addEventListener('pointerdown', () => window.focus());
   function frameKeys() {
     const keys = held.slice();
     for (const k of tapped) if (!keys.includes(k)) keys.push(k);
@@ -148,8 +152,11 @@
 
   function showError(e) { document.getElementById('err').textContent = String(e.message || e); }
 
-  fetch('../game/GAME.BAS', { cache: 'no-store' })
-    .then((r) => { if (!r.ok) throw new Error('cannot load game/GAME.BAS'); return r.text(); })
+  // The packed page (tools/cli.js dist) carries the program in itself.
+  const packed = document.getElementById('bas');
+  (packed ? Promise.resolve(packed.textContent.trim())
+    : fetch('../game/GAME.BAS', { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('cannot load game/GAME.BAS'); return r.text(); }))
     .then((src) => {
       const m = TinyBasic.create(src);
       fit();
