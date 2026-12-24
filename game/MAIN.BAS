@@ -358,7 +358,7 @@
 1314 LET Z2 = Y
 1316 LET Y = Y + V
 1318 IF V > 0 THEN 1330
-1320 IF Z2 < P1 THEN 1342
+1320 IF Z2 < P1 - .5 THEN 1342
 1322 IF Y > P1 THEN 1342
 1324 LET Y = P1
 1326 LET V = 0
@@ -387,9 +387,9 @@
 1354 LET V = 0
 1356 LET U5 = 2
 1358 GOTO 1300
-1360 REM ---- the hero's box against the blocks: a block beside it between the
-1361 REM rows of its feet and head pushes it back out and stops it
-1362 LET Z6 = Y + 1
+1360 REM ---- the hero's box against the blocks: a block at a side of it, or in its middle (a pillar is narrower), from half a row
+1361 REM over its feet (as far as 1950 lands it on a top) to its head pushes it back out and stops it
+1362 LET Z6 = Y + .5
 1363 LET Z7 = Y + 14
 1364 LET Z4 = S8 + X + 12
 1365 GOSUB 1970
@@ -399,11 +399,15 @@
 1369 RETURN
 1370 LET Z4 = S8 + X - 12
 1371 GOSUB 1970
-1372 IF Z = 0 THEN 1376
+1372 IF Z = 0 THEN 1377
 1374 LET X = 16 * INT(Z4 / 16) + 16 - S8 + 12.01
 1375 LET U2 = 0
 1376 RETURN
-1380 REM ---- the camera moves Z columns on: everything on screen Z back
+1377 LET Z4 = S8 + X
+1378 GOSUB 1970
+1379 ON Z * (1 + INT(Z4 / 8) - 2 * INT(Z4 / 16)) GOTO 1367, 1374
+1380 RETURN
+1381 REM ---- the camera moves Z columns on: everything on screen Z back
 1382 LET S8 = S8 + Z
 1384 LET X = X - Z
 1386 LET O1 = O1 - Z
@@ -480,7 +484,7 @@
 1482 IF Z = 0 THEN 1490
 1484 LET U3 = -1
 1490 RETURN
-1500 REM ---- the camera follows the hero (1380): on past column 100 (1522), back
+1500 REM ---- the camera follows the hero (1382): on past column 100 (1522), back
 1501 REM under column 60, but never so far back as to show more than 2 cell
 1502 REM columns behind the falling edge F6 (3600), nor left of world column 0
 1503 IF X <= 100 THEN 1507
@@ -495,7 +499,7 @@
 1512 IF S8 + Z >= Z1 THEN 1514
 1513 LET Z = Z1 - S8
 1514 IF Z >= 0 THEN 1520
-1516 GOSUB 1380
+1516 GOSUB 1382
 1520 RETURN
 1522 REM ---- on past column 100: Z columns on, 8 a tick at most, and never so far that the oni leaves column 24 of the screen (it is
 1523 REM never left behind, nor its land gone); the hero walks on up to column 456 meanwhile
@@ -507,8 +511,19 @@
 1529 LET Z = 0
 1530 IF X - Z <= 456 THEN 1532
 1531 LET X = 456 + Z
-1532 GOSUB 1380
+1532 GOSUB 1382
 1533 RETURN
+1540 REM ---- the hero pushed Z0 columns (knocked, or by a log): 8 at a time at most,
+1541 REM out of the blocks after each (1360), so never through one
+1542 LET Z9 = INT((ABS(Z0) + 7.99) / 8)
+1543 IF Z9 = 0 THEN 1552
+1544 LET Z2 = Z0 / Z9
+1545 LET X = X + Z2
+1546 IF F2 = 1 THEN 1548
+1547 GOSUB 1360
+1548 LET Z9 = Z9 - 1
+1549 IF Z9 > 0 THEN 1545
+1552 RETURN
 1560 REM ---- D4, D5: the middle of the cell column nearest to world column D1
 1561 REM with a top to land on, on the screen and not falling (F6, 3600):
 1562 REM its highest cell, D5 its top. Columns out from D1's, ahead first;
@@ -957,7 +972,7 @@
 2502 REM screen), L2 the row under it (its top is 8 above), L3 and L4 its
 2503 REM speed; it bounces 24 rows high off the top of a block under its left
 2504 REM end, middle or right end, and is lost against a block's side. The
-2505 REM rock the hero stands on (Q4) carries it
+2505 REM rock the hero stands on (Q4) carries it, up to a block over its head (1333): there it falls off
 2506 FOR I = 1 TO 4
 2507 IF L5(I) = 0 THEN 2590
 2508 IF L5(I) = 2 THEN 2560
@@ -994,13 +1009,17 @@
 2543 LET G = 0
 2544 LET V = 0
 2545 GOTO 2590
+2546 GOSUB 1360
+2547 GOTO 2590
 2550 GOSUB 2850
 2552 GOTO 2590
-2553 LET X = X + L3(I)
-2554 LET Y = L2(I) + 8
-2555 IF X >= 12 THEN 2558
-2556 LET X = 12
-2558 GOTO 2590
+2553 LET X = (X + L3(I) + 12 + ABS(X + L3(I) - 12)) / 2
+2554 LET Z2 = Y
+2555 LET Y = L2(I) + 8
+2556 IF Y <= Z2 THEN 2546
+2557 GOSUB 1333
+2558 IF Y < L2(I) + 8 THEN 2543
+2559 GOTO 2546
 2560 REM struck back: straight on (L3, L4), through anything; meeting the oni
 2561 REM (boxes overlapping: 36 columns apart at most, rows overlapping) while
 2562 REM it can be hit, a blow (2650); off the screen, gone
@@ -1147,7 +1166,8 @@
 2886 LET Z = L1(I) + 36.01
 2887 IF X >= L1(I) THEN 2889
 2888 LET Z = L1(I) - 36.01
-2889 LET X = Z
+2889 LET Z0 = Z - X
+2890 GOSUB 1540
 2891 IF X >= 12 THEN 2898
 2892 LET X = 12
 2898 RETURN
@@ -1164,8 +1184,9 @@
 2962 LET A = 2
 2964 LET A1 = 0
 2966 LET H = 36
-2968 LET X = X - 24
-2969 LET U2 = 0
+2968 LET Z0 = -24
+2969 GOSUB 1540
+2970 LET U2 = 0
 2972 LET V = 3
 2974 LET G = 0
 2980 RETURN
