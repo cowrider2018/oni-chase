@@ -5,7 +5,8 @@
  *   node tools/cli.js pack    img/*.png (and most mirror images)  -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/ONICHASE.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
- *   node tools/cli.js dist    the page, the engine, the sounds and ONICHASE.BAS in one HTML -> dist/
+ *   node tools/cli.js dist    the page, the engine, the sounds and ONICHASE.BAS in one HTML -> dist/,
+ *                           with the pictures of docs/images (tools/pictures.js)
  *
  * The art format and the frame table are described in docs/architecture.md,
  * "美術資料格式".
@@ -267,7 +268,7 @@ function check() {
 }
 
 // What itch.io gets: web/index.html with its scripts, sounds and ONICHASE.BAS put inside,
-// one file that also runs when opened from a folder, and ONICHASE.BAS to read.
+// one file that also runs when opened from a folder, ONICHASE.BAS to read, and the pictures.
 function dist() {
   const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
   let html = read('web', 'index.html');
@@ -287,6 +288,7 @@ function dist() {
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'oni-chase.html'), html);
   fs.copyFileSync(GAME('ONICHASE.BAS'), path.join(out, 'ONICHASE.BAS'));
+  fs.cpSync(path.join(ROOT, 'docs', 'images'), path.join(out, 'images'), { recursive: true });
   for (const f of ['oni-chase.html', 'ONICHASE.BAS']) console.log(`dist/${f}: ${fs.statSync(path.join(out, f)).size} bytes`);
 }
 

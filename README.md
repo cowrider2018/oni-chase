@@ -25,6 +25,8 @@
 | 合併出 `ONICHASE.BAS` | `node tools/cli.js build` |
 | 檢查 `ONICHASE.BAS`（嚴格模式、600 格、預算） | `node tools/cli.js check` |
 | 打包成 itch 要上傳的單一 HTML（寫到 `dist/`） | `node tools/cli.js dist` |
+| 重做 itch 封面、YouTube 封面、icon（寫到 `docs/images/`） | `node tools/pictures.js cover` |
+| 拍截圖候選（寫到 `dist/shots/`，挑好的放進 `docs/images/`） | `node tools/pictures.js shots` |
 | 開網頁（要從 repo 根目錄開，頁面會讀 `../tools/basic.js`） | `python -m http.server 8000`，然後打開 `http://localhost:8000/web/` |
 
 ## 目錄
@@ -35,10 +37,12 @@
 | `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16，`s_attack` 第 2、3 張 24×16）、`m_*` 鬼（24×24），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張 |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check`、`dist` |
+| `tools/pictures.js` | 做封面和 icon、拍截圖，圖都取自遊戲和 `img/` |
+| `tools/png.js` | 讀寫 PNG，`cli.js` 和 `pictures.js` 共用 |
 | `web/index.html` | 網頁外殼，跑 `game/ONICHASE.BAS`，每秒 24 格 |
 | `sfx/` | 音效和配樂。`ONICHASE.BAS` 用 `PLAY "檔名"` 播音效，`PLAY "檔名", 淡入秒數` 循環播配樂、`PLAY "", 淡出秒數` 停掉 |
 | `web/ink.js` | 顏色：紙色和每個方塊字母的顏色 |
-| `docs/` | 理念、規格 |
+| `docs/` | 理念、規格；`docs/images/` 是上架用的封面、icon、截圖 |
 
 舊外觀（天狗、舊的鬼、Blender 參考圖、剪影轉字元的工具、JS 原型）2026-12-19 移除。
 
