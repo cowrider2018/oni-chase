@@ -119,7 +119,8 @@ function clipFrames(clip) {
 }
 
 // The column (in pixels, 0-based) that stands on the game's X: the middle of
-// the clip's first frame's figure (so every frame of a clip shares it).
+// the clip's first frame's figure (so every frame of a clip shares it; a
+// picture of another width is lined up by the middle of its canvas, see pack).
 function anchorOf(frame) {
   let lo = Infinity, hi = -1;
   for (const r of frame.rows) r.forEach((v, x) => { if (v !== null) { lo = Math.min(lo, x); hi = Math.max(hi, x); } });
@@ -180,7 +181,7 @@ function pack() {
       list.push(entries.length);
       entries.push(ln);
       let line = '';
-      for (const item of frameItems(frame, anchor, mirror)) {
+      for (const item of frameItems(frame, anchor + (frame.w - frames[0].w) / 2, mirror)) {
         const head = ln + ' DATA ';
         if (line && (head + line + ',' + item).length > MAX_LINE) {
           dataLines.push(head + line);
