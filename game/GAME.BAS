@@ -232,8 +232,8 @@
 1000 REM ---- the hero: X the middle of the feet (on screen), Y the row it
 1001 REM stands on (up is +), U2 and V its speed across and up; G 0 in the air,
 1002 REM 1 on the blocks. Its box is 24 columns (12 either side) by world rows Y
-1003 REM to Y + 14. Cells are solid from the sides; it jumps up into them only
-1004 REM from right under them, and S drops it through the one it stands on
+1003 REM to Y + 14. Cells are solid from the sides and from below: its head stops
+1004 REM at them (1330); only S drops it through the one it stands on
 1005 REM (1430): passing through (F2 1) it is not pushed and does not cling,
 1006 REM until clear of them. A jump pressed is kept 3 ticks; one is allowed
 1007 REM 2 ticks after leaving an edge. The action: A 1 strike, 2 hurt; A1
@@ -363,15 +363,18 @@
 1326 LET V = 0
 1328 LET G = 1
 1329 GOTO 1490
-1330 REM going up: the box come into a cell from below passes into it (F2 1):
-1331 REM the hero jumps up through the blocks; it lands on a top coming down
+1330 REM going up: a cell the head (row Y + 14) comes into, or one falling on it (2 rows in at most), stops it
+1331 REM right under it. Deeper in one already (knocked there), it passes out of it (F2 1)
 1332 IF F2 = 1 THEN 1490
 1333 LET Z9 = S8 + X
-1334 LET Z3 = Y
-1335 GOSUB 1930
-1336 IF Z = 0 THEN 1490
-1337 LET F2 = 1
-1338 GOTO 1490
+1334 LET Z6 = Z2 + 14
+1335 LET Z7 = Y + 14
+1336 GOSUB 1934
+1337 IF Z = 0 THEN 1490
+1338 LET Z = D9 * INT((Z7 + Y7(Z5)) / D9) - Y7(Z5) - 14
+1339 IF Z < Z2 - 2 THEN 1454
+1340 LET Y = Z - .01
+1341 LET V = 0
 1342 IF Y >= -40 THEN 1490
 1344 GOTO 1400
 1345 REM ---- on rock Q4, which carries it (2553); off its ends it falls
