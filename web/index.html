@@ -37,7 +37,8 @@
   let cw, lastFrame;
 
   function fit() {
-    cw = Math.max(2, Math.min(innerWidth * 0.98 / COLS, innerHeight * 0.98 / (ROWS * ASPECT)));
+    // as large as the window takes, however small: 720 x 540 on itch.io is 1.5 px a column
+    cw = Math.max(0.5, Math.min(innerWidth / COLS, innerHeight / (ROWS * ASPECT)));
     const ch = cw * ASPECT, dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(COLS * cw * dpr);
     cv.height = Math.round(ROWS * ch * dpr);
