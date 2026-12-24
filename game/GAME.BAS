@@ -315,15 +315,18 @@
 1259 GOSUB 1420
 1260 GOSUB 1460
 1261 IF G = 2 THEN 1346
-1262 REM ---- stand on the highest block top under the box at or below the feet
-1264 LET Z4 = S8 + X - 12
-1266 LET Z3 = Y
-1268 GOSUB 1950
-1270 LET P1 = Z
-1272 LET Q6 = Z
-1274 LET Z4 = S8 + X + 12
-1276 LET Z3 = Y
-1278 GOSUB 1950
+1262 REM ---- stand on the highest block top under the box (its sides and middle: a pillar is narrower than it) at or below the feet
+1264 LET Z3 = Y
+1265 LET Z4 = S8 + X - 12
+1266 GOSUB 1950
+1267 LET Q6 = Z
+1268 LET P1 = Z
+1269 LET Z4 = S8 + X
+1270 GOSUB 1950
+1271 IF Z <= P1 THEN 1273
+1272 LET P1 = Z
+1273 LET Z4 = S8 + X + 12
+1274 GOSUB 1950
 1280 IF Z <= P1 THEN 1282
 1281 LET P1 = Z
 1282 IF G = 0 THEN 1300
@@ -438,20 +441,19 @@
 1426 LET F2 = 0
 1429 RETURN
 1430 REM ---- S or down pressed on the blocks: drop through them to the next top below
-1431 REM under either side of the box, if there is one; a cell right under the
+1431 REM under the box (its sides and middle), if there is one; a cell right under the
 1432 REM one stood on (solid ground) does not count
 1433 IF K(5) > M(5) THEN 1435
 1434 IF K(10) <= M(10) THEN 1449
 1435 IF G <> 1 THEN 1449
 1436 IF A = 2 THEN 1449
 1437 LET Z3 = Y - 1
-1438 LET Z4 = S8 + X - 12
-1439 GOSUB 1950
-1440 LET Z9 = Z
-1441 LET Z4 = S8 + X + 12
-1442 GOSUB 1950
-1443 IF Z9 > Z THEN 1445
-1444 LET Z9 = Z
+1438 LET Z9 = -999
+1439 FOR K0 = -12 TO 12 STEP 12
+1440 LET Z4 = S8 + X + K0
+1441 GOSUB 1950
+1442 LET Z9 = (Z9 + Z + ABS(Z9 - Z)) / 2
+1443 NEXT K0
 1445 IF Z9 = -999 THEN 1449
 1446 IF Z9 > Y - D9 - .5 THEN 1449
 1447 LET Y = Y - 1
