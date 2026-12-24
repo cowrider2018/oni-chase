@@ -1770,34 +1770,65 @@
 5132 RETURN
 5300 REM ---- the falling columns (3600), Y7() rows down: each cell 16 columns
 5301 REM of stone (N$), outlined both sides; a cell with none above outlined
-5302 REM on top, its corners rounded as 6950 rounds them
+5302 REM on top, its corners rounded as 6950 rounds them. Rows are laid into
+5303 REM V$() here (5360), or by 6000 while anything is kept in colour (6026)
 5304 FOR F4 = 1 TO 4
 5306 IF G5(F4) = -9999 THEN 5350
 5308 LET F3 = G5(F4)
-5310 IF 16 * F3 - S7 < -15 THEN 5350
+5310 IF 16 * F3 - S7 < -14 THEN 5350
 5312 IF 16 * F3 - S7 > 480 THEN 5350
 5314 LET X6 = F3 - INT(F3 / 128) * 128
+5315 GOSUB 5360
 5316 FOR Z8 = 6 TO 17
 5318 IF MID$(Y$(X6), Z8 + 1, 1) = "0" THEN 5348
 5320 LET Z5 = 0
-5322 IF MID$(Y$(X6), Z8, 1) <> "0" THEN 5326
+5322 IF MID$(Y$(X6), Z8, 1) <> "0" THEN 5325
 5324 LET Z5 = 1
+5325 LET T3 = 13 + D9 * Z8 + Y7(X6)
 5326 FOR P5 = 0 TO 7
-5328 LET J = 13 + D9 * Z8 + P5 + Y7(X6)
-5330 IF J > 150 THEN 5350
-5332 LET C = 16 * F3 - S7
-5334 LET Z$ = LEFT$(N$(P5, 5), 14) + "ll"
-5336 IF Z5 = 0 THEN 5344
-5338 IF P5 > 1 THEN 5344
-5339 LET Z$ = "llll" + MID$(N$(1, 1), 5, 8) + "llll"
-5340 IF P5 = 1 THEN 5344
-5341 LET C = C + 2
-5342 LET Z$ = LEFT$(O$, 12)
-5344 GOSUB 6000
+5327 LET J = T3 + P5
+5328 IF J > 150 THEN 5350
+5329 LET G$ = LEFT$(N$(P5, 5), 14) + "ll"
+5330 IF Z5 = 0 THEN 5334
+5331 IF P5 > 1 THEN 5334
+5332 IF P5 = 0 THEN 5340
+5333 LET G$ = "llll" + MID$(N$(1, 1), 5, 8) + "llll"
+5334 IF T2 = 0 THEN 5343
+5335 LET V$(J, T0) = LEFT$(V$(J, T0), T1 - 1) + MID$(G$, T4, T5) + MID$(V$(J, T0), T1 + T5)
+5336 IF T6 = 0 THEN 5346
+5337 LET V$(J, T0 + 1) = MID$(G$, T4 + T5, T6) + MID$(V$(J, T0 + 1), T6 + 1)
+5338 GOTO 5346
+5340 LET C = 16 * F3 - S7 + 2
+5341 LET Z$ = LEFT$(O$, 12)
+5342 GOTO 5345
+5343 LET C = 16 * F3 - S7
+5344 LET Z$ = G$
+5345 GOSUB 6000
 5346 NEXT P5
 5348 NEXT Z8
 5350 NEXT F4
 5352 RETURN
+5360 REM ---- T2 1 if column F3's rows are laid in by 5300: from character T4
+5361 REM of a row, T5 into third T0 at column T1, the next T6 into third T0 + 1
+5362 LET T2 = 0
+5363 IF B1 > 0 THEN 5380
+5364 IF B5 <> 7 THEN 5380
+5365 LET C = 16 * F3 - S7
+5366 LET T4 = 1
+5367 IF C >= 1 THEN 5370
+5368 LET T4 = 2 - C
+5369 LET C = 1
+5370 LET T0 = INT((C - 1) / 160)
+5371 LET T1 = C - 160 * T0
+5372 LET T5 = 17 - T4
+5373 IF C + T5 <= 481 THEN 5375
+5374 LET T5 = 481 - C
+5375 LET T6 = 0
+5376 IF T1 + T5 <= 161 THEN 5379
+5377 LET T6 = T1 + T5 - 161
+5378 LET T5 = 161 - T1
+5379 LET T2 = 1
+5380 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
