@@ -210,7 +210,7 @@
 493 REM the music: from its start with every chase, looped till the chase ends (1721, 2091)
 494 IF W = 1 THEN 497
 496 GOSUB 300
-497 PLAY "bgm.wav", .5
+497 PLAY "bgm.wav", .2
 498 LET W = 0
 499 GOTO 580
 510 LET S9 = S9 + 1
