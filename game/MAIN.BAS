@@ -611,7 +611,7 @@
 1716 IF N7 > 0 THEN 1400
 1718 IF S8 + X - 12 >= 16 * F6 THEN 1400
 1720 LET W = 3
-1721 PLAY "", .5
+1721 PLAY "", .2
 1722 LET U7 = 0
 1724 LET U9 = 0
 1726 LET Y9 = 72
@@ -713,7 +713,7 @@
 2088 LET W = 2
 2089 LET Y9 = 36
 2090 LET U8 = 0
-2091 PLAY "", .5
+2091 PLAY "", .2
 2099 RETURN
 2100 REM ---- the oni moves. In a leap (R5 ticks left) it flies R6 a tick across and R1 up,
 2101 REM less F7 a tick (no fall limit, so the leap is one parabola), and lands on row C4 when
