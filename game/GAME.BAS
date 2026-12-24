@@ -1672,8 +1672,8 @@
 4082 FOR P7 = 0 TO 2
 4084 IF W5(P7) = 0 THEN 4114
 4085 LET N$(P5, 0) = V$(J, P7)
-4086 LET Z$ = ""
-4088 FOR P8 = 1 TO W4(P7)
+4086 LET Z$ = MID$(N$(P5, W3(P7, 1)), W1(P7, 1), W2(P7, 1))
+4088 FOR P8 = 2 TO W4(P7)
 4092 LET Z$ = Z$ + MID$(N$(P5, W3(P7, P8)), W1(P7, P8), W2(P7, P8))
 4098 NEXT P8
 4100 IF X7 = 0 THEN 4104
@@ -2011,8 +2011,7 @@
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
-6003 IF J < 1 THEN 6029
-6004 IF J > 150 THEN 6029
+6003 IF ABS(J - 75.5) > 75 THEN 6029
 6006 IF C >= 1 THEN 6012
 6008 IF C + LEN(Z$) <= 1 THEN 6029
 6010 LET Z$ = MID$(Z$, 2 - C)
@@ -2020,19 +2019,20 @@
 6012 IF C > 480 THEN 6029
 6013 IF C + LEN(Z$) <= 481 THEN 6015
 6014 LET Z$ = LEFT$(Z$, 481 - C)
-6015 LET Y2$ = Z$
-6016 LET Y3 = C
-6017 LET Y5 = INT((Y3 - 1) / 160)
-6018 LET Y6 = Y3 - 160 * Y5
-6019 LET Y1$ = Y2$
-6020 IF LEN(Y1$) <= 161 - Y6 THEN 6022
-6021 LET Y1$ = LEFT$(Y2$, 161 - Y6)
-6022 LET V$(J, Y5) = LEFT$(V$(J, Y5), Y6 - 1) + Y1$ + MID$(V$(J, Y5), Y6 + LEN(Y1$))
-6023 LET Y2$ = MID$(Y2$, LEN(Y1$) + 1)
-6024 LET Y3 = Y3 + LEN(Y1$)
-6025 IF LEN(Y2$) > 0 THEN 6017
-6026 IF B1 > 0 THEN 6030
-6028 IF B5 <> 7 THEN 6030
+6015 LET Y5 = INT((C - 1) / 160)
+6016 LET Y6 = C - 160 * Y5
+6017 IF LEN(Z$) > 161 - Y6 THEN 6020
+6018 LET V$(J, Y5) = LEFT$(V$(J, Y5), Y6 - 1) + Z$ + MID$(V$(J, Y5), Y6 + LEN(Z$))
+6019 GOTO 6028
+6020 LET V$(J, Y5) = LEFT$(V$(J, Y5), Y6 - 1) + LEFT$(Z$, 161 - Y6)
+6021 LET Y2$ = MID$(Z$, 162 - Y6)
+6022 LET Y5 = Y5 + 1
+6023 IF LEN(Y2$) <= 160 THEN 6027
+6024 LET V$(J, Y5) = LEFT$(Y2$, 160)
+6025 LET Y2$ = MID$(Y2$, 161)
+6026 GOTO 6022
+6027 LET V$(J, Y5) = Y2$ + MID$(V$(J, Y5), LEN(Y2$) + 1)
+6028 IF B1 + ABS(B5 - 7) > 0 THEN 6030
 6029 RETURN
 6030 REM keep it; on the last row short of the corner, or the screen scrolls
 6032 IF B1 >= 250 THEN 6029
@@ -2164,7 +2164,7 @@
 6840 LET N9 = Z4
 6842 LET T9 = Z3
 6844 IF Z3 > 0 THEN 6856
-6846 GOSUB 6900
+6846 GOSUB 6906
 6848 LET Z1 = Z4 + 1
 6850 IF Z1 <= Z2 THEN 6820
 6852 NEXT P7
