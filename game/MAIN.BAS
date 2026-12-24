@@ -1546,13 +1546,13 @@
 3767 RETURN
 3799 REM ---- the words (3510), 1 to 7: drawn here, then as runs
 3800 REM Press F
-3801 REM ####........................#####
-3802 REM #...#.#.#..##...###..###....#....
-3803 REM ####..##..#.##.##...##......####.
-3804 REM #.....#...##.....##...##....#....
-3805 REM #.....#....###.###..###.....#....
-3806 DATA 33, 5
-3807 DATA "AD]E","AAEAGAIALBQCVC]A","ADGBKAMBPBUB]D","AAGAKBRBWB]A","AAGALCPCUC]A"
+3801 REM ####.....................#####
+3802 REM #...#.#.#..#...##..##....#....
+3803 REM ####..##..#.#.#...#......####.
+3804 REM #.....#...##....#...#....#....
+3805 REM #.....#....##.##..##.....#....
+3806 DATA 30, 5
+3807 DATA "ADZE","AAEAGAIALAPBTBZA","ADGBKAMAOASAZD","AAGAKBQAUAZA","AAGALBOBSBZA"
 3808 REM PRESS
 3809 REM ####..####..#####..####..####
 3810 REM #...#.#...#.#.....#.....#....
@@ -1578,13 +1578,13 @@
 3830 DATA 17, 5
 3831 DATA "AAEAGEMAQA","AADAGANAPA","ACGDOA","AADAGAOA","AAEAGEOA"
 3832 REM Thanks
-3833 REM #####.#..............#........
-3834 REM ..#...#.....###.###..#..#..###
-3835 REM ..#...###..#..#.#..#.###..##..
-3836 REM ..#...#..#.#..#.#..#.#.#....##
-3837 REM ..#...#..#..###.#..#.#..#.###.
-3838 DATA 30, 5
-3839 DATA "AEGAVA","CAGAMCQCVAYA\C","CAGCLAOAQATAVC[B","CAGAJALAOAQATAVAXA]B","CAGAJAMCQATAVAYA[C"
+3833 REM #####.#..............#.......
+3834 REM ..#...#.....###.###..#..#..##
+3835 REM ..#...###..#..#.#..#.###..#..
+3836 REM ..#...#..#.#..#.#..#.#.#....#
+3837 REM ..#...#..#..###.#..#.#..#.##.
+3838 DATA 29, 5
+3839 DATA "AEGAVA","CAGAMCQCVAYA\B","CAGCLAOAQATAVC[A","CAGAJALAOAQATAVAXA]A","CAGAJAMCQATAVAYA[B"
 3840 REM For
 3841 REM #####.........
 3842 REM #......##..#.#
@@ -1774,41 +1774,39 @@
 4660 LET D3 = N3 - 7
 4662 IF D3 >= 1 THEN 4666
 4664 LET D3 = 1
-4666 LET D2 = N1 + INT((N2 - N1 - 65) / 2)
+4666 LET D2 = N1 + INT((N2 - N1 - 59) / 2)
 4668 IF D2 >= 1 THEN 4672
 4670 LET D2 = 1
-4672 IF D2 <= 415 THEN 4676
-4674 LET D2 = 415
+4672 IF D2 <= 421 THEN 4676
+4674 LET D2 = 421
 4676 LET P0$ = S4$
-4678 LET S4 = 2
 4680 LET I = 1
 4682 GOSUB 6500
-4800 REM the words of the title and the end, dark (b), each pixel 4 columns by 2 rows
+4800 REM the words of the title and the end, dark (b)
 4802 IF W = 0 THEN 4900
 4804 LET P0$ = I9$
-4806 LET S4 = 4
 4808 LET D3 = 36
 4810 IF W = 2 THEN 4840
 4812 REM PRESS ANY KEY
 4814 LET I = 2
-4816 LET D2 = 99
+4816 LET D2 = 170
 4818 GOSUB 6500
 4820 LET I = 3
-4822 LET D2 = 231
+4822 LET D2 = 236
 4824 GOSUB 6500
 4826 LET I = 4
-4828 LET D2 = 315
+4828 LET D2 = 278
 4830 GOSUB 6500
 4832 GOTO 4900
 4840 REM Thanks For Playing
 4842 LET I = 5
-4844 LET D2 = 79
+4844 LET D2 = 161
 4846 GOSUB 6500
 4848 LET I = 6
-4850 LET D2 = 215
+4850 LET D2 = 227
 4852 GOSUB 6500
 4854 LET I = 7
-4856 LET D2 = 287
+4856 LET D2 = 263
 4858 GOSUB 6500
 4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
@@ -2069,21 +2067,21 @@
 6432 NEXT Z6
 6434 RETURN
 6500 REM ---- word I (3510) with its top left at column D2, row D3, all of it on the
-6501 REM screen: a pixel is S4 columns by S4 / 2 rows of P0$'s letter, what is between
+6501 REM screen: a pixel is 2 columns by 1 row, as in the pictures, of P0$'s letter; what is between
 6502 REM shows through. Each row is taken out of V$() whole (160 columns at most, over
 6503 REM one or two thirds), the runs laid in it, and put back by 6000
-6504 LET Z7 = S5(I) * S4
+6504 LET Z7 = 2 * S5(I)
 6506 LET T0 = INT((D2 - 1) / 160)
 6508 LET T1 = D2 - 160 * T0
-6510 FOR Z5 = 0 TO S6(I) * S4 / 2 - 1
+6510 FOR Z5 = 0 TO S6(I) - 1
 6512 LET J = D3 + Z5
-6514 LET S$ = E8$(I, INT(2 * Z5 / S4))
+6514 LET S$ = E8$(I, Z5)
 6516 LET Z$ = MID$(V$(J, T0), T1, Z7)
 6518 IF LEN(Z$) = Z7 THEN 6522
 6520 LET Z$ = Z$ + LEFT$(V$(J, T0 + 1), Z7 - LEN(Z$))
 6522 FOR Z6 = 1 TO LEN(S$) STEP 2
-6524 LET Z3 = S4 * (ASC(MID$(S$, Z6, 1)) - 65)
-6526 LET Z4 = S4 * (ASC(MID$(S$, Z6 + 1, 1)) - 64)
+6524 LET Z3 = 2 * (ASC(MID$(S$, Z6, 1)) - 65)
+6526 LET Z4 = 2 * (ASC(MID$(S$, Z6 + 1, 1)) - 64)
 6528 LET Z$ = LEFT$(Z$, Z3) + LEFT$(P0$, Z4) + MID$(Z$, Z3 + Z4 + 1)
 6530 NEXT Z6
 6532 LET C = D2
