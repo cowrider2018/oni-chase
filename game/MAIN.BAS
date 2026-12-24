@@ -13,7 +13,7 @@
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
-85 DIM S5(8), S6(8), E8$(8, 10)
+85 DIM S5(12), S6(12), E8$(12, 10)
 86 LET B5 = 7
 89 REM grey blocks, j paler
 90 LET B$ = ""
@@ -1425,7 +1425,7 @@
 3511 REM and E8$(I, r) the runs of its row r, two letters each: the column the run
 3512 REM starts at (A the first), its length (A 1)
 3513 RESTORE 3792
-3514 FOR I = 1 TO 8
+3514 FOR I = 1 TO 12
 3515 READ S5(I), S6(I)
 3516 FOR J = 0 TO S6(I) - 1
 3517 READ E8$(I, J)
@@ -1543,7 +1543,7 @@
 3765 LET Z5 = 4 + INT(RND * 3)
 3766 GOSUB 3130
 3767 RETURN
-3779 REM ---- the words (3510), 1 to 8: drawn here, then as runs
+3779 REM ---- the words (3510), 1 to 12: drawn here, then as runs
 3780 REM F over a button, up
 3781 REM #####
 3782 REM #....
@@ -1621,6 +1621,38 @@
 3871 REM #####
 3872 DATA 5, 11
 3873 DATA "AE","AA","AD","AA","AA","","","","","BC","AE"
+3874 REM The sword, up
+3875 REM .....
+3876 REM .#...
+3877 REM .#...
+3878 REM ###..
+3879 REM .#...
+3880 DATA 5, 5
+3881 DATA "","BA","BA","AC","BA"
+3882 REM The sword, coming down
+3883 REM .....
+3884 REM ...#.
+3885 REM #.#..
+3886 REM .#...
+3887 REM #.#..
+3888 DATA 5, 5
+3889 DATA "","DA","AACA","BA","AACA"
+3890 REM The sword, down, and its sweep
+3891 REM ..##.
+3892 REM ....#
+3893 REM .#..#
+3894 REM ####.
+3895 REM .#...
+3896 DATA 5, 5
+3897 DATA "CB","EA","BAEA","AD","BA"
+3898 REM The sword, down
+3899 REM .....
+3900 REM .....
+3901 REM .#...
+3902 REM ####.
+3903 REM .#...
+3904 DATA 5, 5
+3905 DATA "","","BA","AD","BA"
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 1 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
@@ -1773,7 +1805,7 @@
 4602 REM would strike back (Q8 2)
 4603 IF H9 = 0 THEN 4605
 4604 GOSUB 5000
-4605 IF Q8 = 0 THEN 4800
+4605 IF Q8 = 0 THEN 4650
 4606 IF Q8 = 2 THEN 4640
 4630 LET N1 = INT(O1 + .5) - 17
 4632 LET N2 = N1 + 34
@@ -1786,13 +1818,23 @@
 4644 LET N3 = C1 - INT(L2(H9) + .5) - 8
 4646 LET N4 = N3 + 11
 4648 GOSUB 6700
-4650 REM the key to press, at the top middle of the screen in the mountains' colour (j): F
-4652 REM over a button going up and down (words 1 and 8, 6 ticks each)
-4660 LET D3 = 36
-4662 LET D2 = 236
-4664 LET P0$ = I1$
-4666 LET I = 1 + 7 * (INT(S9 / 6) - 2 * INT(S9 / 12))
-4668 GOSUB 6500
+4650 REM the key to press, always there in play, at the top middle of the screen in the
+4651 REM mountains' colour (j): F over a button going up and down (words 1 and 8, 6 ticks
+4652 REM each), and right of their middle a sword (words 9 to 12) that strikes as the
+4653 REM button goes down: up 6 ticks, then coming down, its sweep, and down, 2 ticks each
+4654 IF W > 0 THEN 4800
+4655 LET Z2 = S9 - 12 * INT(S9 / 12)
+4656 LET P0$ = I1$
+4657 LET D3 = 36
+4658 LET D2 = 229
+4660 LET I = 1 + 7 * INT(Z2 / 6)
+4662 GOSUB 6500
+4664 LET D3 = 39
+4666 LET D2 = 243
+4668 LET I = 9
+4670 IF Z2 < 6 THEN 4674
+4672 LET I = 7 + INT(Z2 / 2)
+4674 GOSUB 6500
 4800 REM the words of the title and the end, in the grey of the ground's outline (l)
 4802 IF W = 0 THEN 4900
 4804 LET P0$ = O$
