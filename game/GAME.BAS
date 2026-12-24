@@ -1808,11 +1808,9 @@
 4580 LET Z6 = X
 4582 LET Z7 = Y
 4584 GOSUB 6200
-4600 REM the arrow from the nearest log (5000); the lock: four corners round
-4601 REM what a strike would reach (Q8: 1 the oni, 2 log H9); with nothing in
-4602 REM reach, round the first of them within 4 times that (2715: 192 columns, 128 rows)
-4603 IF H9 = 0 THEN 4605
-4604 GOSUB 5000
+4600 REM the arrow round the hero (5000), at what F is for: what a strike would reach
+4601 REM (Q8: 1 the oni, 2 log H9); with nothing in reach, the first of them
+4602 REM within 4 times that (2715: 192 columns, 128 rows); farther, no arrow
 4605 LET Z8 = Q8
 4606 IF Z8 > 0 THEN 4626
 4607 IF W + N7 > 0 THEN 4650
@@ -1826,17 +1824,12 @@
 4618 IF ABS(L2(H9) - 3.5 - Y) > 128 THEN 4650
 4619 LET Z8 = 2
 4626 IF Z8 = 2 THEN 4640
-4630 LET N1 = INT(O1 + .5) - 17
-4632 LET N2 = N1 + 34
-4633 LET N3 = C1 - INT(O2 + K4 + .5) - 15
-4634 LET N4 = N3 + 17
-4635 GOSUB 6700
-4636 GOTO 4650
-4640 LET N1 = INT(L1(H9) + .5) - 27
-4642 LET N2 = N1 + 54
-4644 LET N3 = C1 - INT(L2(H9) + .5) - 8
-4646 LET N4 = N3 + 11
-4648 GOSUB 6700
+4630 LET Z1 = O1 - X
+4632 LET Z2 = (O2 + K4 - Y) * 2.4
+4634 GOTO 4646
+4640 LET Z1 = L1(H9) - X
+4642 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
+4646 GOSUB 5000
 4650 REM the key to press, always there in play, at the top middle of the screen in the
 4651 REM mountains' colour (j): F over a button going up and down (words 1 and 8, 6 ticks
 4652 REM each), and right of their middle a sword (words 9 to 12) that strikes as the
@@ -1898,22 +1891,19 @@
 4924 COLOR 7
 4926 LET B1 = 0
 4930 RETURN
-5000 REM ---- the arrowhead of the nearest log (none once struck), in the mountains'
-5001 REM colour, clear over a mountain (6740): the old right-pointing head (rows 1, 2, 3, 2, 1 pixels,
-5002 REM flat at the back) turned to point exactly the way the log would fly
-5003 REM (from the hero's middle through its own; a row is 2.4 columns), its
-5004 REM middle 40 columns out, so it goes round the log as the hero moves.
+5000 REM ---- the arrowhead that goes round the hero, Z1 columns and Z2 (a row is 2.4) from
+5001 REM the hero's middle to its target's, in the mountains' colour, clear over a
+5002 REM mountain (6740): a right-pointing head (rows 1, 2, 3, 2, 1 pixels, flat at the
+5003 REM back) turned to point exactly that way (a log's: the way it would fly), its
+5004 REM middle 36 columns out from the hero's.
 5005 REM Each pixel near there (on even columns) is turned back about the
 5006 REM middle and drawn if it lands on one of the head's 9 (Z5 along, K0 across)
-5008 IF L5(H9) <> 1 THEN 5098
-5010 LET Z1 = L1(H9) - X
-5012 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
 5014 LET Z3 = SQR(Z1 * Z1 + Z2 * Z2)
 5016 IF Z3 < 1 THEN 5098
 5018 LET Z1 = Z1 / Z3
 5020 LET Z2 = Z2 / Z3
-5022 LET E0 = L1(H9) + 40 * Z1
-5024 LET Z7 = (L2(H9) + 4) * 2.4 + 40 * Z2
+5022 LET E0 = X + 36 * Z1
+5024 LET Z7 = (Y + 7.5) * 2.4 + 36 * Z2
 5026 FOR Z8 = INT(Z7 / 2.4) - 3 TO INT(Z7 / 2.4) + 3
 5028 FOR Z9 = 2 * INT((E0 - 9) / 2) TO E0 + 9 STEP 2
 5030 LET Z3 = Z9 + 1 - E0
@@ -2172,28 +2162,6 @@
 6616 LET Z4 = Z4 + 160
 6618 IF Z4 < N2 THEN 6604
 6620 RETURN
-6700 REM ---- four corners of a box: columns N1 to N2, screen rows N3 to N4, in pixels of 2 columns (6740): 2 across and 1 more down or up
-6702 LET J = N3
-6704 GOSUB 6720
-6706 LET J = N4
-6708 GOSUB 6720
-6710 LET J = N3 + 1
-6712 GOSUB 6730
-6714 LET J = N4 - 1
-6716 GOSUB 6730
-6718 RETURN
-6720 LET Z6 = 4
-6722 LET C = N1
-6724 GOSUB 6740
-6726 LET C = N2 - 3
-6728 GOSUB 6740
-6729 RETURN
-6730 LET Z6 = 2
-6732 LET C = N1
-6734 GOSUB 6740
-6736 LET C = N2 - 1
-6738 GOSUB 6740
-6739 RETURN
 6740 REM ---- Z6 columns from C of row J in the mountains' colour (j), but clear where a mountain is
 6742 IF J < 1 THEN 6766
 6744 IF J > 150 THEN 6766
