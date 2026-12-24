@@ -1,5 +1,5 @@
 10 REM ONI CHASE - a BASIC game for the Jam for All BASIC Dialects #8
-20 REM themes: chasing, bouncing, dots and lines. Run after the oni across the
+20 REM theme: chasing. Run after the oni across the
 25 REM land. Lines 9000 and up are the art (ART.BAS, made by tools/cli.js pack).
 30 WIDTH 480, 150
 40 KEY OFF
