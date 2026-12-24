@@ -1793,9 +1793,9 @@
 4664 LET P0$ = I1$
 4666 LET I = 1 + 7 * (INT(S9 / 6) - 2 * INT(S9 / 12))
 4668 GOSUB 6500
-4800 REM the words of the title and the end, dark (b)
+4800 REM the words of the title and the end, in the grey of the ground's outline (l)
 4802 IF W = 0 THEN 4900
-4804 LET P0$ = I9$
+4804 LET P0$ = O$
 4808 LET D3 = 36
 4810 IF W = 2 THEN 4840
 4812 REM PRESS ANY KEY
