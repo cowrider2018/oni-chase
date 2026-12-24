@@ -13,6 +13,7 @@
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
+85 DIM S5(7), S6(7), E8$(7, 8)
 86 LET B5 = 7
 89 REM grey blocks, j paler
 90 LET B$ = ""
@@ -69,6 +70,7 @@
 186 LET W = 1
 187 GOSUB 191
 188 GOSUB 300
+189 GOSUB 3510
 190 GOTO 400
 191 REM ---- L$(r), row r of the ground as 4040 draws it (3430), 128 columns of
 192 REM 0 at first; E$ a row on screen with no cell (31 of 0, then the 9 that
@@ -1419,6 +1421,18 @@
 3507 NEXT Z0
 3508 LET I9$ = "bbbbbbbbbbbbbbbbbbbb"
 3509 RETURN
+3510 REM ---- the words drawn in pixels (6500): word I is S5(I) pixels by S6(I) rows,
+3511 REM and E8$(I, r) the runs of its row r, two letters each: the column the run
+3512 REM starts at (A the first), its length (A 1); S4$ red pixels
+3513 RESTORE 3808
+3514 FOR I = 1 TO 7
+3515 READ S5(I), S6(I)
+3516 FOR J = 0 TO S6(I) - 1
+3517 READ E8$(I, J)
+3518 NEXT J
+3519 NEXT I
+3520 LET S4$ = "ssssssssssssssssssss"
+3521 RETURN
 3589 REM the tree: b.....b... .b.b..b..b ..bb.b..b. ...bbb.b.. ....bbb... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ....bb.... ...bbbb... ..bbbbbb..
 3590 DATA 21, 0,-10,2, 0,2,2, 1,-8,2, 1,-4,2, 1,2,2, 1,8,2, 2,-6,4
 3591 DATA 2,0,2, 2,6,2, 3,-4,6, 3,4,2, 4,-2,6, 5,-2,4, 6,-2,4, 7,-2,4
@@ -1530,13 +1544,86 @@
 3765 LET Z5 = 4 + INT(RND * 3)
 3766 GOSUB 3130
 3767 RETURN
-4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 2 to 84 sky,
+3799 REM ---- the words (3510), 1 to 7: drawn here, then as runs
+3800 REM Press F
+3801 REM ####..........................#####
+3802 REM #...#.........................#....
+3803 REM #...#.#.##..###...###..###....#....
+3804 REM ####..##...#...#.#....#.......####.
+3805 REM #.....#....#####..##...##.....#....
+3806 REM #.....#....#........#....#....#....
+3807 REM #.....#.....###..###..###.....#....
+3808 DATA 35, 7
+3809 DATA "AD_E","AAEA_A","AAEAGAIBMCSCXC_A","ADGBLAPARAWA_D","AAGALESBXB_A","AAGALAUAZA_A","AAGAMCRCWC_A"
+3810 REM PRESS
+3811 REM ####..####..#####..####..####
+3812 REM #...#.#...#.#.....#.....#....
+3813 REM #...#.#...#.#.....#.....#....
+3814 REM ####..####..####...###...###.
+3815 REM #.....#.#...#.........#.....#
+3816 REM #.....#..#..#.........#.....#
+3817 REM #.....#...#.#####.####..####.
+3818 DATA 29, 7
+3819 DATA "ADGDMETDZD","AAEAGAKAMASAYA","AAEAGAKAMASAYA","ADGDMDTCZC","AAGAIAMAWA]A","AAGAJAMAWA]A","AAGAKAMESDYD"
+3820 REM ANY
+3821 REM .###..#...#.#...#
+3822 REM #...#.##..#.#...#
+3823 REM #...#.#.#.#..#.#.
+3824 REM #####.#..##...#..
+3825 REM #...#.#...#...#..
+3826 REM #...#.#...#...#..
+3827 REM #...#.#...#...#..
+3828 DATA 17, 7
+3829 DATA "BCGAKAMAQA","AAEAGBKAMAQA","AAEAGAIAKANAPA","AEGAJBOA","AAEAGAKAOA","AAEAGAKAOA","AAEAGAKAOA"
+3830 REM KEY
+3831 REM #...#.#####.#...#
+3832 REM #..#..#.....#...#
+3833 REM #.#...#......#.#.
+3834 REM ##....####....#..
+3835 REM #.#...#.......#..
+3836 REM #..#..#.......#..
+3837 REM #...#.#####...#..
+3838 DATA 17, 7
+3839 DATA "AAEAGEMAQA","AADAGAMAQA","AACAGANAPA","ABGDOA","AACAGAOA","AADAGAOA","AAEAGEOA"
+3840 REM Thanks
+3841 REM #####.#.................#........
+3842 REM ..#...#.................#........
+3843 REM ..#...####...###..####..#..#..###
+3844 REM ..#...#...#.....#.#...#.#.#..#...
+3845 REM ..#...#...#..####.#...#.##....##.
+3846 REM ..#...#...#.#...#.#...#.#.#.....#
+3847 REM ..#...#...#..####.#...#.#..#.###.
+3848 DATA 33, 7
+3849 DATA "AEGAYA","CAGAYA","CAGDNCSDYA\A_C","CAGAKAQASAWAYA[A^A","CAGAKANDSAWAYB_B","CAGAKAMAQASAWAYA[AaA","CAGAKANDSAWAYA\A^C"
+3850 REM For
+3851 REM #####...........
+3852 REM #...............
+3853 REM #......###..#.##
+3854 REM ####..#...#.##..
+3855 REM #.....#...#.#...
+3856 REM #.....#...#.#...
+3857 REM #......###..#...
+3858 DATA 16, 7
+3859 DATA "AE","AA","AAHCMAOB","ADGAKAMB","AAGAKAMA","AAGAKAMA","AAHCMA"
+3860 REM Playing
+3861 REM ####..##..............#............
+3862 REM #...#..#...........................
+3863 REM #...#..#...###..#...#.#.####...####
+3864 REM ####...#......#.#...#.#.#...#.#...#
+3865 REM #......#...####.#...#.#.#...#.#...#
+3866 REM #......#..#...#.#...#.#.#...#.#...#
+3867 REM #.....###..####..####.#.#...#..####
+3868 REM ....................#.............#
+3869 REM .................###...........###.
+3870 DATA 35, 9
+3871 DATA "ADGBWA","AAEAHA","AAEAHALCQAUAWAYD`D","ADHAOAQAUAWAYA]A_AcA","AAHALDQAUAWAYA]A_AcA","AAHAKAOAQAUAWAYA]A_AcA","AAGCLDRDWAYA]A`D","UAcA","RC`C"
+4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 1 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
 4004 LET Z = INT(S8 / 3)
 4006 LET Z1 = Z - INT(Z / 160) * 160
 4008 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
-4012 FOR J = 2 TO 84
+4012 FOR J = 1 TO 84
 4014 LET V$(J, 0) = B$
 4016 LET V$(J, 1) = B$
 4018 LET V$(J, 2) = B$
@@ -1645,10 +1732,11 @@
 4464 GOSUB 6200
 4470 LET Q3 = S8
 4471 IF N7 = 0 THEN 4500
+4472 REM four stars in a row over it, every other one big (3 by 3 pixels), turn about every 3 ticks
 4473 LET J = C1 - INT(O2 + .5) - 17
-4474 LET C = INT(O1 + .5) - 5
-4476 LET Z$ = MID$("*  .  *  .  *  .  ", 1 + INT(S9 / 3) - INT(S9 / 9) * 3, 11)
-4478 GOSUB 6000
+4474 LET Z1 = INT(O1 + .5) - 18
+4475 LET Z2 = INT(S9 / 3)
+4476 GOSUB 6400
 4500 REM the hero: s_run while running (3 pictures, a frame every 4 ticks),
 4502 REM s_jump in the air, s_attack striking (1 on tick 1, 2 on ticks 2-3, 3
 4503 REM on ticks 4-6), s_stand otherwise; blinking while it is safe after a
@@ -1688,52 +1776,55 @@
 4633 LET N3 = C1 - INT(O2 + K4 + .5) - 15
 4634 LET N4 = N3 + 17
 4635 GOSUB 6700
-4636 GOTO 4800
+4636 GOTO 4660
 4640 LET N1 = INT(L1(H9) + .5) - 27
 4642 LET N2 = N1 + 54
 4644 LET N3 = C1 - INT(L2(H9) + .5) - 8
 4646 LET N4 = N3 + 11
 4648 GOSUB 6700
-4650 GOTO 4800
-4800 REM the status row, and the messages of the title and the end
-4802 LET Z = INT(O4 / P9 * 50 + .5)
-4804 GOSUB 6300
-4806 LET M$ = " ONI CHASE   |   ONI SPEED " + Z$ + "%   TIME "
-4820 GOSUB 6400
-4822 LET M$ = M$ + Z$ + "   |   A/D RUN   W/SPACE JUMP (KICK OFF WALLS)   S DROP DOWN   F STRIKE"
-4824 LET V$(1, 0) = LEFT$(M$, 160)
-4825 LET V$(1, 0) = V$(1, 0) + LEFT$(B$, 160 - LEN(V$(1, 0)))
-4826 LET V$(1, 1) = B$
-4827 IF LEN(M$) <= 160 THEN 4830
-4828 LET V$(1, 1) = MID$(M$, 161) + LEFT$(B$, 320 - LEN(M$))
-4830 LET V$(1, 2) = B$
-4832 ON W + 1 GOTO 4900, 4840, 4870
-4840 LET M$ = "THE ONI IS RUNNING AWAY!"
-4842 LET J = 30
-4844 GOSUB 6500
-4846 LET M$ = "RUN WITH A AND D. W OR SPACE JUMPS, OR KICKS OFF A WALL. LEAP THE CLIFFS AND THE BOUNCING LOGS; THEY HURT ONLY FROM ABOVE."
-4848 LET J = 39
-4850 GOSUB 6500
-4852 LET M$ = "PRESS F ON THE ONI AS IT LEAPS IN TO SWING, OR ON A LOG IN REACH TO HIT IT BACK: EACH HIT SLOWS THE ONI."
-4854 LET J = 45
-4856 GOSUB 6500
-4858 LET M$ = "THEN CATCH IT ON THE RUN AND STRIKE IT ONCE."
-4860 LET J = 51
-4862 GOSUB 6500
-4864 LET M$ = "PRESS ANY KEY TO GIVE CHASE"
-4866 LET J = 60
-4868 GOTO 4898
-4870 LET M$ = "*   YOU CAUGHT THE ONI!   *"
-4872 LET J = 36
-4874 GOSUB 6500
-4876 GOSUB 6400
-4878 LET M$ = "TIME " + Z$
-4886 LET J = 45
-4888 GOSUB 6500
-4890 IF Y9 > 0 THEN 4900
-4892 LET M$ = "PRESS ANY KEY TO CHASE AGAIN"
-4894 LET J = 54
-4898 GOSUB 6500
+4650 REM "Press F" over the box, 2 rows clear of it, and of the log's arrowhead (its
+4651 REM middle on world row Z7 / 2.4, 5000) when that is higher; kept on the screen
+4652 LET D3 = C1 - INT(Z7 / 2.4) - 10
+4653 IF D3 < N3 - 9 THEN 4662
+4660 LET D3 = N3 - 9
+4662 IF D3 >= 1 THEN 4666
+4664 LET D3 = 1
+4666 LET D2 = N1 + INT((N2 - N1 - 69) / 2)
+4668 IF D2 >= 1 THEN 4672
+4670 LET D2 = 1
+4672 IF D2 <= 411 THEN 4676
+4674 LET D2 = 411
+4676 LET P0$ = S4$
+4678 LET S4 = 2
+4680 LET I = 1
+4682 GOSUB 6500
+4800 REM the words of the title and the end, dark (b), each pixel 4 columns by 2 rows
+4802 IF W = 0 THEN 4900
+4804 LET P0$ = I9$
+4806 LET S4 = 4
+4808 LET D3 = 36
+4810 IF W = 2 THEN 4840
+4812 REM PRESS ANY KEY
+4814 LET I = 2
+4816 LET D2 = 95
+4818 GOSUB 6500
+4820 LET I = 3
+4822 LET D2 = 231
+4824 GOSUB 6500
+4826 LET I = 4
+4828 LET D2 = 319
+4830 GOSUB 6500
+4832 GOTO 4900
+4840 REM Thanks For Playing
+4842 LET I = 5
+4844 LET D2 = 53
+4846 GOSUB 6500
+4848 LET I = 6
+4850 LET D2 = 205
+4852 GOSUB 6500
+4854 LET I = 7
+4856 LET D2 = 289
+4858 GOSUB 6500
 4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
 4902 FOR J = 1 TO 149
@@ -1917,7 +2008,7 @@
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
 6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
 6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
-6003 IF J < 2 THEN 6029
+6003 IF J < 1 THEN 6029
 6004 IF J > 150 THEN 6029
 6006 IF C >= 1 THEN 6012
 6008 IF C + LEN(Z$) <= 1 THEN 6029
@@ -1973,27 +2064,47 @@
 6240 NEXT Z5
 6242 LET B5 = 7
 6244 RETURN
-6300 REM ---- Z$ = the whole number Z (0 or more) in digits
-6302 LET Z$ = ""
-6304 LET Z = INT(Z)
-6306 LET Z$ = CHR$(48 + Z - INT(Z / 10) * 10) + Z$
-6308 LET Z = INT(Z / 10)
-6310 IF Z > 0 THEN 6306
-6312 RETURN
-6400 REM ---- Z$ = the chase's time as M:SS
-6402 LET Z = INT(S9 / 24) - INT(S9 / 1440) * 60
-6404 GOSUB 6300
-6406 LET Z$ = RIGHT$("0" + Z$, 2)
-6408 LET Y7$ = Z$
-6410 LET Z = INT(S9 / 1440)
-6412 GOSUB 6300
-6414 LET Z$ = Z$ + ":" + Y7$
-6416 RETURN
-6500 REM ---- M$ centred on screen row J, a space either side
-6502 LET Z$ = " " + M$ + " "
-6504 LET C = INT((480 - LEN(Z$)) / 2) + 1
-6506 GOSUB 6000
-6508 RETURN
+6400 REM ---- the stars: four from column Z1, 10 columns apart, their middles on row
+6401 REM J, each big (a cross of 5 pixels) or 1 pixel by turns with Z2
+6402 LET Z5 = J
+6404 FOR Z6 = 0 TO 3
+6406 LET C = Z1 + 10 * Z6 + 2
+6408 LET Z$ = "bb"
+6410 IF Z6 + Z2 = 2 * INT((Z6 + Z2) / 2) THEN 6428
+6412 LET J = Z5 - 1
+6414 GOSUB 6000
+6416 LET C = Z1 + 10 * Z6 + 2
+6417 LET Z$ = "bb"
+6418 LET J = Z5 + 1
+6420 GOSUB 6000
+6422 LET C = Z1 + 10 * Z6
+6424 LET Z$ = "bbbbbb"
+6428 LET J = Z5
+6430 GOSUB 6000
+6432 NEXT Z6
+6434 RETURN
+6500 REM ---- word I (3510) with its top left at column D2, row D3, all of it on the
+6501 REM screen: a pixel is S4 columns by S4 / 2 rows of P0$'s letter, what is between
+6502 REM shows through. Each row is taken out of V$() whole (160 columns at most, over
+6503 REM one or two thirds), the runs laid in it, and put back by 6000
+6504 LET Z7 = S5(I) * S4
+6506 LET T0 = INT((D2 - 1) / 160)
+6508 LET T1 = D2 - 160 * T0
+6510 FOR Z5 = 0 TO S6(I) * S4 / 2 - 1
+6512 LET J = D3 + Z5
+6514 LET S$ = E8$(I, INT(2 * Z5 / S4))
+6516 LET Z$ = MID$(V$(J, T0), T1, Z7)
+6518 IF LEN(Z$) = Z7 THEN 6522
+6520 LET Z$ = Z$ + LEFT$(V$(J, T0 + 1), Z7 - LEN(Z$))
+6522 FOR Z6 = 1 TO LEN(S$) STEP 2
+6524 LET Z3 = S4 * (ASC(MID$(S$, Z6, 1)) - 65)
+6526 LET Z4 = S4 * (ASC(MID$(S$, Z6 + 1, 1)) - 64)
+6528 LET Z$ = LEFT$(Z$, Z3) + LEFT$(P0$, Z4) + MID$(Z$, Z3 + Z4 + 1)
+6530 NEXT Z6
+6532 LET C = D2
+6534 GOSUB 6000
+6536 NEXT Z5
+6538 RETURN
 6600 REM ---- lay N2 columns of R$, from its column Z3 + 1 on, at screen column
 6601 REM C2 of row J, 160 at a time (R$ repeats every 32, or is all one letter)
 6602 LET Z4 = 0
