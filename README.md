@@ -36,7 +36,7 @@
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check`、`dist` |
 | `web/index.html` | 網頁外殼，跑 `game/ONICHASE.BAS`，每秒 24 格 |
-| `sfx/` | 音效。`ONICHASE.BAS` 用 `PLAY "檔名"` 播 |
+| `sfx/` | 音效和配樂。`ONICHASE.BAS` 用 `PLAY "檔名"` 播音效，`PLAY "檔名", 淡入秒數` 循環播配樂、`PLAY "", 淡出秒數` 停掉 |
 | `web/ink.js` | 顏色：紙色和每個方塊字母的顏色 |
 | `docs/` | 理念、規格 |
 

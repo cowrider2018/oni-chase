@@ -81,5 +81,12 @@ m = B.create(['10 PLAY "a.wav"', '20 PLAY "b" + ".wav"', '30 PRINT "X"', '40 LOC
 const heard = () => { m.run(1e4); return m.takeFrame().sounds; };
 ok('PLAY names go with their frame', JSON.stringify([heard(), heard()]) === '[["a.wav","b.wav"],[]]');
 err('PLAY a number', '10 PLAY 1', /TYPE MISMATCH/);
+m = B.create(['10 PLAY "m.wav", .5', '20 PRINT "X"', '30 LOCATE 1,1', '40 PRINT "Y"', '50 LOCATE 1,1'].join('\n'), { strict: true });
+const tune = () => { m.run(1e4); const t = m.takeFrame(); return [t.music, t.sounds]; };
+ok('PLAY with a fade is the music of its frame', JSON.stringify([tune(), tune()]) === '[[{"name":"m.wav","fade":0.5},[]],[null,[]]]');
+m = B.create(['10 PLAY "", .5', '20 PRINT "X"', '30 LOCATE 1,1'].join('\n'), { strict: true });
+ok('PLAY "" with a fade ends the music', JSON.stringify(tune()) === '[{"name":"","fade":0.5},[]]');
+err('PLAY with a string for the fade', '10 PLAY "a", "b"', /TYPE MISMATCH/);
+err('PLAY with a fade under 0', '10 PLAY "a", -1', /ILLEGAL FUNCTION CALL/);
 console.log(fails ? fails + ' failed' : 'all passed');
 process.exitCode = fails ? 1 : 0;

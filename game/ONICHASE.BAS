@@ -207,8 +207,10 @@
 488 LET Y9 = Y9 - 1
 490 GOTO 580
 492 IF Y8 = 0 THEN 580
-494 IF W = 1 THEN 498
+493 REM the music: from its start with every chase, looped till the chase ends (1721, 2091)
+494 IF W = 1 THEN 497
 496 GOSUB 300
+497 PLAY "bgm.wav", .5
 498 LET W = 0
 499 GOTO 580
 510 LET S9 = S9 + 1
@@ -610,6 +612,7 @@
 1716 IF N7 > 0 THEN 1400
 1718 IF S8 + X - 12 >= 16 * F6 THEN 1400
 1720 LET W = 3
+1721 PLAY "", .5
 1722 LET U7 = 0
 1724 LET U9 = 0
 1726 LET Y9 = 72
@@ -711,6 +714,7 @@
 2088 LET W = 2
 2089 LET Y9 = 36
 2090 LET U8 = 0
+2091 PLAY "", .5
 2099 RETURN
 2100 REM ---- the oni moves. In a leap (R5 ticks left) it flies R6 a tick across and R1 up,
 2101 REM less F7 a tick (no fall limit, so the leap is one parabola), and lands on row C4 when

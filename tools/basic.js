@@ -6,6 +6,8 @@
  *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE [line]  DIM  REM  END  STOP
  *   WIDTH 40|80|480,150  KEY OFF  CLS  LOCATE row[,col]  COLOR fg (0-15)
  *   PLAY "file"  (a sound file's name, for the host to play: takeFrame().sounds)
+ *   PLAY "file", s  (the music: looped from now on, fading in over s seconds: takeFrame().music;
+ *                    "" for the file fades it out over s seconds and ends it)
  *   Numeric functions: INT ABS SGN SQR SIN COS TAN ATN EXP LOG RND
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
  *   Variables: a letter plus an optional digit (A, A1), with $ for strings.
@@ -381,8 +383,17 @@
       case 'PLAY': {
         // PLAY string, as in GW-BASIC, but the string names a sound file
         // instead of notes: the next frame hands the name to the host.
+        // With a second value it is the music: looped, faded in over so many
+        // seconds, or for an empty name faded out and ended.
         const f = P.want(P.expr(), 's');
-        st = { run: (s) => { s.sounds.push(f(s)); } };
+        let fade = null;
+        if (P.isOp(',')) { P.p++; fade = P.want(P.expr(), 'n'); }
+        st = { run: (s) => {
+          if (!fade) { s.sounds.push(f(s)); return; }
+          const name = f(s), secs = fade(s);
+          if (secs < 0) throw illegal(ln);
+          s.music = { name, fade: secs };
+        } };
         break;
       }
       case 'LOCATE': {
@@ -462,6 +473,7 @@
     this.frameStart = 0; // value of count when the current frame began
     this.frames = [];    // finished screen frames (Frame)
     this.sounds = [];    // what PLAY named since the last frame
+    this.music = null;   // the music PLAY started (or ended, name "") since then: { name, fade }
     this.lastRnd = 0;
     this.keyOff = false;
     this.fg = PLAIN;
@@ -567,7 +579,7 @@
     this.fg = c;
   };
   // A frame: copies of the two screen buffers, its size, its statement count
-  // and the sounds played in it. rows and colors (one string a row; a colour is a hex digit) are
+  // and the sounds played and the music started or ended in it. rows and colors (one string a row; a colour is a hex digit) are
   // made only when asked for.
   function Frame(m) {
     this.cols = m.cols;
@@ -576,6 +588,7 @@
     this.inks = m.inks.slice();
     this.stmts = m.count - m.frameStart;
     this.sounds = m.sounds;
+    this.music = m.music;
   }
   Object.defineProperties(Frame.prototype, {
     rows: { get() {
@@ -596,6 +609,7 @@
   Machine.prototype.closeFrame = function () {
     this.frames.push(new Frame(this));
     this.sounds = [];
+    this.music = null;
     this.frameStart = this.count;
     this.dirty = false;
   };
