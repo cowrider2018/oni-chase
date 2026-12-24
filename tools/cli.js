@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const B = require('./basic.js');
+const { readPng } = require('./png.js');
 
 const ROOT = path.join(__dirname, '..');
 const GAME = (f) => path.join(ROOT, 'game', f);
@@ -63,46 +64,6 @@ const MAX_LINE = 255;
 // to keep the web page smooth (the engine runs about 19 million a second).
 const BUDGET = { stmts: 16000, frames: 600 };
 const SCREEN = { cols: 480, rows: 150 };
-
-// A PNG as rows of grey levels (null for white): 8-bit RGB or RGBA, not
-// interlaced, as the pictures are drawn. Only zlib, no packages.
-function readPng(file) {
-  const buf = fs.readFileSync(file);
-  let p = 8, w, h, type, idat = [];
-  while (p < buf.length) {
-    const len = buf.readUInt32BE(p), kind = buf.toString('latin1', p + 4, p + 8), d = buf.subarray(p + 8, p + 8 + len);
-    if (kind === 'IHDR') {
-      w = d.readUInt32BE(0); h = d.readUInt32BE(4); type = d[9];
-      if (d[8] !== 8 || (type !== 2 && type !== 6) || d[12] !== 0) throw new Error(file + ': not 8-bit RGB(A), non-interlaced');
-    } else if (kind === 'IDAT') idat.push(d);
-    p += 12 + len;
-  }
-  const bpp = type === 6 ? 4 : 3, raw = require('zlib').inflateSync(Buffer.concat(idat)), stride = w * bpp;
-  const out = Buffer.alloc(h * stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, dst = y * stride;
-    for (let i = 0; i < stride; i++) {
-      const a = i >= bpp ? out[dst + i - bpp] : 0, b = y ? out[dst + i - stride] : 0, c = i >= bpp && y ? out[dst + i - stride - bpp] : 0;
-      const x = raw[src + i];
-      let v;
-      if (f === 0) v = x; else if (f === 1) v = x + a; else if (f === 2) v = x + b; else if (f === 3) v = x + ((a + b) >> 1);
-      else { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
-      out[dst + i] = v & 255;
-    }
-  }
-  const rows = [];
-  for (let y = 0; y < h; y++) {
-    const r = [];
-    for (let x = 0; x < w; x++) {
-      const o = y * stride + x * bpp, [R, G, B] = [out[o], out[o + 1], out[o + 2]];
-      if (bpp === 4 && out[o + 3] === 0) { r.push(null); continue; }
-      if (R !== G || G !== B) throw new Error(`${path.basename(file)}: pixel ${x},${y} is not grey`);
-      r.push(R === 255 ? null : R);
-    }
-    rows.push(r);
-  }
-  return { w, h, rows };
-}
 
 // The frames of a clip, in order: img/<clip>.png, or img/<clip>_<n>[_<m>...].png.
 function clipFrames(clip) {
