@@ -14,7 +14,7 @@
 3. **[docs/philosophy.md](docs/philosophy.md)**：為什麼這樣設計。遇到取捨時，用它的「自洽檢查」判斷。
 4. 要動美術時，看 architecture.md 的「美術資料格式」：`img/` 的 PNG 怎麼轉成字元。
 
-最重要的一條線：**遊戲規則只能寫在 `game/ONICHASE.BAS`**。JS 只有直譯器（`tools/basic.js`）和外殼（顯示、節拍、送鍵）。jam 規則要求寫明用哪種 BASIC 方言開發，遊戲邏輯若在 JS 就不算數。
+最重要的一條線：**遊戲規則只能寫在 `game/ONICHASE.BAS`**。JS 只有直譯器（`tools/basic.js`）和外殼（顯示、節拍、聲音、送鍵）。jam 規則要求寫明用哪種 BASIC 方言開發，遊戲邏輯若在 JS 就不算數。
 
 ## 常用指令
 
@@ -34,7 +34,7 @@
 | 路徑 | 內容 |
 |---|---|
 | `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`ONICHASE.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
-| `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16，`s_attack` 第 2、3 張 24×16）、`m_*` 鬼（24×24），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張 |
+| `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16，`s_attack` 第 2、3 張 24×16）、`m_*` 鬼（24×24）、`log_*` 滾木（24×8），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張 |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check`、`dist` |
 | `tools/pictures.js` | 做封面和 icon、拍截圖，圖都取自遊戲和 `img/` |
