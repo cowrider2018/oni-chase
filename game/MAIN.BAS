@@ -13,7 +13,7 @@
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
-85 DIM S5(7), S6(7), E8$(7, 8)
+85 DIM S5(8), S6(8), E8$(8, 10)
 86 LET B5 = 7
 89 REM grey blocks, j paler
 90 LET B$ = ""
@@ -1424,8 +1424,8 @@
 3510 REM ---- the words drawn in pixels (6500): no letter over 5 by 5: word I is S5(I) pixels by S6(I) rows,
 3511 REM and E8$(I, r) the runs of its row r, two letters each: the column the run
 3512 REM starts at (A the first), its length (A 1); S4$ red pixels
-3513 RESTORE 3806
-3514 FOR I = 1 TO 7
+3513 RESTORE 3792
+3514 FOR I = 1 TO 8
 3515 READ S5(I), S6(I)
 3516 FOR J = 0 TO S6(I) - 1
 3517 READ E8$(I, J)
@@ -1544,15 +1544,21 @@
 3765 LET Z5 = 4 + INT(RND * 3)
 3766 GOSUB 3130
 3767 RETURN
-3799 REM ---- the words (3510), 1 to 7: drawn here, then as runs
-3800 REM Press F
-3801 REM ####.....................#####
-3802 REM #...#.#.#..#...##..##....#....
-3803 REM ####..##..#.#.#...#......####.
-3804 REM #.....#...##....#...#....#....
-3805 REM #.....#....##.##..##.....#....
-3806 DATA 30, 5
-3807 DATA "ADZE","AAEAGAIALAPBTBZA","ADGBKAMAOASAZD","AAGAKBQAUAZA","AAGALBOBSBZA"
+3779 REM ---- the words (3510), 1 to 8: drawn here, then as runs
+3780 REM F over a button, up
+3781 REM #####
+3782 REM #....
+3783 REM ####.
+3784 REM #....
+3785 REM #....
+3786 REM .....
+3787 REM .....
+3788 REM .###.
+3789 REM .###.
+3790 REM .###.
+3791 REM #####
+3792 DATA 5, 11
+3793 DATA "AE","AA","AD","AA","AA","","","BC","BC","BC","AE"
 3808 REM PRESS
 3809 REM ####..####..#####..####..####
 3810 REM #...#.#...#.#.....#.....#....
@@ -1602,6 +1608,20 @@
 3854 REM .............###.........###.
 3855 DATA 29, 6
 3856 DATA "ADGASA","AAEAGAJCNAQAUC[C","ADGAIALANAQASAUAXAZA]A","AAGAIALAOCSAUAXA[C","AAGAJCQASAUAXA]A","NCZC"
+3860 REM F over the button, pressed
+3861 REM #####
+3862 REM #....
+3863 REM ####.
+3864 REM #....
+3865 REM #....
+3866 REM .....
+3867 REM .....
+3868 REM .....
+3869 REM .....
+3870 REM .###.
+3871 REM #####
+3872 DATA 5, 11
+3873 DATA "AE","AA","AD","AA","AA","","","","","BC","AE"
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 1 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
@@ -1767,20 +1787,21 @@
 4644 LET N3 = C1 - INT(L2(H9) + .5) - 8
 4646 LET N4 = N3 + 11
 4648 GOSUB 6700
-4650 REM "Press F" over the box, 2 rows clear of it, and of the log's arrowhead (its
-4651 REM middle on world row Z7 / 2.4, 5000) when that is higher; kept on the screen
-4652 LET D3 = C1 - INT(Z7 / 2.4) - 8
-4653 IF D3 < N3 - 7 THEN 4662
-4660 LET D3 = N3 - 7
+4650 REM the key to press: F over a button going up and down (words 1 and 8, 6 ticks each),
+4651 REM 2 rows clear of the box, and of the log's arrowhead (its middle on world row
+4652 REM Z7 / 2.4, 5000) when that is higher; kept on the screen
+4653 LET D3 = C1 - INT(Z7 / 2.4) - 14
+4654 IF D3 < N3 - 13 THEN 4662
+4660 LET D3 = N3 - 13
 4662 IF D3 >= 1 THEN 4666
 4664 LET D3 = 1
-4666 LET D2 = N1 + INT((N2 - N1 - 59) / 2)
+4666 LET D2 = N1 + INT((N2 - N1 - 9) / 2)
 4668 IF D2 >= 1 THEN 4672
 4670 LET D2 = 1
-4672 IF D2 <= 421 THEN 4676
-4674 LET D2 = 421
+4672 IF D2 <= 471 THEN 4676
+4674 LET D2 = 471
 4676 LET P0$ = S4$
-4680 LET I = 1
+4680 LET I = 1 + 7 * (INT(S9 / 6) - 2 * INT(S9 / 12))
 4682 GOSUB 6500
 4800 REM the words of the title and the end, dark (b)
 4802 IF W = 0 THEN 4900
