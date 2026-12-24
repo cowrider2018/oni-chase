@@ -282,7 +282,7 @@
 1120 IF A > 0 THEN 1130
 1122 LET A = 1
 1124 LET A1 = 0
-1126 PLAY "s_attack.m4a"
+1126 PLAY "s_attack.wav"
 1130 REM ---- A or left, D or right (U1 the way held, F1 the way faced): the hero moves P9 a
 1131 REM tick the way held this tick, on the blocks or in the air, and stops at
 1132 REM once with neither. Not while hurt; for Q2 ticks after a kick off a wall
