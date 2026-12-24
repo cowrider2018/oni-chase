@@ -28,6 +28,8 @@
   let COLS = 160, ROWS = 50;           // follows the frames GAME.BAS prints (WIDTH 160, 50)
   const GLYPH = 1.65, STRETCH = ASPECT / (GLYPH * 1.1);   // font px per cell width; vertical glyph stretch
   const KEYS = new Set(['w', 'a', 's', 'd', 'f', 'i', 'j', 'k', ' ']);
+  // the arrows, sent as GW-BASIC's own codes for them
+  const ARROWS = { ArrowRight: '\x1c', ArrowLeft: '\x1d', ArrowUp: '\x1e', ArrowDown: '\x1f' };
   const QUEUE = 15;
 
   const cv = document.getElementById('cv');
@@ -119,9 +121,11 @@
   // (PRESS ANY KEY) - but not modifiers, F1 to F12 or browser shortcuts.
   const OTHER = 'x', NOT_A_KEY = /^(Shift|Control|Alt|AltGraph|Meta|CapsLock|NumLock|ScrollLock|F\d+)$/;
   const held = [], tapped = [];
+  const keyOf = (e) => ARROWS[e.key] || (e.key.length === 1 ? e.key.toLowerCase() : '');
   addEventListener('keydown', (e) => {
-    const k = e.key.length === 1 ? e.key.toLowerCase() : '';
-    if (!KEYS.has(k)) {
+    const k = keyOf(e);
+    if (ARROWS[e.key] && (e.ctrlKey || e.altKey || e.metaKey)) return;   // the browser's (Alt+Left)
+    if (!KEYS.has(k) && !ARROWS[e.key]) {
       if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !NOT_A_KEY.test(e.key) && !tapped.includes(OTHER)) tapped.push(OTHER);
       return;
     }
@@ -131,7 +135,7 @@
     if (!tapped.includes(k)) tapped.push(k);
   });
   addEventListener('keyup', (e) => {
-    const i = held.indexOf(e.key.toLowerCase());
+    const i = held.indexOf(keyOf(e));
     if (i >= 0) held.splice(i, 1);
   });
   addEventListener('blur', () => { held.length = 0; });
