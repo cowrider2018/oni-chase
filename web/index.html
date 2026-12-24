@@ -21,7 +21,7 @@
   /*
    * The jam shell for game/GAME.BAS (docs/architecture.md, "Jam 版外殼"):
    * a screen of 1:2.4 cells, sized to whatever the frames are (480x150).
-   * It only shows the frames, keeps the beat and sends keys; every game rule
+   * It only shows the frames, plays the sounds, keeps the beat and sends keys; every game rule
    * is in GAME.BAS.
    */
   const ASPECT = 2.4, FPS = 24;
@@ -150,6 +150,33 @@
     return keys.slice(0, QUEUE);
   }
 
+  // Sound: the program names a file of sfx/ with PLAY and the frame carries the
+  // names. The files are read at the start; a browser lets a page sound only
+  // after a key or a click, so the first of them opens the sound.
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const audio = AC ? new AC() : null, buffers = new Map();
+  const wake = () => { if (audio && audio.state === 'suspended') audio.resume(); };
+  addEventListener('keydown', wake);
+  addEventListener('pointerdown', wake);
+  function loadSounds(src) {
+    if (!audio) return;
+    const el = document.getElementById('sfx'), inside = el ? JSON.parse(el.textContent) : null;
+    for (const name of new Set(Array.from(src.matchAll(/ PLAY "([^"]+)"/g), (m) => m[1]))) {
+      (inside ? Promise.resolve(Uint8Array.from(atob(inside[name]), (c) => c.charCodeAt(0)).buffer)
+        : fetch('../sfx/' + name).then((r) => { if (!r.ok) throw new Error('no sfx/' + name); return r.arrayBuffer(); }))
+        .then((b) => audio.decodeAudioData(b))
+        .then((b) => buffers.set(name, b))
+        .catch((e) => console.warn(name, e));      // the game goes on without it
+    }
+  }
+  function play(name) {
+    if (!buffers.has(name) || audio.state !== 'running') return;
+    const s = audio.createBufferSource();
+    s.buffer = buffers.get(name);
+    s.connect(audio.destination);
+    s.start();
+  }
+
   function showError(e) { document.getElementById('err').textContent = String(e.message || e); }
 
   // The packed page (tools/cli.js dist) carries the program in itself.
@@ -159,6 +186,7 @@
       .then((r) => { if (!r.ok) throw new Error('cannot load game/GAME.BAS'); return r.text(); }))
     .then((src) => {
       const m = TinyBasic.create(src);
+      loadSounds(src);
       fit();
       let due = performance.now();
       function tick() {
@@ -167,7 +195,9 @@
           let r;
           do r = m.run(200000); while (r === 'budget');
           if (r === 'done') return;
-          draw(m.takeFrame());
+          const frame = m.takeFrame();
+          draw(frame);
+          frame.sounds.forEach(play);
           due += 1000 / FPS;
           const now = performance.now();
           if (due < now) due = now;

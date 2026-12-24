@@ -5,7 +5,7 @@
  *   node tools/cli.js pack    img/*.png (and their mirror images)  -> game/ART.BAS
  *   node tools/cli.js build   game/MAIN.BAS + game/ART.BAS   -> game/GAME.BAS
  *   node tools/cli.js check   strict compile, 600-frame run, statement budget
- *   node tools/cli.js dist    the page, the engine and GAME.BAS in one HTML -> dist/
+ *   node tools/cli.js dist    the page, the engine, the sounds and GAME.BAS in one HTML -> dist/
  *
  * The art format and the frame table are described in docs/architecture.md,
  * "美術資料格式".
@@ -306,7 +306,7 @@ function check() {
   else console.log('check passed');
 }
 
-// What itch.io gets: web/index.html with its scripts and GAME.BAS put inside,
+// What itch.io gets: web/index.html with its scripts, sounds and GAME.BAS put inside,
 // one file that also runs when opened from a folder, and GAME.BAS to read.
 function dist() {
   const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
@@ -320,6 +320,9 @@ function dist() {
   const engine = '<script src="../tools/basic.js"></script>';
   put(engine, '<script>', read('tools', 'basic.js'));
   put('<script src="ink.js"></script>', '<script type="text/plain" id="bas">\n' + read('game', 'GAME.BAS') + '</script>\n<script>', read('web', 'ink.js'));
+  const sounds = {};
+  for (const [, f] of read('game', 'GAME.BAS').matchAll(/ PLAY "([^"]+)"/g)) sounds[f] = fs.readFileSync(path.join(ROOT, 'sfx', f)).toString('base64');
+  html = html.replace('<script type="text/plain" id="bas">', (tag) => `<script type="application/json" id="sfx">${JSON.stringify(sounds)}</script>\n${tag}`);
   const out = path.join(ROOT, 'dist');
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'oni-chase.html'), html);

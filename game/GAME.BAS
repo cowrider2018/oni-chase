@@ -215,6 +215,7 @@
 499 GOTO 580
 510 LET S9 = S9 + 1
 530 GOSUB 1000
+532 GOSUB 1070
 540 GOSUB 2000
 550 GOSUB 2500
 554 LET U0 = 2
@@ -252,6 +253,24 @@
 1040 REM hurt: no control for 10 ticks
 1042 IF A1 < 10 THEN 1130
 1044 LET A = 0
+1070 REM ---- the hero's steps, one every 6 ticks of its run (two to a round of s_run), the six of them in turn
+1072 IF G = 0 THEN 1079
+1074 IF R - 6 * INT(R / 6) <> 1 THEN 1079
+1076 LET Z = INT(R / 6)
+1078 ON Z - 6 * INT(Z / 6) + 1 GOTO 1080, 1082, 1084, 1086, 1088, 1090
+1079 RETURN
+1080 PLAY "s_run_1.wav"
+1081 RETURN
+1082 PLAY "s_run_2.wav"
+1083 RETURN
+1084 PLAY "s_run_3.wav"
+1085 RETURN
+1086 PLAY "s_run_4.wav"
+1087 RETURN
+1088 PLAY "s_run_5.wav"
+1089 RETURN
+1090 PLAY "s_run_6.wav"
+1091 RETURN
 1100 REM ---- a press of W, of space or of up, each on its own whatever the others do, is kept for 3 ticks (Q1); F strikes
 1101 GOSUB 1430
 1110 IF K(3) > M(3) THEN 1114
@@ -263,6 +282,7 @@
 1120 IF A > 0 THEN 1130
 1122 LET A = 1
 1124 LET A1 = 0
+1126 PLAY "s_attack.m4a"
 1130 REM ---- A or left, D or right (U1 the way held, F1 the way faced): the hero moves P9 a
 1131 REM tick the way held this tick, on the blocks or in the air, and stops at
 1132 REM once with neither. Not while hurt; for Q2 ticks after a kick off a wall
@@ -294,6 +314,7 @@
 1220 LET G = 0
 1222 LET Q1 = 0
 1224 LET U5 = 0
+1225 PLAY "s_jump.wav"
 1226 GOTO 1240
 1228 IF U3 = 0 THEN 1240
 1230 LET V = H6
@@ -301,6 +322,7 @@
 1234 LET F1 = -U3
 1236 LET Q2 = 3
 1238 LET Q1 = 0
+1239 PLAY "s_jump.wav"
 1240 REM ---- move across: the box is kept out of the blocks (1360) unless it
 1241 REM is passing through them (F2), and on the screen (12 at least); past
 1242 REM column 100 the camera follows, and back under column 60 (1500).

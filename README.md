@@ -36,6 +36,7 @@
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check`、`dist` |
 | `web/index.html` | 網頁外殼，跑 `game/GAME.BAS`，每秒 24 格 |
+| `sfx/` | 音效。`GAME.BAS` 用 `PLAY "檔名"` 播 |
 | `web/ink.js` | 墨色：GW-BASIC 的 16 色換成紙上的墨色，再依字元調明暗 |
 | `docs/` | 理念、規格 |
 

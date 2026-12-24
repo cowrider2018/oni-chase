@@ -5,6 +5,7 @@
  *   LET  PRINT  GOTO  GOSUB  RETURN  IF..THEN <line>  ON..GOTO
  *   FOR..TO..STEP  NEXT  READ  DATA  RESTORE [line]  DIM  REM  END  STOP
  *   WIDTH 40|80|480,150  KEY OFF  CLS  LOCATE row[,col]  COLOR fg (0-15)
+ *   PLAY "file"  (a sound file's name, for the host to play: takeFrame().sounds)
  *   Numeric functions: INT ABS SGN SQR SIN COS TAN ATN EXP LOG RND
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
  *   Variables: a letter plus an optional digit (A, A1), with $ for strings.
@@ -379,6 +380,13 @@
         st = { run: (s) => s.color(c(s), ln) };
         break;
       }
+      case 'PLAY': {
+        // PLAY string, as in GW-BASIC, but the string names a sound file
+        // instead of notes: the next frame hands the name to the host.
+        const f = P.want(P.expr(), 's');
+        st = { run: (s) => { s.sounds.push(f(s)); } };
+        break;
+      }
       case 'LOCATE': {
         const r = P.want(P.expr(), 'n');
         let c = null;
@@ -458,6 +466,7 @@
     this.count = 0;      // statements executed in total
     this.frameStart = 0; // value of count when the current frame began
     this.frames = [];    // finished screen frames (Frame)
+    this.sounds = [];    // what PLAY named since the last frame
     this.lastRnd = 0;
     this.keyOff = false;
     this.fg = PLAIN;
@@ -562,8 +571,8 @@
     if (c < 0 || c > 15) throw illegal(ln);
     this.fg = c;
   };
-  // A frame: copies of the two screen buffers, its size and its statement
-  // count. rows and colors (one string a row; a colour is a hex digit) are
+  // A frame: copies of the two screen buffers, its size, its statement count
+  // and the sounds played in it. rows and colors (one string a row; a colour is a hex digit) are
   // made only when asked for.
   function Frame(m) {
     this.cols = m.cols;
@@ -571,6 +580,7 @@
     this.chars = m.chars.slice();
     this.inks = m.inks.slice();
     this.stmts = m.count - m.frameStart;
+    this.sounds = m.sounds;
   }
   Object.defineProperties(Frame.prototype, {
     rows: { get() {
@@ -590,6 +600,7 @@
   });
   Machine.prototype.closeFrame = function () {
     this.frames.push(new Frame(this));
+    this.sounds = [];
     this.frameStart = this.count;
     this.dirty = false;
   };
