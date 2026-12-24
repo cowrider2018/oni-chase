@@ -9,6 +9,9 @@
   html, body { margin: 0; height: 100%; background: var(--paper); }
   body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
   canvas { background: var(--screen); outline: 1px solid var(--ink5); }
+  .key { position: fixed; display: none; background: none; outline: none; image-rendering: pixelated; }
+  .touch .key { display: block; }
+  .touch, .touch body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #err { position: fixed; left: 1em; bottom: 1em; color: #6b2a1a; font: 14px monospace; white-space: pre; }
 </style>
 </head>
@@ -35,9 +38,60 @@
   const ctx = cv.getContext('2d');
   let cw, lastFrame;
 
+  // The touch buttons, there from the first touch on: left, right, strike and jump. Each is
+  // 11 by 11 pixels: a picture of 5 by 5 at most, and round it 4 corners of 3 by 3, open between.
+  const PADS = [
+    { key: '\x1d', art: ['...#.', '..##.', '.###.', '..##.', '...#.'] },
+    { key: '\x1c', art: ['.#...', '.##..', '.###.', '.##..', '.#...'] },
+    { key: 'f', art: ['....#', '...#.', '#.#..', '.#...', '#.#..'] },
+    { key: '\x1e', art: ['.....', '..#..', '.###.', '#####', '.....'] },
+  ];
+  const PAD = 11, touches = new Map();   // pointer -> the button it is on, or null
+  let touchOn = false;
+
+  function drawPad(p) {
+    const c = p.el.getContext('2d'), down = [...touches.values()].includes(p);
+    c.clearRect(0, 0, PAD, PAD);
+    c.fillStyle = down ? Ink.BLOCKS.a : Ink.BLOCKS.l;
+    for (let y = 0; y < PAD; y++) for (let x = 0; x < PAD; x++) {
+      const ex = Math.min(x, PAD - 1 - x), ey = Math.min(y, PAD - 1 - y);
+      const corner = Math.min(ex, ey) === 0 && Math.max(ex, ey) < 3;
+      if (corner || (p.art[y - 3] || '')[x - 3] === '#') c.fillRect(x, y, 1, 1);
+    }
+  }
+  for (const p of PADS) {
+    p.el = document.createElement('canvas');
+    p.el.className = 'key';
+    p.el.width = p.el.height = PAD;
+    document.body.appendChild(p.el);
+    drawPad(p);
+  }
+
+  // The buttons never cover the screen: beside it on a wide window, under it on a tall one.
+  // Returns the width and height they leave for it. u is the size of a button's pixel.
+  function placePads() {
+    if (!touchOn) return [innerWidth, innerHeight];
+    const W = innerWidth, H = innerHeight, wide = W > H;
+    const u = wide ? Math.max(5, Math.min(9, Math.floor((W - H * 4 / 3) / 2 / 27))) : Math.max(5, Math.min(9, Math.floor(W / 54)));
+    const size = PAD * u, edge = 1.5 * u, step = size + 2 * u, top = H - size - (wide ? 6 : 4) * u;
+    [edge, edge + step, W - edge - step - size, W - edge - size].forEach((x, i) => {
+      const e = PADS[i].el.style;
+      e.width = e.height = size + 'px';
+      e.left = x + 'px';
+      e.top = top + 'px';
+      PADS[i].x = x + size / 2;
+      PADS[i].y = top + size / 2;
+      PADS[i].r = size * 0.8;
+    });
+    document.body.style.paddingBottom = wide ? 0 : H - top + 'px';
+    document.body.style.boxSizing = 'border-box';
+    return wide ? [W - 54 * u, H] : [W, top - 2 * u];
+  }
+
   function fit() {
     // as large as the window takes, however small: 720 x 540 on itch.io is 1.5 px a column
-    cw = Math.max(0.5, Math.min(innerWidth / COLS, innerHeight / (ROWS * ASPECT)));
+    const [w, h] = placePads();
+    cw = Math.max(0.5, Math.min(w / COLS, h / (ROWS * ASPECT)));
     const ch = cw * ASPECT, dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(COLS * cw * dpr);
     cv.height = Math.round(ROWS * ch * dpr);
@@ -108,13 +162,41 @@
     const i = held.indexOf(keyOf(e));
     if (i >= 0) held.splice(i, 1);
   });
-  addEventListener('blur', () => { held.length = 0; });
+  addEventListener('blur', () => { held.length = 0; touches.clear(); PADS.forEach(drawPad); });
+
+  // Touch: a finger on a button holds its key down, and may slide on to the next one; a finger
+  // anywhere else is any key.
+  const padAt = (e) => PADS.find((p) => touchOn && Math.abs(e.clientX - p.x) <= p.r && Math.abs(e.clientY - p.y) <= p.r
+    && !PADS.some((q) => Math.hypot(e.clientX - q.x, e.clientY - q.y) < Math.hypot(e.clientX - p.x, e.clientY - p.y))) || null;
+  function touch(e, p) {
+    if (touches.get(e.pointerId) === p) return;
+    touches.set(e.pointerId, p);
+    if (p && !tapped.includes(p.key)) tapped.push(p.key);
+    PADS.forEach(drawPad);
+  }
+  addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && !padAt(e)) return;
+    if (!touchOn && e.pointerType !== 'mouse') {
+      touchOn = true;
+      document.documentElement.classList.add('touch');
+      fit();
+      if (!tapped.includes(OTHER)) tapped.push(OTHER);
+      return;                            // the touch that brings the buttons presses none
+    }
+    const p = padAt(e);
+    touch(e, p);
+    if (!p && !tapped.includes(OTHER)) tapped.push(OTHER);
+  });
+  addEventListener('pointermove', (e) => { if (touches.has(e.pointerId)) touch(e, padAt(e)); });
+  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => { if (touches.delete(e.pointerId)) PADS.forEach(drawPad); });
+  addEventListener('contextmenu', (e) => { if (touchOn) e.preventDefault(); });
   // On itch.io the game is a frame inside the page: take the keys at once if
   // the browser lets it, and whenever the game is clicked.
   window.focus();
   addEventListener('pointerdown', () => window.focus());
   function frameKeys() {
     const keys = held.slice();
+    for (const p of touches.values()) if (p && !keys.includes(p.key)) keys.push(p.key);
     for (const k of tapped) if (!keys.includes(k)) keys.push(k);
     tapped.length = 0;
     return keys.slice(0, QUEUE);
@@ -129,6 +211,7 @@
   const wake = () => { if (audio && audio.state === 'suspended') audio.resume(); };
   addEventListener('keydown', wake);
   addEventListener('pointerdown', wake);
+  addEventListener('pointerup', wake);     // a touch opens the sound only as it ends
   function loadSounds(src) {
     if (!audio) return;
     const el = document.getElementById('sfx'), inside = el ? JSON.parse(el.textContent) : null;
