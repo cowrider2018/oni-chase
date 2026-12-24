@@ -13,7 +13,7 @@
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
-85 DIM S5(12), S6(12), E8$(12, 10)
+85 DIM S5(25), S6(25), E8$(25, 10)
 86 LET B5 = 7
 89 REM grey blocks, j paler
 90 LET B$ = ""
@@ -650,6 +650,7 @@
 2087 IF O2 > -60 THEN 2099
 2088 LET W = 2
 2089 LET Y9 = 36
+2090 LET U8 = 0
 2099 RETURN
 2100 REM ---- the oni moves. In a leap (R5 ticks left) it flies R6 a tick across and R1 up,
 2101 REM less F7 a tick (no fall limit, so the leap is one parabola), and lands on row C4 when
@@ -1381,7 +1382,7 @@
 3511 REM and E8$(I, r) the runs of its row r, two letters each: the column the run
 3512 REM starts at (A the first), its length (A 1)
 3513 RESTORE 3792
-3514 FOR I = 1 TO 12
+3514 FOR I = 1 TO 25
 3515 READ S5(I), S6(I)
 3516 FOR J = 0 TO S6(I) - 1
 3517 READ E8$(I, J)
@@ -1501,7 +1502,7 @@
 3767 LET Z5 = 4 + INT(RND * 3)
 3768 GOSUB 3130
 3769 RETURN
-3779 REM ---- the words (3510), 1 to 12: drawn here, then as runs
+3779 REM ---- the words (3510), 1 to 25: drawn here, then as runs
 3780 REM F over a button, up
 3781 REM #####
 3782 REM #....
@@ -1540,31 +1541,6 @@
 3829 REM #...#.#####...#..
 3830 DATA 17, 5
 3831 DATA "AAEAGEMAQA","AADAGANAPA","ACGDOA","AADAGAOA","AAEAGEOA"
-3832 REM Thanks
-3833 REM #####.#..............#.......
-3834 REM ..#...#.....###.###..#..#..##
-3835 REM ..#...###..#..#.#..#.###..#..
-3836 REM ..#...#..#.#..#.#..#.#.#....#
-3837 REM ..#...#..#..###.#..#.#..#.##.
-3838 DATA 29, 5
-3839 DATA "AEGAVA","CAGAMCQCVAYA\B","CAGCLAOAQATAVC[A","CAGAJALAOAQATAVAXA]A","CAGAJAMCQATAVAYA[B"
-3840 REM For
-3841 REM #####.........
-3842 REM #......##..#.#
-3843 REM ####..#..#.##.
-3844 REM #.....#..#.#..
-3845 REM #......##..#..
-3846 DATA 14, 5
-3847 DATA "AE","AAHBLANA","ADGAJALB","AAGAJALA","AAHBLA"
-3848 REM Playing
-3849 REM ####..#...........#..........
-3850 REM #...#.#..###.#..#...###...###
-3851 REM ####..#.#..#.#..#.#.#..#.#..#
-3852 REM #.....#.#..#..###.#.#..#..###
-3853 REM #.....#..###....#.#.#..#....#
-3854 REM .............###.........###.
-3855 DATA 29, 6
-3856 DATA "ADGASA","AAEAGAJCNAQAUC[C","ADGAIALANAQASAUAXAZA]A","AAGAIALAOCSAUAXA[C","AAGAJCQASAUAXA]A","NCZC"
 3860 REM F over the button, pressed
 3861 REM #####
 3862 REM #....
@@ -1619,6 +1595,39 @@
 3911 REM .#.....
 3912 DATA 7, 7
 3913 DATA "","","","","BA","AE","BA"
+3914 REM Thanks For Playing: drawn a word at a time, then a letter a word (10 to 25), for each to hop alone (4840)
+3915 REM #####.#..............#.......
+3916 REM ..#...#.....###.###..#..#..##
+3917 REM ..#...###..#..#.#..#.###..#..
+3918 REM ..#...#..#.#..#.#..#.#.#....#
+3919 REM ..#...#..#..###.#..#.#..#.##.
+3920 DATA 5, 5, "AE", "CA", "CA", "CA", "CA"
+3921 DATA 4, 5, "AA", "AA", "AC", "AADA", "AADA"
+3922 DATA 4, 5, "", "BC", "AADA", "AADA", "BC"
+3923 DATA 4, 5, "", "AC", "AADA", "AADA", "AADA"
+3924 DATA 4, 5, "AA", "AADA", "AC", "AACA", "AADA"
+3925 DATA 3, 5, "", "BB", "AA", "CA", "AB"
+3926 REM #####.........
+3927 REM #......##..#.#
+3928 REM ####..#..#.##.
+3929 REM #.....#..#.#..
+3930 REM #......##..#..
+3931 DATA 5, 5, "AE", "AA", "AD", "AA", "AA"
+3932 DATA 4, 5, "", "BB", "AADA", "AADA", "BB"
+3933 DATA 3, 5, "", "AACA", "AB", "AA", "AA"
+3934 REM ####..#...........#..........
+3935 REM #...#.#..###.#..#...###...###
+3936 REM ####..#.#..#.#..#.#.#..#.#..#
+3937 REM #.....#.#..#..###.#.#..#..###
+3938 REM #.....#..###....#.#.#..#....#
+3939 REM .............###.........###.
+3940 DATA 5, 6, "AD", "AAEA", "AD", "AA", "AA", ""
+3941 DATA 1, 6, "AA", "AA", "AA", "AA", "AA", ""
+3942 DATA 4, 6, "", "BC", "AADA", "AADA", "BC", ""
+3943 DATA 4, 6, "", "AADA", "AADA", "BC", "DA", "AC"
+3944 DATA 1, 6, "AA", "", "AA", "AA", "AA", ""
+3945 DATA 4, 6, "", "AC", "AADA", "AADA", "AADA", ""
+3946 DATA 4, 6, "", "BC", "AADA", "BC", "DA", "AC"
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 1 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
@@ -1788,21 +1797,21 @@
 4642 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
 4646 GOSUB 5000
 4650 REM the key to press, always there in play, at the top middle of the screen in the
-4651 REM mountains' colour (j): F over a button going up and down (words 1 and 8, 6 ticks
-4652 REM each), and right of their middle a sword (words 9 to 12) that strikes as the
+4651 REM mountains' colour (j): F over a button going up and down (words 1 and 5, 6 ticks
+4652 REM each), and right of their middle a sword (words 6 to 9) that strikes as the
 4653 REM button goes down: up 6 ticks, then coming down, its sweep, and down, 2 ticks each
 4654 IF W > 0 THEN 4800
 4655 LET Z2 = S9 - 12 * INT(S9 / 12)
 4656 LET P0$ = I1$
 4657 LET D3 = 36
 4658 LET D2 = 227
-4660 LET I = 1 + 7 * INT(Z2 / 6)
+4660 LET I = 1 + 4 * INT(Z2 / 6)
 4662 GOSUB 6500
 4664 LET D3 = 38
 4666 LET D2 = 241
-4668 LET I = 9
+4668 LET I = 6
 4670 IF Z2 < 6 THEN 4674
-4672 LET I = 7 + INT(Z2 / 2)
+4672 LET I = 4 + INT(Z2 / 2)
 4674 GOSUB 6500
 4800 REM the words of the title and the end, in the grey of the ground's outline (l)
 4802 IF W = 0 THEN 4900
@@ -1820,16 +1829,22 @@
 4828 LET D2 = 278
 4830 GOSUB 6500
 4832 GOTO 4900
-4840 REM Thanks For Playing
-4842 LET I = 5
-4844 LET D2 = 161
-4846 GOSUB 6500
-4848 LET I = 6
-4850 LET D2 = 227
-4852 GOSUB 6500
-4854 LET I = 7
-4856 LET D2 = 263
-4858 GOSUB 6500
+4840 REM Thanks For Playing, a letter at a time (words 10 to 25, a pixel between them, 4 between
+4841 REM words), each in its turn a row higher for 2 ticks, left to right; then 16 ticks still (U8 counts)
+4842 LET D2 = 161
+4843 LET Z8 = 10 + INT(U8 / 2)
+4844 LET U8 = U8 + 1 - 48 * INT((U8 + 1) / 48)
+4845 FOR I = 10 TO 25
+4846 LET D3 = 36
+4847 IF I <> Z8 THEN 4849
+4848 LET D3 = 35
+4849 GOSUB 6500
+4850 LET D2 = D2 + 2 * S5(I) + 2
+4851 IF I <> 15 THEN 4853
+4852 LET D2 = D2 + 6
+4853 IF I <> 18 THEN 4855
+4854 LET D2 = D2 + 6
+4855 NEXT I
 4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
 4902 FOR J = 1 TO 149
