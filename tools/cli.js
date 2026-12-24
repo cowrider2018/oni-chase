@@ -36,7 +36,7 @@ const MIRRORED = true;
 // letter, a (darkest) to i, then k for the blade's 188, l m n for the
 // stone, o p q r for the log, which the web shell paints as a solid cell of that
 // grey (web/ink.js BLOCKS, keep the two in step). Besides j (the far mountains, the lock)
-// and s (the arrowhead's red), nothing else the game prints is lower case.
+// nothing else the game prints is lower case.
 const SHADES = { 27: ['a', 7], 51: ['b', 7], 59: ['c', 7], 86: ['d', 7], 100: ['e', 7], 109: ['f', 7],
   136: ['g', 7], 148: ['h', 7], 162: ['i', 7], 188: ['k', 7],
   90: ['l', 7], 142: ['m', 7], 198: ['n', 7],

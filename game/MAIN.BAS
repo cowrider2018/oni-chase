@@ -1837,8 +1837,8 @@
 4924 COLOR 7
 4926 LET B1 = 0
 4930 RETURN
-5000 REM ---- the arrowhead of the nearest log (none once struck), in red
-5001 REM pixels (s): the old right-pointing head (rows 1, 2, 3, 2, 1 pixels,
+5000 REM ---- the arrowhead of the nearest log (none once struck), in the mountains'
+5001 REM colour, clear over a mountain (6740): the old right-pointing head (rows 1, 2, 3, 2, 1 pixels,
 5002 REM flat at the back) turned to point exactly the way the log would fly
 5003 REM (from the hero's middle through its own; a row is 2.4 columns), its
 5004 REM middle 40 columns out, so it goes round the log as the hero moves.
@@ -1851,21 +1851,21 @@
 5016 IF Z3 < 1 THEN 5098
 5018 LET Z1 = Z1 / Z3
 5020 LET Z2 = Z2 / Z3
-5022 LET Z6 = L1(H9) + 40 * Z1
+5022 LET E0 = L1(H9) + 40 * Z1
 5024 LET Z7 = (L2(H9) + 4) * 2.4 + 40 * Z2
 5026 FOR Z8 = INT(Z7 / 2.4) - 3 TO INT(Z7 / 2.4) + 3
-5028 FOR Z9 = 2 * INT((Z6 - 9) / 2) TO Z6 + 9 STEP 2
-5030 LET Z3 = Z9 + 1 - Z6
+5028 FOR Z9 = 2 * INT((E0 - 9) / 2) TO E0 + 9 STEP 2
+5030 LET Z3 = Z9 + 1 - E0
 5032 LET Z4 = Z8 * 2.4 - Z7
 5034 LET K0 = INT((Z4 * Z1 - Z3 * Z2) / 2.4 + .5)
 5036 IF ABS(K0) > 2 THEN 5048
 5038 LET Z5 = INT((Z3 * Z1 + Z4 * Z2 + 2) / 2 + .5)
 5040 IF Z5 < 0 THEN 5048
 5042 IF Z5 > 2 - ABS(K0) THEN 5048
-5044 LET Z$ = "ss"
+5044 LET Z6 = 2
 5045 LET C = Z9
 5046 LET J = C1 - Z8 + 2
-5047 GOSUB 6000
+5047 GOSUB 6740
 5048 NEXT Z9
 5050 NEXT Z8
 5098 RETURN
