@@ -1468,7 +1468,7 @@
 3733 REM wide on rows 7 to 9 over its last cell, a gap of 2, a pillar on rows 10
 3734 REM to 12 over the chasm, its top 6 up from the floor (a jump goes 5). Kick
 3735 REM from the low one to the high one and out to a block on row 6, 4 to 6
-3736 REM wide, past them, or on from the top of the high one, through under that block on solid ground with its top on row 10; then a gap of 2 and a block on row 9, 4 to 6 wide
+3736 REM wide, past them; then a gap of 2 and a block on row 9, 4 to 6 wide
 3737 GOSUB 3160
 3738 LET Z3 = 14
 3739 LET Z4 = 15
@@ -1491,17 +1491,15 @@
 3756 LET Z7 = 10
 3757 LET Z8 = 12
 3758 GOSUB 3112
-3759 LET Z5 = 4 + INT(RND * 3)
-3760 LET Z6 = 10
-3761 LET Z7 = 6
-3762 LET Z8 = 6
-3763 GOSUB 3112
-3764 LET Z5 = 2
-3765 GOSUB 3120
-3766 LET H1 = 9
-3767 LET Z5 = 4 + INT(RND * 3)
-3768 GOSUB 3130
-3769 RETURN
+3759 LET H1 = 6
+3760 LET Z5 = 4 + INT(RND * 3)
+3761 GOSUB 3130
+3762 LET Z5 = 2
+3763 GOSUB 3120
+3764 LET H1 = 9
+3765 LET Z5 = 4 + INT(RND * 3)
+3766 GOSUB 3130
+3767 RETURN
 3779 REM ---- the words (3510), 1 to 25: drawn here, then as runs
 3780 REM F over a button, up
 3781 REM #####
