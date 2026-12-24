@@ -865,13 +865,13 @@
 2394 LET K1 = 5
 2398 RETURN
 2400 REM ---- a blow lands on the oni, unless it is blinking. In an act (K1 > 0: the leap
-2401 REM in, the swing, the leaps back) it is a counter: across speed O4 times .9, blinking
+2401 REM in, the swing, the leaps back) it is a counter: across speed O4 times .8, blinking
 2402 REM 48 ticks (V3), not to be hit, knocked back (2440) and then the leap back (K1 4).
 2403 REM Chasing (K1 0, lifting a rock too) it is caught (N7 1): then the leap into a hole
 2404 REM (2080)
 2406 IF V3 > 0 THEN 2424
 2407 IF K1 = 0 THEN 2413
-2408 LET O4 = O4 * .9
+2408 LET O4 = O4 * .8
 2409 LET V3 = 48
 2410 LET S1 = 4
 2411 LET S2 = 4
@@ -1017,9 +1017,9 @@
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
 2640 RETURN
-2650 REM ---- a log struck back meets the oni: across speed O4 times .9, it stops what it
+2650 REM ---- a log struck back meets the oni: across speed O4 times .8, it stops what it
 2651 REM does, blinks 48 ticks (V3), not to be hit, and is knocked back (2440), then chases
-2652 LET O4 = O4 * .9
+2652 LET O4 = O4 * .8
 2653 LET O8 = 0
 2654 LET V3 = 48
 2655 LET S1 = 3
