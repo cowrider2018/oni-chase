@@ -154,7 +154,7 @@
 353 LET O9 = 36
 354 LET E = 0
 355 LET K1 = 0
-356 LET U7 = 0
+356 LET U9 = 0
 357 LET N7 = 0
 358 LET G8 = 0
 359 LET Q8 = 0
@@ -233,24 +233,18 @@
 584 NEXT I
 600 GOSUB 4000
 610 GOTO 400
-700 REM ---- the chase lost (W 3, 1710), a tick of it: U7 counts them, U9 the columns
-702 REM moved. In 72 ticks (3 seconds) all goes 960 left, in whole pixels (2 columns): the
-704 REM land as it was, nothing on it moving, and joined to it a wall of stone as wide as the
-706 REM screen, which covers it all on tick 36 (4860); then what is past the wall (4200),
-708 REM which runs on at 6 a tick for good
-710 IF W <> 3 THEN 734
+700 REM ---- the chase lost (W 3, 1710), a tick of it: U7 counts them, U9 the rows moved
+702 REM down, 278 in 72 ticks (3 seconds). A wall of stone, 154 rows, comes down
+704 REM from the top, the land as it was, nothing on it moving, pushed down before it (4860);
+706 REM it covers all on ticks 39 and 40 and goes on down off what is behind it (4200), till its top
+708 REM is the ground there
+710 IF W <> 3 THEN 722
 712 LET Q8 = 0
 714 LET V3 = 0
 716 LET U7 = U7 + 1
-718 IF U7 <= 72 THEN 724
-720 LET U9 = U9 + 6
+718 IF U7 > 72 THEN 722
+720 LET U9 = INT(278 * U7 / 72)
 722 RETURN
-724 LET Z = 2 * INT(20 * U7 / 3) - U9
-726 LET U9 = U9 + Z
-728 IF U7 > 36 THEN 734
-730 GOSUB 1382
-732 LET Q3 = S8
-734 RETURN
 1000 REM ---- the hero: X the middle of the feet (on screen), Y the row it
 1001 REM stands on (up is +), U2 and V its speed across and up; G 0 in the air,
 1002 REM 1 on the blocks. Its box is 24 columns (12 either side) by world rows Y
@@ -1733,7 +1727,7 @@
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 1 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
-4003 IF U7 > 36 THEN 4200
+4003 IF U9 >= 154 THEN 4200
 4004 LET Z = INT(S8 / 3)
 4006 LET Z1 = Z - INT(Z / 160) * 160
 4008 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
@@ -1797,51 +1791,46 @@
 4121 GOSUB 5300
 4122 GOSUB 5100
 4124 GOTO 4300
-4200 REM ---- past the wall (700): level ground, solid, its top on row 91 (60 rows, 40 in 100
-4202 REM of the screen), the mountains behind it as in 4022, the oni running on it in the middle
-4204 REM (m_run, 4 ticks a picture), the words, and over them what is left of the wall
-4206 LET Z = INT(U9 / 3)
-4208 LET Z1 = Z - INT(Z / 160) * 160
-4210 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
-4212 LET P = U9 - 16 * INT(U9 / 16) + 1
-4214 FOR J = 1 TO 150
-4216 LET Z$ = B$
-4218 IF J < 51 THEN 4232
-4220 IF J > 90 THEN 4226
-4222 LET Z$ = MID$(A$(91 - J), Z1 + 1, 80) + MID$(A$(91 - J), Z2 + 1, 80)
-4224 GOTO 4232
-4226 LET Z$ = MID$(P$(J - 91 - 8 * INT((J - 91) / 8)), P, 160)
-4228 IF J > 91 THEN 4232
-4230 LET Z$ = LEFT$(O$, 160)
-4232 LET V$(J, 0) = Z$
-4234 LET V$(J, 1) = Z$
-4236 LET V$(J, 2) = Z$
-4242 NEXT J
-4244 LET A9 = 4
-4246 LET F9 = INT(U7 / 4) - 3 * INT(U7 / 12) + 1
-4248 LET Z6 = 240
-4250 LET Z7 = 34
-4252 GOSUB 6200
-4254 REM Press Any Key To Try Again (words 26 to 31, 4 pixels between them)
-4256 LET P0$ = O$
-4258 LET D3 = 36
-4260 LET D2 = 123
-4262 FOR I = 26 TO 31
-4264 GOSUB 6500
-4266 LET D2 = D2 + 2 * S5(I) + 8
-4268 NEXT I
-4270 IF U9 >= 960 THEN 4900
-4272 REM the wall, to column 960 - U9: its last 2 outline, down to the ground's top
-4274 LET T0 = INT((959 - U9) / 160)
-4276 LET T1 = 960 - U9 - 160 * T0
-4278 FOR J = 1 TO 91
-4280 LET Z$ = MID$(P$(J + 5 - 8 * INT((J + 5) / 8)), P, 160)
-4282 IF T0 = 0 THEN 4288
-4284 LET V$(J, 0) = Z$
-4286 LET V$(J, T0 - 1) = Z$
-4288 LET V$(J, T0) = LEFT$(Z$, T1 - 2) + "ll" + MID$(V$(J, T0), T1 + 1)
-4290 NEXT J
-4292 GOTO 4900
+4200 REM ---- behind the wall (700): the mountains as in 4022, the oni running in
+4202 REM the middle (m_run, 4 ticks a picture), the words; over them the wall from its top, row
+4204 REM P, down. That comes to rest on row 125, the ground (as high as where a chase starts),
+4206 REM and then all runs by at the hero's speed (P9) for good (V2 columns so far)
+4208 LET V2 = INT(P9 * (U7 - 72 + ABS(U7 - 72)) / 2)
+4210 LET Z = INT(V2 / 3)
+4212 LET Z1 = Z - INT(Z / 160) * 160
+4214 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
+4216 FOR J = 1 TO 124
+4218 LET Z$ = B$
+4220 IF J < 85 THEN 4224
+4222 LET Z$ = MID$(A$(125 - J), Z1 + 1, 80) + MID$(A$(125 - J), Z2 + 1, 80)
+4224 LET V$(J, 0) = Z$
+4226 LET V$(J, 1) = Z$
+4228 LET V$(J, 2) = Z$
+4230 NEXT J
+4232 LET A9 = 4
+4234 LET F9 = INT(U7 / 4) - 3 * INT(U7 / 12) + 1
+4236 LET Z6 = 240
+4238 LET Z7 = 0
+4240 GOSUB 6200
+4242 REM Press Any Key To Try Again (words 26 to 31, 4 pixels between them)
+4244 LET P0$ = O$
+4246 LET D3 = 36
+4248 LET D2 = 123
+4250 FOR I = 26 TO 31
+4252 GOSUB 6500
+4254 LET D2 = D2 + 2 * S5(I) + 8
+4256 NEXT I
+4258 LET P = U9 - 153
+4262 LET Z3 = V2 - 16 * INT(V2 / 16) + 1
+4264 FOR J = P TO 150
+4266 LET Z$ = MID$(P$(J - P - 8 * INT((J - P) / 8)), Z3, 160)
+4268 IF J > P THEN 4272
+4270 LET Z$ = LEFT$(O$, 160)
+4272 LET V$(J, 0) = Z$
+4274 LET V$(J, 1) = Z$
+4276 LET V$(J, 2) = Z$
+4278 NEXT J
+4280 GOTO 4900
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
 4301 REM changed every 12 ticks (half a second); its bottom row on world row
 4302 REM L2 + 1, its middle at L1
@@ -1995,20 +1984,23 @@
 4854 LET D2 = D2 + 6
 4855 NEXT I
 4856 GOTO 4900
-4860 REM the wall coming in (700): from column 481 - U9 to the right edge, over all, its
-4862 REM first 2 columns outline; its stone in step with the ground past it (4226)
+4860 REM the wall coming down (700): what is drawn goes U9 rows down, and the wall's last U9
+4862 REM rows are over it, the bottom one outline; its stone in step with 4264
 4864 IF U9 = 0 THEN 4900
-4866 LET T0 = INT((480 - U9) / 160)
-4868 LET T1 = 481 - U9 - 160 * T0
-4870 LET P = U9 - 16 * INT(U9 / 16) + 1
-4872 FOR J = 1 TO 150
-4874 LET Z = J + 5 - 8 * INT((J + 5) / 8)
-4876 LET V$(J, T0) = LEFT$(V$(J, T0), T1 - 1) + "ll" + MID$(P$(Z), 3, 159 - T1)
-4878 IF T0 = 2 THEN 4886
-4880 LET Z$ = MID$(P$(Z), P, 160)
-4882 LET V$(J, T0 + 1) = Z$
-4884 LET V$(J, 2) = Z$
-4886 NEXT J
+4866 FOR J = 150 TO U9 + 1 STEP -1
+4868 LET V$(J, 0) = V$(J - U9, 0)
+4870 LET V$(J, 1) = V$(J - U9, 1)
+4872 LET V$(J, 2) = V$(J - U9, 2)
+4874 NEXT J
+4876 FOR J = 1 TO U9
+4878 LET Z = J + 153 - U9
+4880 LET Z$ = LEFT$(P$(Z - 8 * INT(Z / 8)), 160)
+4882 IF J < U9 THEN 4886
+4884 LET Z$ = LEFT$(O$, 160)
+4886 LET V$(J, 0) = Z$
+4888 LET V$(J, 1) = Z$
+4890 LET V$(J, 2) = Z$
+4892 NEXT J
 4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
 4902 FOR J = 1 TO 149
