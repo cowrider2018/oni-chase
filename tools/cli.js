@@ -23,11 +23,14 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // pixel is 2 columns by 1 row, which keeps it square (a cell is 1:2.4), and
 // its grey is a shade character, darkest @ to lightest . (see SHADES).
 // Clips in table order: the clip number is the position in this list (1-based);
-// clips 10-18 are clips 1-9 mirrored. The pictures face right (the samurai) or
+// clips 11-20 are clips 1-10 mirrored. The pictures face right (the samurai) or
 // hold the club on the right (the oni). A clip given as [name, picture, first
 // row, last row] is a strip cut out of one picture. The log (the rock the oni
 // throws) is log_1 and log_2, 24 by 8 pixels.
-const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_run', 'm_attack', 'm_drop', 'log', 's_jump', 's_attack'];
+const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_run', 'm_attack', 'm_drop', 'log', 's_jump', 's_attack', 'm_jump'];
+// A clip that stands on another clip's anchor, its own figure being of another
+// width: the oni leaps with its club behind it, and must not shift at take-off.
+const ANCHOR_AS = { m_jump: 'm_run' };
 const MIRRORED = true;
 // grey -> [block character, COLOR]: each grey the pictures use has its own
 // letter, a (darkest) to i, then k for the blade's 188, l m n for the
@@ -175,7 +178,7 @@ function pack() {
     const frames = Array.isArray(clip)
       ? [(({ w, h, rows }) => ({ name: clip[0], w, h, rows: rows.slice(clip[2], clip[3] + 1) }))(readPng(path.join(ROOT, 'img', clip[1])))]
       : clipFrames(clip);
-    const anchor = anchorOf(frames[0]);
+    const anchor = anchorOf((ANCHOR_AS[clip] ? clipFrames(ANCHOR_AS[clip]) : frames)[0]);
     const list = [];
     frames.forEach((frame) => {
       list.push(entries.length);
