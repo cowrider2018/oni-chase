@@ -4,7 +4,7 @@
 30 WIDTH 480, 150
 40 KEY OFF
 50 CLS
-60 DIM V$(150, 2), K(10), M(10), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
+60 DIM V$(150, 2), K(8), M(8), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
@@ -35,8 +35,8 @@
 156 FOR I = 1 TO 192
 157 LET O$ = O$ + "l"
 158 NEXT I
-159 REM keys, by their numbers K(1) to K(10): A D W space S F, then the arrows up left right down
-160 LET C$ = "ADW SF" + CHR$(30) + CHR$(29) + CHR$(28) + CHR$(31)
+159 REM keys, by their numbers K(1) to K(8): A D W space F, then the arrows up left right
+160 LET C$ = "ADW F" + CHR$(30) + CHR$(29) + CHR$(28)
 161 LET B0$ = "00000000000000000000"
 162 FOR I = 0 TO 127
 163 LET Y$(I) = B0$
@@ -182,7 +182,7 @@
 402 REM once a frame), then play one tick (24 a second). M() holds the keys of
 404 REM the last tick played
 410 LOCATE 1, 1
-420 FOR I = 1 TO 10
+420 FOR I = 1 TO 8
 424 LET K(I) = 0
 426 NEXT I
 428 LET Y8 = 0
@@ -192,7 +192,7 @@
 434 LET Y8 = Y8 + 1
 436 IF ASC(K$) < 97 THEN 440
 438 LET K$ = CHR$(ASC(K$) - 32)
-440 FOR I = 1 TO 10
+440 FOR I = 1 TO 8
 442 IF MID$(C$, I, 1) <> K$ THEN 446
 444 LET K(I) = 1
 445 LET Y8 = Y8 - M(I) * INT(W / 3)
@@ -223,7 +223,7 @@
 557 GOSUB 3430
 558 GOSUB 3600
 560 GOSUB 2700
-580 FOR I = 1 TO 10
+580 FOR I = 1 TO 8
 582 LET M(I) = K(I)
 584 NEXT I
 600 GOSUB 4000
@@ -244,8 +244,8 @@
 1001 REM stands on (up is +), U2 and V its speed across and up; G 0 in the air,
 1002 REM 1 on the blocks. Its box is 24 columns (12 either side) by world rows Y
 1003 REM to Y + 14. Cells are solid from the sides and from below: its head stops
-1004 REM at them (1330); only S drops it through the one it stands on
-1005 REM (1430): passing through (F2 1) it is not pushed and does not cling,
+1004 REM at them (1330). Knocked deep into one it passes out of it (1454):
+1005 REM passing through (F2 1) it is not pushed and does not cling,
 1006 REM until clear of them. A jump pressed is kept 3 ticks; one is allowed
 1007 REM 2 ticks after leaving an edge. The action: A 1 strike, 2 hurt; A1
 1008 REM counts its ticks
@@ -283,13 +283,12 @@
 1090 PLAY "s_run_6.wav"
 1091 RETURN
 1100 REM ---- a press of W, of space or of up, each on its own whatever the others do, is kept for 3 ticks (Q1); F strikes
-1101 GOSUB 1430
 1110 IF K(3) > M(3) THEN 1114
 1111 IF K(4) > M(4) THEN 1114
-1112 IF K(7) <= M(7) THEN 1116
+1112 IF K(6) <= M(6) THEN 1116
 1114 LET Q1 = 3
-1116 IF K(6) = 0 THEN 1130
-1118 IF M(6) = 1 THEN 1130
+1116 IF K(5) = 0 THEN 1130
+1118 IF M(5) = 1 THEN 1130
 1120 IF A > 0 THEN 1130
 1122 LET A = 1
 1124 LET A1 = 0
@@ -300,9 +299,9 @@
 1133 REM it keeps the kick's speed away from the wall
 1134 LET Z = 0
 1136 IF A = 2 THEN 1146
-1138 IF K(1) + K(8) = 0 THEN 1142
+1138 IF K(1) + K(7) = 0 THEN 1142
 1140 LET Z = Z - 1
-1142 IF K(2) + K(9) = 0 THEN 1146
+1142 IF K(2) + K(8) = 0 THEN 1146
 1144 LET Z = Z + 1
 1146 LET U1 = Z
 1148 IF Z = 0 THEN 1152
@@ -477,29 +476,7 @@
 1425 IF Z = 1 THEN 1429
 1426 LET F2 = 0
 1429 RETURN
-1430 REM ---- S or down pressed on the blocks: drop through them to the next top below
-1431 REM under the box (its sides and middle), if there is one; a cell right under the
-1432 REM one stood on (solid ground) does not count
-1433 IF K(5) > M(5) THEN 1435
-1434 IF K(10) <= M(10) THEN 1449
-1435 IF G <> 1 THEN 1449
-1436 IF A = 2 THEN 1449
-1437 LET Z3 = Y - 1
-1438 LET Z9 = -999
-1439 FOR K0 = -12 TO 12 STEP 12
-1440 LET Z4 = S8 + X + K0
-1441 GOSUB 1950
-1442 LET Z9 = (Z9 + Z + ABS(Z9 - Z)) / 2
-1443 NEXT K0
-1445 IF Z9 = -999 THEN 1449
-1446 IF Z9 > Y - D9 - .5 THEN 1449
-1447 LET Y = Y - 1
-1448 GOTO 1450
-1449 RETURN
-1450 LET G = 0
-1451 LET V = 0
-1452 LET U5 = 0
-1453 LET Q1 = 0
+1453 REM ---- deep in a cell (1339): passing through from here
 1454 LET F2 = 1
 1455 RETURN
 1460 REM ---- U3: 1 if a block is within 3 columns right of the box (between

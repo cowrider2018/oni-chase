@@ -220,7 +220,7 @@ function seeded(seed) {
 
 // The fixed keys of the check run: frame number -> the keys held in that
 // frame (the shell sends every held key once a frame). Starts the game, runs
-// right and left, jumps (twice in the air too), strikes, dashes and drops, in
+// right and left, jumps (twice in the air too), strikes, in
 // both cases and with an unused key; every other 120 frames with the arrows.
 function scriptKeys(i) {
   if (i === 2) return [' '];
@@ -232,9 +232,8 @@ function scriptKeys(i) {
   if (k % 16 === 9 || k % 16 === 10) keys.push('W');
   if (k % 10 === 3) keys.push(k % 20 === 3 ? 'f' : 'F');
   if (k % 25 === 7) keys.push('j');
-  if (k === 110) keys.push('s');
   if (k === 50) keys.push('k');
-  const arrow = { a: '\x1d', d: '\x1c', w: '\x1e', s: '\x1f' };
+  const arrow = { a: '\x1d', d: '\x1c', w: '\x1e' };
   return i % 240 < 120 ? keys : keys.map((c) => arrow[c.toLowerCase()] || c);
 }
 

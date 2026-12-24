@@ -26,9 +26,9 @@
    */
   const ASPECT = 2.4, FPS = 24;
   let COLS = 160, ROWS = 50;           // follows the frames ONICHASE.BAS prints (WIDTH 160, 50)
-  const KEYS = new Set(['w', 'a', 's', 'd', 'f', 'i', 'j', 'k', ' ']);
+  const KEYS = new Set(['w', 'a', 'd', 'f', 'i', 'j', 'k', ' ']);
   // the arrows, sent as GW-BASIC's own codes for them
-  const ARROWS = { ArrowRight: '\x1c', ArrowLeft: '\x1d', ArrowUp: '\x1e', ArrowDown: '\x1f' };
+  const ARROWS = { ArrowRight: '\x1c', ArrowLeft: '\x1d', ArrowUp: '\x1e' };
   const QUEUE = 15;
 
   const cv = document.getElementById('cv');
@@ -95,6 +95,7 @@
     const k = keyOf(e);
     if (ARROWS[e.key] && (e.ctrlKey || e.altKey || e.metaKey)) return;   // the browser's (Alt+Left)
     if (!KEYS.has(k) && !ARROWS[e.key]) {
+      if (e.key === 'ArrowDown') e.preventDefault();   // no key of the game, but it must not scroll the page round it
       if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !NOT_A_KEY.test(e.key) && !tapped.includes(OTHER)) tapped.push(OTHER);
       return;
     }
