@@ -10,12 +10,10 @@
  *   String functions:  LEFT$ RIGHT$ MID$ LEN CHR$ ASC INKEY$, TAB() in PRINT
  *   Variables: a letter plus an optional digit (A, A1), with $ for strings.
  *
- * Output has two modes:
- *   - screen (default): a text screen of 25 rows (150 after WIDTH 480,150). `LOCATE 1,1` after
+ * Output: a text screen of 25 rows (150 after WIDTH 480,150). `LOCATE 1,1` after
  *     something was printed closes a frame; the host reads it with takeFrame().
  *     A frame carries each cell's colour too: what PRINT wrote it in, as set
  *     by COLOR (GW-BASIC's 16 foreground colours; 7, the default, is plain).
- *   - teletype (opts.frameLines): finished lines are handed over in groups.
  * Input: the host calls press(ch); INKEY$ takes one key from a 15-key buffer.
  * Strict mode (opts.strict) also rejects lines longer than 255 characters.
  */
@@ -451,7 +449,6 @@
   function Machine(src, opts) {
     opts = opts || {};
     this.prog = compile(src, opts);
-    this.frameLines = opts.frameLines || 0; // teletype mode when set
     this.random = opts.random || Math.random;
     this.v = Object.create(null);
     this.a = Object.create(null);
@@ -459,8 +456,6 @@
     this.dp = 0;
     this.forStack = [];
     this.subStack = [];
-    this.cur = '';
-    this.lines = [];
     this.keys = [];
     this.halted = false;
     this.count = 0;      // statements executed in total
@@ -604,7 +599,6 @@
     this.frameStart = this.count;
     this.dirty = false;
   };
-  Machine.prototype.screenText = function () { return new Frame(this).rows; };
 
   function fmtNum(n) {
     let s = Number.isInteger(n) ? String(n) : String(+n.toPrecision(7));
@@ -614,7 +608,6 @@
   }
 
   Machine.prototype.print = function (items, newline) {
-    if (this.frameLines) return this.printTeletype(items, newline);
     for (const it of items) {
       if (it.k === 'str') this.put(it.e(this));
       else if (it.k === 'num') this.put(fmtNum(it.e(this)));
@@ -628,23 +621,10 @@
     }
     if (newline) { this.newline(); this.dirty = true; }
   };
-  Machine.prototype.printTeletype = function (items, newline) {
-    for (const it of items) {
-      if (it.k === 'str') this.cur += it.e(this);
-      else if (it.k === 'num') this.cur += fmtNum(it.e(this));
-      else if (it.k === 'tab') {
-        const c = Math.floor(it.e(this)) - 1;
-        while (this.cur.length < c) this.cur += ' ';
-      } else if (it.k === 'zone') {
-        do this.cur += ' '; while (this.cur.length % 14);
-      }
-    }
-    if (newline) { this.lines.push(this.cur); this.cur = ''; }
-  };
 
   // Runs up to `budget` statements. Returns 'frame' | 'budget' | 'done'.
   Machine.prototype.ready = function () {
-    return this.frameLines ? this.lines.length >= this.frameLines : this.frames.length > 0;
+    return this.frames.length > 0;
   };
   Machine.prototype.run = function (budget) {
     const stmts = this.prog.stmts;
@@ -694,9 +674,8 @@
     return this.ready() ? 'frame' : 'budget';
   };
 
-  // Teletype mode: the next group of lines. Screen mode: the next frame's rows.
+  // The next finished frame.
   Machine.prototype.takeFrame = function () {
-    if (this.frameLines) return this.lines.splice(0, this.frameLines);
     return this.frames.shift();
   };
 
