@@ -9,12 +9,7 @@
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
 71 DIM G5(4), G6(4), Y7(127), Q$(7, 15)
-80 REM what is printed over the screen in colour (6030): B1 pieces, each at
-81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
-82 REM lays in, 7 (plain) but while art of another colour is drawn
-84 DIM B2(250), B3(250), B4(250), F$(250)
 85 DIM S5(31), S6(31), E8$(31, 10)
-86 LET B5 = 7
 89 REM grey blocks, j paler
 90 LET B$ = ""
 105 LET I1$ = ""
@@ -2001,15 +1996,6 @@
 4907 PRINT V$(150, 0);
 4908 PRINT V$(150, 1);
 4909 PRINT LEFT$(V$(150, 2), 159);
-4912 IF B1 = 0 THEN 4930
-4913 REM then each piece laid in colour, and all laid after one, over them
-4914 FOR J = 1 TO B1
-4916 LOCATE B2(J), B3(J)
-4918 COLOR B4(J)
-4920 PRINT F$(J);
-4922 NEXT J
-4924 COLOR 7
-4926 LET B1 = 0
 4930 RETURN
 5000 REM ---- the arrowhead that goes round the hero, Z1 columns and Z2 (a row is 2.4) from
 5001 REM the hero's middle to its target's, in the mountains' colour, clear over a
@@ -2059,8 +2045,8 @@
 5301 REM of stone, row P5 from Q$(P5, k) (224): kind W8 + 1, outline on top
 5302 REM with no cell above, at the bottom with none below; a side outlined on
 5303 REM each row where the column beside is air (5400), so the edge steps down
-5304 REM as they fall apart. Then the left side of F6 (5420). Rows are laid into
-5305 REM V$() here (5360), or by 6000 while anything is kept in colour (6026)
+5304 REM as they fall apart. Then the left side of F6 (5430). Rows are laid into
+5305 REM V$() here (5360)
 5306 FOR F4 = 1 TO 4
 5307 IF G5(F4) = -9999 THEN 5350
 5308 LET F3 = G5(F4)
@@ -2081,24 +2067,16 @@
 5327 LET J = T3 + P5
 5328 IF J > 150 THEN 5350
 5329 LET X0 = W8 + 2 * (V8 + V9 + (V9 - V8) * SGN(P5 - V5 + .5)) + 4 * (W6 + W7 + (W7 - W6) * SGN(P5 - V7 + .5))
-5330 IF T2 = 0 THEN 5343
 5331 LET V$(J, T0) = LEFT$(V$(J, T0), T1 - 1) + MID$(Q$(P5, X0), T4, T5) + MID$(V$(J, T0), T1 + T5)
 5332 IF U6 = 0 THEN 5346
 5333 LET V$(J, T0 + 1) = MID$(Q$(P5, X0), T4 + T5, U6) + MID$(V$(J, T0 + 1), U6 + 1)
-5334 GOTO 5346
-5343 LET C = 16 * F3 - S7
-5344 LET Z$ = Q$(P5, X0)
-5345 GOSUB 6000
 5346 NEXT P5
 5348 NEXT Z8
 5350 NEXT F4
 5351 GOSUB 5430
 5352 RETURN
-5360 REM ---- T2 1 if column F3's rows are laid in by 5300: from character T4
+5360 REM ---- where 5300 lays in column F3's rows: from character T4
 5361 REM of a row, T5 into third T0 at column T1, the next U6 into third T0 + 1
-5362 LET T2 = 0
-5363 IF B1 > 0 THEN 5380
-5364 IF B5 <> 7 THEN 5380
 5365 LET C = 16 * F3 - S7
 5366 LET T4 = 1
 5367 IF C >= 1 THEN 5370
@@ -2110,10 +2088,9 @@
 5373 IF C + T5 <= 481 THEN 5375
 5374 LET T5 = 481 - C
 5375 LET U6 = 0
-5376 IF T1 + T5 <= 161 THEN 5379
+5376 IF T1 + T5 <= 161 THEN 5380
 5377 LET U6 = T1 + T5 - 161
 5378 LET T5 = 161 - T1
-5379 LET T2 = 1
 5380 RETURN
 5400 REM ---- the columns beside F3 (slot X6): H$ the left one's rows, its row
 5401 REM n at character n + 21. It is Y7() lower by 8 (20 - V4) + V5, so row Z8
@@ -2150,8 +2127,6 @@
 5441 LET T0 = INT((C - 1) / 160)
 5442 LET T1 = C - 160 * T0
 5443 IF T1 > 159 THEN 5447
-5444 IF B1 > 0 THEN 5447
-5445 IF B5 <> 7 THEN 5447
 5446 LET T2 = 1
 5447 FOR Z8 = 6 TO 17
 5448 IF MID$(Y$(X6), Z8 + 1, 1) = "0" THEN 5468
@@ -2171,8 +2146,7 @@
 5468 NEXT Z8
 5470 RETURN
 6000 REM ---- lay Z$ into screen row J at column C, cut to the screen: a row is
-6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most). In
-6002 REM a colour B5 other than 7, or after anything was, keep it for 4910 too
+6001 REM V$(J, 0) to V$(J, 2), 160 columns each (a string holds 255 at most)
 6003 IF ABS(J - 75.5) > 75 THEN 6029
 6006 IF C >= 1 THEN 6012
 6008 IF C + LEN(Z$) <= 1 THEN 6029
@@ -2185,7 +2159,7 @@
 6016 LET Y6 = C - 160 * Y5
 6017 IF LEN(Z$) > 161 - Y6 THEN 6020
 6018 LET V$(J, Y5) = LEFT$(V$(J, Y5), Y6 - 1) + Z$ + MID$(V$(J, Y5), Y6 + LEN(Z$))
-6019 GOTO 6028
+6019 RETURN
 6020 LET V$(J, Y5) = LEFT$(V$(J, Y5), Y6 - 1) + LEFT$(Z$, 161 - Y6)
 6021 LET Y2$ = MID$(Z$, 162 - Y6)
 6022 LET Y5 = Y5 + 1
@@ -2194,22 +2168,10 @@
 6025 LET Y2$ = MID$(Y2$, 161)
 6026 GOTO 6022
 6027 LET V$(J, Y5) = Y2$ + MID$(V$(J, Y5), LEN(Y2$) + 1)
-6028 IF B1 + ABS(B5 - 7) > 0 THEN 6030
 6029 RETURN
-6030 REM keep it; on the last row short of the corner, or the screen scrolls
-6032 IF B1 >= 250 THEN 6029
-6034 LET B1 = B1 + 1
-6036 LET B2(B1) = J
-6038 LET B3(B1) = C
-6040 LET B4(B1) = B5
-6042 LET F$(B1) = Z$
-6044 IF J < 150 THEN 6029
-6045 IF C + LEN(Z$) <= 480 THEN 6029
-6046 LET F$(B1) = LEFT$(Z$, 480 - C)
-6048 GOTO 6029
 6200 REM ---- draw frame F9 of clip A9 with its feet at column Z6 on world row Z7
 6201 REM (the canvas is 24 rows; its row 24 is world row Z7 + 1). A row is its
-6202 REM run count, then each run: its colour, its column, its text. White in
+6202 REM run count, then each run: its column, its text. White in
 6203 REM the picture is not drawn
 6204 GOSUB 9000
 6206 READ T7, T8, T6
@@ -2221,13 +2183,11 @@
 6218 IF B6 = 0 THEN 6240
 6220 FOR B8 = 1 TO B6
 6222 READ S$
-6224 LET B5 = ASC(S$) - 97
-6226 LET C = INT(Z6 + .5) + T6 + ASC(MID$(S$, 2)) - 65
-6228 LET Z$ = MID$(S$, 3)
+6226 LET C = INT(Z6 + .5) + T6 + ASC(S$) - 65
+6228 LET Z$ = MID$(S$, 2)
 6230 GOSUB 6000
 6232 NEXT B8
 6240 NEXT Z5
-6242 LET B5 = 7
 6244 RETURN
 6400 REM ---- the stars: four from column Z1, 10 columns apart, their middles on row
 6401 REM J, each big (a cross of 5 pixels) or 1 pixel by turns with Z2

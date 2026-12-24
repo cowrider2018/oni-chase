@@ -22,7 +22,7 @@ const GAME = (f) => path.join(ROOT, 'game', f);
 // or _<n>_<m>.png for one picture used as frames n and m, or no number for a
 // clip of one frame. White is nothing (what is behind shows through). Each
 // pixel is 2 columns by 1 row, which keeps it square (a cell is 1:2.4), and
-// its grey is a shade character, darkest @ to lightest . (see SHADES).
+// its grey is a letter (see SHADES).
 // Clips in table order: the clip number is the position in this list (1-based);
 // clips 11-20 are clips 1-10 mirrored. The pictures face right (the samurai) or
 // hold the club on the right (the oni). The log (the rock the oni throws) is
@@ -34,15 +34,15 @@ const ANCHOR_AS = { m_jump: 'm_run' };
 // Clips the game only draws as they are: no mirror image is made, and their
 // mirrored numbers give the clip itself.
 const ONE_WAY = ['m_attack', 'log', 'm_jump'];
-// grey -> [block character, COLOR]: each grey the pictures use has its own
+// grey -> block character: each grey the pictures use has its own
 // letter, a (darkest) to i, then k for the blade's 188, l m n for the
 // stone, o p q r for the log, which the web shell paints as a solid cell of that
 // grey (web/ink.js BLOCKS, keep the two in step). Besides j (the far mountains, the arrow)
 // nothing else the game prints is lower case.
-const SHADES = { 27: ['a', 7], 51: ['b', 7], 59: ['c', 7], 86: ['d', 7], 100: ['e', 7], 109: ['f', 7],
-  136: ['g', 7], 148: ['h', 7], 162: ['i', 7], 188: ['k', 7],
-  90: ['l', 7], 142: ['m', 7], 198: ['n', 7],
-  77: ['o', 7], 108: ['p', 7], 140: ['q', 7], 167: ['r', 7] };
+const SHADES = { 27: 'a', 51: 'b', 59: 'c', 86: 'd', 100: 'e', 109: 'f',
+  136: 'g', 148: 'h', 162: 'i', 188: 'k',
+  90: 'l', 142: 'm', 198: 'n',
+  77: 'o', 108: 'p', 140: 'q', 167: 'r' };
 const PX_COLS = 2;
 // The samurai's pictures lose their top row (the knob on the hat): the
 // hero goes without it, look and box alike. The PNGs keep it.
@@ -135,8 +135,8 @@ function anchorOf(frame) {
 // One frame as DATA items: its top row on the canvas (1-24), the row count,
 // its leftmost column counted from the anchor (negative to the left), then
 // for each row the count of its runs (CHR$(65 + n)) followed by the runs, an
-// item each: CHR$(97 + colour), CHR$(65 + its column from the leftmost), and
-// its shade characters. A run is pixels of one colour with no white between,
+// item each: CHR$(65 + its column from the leftmost), and
+// its letters. A run is pixels with no white between,
 // so white is never drawn. `mirror` flips it left to right about the anchor.
 function frameItems(f, anchor, mirror) {
   let rows = f.rows.map((r) => (mirror ? r.slice().reverse() : r));
@@ -148,22 +148,21 @@ function frameItems(f, anchor, mirror) {
   if (rows.length > CANVAS_ROWS) throw new Error(f.name + ': taller than ' + CANVAS_ROWS + ' rows');
   const left = Math.min(...rows.filter((r) => !empty(r)).map((r) => r.findIndex((v) => v !== null)));
   const items = [String(CANVAS_ROWS - rows.length + 1), String(rows.length), String(Math.round((left - anchor) * PX_COLS))];
-  const quote = (s) => (s.includes(':') ? '"' + s + '"' : s);
   for (const r of rows) {
     const runs = [];
     let last = null;
     r.forEach((v, x) => {
       if (v === null) { last = null; return; }
       if (!SHADES[v]) throw new Error(`${f.name}: grey ${v} has no shade (SHADES)`);
-      const [ch, colour] = SHADES[v];
-      if (last && last.colour === colour) last.text += ch.repeat(PX_COLS);
-      else runs.push(last = { colour, at: (x - left) * PX_COLS, text: ch.repeat(PX_COLS) });
+      const text = SHADES[v].repeat(PX_COLS);
+      if (last) last.text += text;
+      else runs.push(last = { at: (x - left) * PX_COLS, text });
     });
     if (runs.length > 61) throw new Error(f.name + ': too many runs in a row');
     items.push(String.fromCharCode(65 + runs.length));
     for (const u of runs) {
       if (u.at > 61) throw new Error(f.name + ': a run starts too far right');
-      items.push(quote(String.fromCharCode(97 + u.colour) + String.fromCharCode(65 + u.at) + u.text));
+      items.push(String.fromCharCode(65 + u.at) + u.text);
     }
   }
   return items;
@@ -209,7 +208,7 @@ function pack() {
   out.push(TILE_LINE + ' DATA ' + tile.rows.map((r) => '"' + r.map((v) => {
     if (v === null) return ' ';
     if (!SHADES[v]) throw new Error(`${TILE}: grey ${v} has no shade (SHADES)`);
-    return SHADES[v][0];
+    return SHADES[v];
   }).join('') + '"').join(','));
   entries.forEach((dl, k) => {
     out.push((ENTRY_LINE + 2 * k) + ' RESTORE ' + dl);
