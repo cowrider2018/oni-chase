@@ -14,7 +14,7 @@
 81 REM row B2(), column B3(), in colour B4(), F$() the text; B5 the colour 6000
 82 REM lays in, 7 (plain) but while art of another colour is drawn
 84 DIM B2(250), B3(250), B4(250), F$(250)
-85 DIM S5(25), S6(25), E8$(25, 10)
+85 DIM S5(31), S6(31), E8$(31, 10)
 86 LET B5 = 7
 89 REM grey blocks, j paler
 90 LET B$ = ""
@@ -154,6 +154,7 @@
 353 LET O9 = 36
 354 LET E = 0
 355 LET K1 = 0
+356 LET U7 = 0
 357 LET N7 = 0
 358 LET G8 = 0
 359 LET Q8 = 0
@@ -192,19 +193,22 @@
 424 LET K(I) = 0
 426 NEXT I
 428 LET Y8 = 0
+429 REM Y8 the keys read; once lost (W 3) those held since the last tick do not count
 430 LET K$ = INKEY$
 432 IF K$ = "" THEN 480
-434 LET Y8 = 1
+434 LET Y8 = Y8 + 1
 436 IF ASC(K$) < 97 THEN 440
 438 LET K$ = CHR$(ASC(K$) - 32)
 440 FOR I = 1 TO 10
 442 IF MID$(C$, I, 1) <> K$ THEN 446
 444 LET K(I) = 1
+445 LET Y8 = Y8 - M(I) * INT(W / 3)
 446 NEXT I
 448 GOTO 430
 480 IF W = 0 THEN 510
-482 REM the title, or the end: wait for a key
+482 REM the title (W 1), the end (2) or the chase lost (3, 700): wait for a key
 484 LET Z = RND
+485 GOSUB 700
 486 IF Y9 = 0 THEN 492
 488 LET Y9 = Y9 - 1
 490 GOTO 580
@@ -229,6 +233,24 @@
 584 NEXT I
 600 GOSUB 4000
 610 GOTO 400
+700 REM ---- the chase lost (W 3, 1710), a tick of it: U7 counts them, U9 the columns
+702 REM moved. In 72 ticks (3 seconds) all goes 960 left, in whole pixels (2 columns): the
+704 REM land as it was, nothing on it moving, and joined to it a wall of stone as wide as the
+706 REM screen, which covers it all on tick 36 (4860); then what is past the wall (4200),
+708 REM which runs on at 6 a tick for good
+710 IF W <> 3 THEN 734
+712 LET Q8 = 0
+714 LET V3 = 0
+716 LET U7 = U7 + 1
+718 IF U7 <= 72 THEN 724
+720 LET U9 = U9 + 6
+722 RETURN
+724 LET Z = 2 * INT(20 * U7 / 3) - U9
+726 LET U9 = U9 + Z
+728 IF U7 > 36 THEN 734
+730 GOSUB 1382
+732 LET Q3 = S8
+734 RETURN
 1000 REM ---- the hero: X the middle of the feet (on screen), Y the row it
 1001 REM stands on (up is +), U2 and V its speed across and up; G 0 in the air,
 1002 REM 1 on the blocks. Its box is 24 columns (12 either side) by world rows Y
@@ -400,7 +422,7 @@
 1340 LET Y = Z - .01
 1341 LET V = 0
 1342 IF Y >= -40 THEN 1490
-1344 GOTO 1400
+1344 GOTO 1710
 1345 REM ---- on rock Q4, which carries it (2553); off its ends it falls
 1346 IF L5(Q4) <> 1 THEN 1352
 1348 IF ABS(L1(Q4) - X) > 36 THEN 1352
@@ -438,7 +460,7 @@
 1394 LET L1(I) = L1(I) - Z
 1398 NEXT I
 1399 RETURN
-1400 REM ---- fallen out of the world: back where it last stood on both feet
+1400 REM ---- fallen out of the world, not lost (1710): back where it last stood on both feet
 1401 REM (Q7, Q5; on the screen, ahead of the falling edge F6), else on the
 1402 REM nearest block top to it (1560); blinking and safe
 1403 LET Z4 = S8 + 12
@@ -594,6 +616,16 @@
 1701 LET G = 1
 1702 LET H = 36
 1703 RETURN
+1710 REM ---- fallen out of the world. Any of the box over land that has fallen (left of F6,
+1712 REM 3600): the fall has caught up, the chase is lost (W 3, 700), no key taken for its 72
+1714 REM ticks (Y9). Else, or with the oni caught already (N7), back on the land (1400)
+1716 IF N7 > 0 THEN 1400
+1718 IF S8 + X - 12 >= 16 * F6 THEN 1400
+1720 LET W = 3
+1722 LET U7 = 0
+1724 LET U9 = 0
+1726 LET Y9 = 72
+1728 RETURN
 1930 REM ---- Z = 1 if the hero's box with its feet at world column Z9, row
 1931 REM Z3 (its sides and middle, rows Z3 to Z3 + 14) holds a cell
 1932 LET Z6 = Z3
@@ -1435,7 +1467,7 @@
 3511 REM and E8$(I, r) the runs of its row r, two letters each: the column the run
 3512 REM starts at (A the first), its length (A 1)
 3513 RESTORE 3792
-3514 FOR I = 1 TO 25
+3514 FOR I = 1 TO 31
 3515 READ S5(I), S6(I)
 3516 FOR J = 0 TO S6(I) - 1
 3517 READ E8$(I, J)
@@ -1553,7 +1585,7 @@
 3765 LET Z5 = 4 + INT(RND * 3)
 3766 GOSUB 3130
 3767 RETURN
-3779 REM ---- the words (3510), 1 to 25: drawn here, then as runs
+3779 REM ---- the words (3510), 1 to 31: drawn here, then as runs
 3780 REM F over a button, up
 3781 REM #####
 3782 REM #....
@@ -1679,9 +1711,29 @@
 3944 DATA 1, 6, "AA", "", "AA", "AA", "AA", ""
 3945 DATA 4, 6, "", "AC", "AADA", "AADA", "AADA", ""
 3946 DATA 4, 6, "", "BC", "AADA", "BC", "DA", "AC"
+3947 REM Press Any Key / To Try Again (4254): words 26 to 31
+3948 REM ####.......................###...............#...#..........
+3949 REM #...#.#.#..##...##..##....#...#.###..#..#....#..#...##..#..#
+3950 REM ####..##..####.#...#......#####.#..#.#..#....###...####.#..#
+3951 REM #.....#...#......#...#....#...#.#..#..###....#..#..#.....###
+3952 REM #.....#....###.##..##.....#...#.#..#....#....#...#..###....#
+3953 REM .....................................###................###.
+3954 REM #####.........#####..............###............#.....
+3955 REM ..#....##.......#...#.#.#..#....#...#..###..###...###.
+3956 REM ..#...#..#......#...##..#..#....#####.#..#.#..#.#.#..#
+3957 REM ..#...#..#......#...#....###....#...#..###.#..#.#.#..#
+3958 REM ..#....##.......#...#......#....#...#....#..###.#.#..#
+3959 REM ........................###...........###.............
+3960 DATA 22, 6, "AD", "AAEAGAIALBQBUB", "ADGBKDPATA", "AAGAKARAVA", "AAGALCPBTB", ""
+3961 DATA 15, 6, "BC", "AAEAGCLAOA", "AEGAJALAOA", "AAEAGAJAMC", "AAEAGAJAOA", "LC"
+3962 DATA 15, 6, "AAEA", "AADAHBLAOA", "ACGDLAOA", "AADAGAMC", "AAEAHCOA", "LC"
+3963 DATA 10, 6, "AE", "CAHB", "CAGAJA", "CAGAJA", "CAHB", ""
+3964 DATA 14, 6, "AE", "CAGAIAKANA", "CAGBKANA", "CAGALC", "CAGANA", "KC"
+3965 DATA 22, 6, "BCQA", "AAEAHCMCSC", "AEGAJALAOAQASAVA", "AAEAHCLAOAQASAVA", "AAEAJAMCQASAVA", "GC"
 4000 REM ---- draw. Screen row J shows world row C1 - J + 2: rows 1 to 84 sky,
 4001 REM 85 to 124 the mountains (A$, passing at a third of the run), then the
 4002 REM ground. A row is three strings of 160: V$(J, 0) to V$(J, 2)
+4003 IF U7 > 36 THEN 4200
 4004 LET Z = INT(S8 / 3)
 4006 LET Z1 = Z - INT(Z / 160) * 160
 4008 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
@@ -1745,6 +1797,51 @@
 4121 GOSUB 5300
 4122 GOSUB 5100
 4124 GOTO 4300
+4200 REM ---- past the wall (700): level ground, solid, its top on row 91 (60 rows, 40 in 100
+4202 REM of the screen), the mountains behind it as in 4022, the oni running on it in the middle
+4204 REM (m_run, 4 ticks a picture), the words, and over them what is left of the wall
+4206 LET Z = INT(U9 / 3)
+4208 LET Z1 = Z - INT(Z / 160) * 160
+4210 LET Z2 = Z1 + 80 - INT((Z1 + 80) / 160) * 160
+4212 LET P = U9 - 16 * INT(U9 / 16) + 1
+4214 FOR J = 1 TO 150
+4216 LET Z$ = B$
+4218 IF J < 51 THEN 4232
+4220 IF J > 90 THEN 4226
+4222 LET Z$ = MID$(A$(91 - J), Z1 + 1, 80) + MID$(A$(91 - J), Z2 + 1, 80)
+4224 GOTO 4232
+4226 LET Z$ = MID$(P$(J - 91 - 8 * INT((J - 91) / 8)), P, 160)
+4228 IF J > 91 THEN 4232
+4230 LET Z$ = LEFT$(O$, 160)
+4232 LET V$(J, 0) = Z$
+4234 LET V$(J, 1) = Z$
+4236 LET V$(J, 2) = Z$
+4242 NEXT J
+4244 LET A9 = 4
+4246 LET F9 = INT(U7 / 4) - 3 * INT(U7 / 12) + 1
+4248 LET Z6 = 240
+4250 LET Z7 = 34
+4252 GOSUB 6200
+4254 REM Press Any Key To Try Again (words 26 to 31, 4 pixels between them)
+4256 LET P0$ = O$
+4258 LET D3 = 36
+4260 LET D2 = 123
+4262 FOR I = 26 TO 31
+4264 GOSUB 6500
+4266 LET D2 = D2 + 2 * S5(I) + 8
+4268 NEXT I
+4270 IF U9 >= 960 THEN 4900
+4272 REM the wall, to column 960 - U9: its last 2 outline, down to the ground's top
+4274 LET T0 = INT((959 - U9) / 160)
+4276 LET T1 = 960 - U9 - 160 * T0
+4278 FOR J = 1 TO 91
+4280 LET Z$ = MID$(P$(J + 5 - 8 * INT((J + 5) / 8)), P, 160)
+4282 IF T0 = 0 THEN 4288
+4284 LET V$(J, 0) = Z$
+4286 LET V$(J, T0 - 1) = Z$
+4288 LET V$(J, T0) = LEFT$(Z$, T1 - 2) + "ll" + MID$(V$(J, T0), T1 + 1)
+4290 NEXT J
+4292 GOTO 4900
 4300 REM the logs: clip 7 (log_1 and log_2, 48 columns by 8 rows), its picture
 4301 REM changed every 12 ticks (half a second); its bottom row on world row
 4302 REM L2 + 1, its middle at L1
@@ -1864,9 +1961,10 @@
 4670 IF Z2 < 6 THEN 4674
 4672 LET I = 4 + INT(Z2 / 2)
 4674 GOSUB 6500
-4800 REM the words of the title and the end, in the grey of the ground's outline (l)
+4800 REM the words of the title and the end, or the wall once lost, in the grey of the ground's outline (l)
 4802 IF W = 0 THEN 4900
 4804 LET P0$ = O$
+4806 IF W = 3 THEN 4860
 4808 LET D3 = 36
 4810 IF W = 2 THEN 4840
 4812 REM PRESS ANY KEY
@@ -1896,6 +1994,21 @@
 4853 IF I <> 18 THEN 4855
 4854 LET D2 = D2 + 6
 4855 NEXT I
+4856 GOTO 4900
+4860 REM the wall coming in (700): from column 481 - U9 to the right edge, over all, its
+4862 REM first 2 columns outline; its stone in step with the ground past it (4226)
+4864 IF U9 = 0 THEN 4900
+4866 LET T0 = INT((480 - U9) / 160)
+4868 LET T1 = 481 - U9 - 160 * T0
+4870 LET P = U9 - 16 * INT(U9 / 16) + 1
+4872 FOR J = 1 TO 150
+4874 LET Z = J + 5 - 8 * INT((J + 5) / 8)
+4876 LET V$(J, T0) = LEFT$(V$(J, T0), T1 - 1) + "ll" + MID$(P$(Z), 3, 159 - T1)
+4878 IF T0 = 2 THEN 4886
+4880 LET Z$ = MID$(P$(Z), P, 160)
+4882 LET V$(J, T0 + 1) = Z$
+4884 LET V$(J, 2) = Z$
+4886 NEXT J
 4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
 4902 FOR J = 1 TO 149
