@@ -1545,7 +1545,7 @@
 4044 REM with none above, 3 none below, 4 neither; a row with none is skipped),
 4045 REM then each third of the screen as pieces (6800), then its 8 rows made of
 4046 REM them: row P5 of a piece of kind t is cut from N$(P5, t), what was there
-4047 REM for kind 0. A row the same as the last one split (F0$) keeps its pieces
+4047 REM for kind 0 (put in N$(P5, 0), 4085). A row the same as the last one split (F0$) keeps its pieces
 4048 LET S7 = INT(S8)
 4050 LET P2 = INT(S7 / 16)
 4052 LET P6 = 16 * P2 - S7
@@ -1567,12 +1567,10 @@
 4071 LET X7 = K8 * INT(ABS(P5 - 3.5) / 2.5)
 4082 FOR P7 = 0 TO 2
 4084 IF W5(P7) = 0 THEN 4114
+4085 LET N$(P5, 0) = V$(J, P7)
 4086 LET Z$ = ""
 4088 FOR P8 = 1 TO W4(P7)
-4090 IF W3(P7, P8) = 0 THEN 4096
 4092 LET Z$ = Z$ + MID$(N$(P5, W3(P7, P8)), W1(P7, P8), W2(P7, P8))
-4094 GOTO 4098
-4096 LET Z$ = Z$ + MID$(V$(J, P7), W1(P7, P8), W2(P7, P8))
 4098 NEXT P8
 4100 IF X7 = 0 THEN 4104
 4102 GOSUB 6950
@@ -1725,9 +1723,7 @@
 4900 REM print the 150 rows, each in its three pieces; the last one short of
 4901 REM the corner, or the screen scrolls
 4902 FOR J = 1 TO 149
-4903 PRINT V$(J, 0);
-4904 PRINT V$(J, 1);
-4905 PRINT V$(J, 2);
+4903 PRINT V$(J, 0); V$(J, 1); V$(J, 2);
 4906 NEXT J
 4907 PRINT V$(150, 0);
 4908 PRINT V$(150, 1);
