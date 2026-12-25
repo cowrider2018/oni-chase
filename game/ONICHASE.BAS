@@ -242,9 +242,8 @@
 1001 REM stands on (up is +), U2 and V its speed across and up; G 0 in the air,
 1002 REM 1 on the blocks. Its box is 24 columns (12 either side) by world rows Y
 1003 REM to Y + 14. Cells are solid from the sides and from below: its head stops
-1004 REM at them (1330). Knocked deep into one it passes out of it (1454):
-1005 REM passing through (F2 1) it is not pushed and does not cling,
-1006 REM until clear of them. A jump pressed is kept 3 ticks; one is allowed
+1004 REM at them (1330).
+1005 REM A jump pressed is kept 3 ticks; one is allowed
 1007 REM 2 ticks after leaving an edge. The action: A 1 strike, 2 hurt; A1
 1008 REM counts its ticks
 1010 IF H = 0 THEN 1012
@@ -331,18 +330,16 @@
 1236 LET Q2 = 3
 1238 LET Q1 = 0
 1239 PLAY "s_jump.wav"
-1240 REM ---- move across: the box is kept out of the blocks (1360) unless it
-1241 REM is passing through them (F2), and on the screen (12 at least); past
+1240 REM ---- move across: the box is kept out of the blocks (1360)
+1241 REM and on the screen (12 at least); past
 1242 REM column 100 the camera follows, and back under column 60 (1500).
-1243 REM Then F2 ends once clear of them (1420); U3 the side a wall is on (1460)
+1243 REM U3 the side a wall is on (1460)
 1244 LET X = X + U2
-1246 IF X >= 12 THEN 1251
+1246 IF X >= 12 THEN 1252
 1248 LET X = 12
 1250 LET U2 = 0
-1251 IF F2 = 1 THEN 1254
 1252 GOSUB 1360
 1254 GOSUB 1500
-1259 GOSUB 1420
 1260 GOSUB 1460
 1261 IF G = 2 THEN 1346
 1262 REM ---- stand on the highest block top under the box (its sides and middle: a pillar is narrower than it) at or below the feet
@@ -396,15 +393,13 @@
 1328 LET G = 1
 1329 GOTO 1490
 1330 REM going up: a cell the head (row Y + 14) comes into, or one falling on it (2 rows in at most), stops it
-1331 REM right under it. Deeper in one already (knocked there), it passes out of it (F2 1)
-1332 IF F2 = 1 THEN 1490
+1331 REM right under it
 1333 LET Z9 = S8 + X
 1334 LET Z6 = Z2 + 14
 1335 LET Z7 = Y + 14
 1336 GOSUB 1934
 1337 IF Z = 0 THEN 1490
 1338 LET Z = D9 * INT((Z7 + Y7(Z5)) / D9) - Y7(Z5) - 14
-1339 IF Z < Z2 - 2 THEN 1454
 1340 LET Y = Z - .01
 1341 LET V = 0
 1342 IF Y >= -40 THEN 1490
@@ -466,21 +461,9 @@
 1417 LET V = 0
 1418 LET U2 = 0
 1419 GOTO 1700
-1420 REM ---- passing through (F2 1) ends once the box holds no cell (1930)
-1421 IF F2 = 0 THEN 1429
-1422 LET Z9 = S8 + X
-1423 LET Z3 = Y
-1424 GOSUB 1930
-1425 IF Z = 1 THEN 1429
-1426 LET F2 = 0
-1429 RETURN
-1453 REM ---- deep in a cell (1339): passing through from here
-1454 LET F2 = 1
-1455 RETURN
 1460 REM ---- U3: 1 if a block is within 3 columns right of the box (between
 1461 REM the rows 2 above its feet and 1 below its head), -1 if left, else 0;
 1462 LET U3 = 0
-1463 IF F2 = 1 THEN 1490
 1464 LET Z6 = Y + 2
 1466 LET Z7 = Y + 13
 1468 LET Z4 = S8 + X + 15
@@ -528,7 +511,6 @@
 1543 IF Z9 = 0 THEN 1552
 1544 LET Z2 = Z0 / Z9
 1545 LET X = X + Z2
-1546 IF F2 = 1 THEN 1548
 1547 GOSUB 1360
 1548 LET Z9 = Z9 - 1
 1549 IF Z9 > 0 THEN 1545
@@ -590,10 +572,8 @@
 1722 LET U7 = 0
 1726 LET Y9 = 72
 1728 RETURN
-1930 REM ---- Z = 1 if the hero's box with its feet at world column Z9, row
-1931 REM Z3 (its sides and middle, rows Z3 to Z3 + 14) holds a cell
-1932 LET Z6 = Z3
-1933 LET Z7 = Z3 + 14
+1930 REM ---- Z = 1 if a box 24 columns wide, its middle at world column Z9,
+1931 REM holds a cell (looked for at its sides and middle) in rows Z6 to Z7
 1934 LET Z4 = Z9 - 12
 1935 GOSUB 1970
 1936 IF Z = 1 THEN 1942
