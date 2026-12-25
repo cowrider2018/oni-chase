@@ -126,14 +126,12 @@
 326 LET A1 = 0
 328 LET H = 0
 332 LET R = 0
-333 LET R1 = 0
 334 LET C1 = 123
 335 LET R2 = 1
 336 LET P9 = 3.2
 337 LET R5 = 0
 338 LET S8 = 0
 339 LET R7 = 0
-340 LET Q3 = 0
 341 LET P3 = 0
 342 LET O5 = 400
 344 LET O1 = O5
@@ -152,7 +150,6 @@
 357 LET N7 = 0
 358 LET G8 = 0
 359 LET Q8 = 0
-360 LET U4 = -8
 361 LET Q7 = 100
 362 GOSUB 2990
 363 REM the land from world column -128 on (3000): its first piece 56 cells
@@ -591,7 +588,6 @@
 1720 LET W = 3
 1721 PLAY "", .2
 1722 LET U7 = 0
-1724 LET U9 = 0
 1726 LET Y9 = 72
 1728 RETURN
 1930 REM ---- Z = 1 if the hero's box with its feet at world column Z9, row
@@ -653,7 +649,6 @@
 2010 IF K1 > 0 THEN 2305
 2011 LET R9 = O5
 2012 LET R0 = O4
-2013 LET Q9 = 1
 2018 IF O8 > 0 THEN 2020
 2019 GOSUB 2100
 2020 IF O8 = 0 THEN 2030
@@ -697,7 +692,7 @@
 2101 REM less F7 a tick (no fall limit, so the leap is one parabola), and lands on row C4 when
 2102 REM R5 runs out. On the blocks it walks right toward column R9 on the screen, R0 a tick
 2103 REM at most, while no cell is in its body O6 ahead (16: it stops a cell short of a wall, so a leap has room to rise; 0 once none was found there, till it lands) and its box still stands on row O2 (either
-2104 REM side or the middle); else, if Q9 1, it plans a leap (2200); none: it stops (R7 1),
+2104 REM side or the middle); else it plans a leap (2200); none: it stops (R7 1),
 2105 REM for good until a leap it is made to take (2367)
 2110 IF R5 = 0 THEN 2130
 2111 LET R5 = R5 - 1
@@ -706,7 +701,6 @@
 2114 LET O2 = O2 + R1
 2115 IF R5 > 0 THEN 2198
 2116 LET O2 = C4
-2117 LET R1 = 0
 2118 LET R2 = 1
 2119 LET R7 = 0
 2120 LET P3 = 0
@@ -721,7 +715,7 @@
 2137 LET Z6 = O2 + 1
 2138 LET Z7 = O2 + 14
 2139 GOSUB 1970
-2140 IF Z = 1 THEN 2160
+2140 IF Z = 1 THEN 2161
 2141 LET H7 = 0
 2142 FOR K0 = -12 TO 12 STEP 12
 2143 LET Z4 = S8 + O1 + Z9 + K0
@@ -730,10 +724,9 @@
 2146 IF Z < O2 - .5 THEN 2148
 2147 LET H7 = 1
 2148 NEXT K0
-2149 IF H7 = 0 THEN 2160
+2149 IF H7 = 0 THEN 2161
 2150 LET O1 = O1 + Z9
 2151 RETURN
-2160 IF Q9 = 0 THEN 2198
 2161 IF P3 = 1 THEN 2167
 2162 LET M1 = 0
 2163 LET M2 = INT((S8 + O1 + Z9 + 12) / 16)
@@ -751,7 +744,7 @@
 2200 REM ---- the leap search, over ticks (P3 1 meanwhile, 0 starts it afresh; none after 16 ticks from O7; a tick checks leaps worth 14 at most, P0: 2 an arc
 2201 REM and 1 a cell column looked up, one more starting while under it): M3 cell columns from M2 (P4 counts them), by M1: 0 the farthest of 8 ahead first
 2202 REM (the chase), 1 the nearest ahead first (knocked back), 2 the nearest either way first (the leap in, the leap back)
-2203 REM In each, the top M4 rows up at most with room above (else the next top down there); tries D0 0 to 14: landing at the middle (M5 in), 4.1 left
+2203 REM In each, the top M4 rows up at most with room above (else the next top down there); tries D0 0 to 14: landing at the middle (8 in), 4.1 left
 2204 REM or right, each up just enough (below 5), 5, 7, 9, a squeeze (just clearing a row, the chase 2.5 R0 across), the chase R0 a tick across at most (others 5 P9), clear of cells all the way (2263)
 2205 IF P3 = 1 THEN 2211
 2206 LET P4 = 0
@@ -764,9 +757,8 @@
 2214 LET M6 = M2 + P4
 2215 IF M1 <> 0 THEN 2217
 2216 LET M6 = M2 + 7 - P4
-2217 IF INT(M1) <> 2 THEN 2219
+2217 IF INT(M1) <> 2 THEN 2220
 2218 LET M6 = M2 + INT((P4 + 1) / 2) * (2 * (P4 - 2 * INT(P4 / 2)) - 1)
-2219 LET M5 = 8
 2220 LET Z4 = 16 * M6 + 8
 2221 LET Z3 = O2 + M4
 2223 GOSUB 1950
@@ -779,7 +771,7 @@
 2230 LET Z3 = C4 - 9
 2231 GOTO 2223
 2232 LET Z = INT(D0 / 5)
-2233 LET Q0 = 16 * M6 + M5 + 4.1 * (Z - 3 * INT(Z / 2))
+2233 LET Q0 = 16 * M6 + 8 + 4.1 * (Z - 3 * INT(Z / 2))
 2235 LET H3 = 1 + 4 * SGN(D0 - 5 * Z) + 2 * (D0 - 5 * Z - 1) * SGN(D0 - 5 * Z) - 10.5 * INT((D0 - 5 * Z) / 4)
 2236 GOSUB 2845
 2237 GOSUB 2367
@@ -798,7 +790,6 @@
 2250 IF Z = 0 THEN 2260
 2251 LET R5 = 0
 2252 LET R2 = 1
-2253 LET R1 = 0
 2254 IF D0 < 15 THEN 2257
 2255 LET P4 = P4 + 1
 2256 LET D0 = 0
@@ -850,10 +841,8 @@
 2305 REM ---- the acts: K1 1 the leap in, which comes down on Q0 (2452: J0 past 40 beyond the hero's right side),
 2306 REM then 2 swings where it stands, the club coming down on tick 10 of 18; 3 a leap (knocked back by a log,
 2307 REM the leap back) that ends in the chase (K1 0), which runs it back to its place; 4 knocked back by a
-2308 REM counter, then the leap back; 5 a leap searched for (2466) where it stands. K2 counts the ticks; K4 0
+2308 REM counter, then the leap back; 5 a leap searched for (2466) where it stands. K2 counts the ticks
 2310 LET K2 = K2 + 1
-2312 LET K4 = 0
-2313 LET Q9 = 0
 2314 ON K1 GOTO 2316, 2340, 2356, 2332, 2468
 2316 LET R9 = O1
 2317 GOSUB 2100
@@ -1068,7 +1057,6 @@
 2578 IF ABS(L2(I) - 40) > 120 THEN 2582
 2580 GOTO 2590
 2582 LET L5(I) = 0
-2584 GOTO 2590
 2590 NEXT I
 2592 RETURN
 2600 REM ---- a rock leaves the oni's hands above its head, back at the hero:
@@ -1844,7 +1832,7 @@
 4452 IF R6 >= 0 THEN 4460
 4454 LET F9 = 2
 4460 LET Z6 = O1
-4462 LET Z7 = O2 + K4
+4462 LET Z7 = O2
 4464 GOSUB 6200
 4470 LET Q3 = S8
 4471 IF N7 = 0 THEN 4500
@@ -1874,7 +1862,6 @@
 4524 IF R = 0 THEN 4570
 4526 LET A9 = 2
 4528 LET F9 = INT((R - 1) / 4) - INT((R - 1) / 12) * 3 + 1
-4529 GOTO 4570
 4570 IF F1 > 0 THEN 4580
 4572 LET A9 = A9 + 10
 4580 LET Z6 = X
@@ -1897,7 +1884,7 @@
 4619 LET Z8 = 2
 4626 IF Z8 = 2 THEN 4640
 4630 LET Z1 = O1 - X
-4632 LET Z2 = (O2 + K4 - Y) * 2.4
+4632 LET Z2 = (O2 - Y) * 2.4
 4634 GOTO 4646
 4640 LET Z1 = L1(H9) - X
 4642 LET Z2 = (L2(H9) - 3.5 - Y) * 2.4
@@ -2009,7 +1996,7 @@
 5050 NEXT Z8
 5098 RETURN
 5100 REM ---- the trees: each 14 rows on world row I3() (its foot on I3() +
-5101 REM 1), its middle at world column I2(); past a cut they slide with the land (4140)
+5101 REM 1), its middle at world column I2(); past a cut they slide with the land (3646)
 5108 FOR Z0 = 0 TO 31
 5110 LET Z1 = INT(I2(Z0) - S8)
 5112 IF Z1 < -12 THEN 5130
@@ -2080,16 +2067,12 @@
 5403 REM the rest Z8 + V4 + 1 (1 cell, 0 air); I$, V6 and V7 the right one's
 5404 LET Z5 = F3 - 1 - INT((F3 - 1) / 128) * 128
 5405 LET H$ = Y$(Z5)
-5406 IF LEN(H$) = 20 THEN 5408
-5407 LET H$ = B0$
 5408 LET H$ = B0$ + H$ + B0$
 5409 LET Z = Y7(Z5) - Y7(X6)
 5410 LET V4 = 20 - INT(Z / 8)
 5411 LET V5 = Z - 8 * INT(Z / 8)
 5412 LET Z5 = F3 + 1 - INT((F3 + 1) / 128) * 128
 5413 LET I$ = Y$(Z5)
-5414 IF LEN(I$) = 20 THEN 5416
-5415 LET I$ = B0$
 5416 LET I$ = B0$ + I$ + B0$
 5417 LET Z = Y7(Z5) - Y7(X6)
 5418 LET V6 = 20 - INT(Z / 8)
@@ -2145,10 +2128,6 @@
 6020 LET V$(J, Y5) = LEFT$(V$(J, Y5), Y6 - 1) + LEFT$(Z$, 161 - Y6)
 6021 LET Y2$ = MID$(Z$, 162 - Y6)
 6022 LET Y5 = Y5 + 1
-6023 IF LEN(Y2$) <= 160 THEN 6027
-6024 LET V$(J, Y5) = LEFT$(Y2$, 160)
-6025 LET Y2$ = MID$(Y2$, 161)
-6026 GOTO 6022
 6027 LET V$(J, Y5) = Y2$ + MID$(V$(J, Y5), LEN(Y2$) + 1)
 6029 RETURN
 6200 REM ---- draw frame F9 of clip A9 with its feet at column Z6 on world row Z7
@@ -2256,7 +2235,7 @@
 6840 LET N9 = Z4
 6842 LET T9 = Z3
 6844 IF Z3 > 0 THEN 6856
-6846 GOSUB 6906
+6846 GOSUB 6908
 6848 LET Z1 = Z4 + 1
 6850 IF Z1 <= Z2 THEN 6820
 6852 NEXT P7
@@ -2283,11 +2262,8 @@
 6875 LET N9 = Z4
 6876 LET T9 = Z3 + 8
 6877 GOTO 6846
-6900 REM add columns N8 to N9 (cut at Z4) as a piece of kind T9, if any: kinds
+6900 REM add columns N8 to N9 as a piece of kind T9: kinds
 6901 REM 9 to 12 are cut from the end of N$, so its outline is their last 2
-6902 IF N9 <= Z4 THEN 6906
-6904 LET N9 = Z4
-6906 IF N8 > N9 THEN 6918
 6908 LET W4(P7) = W4(P7) + 1
 6910 LET Z5 = W4(P7)
 6911 LET W2(P7, Z5) = N9 - N8 + 1

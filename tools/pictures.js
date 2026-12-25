@@ -102,7 +102,7 @@ function itchCover() {
   const m = B.create(src.join('\r\n'), { random: () => 0.5 });
   frame(m);
   Object.assign(m.v, { X: 128, Y: 0, O1: 214, O2: 22, S8: 0, W: 0, G: 1, A: 1, A1: 5, F1: 1, H: 0, V3: 0,
-    K1: 0, K4: 0, N7: 0, O8: 0, R2: 0, R6: 6, O3: 1, R: 0, H9: 0, Q8: 0 });
+    K1: 0, N7: 0, O8: 0, R2: 0, R6: 6, O3: 1, R: 0, H9: 0, Q8: 0 });
   const all = colours(frame(m));
   const im = all.slice(77, 137).map((r) => Array.from({ length: 90 }, (_, x) => r[81 + 2 * x + 1]));
   const on = title(6, 5);
