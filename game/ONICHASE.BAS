@@ -8,7 +8,7 @@
 60 DIM V$(150, 2), K(8), M(8), A$(40), Y$(127), P$(15), L$(19), D$(4), N$(7, 12), K6(64), K7(64)
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
-70 DIM L1(4), L2(4), L3(4), L4(4), L5(4)
+70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4)
 71 DIM G5(4), G6(4), Y7(127), Q$(7, 15)
 85 DIM S5(31), S6(31), E8$(31, 10)
 89 REM grey blocks, j paler
@@ -1055,6 +1055,7 @@
 2624 LET L3(Z2) = -Z1
 2626 LET L4(Z2) = 2
 2628 LET L5(Z2) = 1
+2629 LET L6(Z2) = 0
 2630 PLAY "log_throw.wav"
 2640 RETURN
 2650 REM ---- a log struck back meets the oni: across speed O4 times .7, it stops what it
@@ -1145,12 +1146,15 @@
 2853 REM Come down on the hero from above (its bottom, E1, not below the top of
 2854 REM the hero's head, E2 + 14, before) it hurts, unless the hero is safe.
 2855 REM Anything else, from the side or below, only pushes the hero out to the
-2856 REM side nearer it. Once the oni is caught (N7) it goes through the hero (2421: who drops off it)
-2857 IF L5(I) <> 1 THEN 2898
-2858 IF ABS(L1(I) - X) > 36 THEN 2898
-2859 IF N7 > 0 THEN 2898
-2860 IF L2(I) + 8 < Y THEN 2898
-2862 IF L2(I) > Y + 14 THEN 2898
+2856 REM side nearer it. Once the oni is caught (N7) it goes through the hero (2421: who drops off it).
+2857 REM Met while the hero is safe (H), but for being landed on, it goes through the hero: L6 1 till
+2858 REM their boxes are apart, however long that takes; then it meets the hero as any other
+2859 IF L5(I) <> 1 THEN 2898
+2860 IF N7 > 0 THEN 2898
+2861 IF ABS(L1(I) - X) > 36 THEN 2896
+2862 IF L2(I) + 8 < Y THEN 2896
+2863 IF L2(I) > Y + 14 THEN 2896
+2864 IF L6(I) = 1 THEN 2898
 2866 IF E2 < E1 + 7 THEN 2880
 2868 IF ABS(L1(I) - X) > 31 THEN 2880
 2870 LET Y = L2(I) + 8
@@ -1159,8 +1163,10 @@
 2876 LET Q4 = I
 2877 LET U5 = 0
 2878 RETURN
-2880 IF E1 < E2 + 13 THEN 2886
-2882 IF H > 0 THEN 2898
+2880 IF H = 0 THEN 2883
+2881 LET L6(I) = 1
+2882 RETURN
+2883 IF E1 < E2 + 13 THEN 2886
 2884 GOSUB 2960
 2885 RETURN
 2886 LET Z = L1(I) + 36.01
@@ -1170,6 +1176,7 @@
 2890 GOSUB 1540
 2891 IF X >= 12 THEN 2898
 2892 LET X = 12
+2896 LET L6(I) = 0
 2898 RETURN
 2900 REM ---- the club comes down: it hits the hero ahead of the oni (up to 40
 2901 REM columns, the hero's box half 12 more) unless it is 12 rows up or more
