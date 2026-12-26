@@ -8,7 +8,7 @@
 61 DIM W1(2, 40), W2(2, 40), W3(2, 40), W4(2), W5(2)
 62 DIM I2(31), I3(31), I5(39), I6(39), I7(39)
 70 DIM L1(4), L2(4), L3(4), L4(4), L5(4), L6(4)
-71 DIM G5(4), G6(4), Y7(127), Q$(7, 15), E3(8), E4(8), E5(8), B1(1)
+71 DIM G5(4), G6(4), Y7(127), Q$(7, 15), E3(10), E4(10), E5(10), B1(1), B2(10)
 85 DIM S5(31), S6(31), E8$(31, 10)
 89 REM grey blocks, j paler
 90 LET B$ = ""
@@ -133,6 +133,7 @@
 339 LET R7 = 0
 341 LET P3 = 0
 342 LET O5 = 400
+343 LET B3 = 0
 344 LET O1 = O5
 345 LET S0 = 0
 346 LET O2 = 0
@@ -888,7 +889,7 @@
 2404 REM in 13 ticks) away from the hero and 1 (8 rows) up, whatever is there, and down (2080)
 2406 IF V3 > 0 THEN 2424
 2407 IF K1 = 0 THEN 2413
-2408 LET O4 = O4 * .7
+2408 GOSUB 2658
 2409 LET V3 = 48
 2410 LET S1 = 4
 2411 LET S2 = 4
@@ -1059,12 +1060,16 @@
 2640 RETURN
 2650 REM ---- a log struck back meets the oni: across speed O4 times .7, it stops what it
 2651 REM does, blinks 48 ticks (V3), not to be hit, and is knocked back (2440), then chases
-2652 LET O4 = O4 * .7
+2652 GOSUB 2658
 2653 LET O8 = 0
 2654 LET V3 = 48
 2655 LET S1 = 3
 2656 LET S2 = 0
 2657 GOTO 2440
+2658 REM ---- the oni hit: slower, and B3 counts the hits (4468)
+2659 LET O4 = O4 * .7
+2660 LET B3 = B3 + 1
+2661 RETURN
 2700 REM ---- H9 the nearest bouncing log (2762, its arrow always shown); then
 2701 REM the lock (Q8): 1 on the oni within 48 columns and 32 rows whatever it
 2702 REM does, unless it blinks (F strikes it, 2400), else 2 on log H9 within
@@ -1200,10 +1205,11 @@
 2990 REM ---- no rocks, and no dust (5500)
 2992 FOR I = 1 TO 4
 2994 LET L5(I) = 0
-2995 LET E5(I) = -99
-2996 LET E5(I + 4) = -99
-2997 NEXT I
-2998 RETURN
+2995 NEXT I
+2996 FOR I = 1 TO 10
+2997 LET E5(I) = -99
+2998 NEXT I
+2999 RETURN
 3000 REM ---- the ground, a column of 20 cells at a time (screen column X is
 3001 REM world column S8 + X; cell column K is columns 16K to 16K + 15):
 3002 REM Y$(K mod 128) holds the last 128 round, a character a cell from the top
@@ -1827,7 +1833,8 @@
 4465 IF A9 <> 4 THEN 4470
 4466 LET Z0 = 0
 4467 LET C = INT(O1 + .5) + H2 - 2
-4468 GOSUB 5540
+4468 LET Z2 = 5 - SGN(B3) - SGN(INT(B3 / 2)) - SGN(INT(B3 / 4)) - SGN(INT(B3 / 7)) - SGN(INT(B3 / 12))
+4469 GOSUB 5540
 4470 LET Q3 = S8
 4471 IF N7 = 0 THEN 4500
 4472 REM four stars in a row over it, every other one big (3 by 3 pixels), turn about every 3 ticks
@@ -1864,6 +1871,7 @@
 4586 IF A9 - 10 * INT(A9 / 10) <> 2 THEN 4600
 4587 REM running: its dust, a pixel behind its heel (facing left, right of the last run, S$, of its lowest row)
 4588 LET Z0 = 1
+4589 LET Z2 = 4
 4590 LET C = INT(X + .5) + H2 - 2
 4592 IF F1 > 0 THEN 4596
 4594 LET C = INT(X + .5) + T6 + ASC(S$) - 65 + LEN(S$)
@@ -2111,29 +2119,29 @@
 5466 NEXT P5
 5468 NEXT Z8
 5470 RETURN
-5500 REM ---- the dust of the runs: 4 at most of the oni (1 to 4) and 4 of the hero (5 to 8), E3() the world column and E4() the screen row
-5501 REM of a dust's pixel, E5() the tick it was left on. It stays there, sits on that row and grows every
-5502 REM 4 ticks: 1 pixel, 2 by 2, a cross 3 by 3, one 4 by 4 (its corners clear); then it is gone
-5504 FOR I = 1 TO 8
+5500 REM ---- the dust of the runs: 5 at most of the oni (1 to 5) and 5 of the hero (6 to 10), E3() the world column and E4() the
+5501 REM screen row of a dust's pixel, E5() the tick it was left on. It stays there, sits on that row and grows every 4 ticks:
+5502 REM 1 pixel, 2 by 2, a cross 3 by 3, 4 by 4 without its corners, a diamond 5 by 5; 4 ticks at its largest, B2(), it is gone.
+5503 REM The hero's grows to 4, the oni's to 5, less the more it was hit (4468): 4 from 1 hit on, 3 from 2, 2 from 4, 1 from 7, none from 12
+5504 FOR I = 1 TO 10
 5506 LET Z1 = INT((S9 - E5(I)) / 4) + 1
-5508 IF Z1 > 4 THEN 5530
+5508 IF Z1 > B2(I) THEN 5530
 5510 FOR Z2 = 0 TO Z1 - 1
-5512 LET Z3 = 0
-5514 IF Z1 < 3 THEN 5520
-5516 IF Z2 * (Z1 - 1 - Z2) > 0 THEN 5520
-5518 LET Z3 = 1
+5512 LET Z3 = INT(ABS(Z2 - (Z1 - 1) / 2))
 5520 LET C = E3(I) - S7 + 2 * (Z3 - INT(Z1 / 2))
 5522 LET J = E4(I) - Z2
-5524 LET Z$ = LEFT$("iiiiiiii", 2 * Z1 - 4 * Z3)
+5524 LET Z$ = LEFT$("iiiiiiiiii", 2 * Z1 - 4 * Z3)
 5526 GOSUB 6000
 5528 NEXT Z2
 5530 NEXT I
 5532 RETURN
-5540 REM ---- one just drawn running (Z0 0 the oni, 1 the hero): every 4 ticks a dust in its next slot (B1() the last, from 0),
-5541 REM at column C, a pixel behind its heel, on its lowest row (J). H2 (6224) is where that row starts
-5542 IF S9 < E5(4 * Z0 + B1(Z0) + 1) + 4 THEN 5558
-5544 LET B1(Z0) = B1(Z0) + 1 - 4 * INT((B1(Z0) + 1) / 4)
-5546 LET Z1 = 4 * Z0 + B1(Z0) + 1
+5540 REM ---- one just drawn running (Z0 0 the oni, 1 the hero): every 4 ticks a dust in its next slot (B1() the last, from 0), to grow to
+5541 REM Z2 (0 none), at column C, a pixel behind its heel, on its lowest row (J). H2 (6224) is where that row starts
+5542 IF Z2 = 0 THEN 5558
+5543 IF S9 < E5(5 * Z0 + B1(Z0) + 1) + 4 THEN 5558
+5544 LET B1(Z0) = B1(Z0) + 1 - 5 * INT((B1(Z0) + 1) / 5)
+5546 LET Z1 = 5 * Z0 + B1(Z0) + 1
+5547 LET B2(Z1) = Z2
 5548 LET E3(Z1) = S7 + C
 5550 LET E4(Z1) = J
 5552 LET E5(Z1) = S9
