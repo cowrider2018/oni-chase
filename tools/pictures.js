@@ -212,7 +212,7 @@ function play({ first, last, step }) {
         swing = [10 - Math.abs(dx - 46) / 6 - Math.abs(dy - 22) / 6, f, at];
       }
       if (swing && g('K1') !== 2) { keep('dodge', ...swing); swing = null; }   // it is over and he is unhurt
-      if (!hurt && i >= 150 && !g('K1') && !g('O8') && !g('Q8') && g('A') === 1 && g('A2') === 1 && g('A1') >= 5 && g('A1') <= 8
+      if (!hurt && i >= 150 && !g('K1') && !g('O8') && !g('Q8') && g('A') === 1 && g('A2') === 1 && g('A1') >= 4 && g('A1') <= 6
         && g('R2') === 1 && moved && ran && dx >= 70 && dx <= 320) {
         keep('miss', 10 - Math.abs(dx - 150) / 25 - Math.abs(dy) / 8 + (g('G') ? 1 : 0), f, at);
       }

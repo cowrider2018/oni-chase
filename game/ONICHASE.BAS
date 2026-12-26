@@ -254,14 +254,14 @@
 1013 IF A = 0 THEN 1037
 1014 LET A1 = A1 + 1
 1016 ON A GOTO 1020, 1040
-1018 REM strike A2: the blow of the first lands on tick 3, of the second on tick 5; each ends on tick 9,
-1019 REM the first going on into the second if F was pressed during it (A3), or is in the 4 ticks from its end on (A4)
-1020 IF A1 <> 2 * A2 + 1 THEN 1026
+1018 REM strike A2: the blow of the first lands on tick 2, of the second on tick 4; each ends on tick 7,
+1019 REM the first going on into the second if F was pressed during it (A3), or is in the 3 ticks from its end on (A4)
+1020 IF A1 <> 2 * A2 THEN 1026
 1024 GOSUB 1600
-1026 IF A1 < 9 THEN 1100
+1026 IF A1 < 7 THEN 1100
 1027 IF A3 = 1 THEN 1032
 1028 LET A = 0
-1029 LET A4 = 4 * (2 - A2)
+1029 LET A4 = 3 * (2 - A2)
 1030 GOTO 1100
 1032 LET A2 = 2
 1033 LET A3 = 0
@@ -1863,8 +1863,8 @@
 4475 LET Z2 = INT(S9 / 3)
 4476 GOSUB 6400
 4500 REM the hero: s_run while running (3 pictures, a frame every 4 ticks),
-4502 REM s_jump in the air, s_attack striking (3 pictures a strike, on ticks 0-2, 3-4
-4503 REM and 5-8; the second strike's are 4 to 6), s_stand otherwise; blinking while it is safe after a
+4502 REM s_jump in the air, s_attack striking (3 pictures a strike, on ticks 0-1, 2-3
+4503 REM and 4-6; the second strike's are 4 to 6), s_stand otherwise; blinking while it is safe after a
 4504 REM hit
 4505 IF H - INT(H / 2) * 2 = 1 THEN 4600
 4506 LET A9 = 1
@@ -1872,7 +1872,7 @@
 4510 IF A = 2 THEN 4570
 4512 IF A = 0 THEN 4520
 4513 LET A9 = 9
-4515 LET F9 = 3 * A2 - 2 + SGN(INT(A1 / 3)) + SGN(INT(A1 / 5))
+4515 LET F9 = 3 * A2 - 2 + SGN(INT(A1 / 2)) + SGN(INT(A1 / 4))
 4517 GOTO 4570
 4520 IF G > 0 THEN 4524
 4521 LET A9 = 8
