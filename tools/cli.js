@@ -49,9 +49,6 @@ const SHADES = { 27: 'a', 51: 'b', 59: 'c', 86: 'd', 100: 'e', 109: 'f',
   90: 'l', 142: 'm', 198: 'n',
   77: 'o', 108: 'p', 140: 'q', 167: 'r' };
 const PX_COLS = 2;
-// The samurai's pictures lose their top row (the knob on the hat): the
-// hero goes without it, look and box alike. The PNGs keep it.
-const TRIM_TOP = { s_: 1 };
 // Every frame stands on the bottom row of a 24-row canvas (the oni's picture),
 // so its lowest row is on the ledge.
 const CANVAS_ROWS = 24;   // game/MAIN.BAS 6208 counts on it
@@ -80,8 +77,7 @@ function clipFrames(clip) {
     for (const n of at) {
       if (frames[n - 1]) throw new Error(clip + ': two pictures for frame ' + n);
       const png = readPng(path.join(ROOT, 'img', f));
-      const trim = TRIM_TOP[f.slice(0, 2)] || 0;
-      frames[n - 1] = { name: f, ...png, h: png.h - trim, rows: png.rows.slice(trim) };
+      frames[n - 1] = { name: f, ...png };
     }
   }
   if (!frames.length) throw new Error('no pictures for ' + clip);
