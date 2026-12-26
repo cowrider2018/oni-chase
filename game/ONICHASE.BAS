@@ -255,13 +255,13 @@
 1014 LET A1 = A1 + 1
 1016 ON A GOTO 1020, 1040
 1018 REM strike A2: the blow of the first lands on tick 3, of the second on tick 5; each ends on tick 9,
-1019 REM the first going on into the second if F was pressed during it (A3), or is in the 8 ticks from its end on (A4)
+1019 REM the first going on into the second if F was pressed during it (A3), or is in the 4 ticks from its end on (A4)
 1020 IF A1 <> 2 * A2 + 1 THEN 1026
 1024 GOSUB 1600
 1026 IF A1 < 9 THEN 1100
 1027 IF A3 = 1 THEN 1032
 1028 LET A = 0
-1029 LET A4 = 8 * (2 - A2)
+1029 LET A4 = 4 * (2 - A2)
 1030 GOTO 1100
 1032 LET A2 = 2
 1033 LET A3 = 0
