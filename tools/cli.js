@@ -33,6 +33,9 @@ const CLIPS = ['s_stand', 's_run', 'm_stand', 'm_run', 'm_attack', 'm_drop', 'lo
 // A clip that stands on another clip's anchor, its own figure being of another
 // width: the oni leaps with its club behind it, and must not shift at take-off.
 const ANCHOR_AS = { m_jump: 'm_run' };
+// A clip drawn in parts, img/<part>_<n>.png each: its frames are theirs, one part
+// after the other (the hero's first strike, then the second).
+const PARTS = { s_attack: ['s_attack_1', 's_attack_2'] };
 // Clips the game only draws as they are: no mirror image is made, and their
 // mirrored numbers give the clip itself.
 const ONE_WAY = ['m_attack', 'log', 'm_jump'];
@@ -68,6 +71,7 @@ const SCREEN = { cols: 480, rows: 150 };
 
 // The frames of a clip, in order: img/<clip>.png, or img/<clip>_<n>[_<m>...].png.
 function clipFrames(clip) {
+  if (PARTS[clip]) return PARTS[clip].flatMap(clipFrames);
   const frames = [];
   for (const f of fs.readdirSync(path.join(ROOT, 'img'))) {
     const m = new RegExp('^' + clip + '((?:_\\d+)*)\\.png$').exec(f);

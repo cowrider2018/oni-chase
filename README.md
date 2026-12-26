@@ -34,7 +34,7 @@
 | 路徑 | 內容 |
 |---|---|
 | `game/` | `MAIN.BAS`（手寫的遊戲規則）、`ART.BAS`（`cli.js pack` 產生的美術 DATA）、`ONICHASE.BAS`（`cli.js build` 合併出來的成品，玩家拿到的就是它） |
-| `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16，`s_attack` 第 2、3 張 24×16）、`m_*` 鬼（24×24）、`log_*` 滾木（24×8），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張 |
+| `img/` | 自己畫的灰階像素圖：`s_*` 武士（16×16，`s_attack` 除了 `1_1` 都是 24×16）、`m_*` 鬼（24×24）、`log_*` 滾木（24×8），`stone.png` 地形的鵝卵石（8×8），檔名就是動作和第幾張（`s_attack_n_m` 是第 n 刀的第 m 張） |
 | `tools/basic.js` | 我們的 GW-BASIC 子集直譯器（功利路線的引擎） |
 | `tools/cli.js` | `pack`、`build`、`check`、`dist` |
 | `tools/pictures.js` | 做封面和 icon、拍截圖，圖都取自遊戲和 `img/` |

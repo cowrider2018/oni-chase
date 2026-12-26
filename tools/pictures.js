@@ -143,14 +143,14 @@ function wideCover() {
   }
   put(im, 'log_1', 58, 9);
   put(im, 'm_jump', 101, 3);
-  put(im, 's_attack_3', 86, 31);
+  put(im, 's_attack_1_3', 86, 31);
   return im;
 }
 
 // The icon: the hero's strike on nothing, cut to its pixels at the sides, with
 // clear rows above and below to make it square.
 function icon() {
-  let rows = sprite('s_attack_3').filter((r) => r.some(Boolean));
+  let rows = sprite('s_attack_1_3').filter((r) => r.some(Boolean));
   const used = rows[0].map((_, x) => rows.some((r) => r[x]));
   rows = rows.map((r) => r.slice(used.indexOf(true), used.lastIndexOf(true) + 1));
   const w = rows[0].length, spare = w * 5 / 6 - rows.length;
@@ -212,7 +212,7 @@ function play({ first, last, step }) {
         swing = [10 - Math.abs(dx - 46) / 6 - Math.abs(dy - 22) / 6, f, at];
       }
       if (swing && g('K1') !== 2) { keep('dodge', ...swing); swing = null; }   // it is over and he is unhurt
-      if (!hurt && i >= 150 && !g('K1') && !g('O8') && !g('Q8') && g('A') === 1 && g('A1') >= 4 && g('A1') <= 5
+      if (!hurt && i >= 150 && !g('K1') && !g('O8') && !g('Q8') && g('A') === 1 && g('A2') === 1 && g('A1') >= 5 && g('A1') <= 8
         && g('R2') === 1 && moved && ran && dx >= 70 && dx <= 320) {
         keep('miss', 10 - Math.abs(dx - 150) / 25 - Math.abs(dy) / 8 + (g('G') ? 1 : 0), f, at);
       }
