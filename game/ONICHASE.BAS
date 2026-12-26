@@ -124,6 +124,7 @@
 322 LET F1 = 1
 324 LET A = 0
 326 LET A1 = 0
+327 LET A4 = 0
 328 LET H = 0
 332 LET R = 0
 334 LET C1 = 123
@@ -250,24 +251,29 @@
 1010 IF H = 0 THEN 1012
 1011 LET H = H - 1
 1012 LET E2 = Y
-1013 IF A = 0 THEN 1100
+1013 IF A = 0 THEN 1037
 1014 LET A1 = A1 + 1
 1016 ON A GOTO 1020, 1040
 1018 REM strike A2: the blow of the first lands on tick 3, of the second on tick 5; each ends on tick 9,
-1019 REM the first going on into the second if F was pressed during it (A3)
+1019 REM the first going on into the second if F was pressed during it (A3), or is in the 8 ticks from its end on (A4)
 1020 IF A1 <> 2 * A2 + 1 THEN 1026
 1024 GOSUB 1600
 1026 IF A1 < 9 THEN 1100
 1027 IF A3 = 1 THEN 1032
 1028 LET A = 0
+1029 LET A4 = 8 * (2 - A2)
 1030 GOTO 1100
 1032 LET A2 = 2
 1033 LET A3 = 0
 1034 LET A1 = 0
 1035 PLAY "s_attack.wav"
 1036 GOTO 1100
+1037 IF A4 = 0 THEN 1100
+1038 LET A4 = A4 - 1
+1039 GOTO 1100
 1040 REM hurt: no control for 10 ticks
 1042 IF A1 < 10 THEN 1130
+1043 LET A4 = 0
 1044 LET A = 0
 1070 REM ---- the hero's steps, one every 6 ticks of its run (two to a round of s_run), the six of them in turn
 1072 IF G = 0 THEN 1079
@@ -300,9 +306,10 @@
 1122 GOTO 1130
 1123 LET A = 1
 1124 LET A1 = 0
-1125 LET A2 = 1
+1125 LET A2 = 1 + SGN(A4)
 1126 LET A3 = 0
 1127 PLAY "s_attack.wav"
+1128 LET A4 = 0
 1130 REM ---- A or left, D or right (U1 the way held, F1 the way faced): the hero moves P9 a
 1131 REM tick the way held this tick, on the blocks or in the air, and stops at
 1132 REM once with neither. Not while hurt; for Q2 ticks after a kick off a wall
