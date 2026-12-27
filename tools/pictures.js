@@ -147,16 +147,15 @@ function wideCover() {
   return im;
 }
 
-// The icon: the hero's strike on nothing, cut to its pixels at the sides, with
-// clear rows above and below to make it square.
+// The icon, 24 by 20 cells on nothing: the hero running, its hat at the top
+// edge, on ground 6 high that fills the rest, outlined on top only.
 function icon() {
-  let rows = sprite('s_attack_3').filter((r) => r.some(Boolean));
-  const used = rows[0].map((_, x) => rows.some((r) => r[x]));
-  rows = rows.map((r) => r.slice(used.indexOf(true), used.lastIndexOf(true) + 1));
-  const w = rows[0].length, spare = w * 5 / 6 - rows.length;
-  if (spare < 0 || spare % 2) throw new Error('the icon does not come out square');
-  const clear = Array.from({ length: spare / 2 }, () => Array(w).fill(null));
-  return [...clear, ...rows, ...clear];
+  const W = 24, H = 20, GROUND = 14;
+  const stone = sprite('stone');
+  const im = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) =>
+    (y < GROUND ? null : y === GROUND ? LINE : stone[(y - GROUND) & 7][x & 7])));
+  put(im, 's_run_3', 4, GROUND - 16);
+  return im;
 }
 
 function cover() {
@@ -164,7 +163,7 @@ function cover() {
   const save = (name, im, w, h) => { writePng(path.join(OUT, name), im, w, h); console.log(`docs/images/${name}: ${w}x${h}`); };
   save('cover.png', itchCover(), 1260, 1000);
   save('cover-wide.png', wideCover(), 1920, 1080);
-  save('icon.png', icon(), 900, 900);
+  save('icon.png', icon(), 960, 960);
 }
 
 // ---- shots, the whole screen of real play at 4 by 9.6 a cell, 1920x1440.
