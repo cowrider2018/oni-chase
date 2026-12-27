@@ -148,12 +148,13 @@ function wideCover() {
 }
 
 // The icon, 24 by 20 cells on nothing: the hero running, its hat at the top
-// edge, on ground 6 high that fills the rest, outlined on top only.
+// edge, on ground 6 high that fills the rest, outlined on top only, the
+// stone's clear pixels white.
 function icon() {
   const W = 24, H = 20, GROUND = 14;
   const stone = sprite('stone');
   const im = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) =>
-    (y < GROUND ? null : y === GROUND ? LINE : stone[(y - GROUND) & 7][x & 7])));
+    (y < GROUND ? null : y === GROUND ? LINE : stone[(y - GROUND) & 7][x & 7] || '#ffffff')));
   put(im, 's_run_3', 4, GROUND - 16);
   return im;
 }
